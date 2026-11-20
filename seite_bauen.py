@@ -34,6 +34,10 @@ Seiten im Ordner `github-seite`:
     google-play-*.png         das Abzeichen von Google Play in den acht
                               Sprachen, fuer links.html, Kopie aus
                               grafik/marken/google-play
+    app-store-*.svg           Apples Abzeichen "Laden im App Store" in den
+                              acht Sprachen, Kopie aus grafik/marken/app-store.
+                              Nur mit APP_STORE_LIVE (oder --appstore), dann
+                              im Ordner `github-seite-appstore` (20.11.2026)
 
 Die Seiten kommen ohne fremde Server aus: keine Schriften, keine Skripte
 von außen, alles steht in der Datei selbst. Einzige Ausnahme ist das
@@ -1076,6 +1080,129 @@ ABZEICHEN = {
 # das aus: Sichtbar ist jedes Abzeichen gleich gross, rund 202 x 60 px.
 ABZEICHEN_MIT_RAND = ("en",)
 
+# Der App Store (Ajdin am 20.11.2026: "ah wir müssten noch beim linktree
+# noch den app store link rein machen"). Der Link fuehrt erst ins Leere,
+# wenn Apple die App freigegeben hat - bis dahin bleibt die gebaute Seite
+# in github-seite Zeichen fuer Zeichen wie vorher. APP_STORE_LIVE = True
+# (oder "seite_bauen.py --appstore") baut dieselben Seiten mit dem
+# App-Store-Knopf nach github-seite-appstore. Hochladen am Tag der Freigabe:
+# Release/Linkseite_AppStore_Upload.md.
+#
+# Den Kanal traegt der Link wie bei Google Play, hier in Apples
+# Kampagnen-Kennung ct= (App Store Connect, App Analytics, Kampagnen):
+# ?ct=tiktok, ?ct=instagram, ?ct=youtube, sonst ?ct=linkseite. Gezaehlt wird
+# eine Kampagne in App Analytics nur mit dem Anbieter-Kennzeichen pt= dazu.
+# Es steht in App Store Connect unter App Analytics > Kampagnen > Kampagnen-
+# Link erstellen und ist kein Geheimnis (es steht in jedem solchen Link).
+# Leer gibt es nur ct=; der Link funktioniert trotzdem.
+APP_STORE_LIVE = False
+APP_STORE_ZIEL = os.path.join(ORDNER, "github-seite-appstore")
+APPLE_ID = "6834527008"
+APP_STORE = "https://apps.apple.com/app/id" + APPLE_ID
+APP_STORE_PT = ""
+
+
+def app_store_link(quelle=OHNE_KANAL):
+    """Der App-Store-Link mit der Kampagnen-Kennung: ...id6834527008?ct=tiktok,
+    mit APP_STORE_PT in der Form, die App Store Connect selbst erzeugt
+    (?pt=...&ct=...&mt=8)."""
+    if APP_STORE_PT:
+        return APP_STORE + "?pt=%s&ct=%s&mt=8" % (quote(APP_STORE_PT, safe=""), quote(quelle, safe=""))
+    return APP_STORE + "?ct=" + quote(quelle, safe="")
+
+
+# Apples Abzeichen, unveraendert in der Sprache der Seite, schwarz wie Apple
+# es bevorzugt, sobald ein zweites Abzeichen danebensteht (Regeln und
+# Quelle in grafik/marken/QUELLEN.md). Der Text auf dem Abzeichen ist das
+# alt, wie bei Google Play. Norwegisch heisst bei Apple "no-no" (nb-no
+# liefert das englische). Auf der Seite liegen sie als app-store-<code>.svg.
+APPLE_ORDNER = os.path.join(ORDNER, "grafik", "marken", "app-store")
+APPLE_ABZEICHEN = {
+    "de": ("download_on_the_app_store_black_de-de.svg", "Laden im App Store"),
+    "en": ("download_on_the_app_store_black_en-us.svg", "Download on the App Store"),
+    "tr": ("download_on_the_app_store_black_tr-tr.svg", "App Store’dan İndirin"),
+    "sv": ("download_on_the_app_store_black_sv-se.svg", "Hämta i App Store"),
+    "nl": ("download_on_the_app_store_black_nl-nl.svg", "Download in de App Store"),
+    "nb": ("download_on_the_app_store_black_no-no.svg", "Last ned fra App Store"),
+    "da": ("download_on_the_app_store_black_da-dk.svg", "Hent i App Store"),
+    "fr": ("download_on_the_app_store_black_fr-fr.svg", "Télécharger dans l’App Store"),
+}
+
+# Apples Hinweis, in der Form "Apple, das Apple-Logo und App Store sind
+# Marken der Apple Inc." aus Apples Richtlinien (Credit Lines). Die Namen
+# ("das Apple-Logo", "Apples logotyp" ...) wie in Apples eigenen
+# Markenhinweisen der jeweiligen Sprache auf support.apple.com.
+APPLE_MARKE = {
+    "de": "Apple, das Apple-Logo und App Store sind Marken der Apple Inc.",
+    "en": "Apple, the Apple logo and App Store are trademarks of Apple Inc.",
+    "tr": "Apple, Apple logosu ve App Store, Apple Inc.'in ticari markalarıdır.",
+    "sv": "Apple, Apples logotyp och App Store är varumärken som tillhör Apple Inc.",
+    "nl": "Apple, het Apple logo en App Store zijn handelsmerken van Apple Inc.",
+    "nb": "Apple, Apple-logoen og App Store er varemerker for Apple Inc.",
+    "da": "Apple, Apple-logoet og App Store er varemærker tilhørende Apple Inc.",
+    "fr": "Apple, le logo Apple et App Store sont des marques d'Apple Inc.",
+}
+
+# Groesse: so hoch wie das Google-Abzeichen (sichtbar 60 px, Apple verlangt
+# mindestens 40 px), aber nie breiter als es (202 px) - Google verlangt,
+# dass sein Abzeichen gleich gross oder groesser ist als die anderen. Das
+# trifft nur das tuerkische, das breiteste: 202 x 53 px. Freiraum: Beide
+# verlangen ein Viertel der Hoehe (15 px); zwischen den Abzeichen sind es
+# 16 px, oben und unten 24 px wie bisher.
+APPLE_HOEHE = 60
+APPLE_BREITE_MAX = 202
+APPLE_FORM = re.compile(r'<svg id="livetype" xmlns="http://www\.w3\.org/2000/svg" width="([0-9.]+)" '
+                        r'height="40" viewBox="0 0 \1 40">')
+APPLE_VERBOTEN = re.compile(r"(?i)<script|<style|<image|<use|<foreignobject|<a[\s>]|<!|<\?|href|"
+                            r"url\(|javascript:|\son[a-z]+\s*=")
+
+
+def apple_abzeichen(code):
+    """Breite und Hoehe in px, mit der das Abzeichen auf der Seite steht.
+    Bricht ab, wenn die Datei nicht wie Apples Abzeichen aussieht (svg mit
+    40 Einheiten Hoehe) oder etwas enthaelt, das ein Bild nicht braucht -
+    dann ist es nicht mehr die heruntergeladene Datei."""
+    pfad = os.path.join(APPLE_ORDNER, APPLE_ABZEICHEN[code][0])
+    with io.open(pfad, encoding="utf-8") as f:
+        text = f.read()
+    treffer = APPLE_FORM.match(text)
+    if not treffer or APPLE_VERBOTEN.search(text) or not text.rstrip().endswith("</svg>"):
+        raise SystemExit("ABBRUCH: %s ist nicht Apples Abzeichen." % pfad)
+    breite = float(treffer.group(1)) * APPLE_HOEHE / 40
+    if breite <= APPLE_BREITE_MAX:
+        return round(breite), APPLE_HOEHE
+    return APPLE_BREITE_MAX, round(APPLE_HOEHE * APPLE_BREITE_MAX / breite)
+
+
+# Im Stil nur, was dazukommt: Die beiden Abzeichen untereinander, mittig.
+# a.play behaelt seine Breite, verliert nur den eigenen Abstand; das img
+# des App Store bekommt seine Hoehe aus width/height und dem Seitenverhaeltnis
+# der Datei (height:auto), so wird nichts verzerrt.
+APPLE_STIL = """
+.stores{display:flex;flex-direction:column;align-items:center;gap:16px;margin:24px 0}
+.stores .play{margin:0}
+.appstore{display:block}
+.appstore img{display:block;height:auto}
+.appstore:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+"""
+
+# Kommt an die Stelle __APPLE__ in LINKS_SKRIPT (ohne App Store steht dort
+# nur die Leerzeile, die immer da war). Der Kanal wie bei Google Play. Auf
+# dem iPhone und iPad steht der App Store vorn - so steht er auch im HTML -,
+# auf Android steht Google Play vorn, und zwar allein: Apple verlangt
+# woertlich "Place the App Store badge first in the lineup of badges"
+# (Richtlinien, 20.11.2026 nachgelesen). Google Play vor Apple waere ein
+# Verstoss, ein App-Store-Knopf nuetzt auf Android ohnehin nichts. Das iPad
+# meldet sich seit iPadOS 13 als Mac, hat aber einen Touchscreen. Am
+# Rechner und ohne Skript stehen beide da, der App Store zuerst.
+APPLE_SKRIPT = """  var APPLE = __APPLE_LINK__;
+  document.querySelectorAll('a.appstore').forEach(function(a){ a.href = APPLE.replace('__QUELLE__', quelle); });
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if(!ios && /Android/i.test(ua)){
+    document.querySelectorAll('a.appstore').forEach(function(a){ a.parentNode.removeChild(a); });
+  }"""
+
 # Die drei Profile als grosse Knoepfe, in Ajdins Reihenfolge ("insta tiktok
 # und yt"). Je Profil der Name aus SOZIAL und das Zeichen aus
 # grafik/marken/simple-icons (Simple Icons, CC0, unveraendert). Die Farbe
@@ -1171,7 +1298,7 @@ LINKS_SKRIPT = """
   try{ von = (new URLSearchParams(location.search).get('von') || '').toLowerCase(); }catch(e){}
   var quelle = KANAELE.indexOf(von) >= 0 ? von : OHNE;
   document.querySelectorAll('a.play').forEach(function(a){ a.href = LINK.replace('__QUELLE__', quelle); });
-
+__APPLE__
   var knoepfe = document.querySelectorAll('.sprachen button');
   var teile = document.querySelectorAll('section[data-sprache]');
   var fuesse = document.querySelectorAll('[data-fuss]');
@@ -1209,6 +1336,13 @@ LINKS_ABTEILUNG = """<section data-sprache="%(code)s" lang="%(echt)s"%(versteckt
 </section>
 """
 
+# Mit App Store: beide Abzeichen in einem .stores, der App Store zuerst.
+LINKS_ABTEILUNG_APPLE = LINKS_ABTEILUNG.replace(
+    '<a class="play"',
+    '<div class="stores">\n<a class="appstore" href="%(apple_link)s"><img src="%(apple_bild)s" '
+    'width="%(apple_breite)d" height="%(apple_hoehe)d" alt="%(apple_alt)s"%(laden)s></a>\n<a class="play"', 1
+).replace("</a>\n</section>", "</a>\n</div>\n</section>", 1)
+
 LINKS_PROFIL = ('<li><a class="%(klasse)s" href="%(adresse)s" rel="noopener">'
                 '<span class="symbol"><svg viewBox="%(box)s" aria-hidden="true" focusable="false">'
                 '<path d="%(pfad)s"/></svg></span>'
@@ -1222,9 +1356,14 @@ LINKS_FUSS = """<div data-fuss="%(code)s" lang="%(echt)s"%(versteckt)s>
 <p class="zeichen">%(marke)s</p>
 </div>
 """
+# Mit App Store steht Apples Hinweis vor dem von Google, in der Reihenfolge
+# der Abzeichen.
+LINKS_FUSS_APPLE = LINKS_FUSS.replace('<p class="zeichen">%(marke)s</p>\n',
+                                      '<p class="zeichen">%(apple_marke)s</p>\n'
+                                      '<p class="zeichen">%(marke)s</p>\n', 1)
 
 
-def baue_linkseite():
+def baue_linkseite(app_store=False):
     """links.html und die acht Abzeichen daneben. Kontakt fuehrt zum
     Formular, wenn es gebaut wird (main() schaltet KONTAKT_FORMULAR dafuer
     um), sonst zur E-Mail-Adresse.
@@ -1233,14 +1372,23 @@ def baue_linkseite():
     Die Seite ruft nichts ab, sie verweist nur. Die Zeichen von Instagram,
     TikTok und YouTube stehen als SVG in der Seite, die Abzeichen liegen
     daneben (img-src 'self') - zur Laufzeit kommt nichts von fremden
-    Servern."""
+    Servern.
+
+    app_store: dazu Apples Abzeichen vor dem von Google (20.11.2026). Die
+    Policy bleibt dieselbe; Skript und Stil sind laenger, ihre
+    Fingerabdruecke deshalb andere."""
     mail = post_adresse()
     skript = (LINKS_SKRIPT.replace("__KANAELE__", json.dumps(list(KANAELE)))
               .replace("__LINK__", json.dumps(play_link("__QUELLE__")))
-              .replace("__OHNE__", json.dumps(OHNE_KANAL)))
+              .replace("__OHNE__", json.dumps(OHNE_KANAL))
+              .replace("__APPLE__", APPLE_SKRIPT.replace("__APPLE_LINK__", json.dumps(app_store_link("__QUELLE__")))
+                       if app_store else ""))
+    stil = LINKS_STIL + APPLE_STIL if app_store else LINKS_STIL
+    abteilung = LINKS_ABTEILUNG_APPLE if app_store else LINKS_ABTEILUNG
+    fuss_vorlage = LINKS_FUSS_APPLE if app_store else LINKS_FUSS
     csp = ("default-src 'none'; script-src %s; style-src %s; img-src 'self'; "
-           "form-action 'none'; base-uri 'none'" % (csp_hash(skript), csp_hash(STIL + LINKS_STIL)))
-    teile = [kopf(escape(START["en"][0], quote=False), csp=csp, stil=LINKS_STIL, sprache="en"),
+           "form-action 'none'; base-uri 'none'" % (csp_hash(skript), csp_hash(STIL + stil)))
+    teile = [kopf(escape(START["en"][0], quote=False), csp=csp, stil=stil, sprache="en"),
              '<main class="links">\n'
              '<img class="bild" src="icon-256.png" width="88" height="88" alt="">\n']
     fuesse = []
@@ -1249,13 +1397,22 @@ def baue_linkseite():
         echt = code if code in LINKS and code in START and code in ABZEICHEN else "en"
         k, l = START[echt], LINKS[echt]
         versteckt = "" if code == "en" else " hidden"
-        teile.append(LINKS_ABTEILUNG % {
+        werte = {
             "code": code, "echt": echt, "versteckt": versteckt,
             "titel": escape(k[0], quote=False), "bio": escape(k[1], quote=False),
             "play_link": escape(play_link(), quote=True),
             "rand": ' class="rand"' if echt in ABZEICHEN_MIT_RAND else "",
             "bild": "google-play-%s.png" % echt, "alt": escape(ABZEICHEN[echt][1], quote=True),
-            "laden": "" if code == "en" else ' loading="lazy"'})
+            "laden": "" if code == "en" else ' loading="lazy"'}
+        if app_store:
+            # Fehlt eine Sprache bei Apple, das englische Abzeichen - wie
+            # bei Google Play, nur unabhaengig davon.
+            apple = code if code in APPLE_ABZEICHEN and code in APPLE_MARKE else "en"
+            breite, hoehe = apple_abzeichen(apple)
+            werte.update({"apple_link": escape(app_store_link(), quote=True),
+                          "apple_bild": "app-store-%s.svg" % apple, "apple_breite": breite,
+                          "apple_hoehe": hoehe, "apple_alt": escape(APPLE_ABZEICHEN[apple][1], quote=True)})
+        teile.append(abteilung % werte)
         if sprachen.KONTAKT_FORMULAR:
             kontakt = ("kontakt.html", sprachen.kontakt_texte(code)["titel"])
         else:
@@ -1264,13 +1421,18 @@ def baue_linkseite():
                     ("impressum.html", sprachen.texte(code)["set.impressum"]),
                     ("datenschutz.html", k[2]),
                     ("nutzungsbedingungen.html", k[3]))
-        fuesse.append(LINKS_FUSS % {
+        fuss_werte = {
             "code": code, "echt": echt, "versteckt": versteckt,
             "verweise": "\n".join('<a href="%s">%s</a>' % (escape(d, quote=True), escape(n, quote=False))
                                   for d, n in verweise),
             # "LLC" nicht allein in die zweite Zeile.
             "ki": escape(l["ki"], quote=False),
-            "marke": escape(l["marke"], quote=False).replace("Google LLC", "Google LLC")})
+            "marke": escape(l["marke"], quote=False).replace("Google LLC", "Google LLC")}
+        if app_store:
+            # Ebenso "Inc." nicht allein in die zweite Zeile.
+            fuss_werte["apple_marke"] = (escape(APPLE_MARKE[apple], quote=False)
+                                         .replace("Apple Inc.", "Apple Inc."))
+        fuesse.append(fuss_vorlage % fuss_werte)
     adressen = dict(SOZIAL)
     teile.append('<ul class="profile">\n')
     for name in PROFIL_REIHE:
@@ -1289,6 +1451,13 @@ def baue_linkseite():
         pfad = os.path.join(ZIEL, datei)
         shutil.copyfile(os.path.join(ABZEICHEN_ORDNER, quelle), pfad)
         print("  %-26s %6d Bytes" % (datei, os.path.getsize(pfad)))
+    # Und Apples, ebenso Byte fuer Byte - nur mit App Store.
+    if app_store:
+        for code, (quelle, _) in sorted(APPLE_ABZEICHEN.items()):
+            datei = "app-store-%s.svg" % code
+            pfad = os.path.join(ZIEL, datei)
+            shutil.copyfile(os.path.join(APPLE_ORDNER, quelle), pfad)
+            print("  %-26s %6d Bytes" % (datei, os.path.getsize(pfad)))
 
 
 def post_adresse():
@@ -1367,11 +1536,27 @@ def schreibe(datei, text):
     print("  %-26s %6d Bytes" % (datei, os.path.getsize(pfad)))
 
 
-def main():
+def main(app_store=None):
     """Alle Seiten nach ZIEL. Eine eigene Funktion seit 28.10.2026, damit
-    tests/test_seite.py sie in einen Probeordner bauen kann."""
+    tests/test_seite.py sie in einen Probeordner bauen kann.
+
+    app_store (seit 20.11.2026): mit dem Knopf zum App Store auf links.html,
+    dann nach APP_STORE_ZIEL statt ZIEL. None heisst APP_STORE_LIVE."""
+    global ZIEL
+    if app_store is None:
+        app_store = APP_STORE_LIVE
+    vorher_ziel = ZIEL
+    if app_store:
+        ZIEL = APP_STORE_ZIEL
+    try:
+        _main(app_store)
+    finally:
+        ZIEL = vorher_ziel
+
+
+def _main(app_store):
     os.makedirs(ZIEL, exist_ok=True)
-    print("Seiten für GitHub Pages:")
+    print("Seiten für GitHub Pages%s:" % (" (mit App Store)" if app_store else ""))
     if sprachen.anbieter_fehlt():
         print("  ACHTUNG: In sprachen.py steht bei ANBIETER noch ein Platzhalter.")
     if sprachen.ustidnr_fehlt():
@@ -1394,7 +1579,7 @@ def main():
         baue_kontaktseite(zugang)
         # Hier drin, damit Kontakt auf links.html nur dann zum Formular
         # fuehrt, wenn kontakt.html auch gebaut wurde.
-        baue_linkseite()
+        baue_linkseite(app_store)
     finally:
         sprachen.KONTAKT_FORMULAR = vorher
     schreibe("app-ads.txt", APP_ADS)
@@ -1424,7 +1609,10 @@ def main():
         print("  %-26s %6d Bytes" % (datei, os.path.getsize(pfad)))
     print("\nFertig in: %s" % ZIEL)
     print("Wie es online kommt, steht in github-seite/LIESMICH.txt")
+    if app_store:
+        print("Am Tag der Freigabe durch Apple: Release/Linkseite_AppStore_Upload.md")
 
 
 if __name__ == "__main__":
-    main()
+    # --appstore baut die Fassung mit App Store, ohne APP_STORE_LIVE zu aendern.
+    main(True if "--appstore" in sys.argv[1:] else None)

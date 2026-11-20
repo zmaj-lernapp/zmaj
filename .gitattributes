@@ -13,3 +13,9 @@ uebersetzungen.py linguist-documentation=false
 # und mit SHA-256 im Manifest geführt. Auf Windows mit core.autocrlf=true
 # hiesse jede Datei sonst "veraltet". Deshalb immer LF.
 data/** text eol=lf
+
+# Apples Abzeichen fuer den App Store (20.11.2026) bleiben Byte fuer Byte,
+# wie Apple sie liefert: tests/test_linkseite.py vergleicht die Pruefsummen
+# aus grafik/marken/QUELLEN.md. Mit core.autocrlf=true bekaemen die
+# mehrzeiligen SVG sonst CRLF.
+grafik/marken/app-store/*.svg -text

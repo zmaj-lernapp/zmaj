@@ -31,6 +31,12 @@ Geprueft wird:
     und damit etwa so hoch wie sie, mit dem Freiraum, den Google verlangt
     (ein Viertel der Hoehe ringsum), und vom Abzeichen ist nichts
     abgeschnitten.
+  - Seit 20.11.2026 die Fassung mit App Store (APP_STORE_LIVE): Auf dem
+    iPhone und iPad steht Apples Abzeichen vorn, auf Android nur Googles
+    (Apple will sein Abzeichen in jeder Reihe zuerst), am Rechner und ohne
+    Skript beide mit Apple zuerst. Beide tragen den Kanal
+    (ct= bei Apple), beide mit dem verlangten Freiraum, und der App Store
+    beantwortet der Test ebenfalls selbst.
 """
 import functools
 import http.server
@@ -44,11 +50,12 @@ from conftest import Dateiserver
 playwright = pytest.importorskip("playwright.sync_api")
 
 PLAY = re.compile(r"^https://play\.google\.com/")
+APPLE = re.compile(r"^https://apps\.apple\.com/")
 
 
-@pytest.fixture(scope="module")
-def links_basis(tmp_path_factory):
-    """Die Seiten wie online: mit Formular (erfundener Zugang)."""
+def _links_server(tmp_path_factory, app_store):
+    """Die Seiten wie online: mit Formular (erfundener Zugang), auf Wunsch
+    in der Fassung mit App Store."""
     import huelle
     import seite_bauen
     import sprachen
@@ -61,10 +68,11 @@ def links_basis(tmp_path_factory):
     ziel = ordner / "seite"
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(seite_bauen, "ZIEL", str(ziel))
+        mp.setattr(seite_bauen, "APP_STORE_ZIEL", str(ziel))
         mp.setattr(huelle, "ordner", lambda *a, **k: str(privat))
         mp.setattr(sprachen, "KONTAKT_FORMULAR", True)
         mp.setattr(sprachen, "KONTAKT_STAND", "31.10.2026")
-        seite_bauen.main()
+        seite_bauen.main(app_store)
     assert (ziel / "links.html").exists()
 
     class Leise(http.server.SimpleHTTPRequestHandler):
@@ -73,33 +81,55 @@ def links_basis(tmp_path_factory):
 
     srv = Dateiserver(("127.0.0.1", 0), functools.partial(Leise, directory=str(ziel)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    yield "http://127.0.0.1:%d" % srv.server_address[1]
-    srv.shutdown()
-    srv.server_close()
+    try:
+        yield "http://127.0.0.1:%d" % srv.server_address[1]
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+@pytest.fixture(scope="module")
+def links_basis(tmp_path_factory):
+    yield from _links_server(tmp_path_factory, False)
+
+
+@pytest.fixture(scope="module")
+def links_basis_appstore(tmp_path_factory):
+    yield from _links_server(tmp_path_factory, True)
 
 
 class Linkseite:
     def __init__(self, browser, basis, locale="en-US", skript=True, farben="dark",
-                 groesse=(360, 640), sprachen=None):
+                 groesse=(360, 640), sprachen=None, ua=None, touch=None):
+        weiter = {"user_agent": ua} if ua else {}
         self.ctx = browser.new_context(viewport={"width": groesse[0], "height": groesse[1]}, locale=locale,
                                        java_script_enabled=skript, color_scheme=farben,
-                                       service_workers="block")
+                                       service_workers="block", **weiter)
         self.page = self.ctx.new_page()
         if sprachen is not None:
             # Die Sprachliste des Handys, wie navigator.languages sie meldet.
             self.page.add_init_script("Object.defineProperty(navigator, 'languages', {get: () => %s});"
                                       % json.dumps(sprachen))
+        if touch is not None:
+            # Wie viele Finger der Bildschirm meldet (iPad im Mac-Gewand).
+            self.page.add_init_script("Object.defineProperty(navigator, 'maxTouchPoints', {get: () => %d});"
+                                      % touch)
         self.basis = basis
-        self.fehler, self.konsole, self.fremd, self.play = [], [], [], []
+        self.fehler, self.konsole, self.fremd, self.play, self.apple = [], [], [], [], []
         self.page.on("pageerror", lambda e: self.fehler.append(str(e)))
         self.page.on("console", lambda m: self.konsole.append(m.text) if m.type == "error" else None)
         self.page.on("request", lambda r: None if r.url.startswith(basis) or PLAY.match(r.url)
-                     else self.fremd.append(r.url))
+                     or APPLE.match(r.url) else self.fremd.append(r.url))
         self.page.route(PLAY, self._play)
+        self.page.route(APPLE, self._apple)
 
     def _play(self, route, request):
         self.play.append(request.url)
         route.fulfill(status=200, content_type="text/html", body="<!doctype html><title>Play</title>")
+
+    def _apple(self, route, request):
+        self.apple.append(request.url)
+        route.fulfill(status=200, content_type="text/html", body="<!doctype html><title>App Store</title>")
 
     def oeffnen(self, von=None):
         self.page.goto(self.basis + "/links.html" + ("?von=" + von if von is not None else ""))
@@ -273,3 +303,148 @@ def test_vier_grosse_knoepfe(linkseite, locale, code):
         assert a["y"] > m["profile"][-1]["y"], a
     assert s.page.evaluate("document.documentElement.scrollWidth") <= 390
     s.sauber()
+
+
+# Die Fassung mit App Store (20.11.2026). Kennungen wie auf echten Geraeten.
+IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 "
+          "(KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1")
+IPAD = ("Mozilla/5.0 (iPad; CPU OS 17_6 like Mac OS X) AppleWebKit/605.1.15 "
+        "(KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1")
+MAC = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
+       "(KHTML, like Gecko) Version/18.1 Safari/605.1.15")
+ANDROID = ("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 "
+           "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36")
+WINDOWS = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+           "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+
+
+@pytest.fixture
+def linkseite_appstore(browser, links_basis_appstore):
+    seiten = []
+
+    def oeffnen(**k):
+        s = Linkseite(browser, links_basis_appstore, **k)
+        seiten.append(s)
+        return s
+    yield oeffnen
+    for s in seiten:
+        s.zu()
+
+
+def _reihe(s):
+    """Die Abzeichen der sichtbaren Abteilung in der Reihenfolge auf dem
+    Bildschirm, mit Link, Groesse und ob das Bild geladen ist. Die Bilder
+    der anfangs versteckten Sprachen laedt der Browser erst beim Zeigen
+    (loading="lazy") - darauf wird gewartet."""
+    # Selbst abgefragt: wait_for_function mit Text braucht eval, und das
+    # verbietet die Content-Security-Policy der Seite.
+    for _ in range(100):
+        if s.page.evaluate("() => [...document.querySelectorAll('section:not([hidden]) .stores img')]"
+                           ".every(i => i.complete && i.naturalWidth > 0)"):
+            break
+        s.page.wait_for_timeout(50)
+    return s.page.evaluate("""() => [...document.querySelectorAll('section:not([hidden]) .stores > a')].map(a => {
+      const r = a.getBoundingClientRect(), i = a.querySelector('img');
+      return {art: a.className, href: a.href, x: r.x, y: r.y, b: r.width, h: r.height,
+              src: i.getAttribute('src'), geladen: i.complete && i.naturalWidth > 0};
+    }).sort((p, q) => p.y - q.y)""")
+
+
+@pytest.mark.parametrize("name,ua,touch,erst", [
+    ("iphone", IPHONE, None, "appstore"), ("ipad", IPAD, None, "appstore"),
+    ("ipad-als-mac", MAC, 5, "appstore"), ("android", ANDROID, None, "play"),
+    ("mac", MAC, 0, "appstore"), ("windows", WINDOWS, None, "appstore")])
+def test_app_store_reihenfolge_nach_geraet(linkseite_appstore, name, ua, touch, erst):
+    import seite_bauen
+    s = linkseite_appstore(ua=ua, touch=touch, locale="de-DE")
+    s.oeffnen("tiktok")
+    assert s.sichtbar() == ["de"]
+    reihe = _reihe(s)
+    # Auf Android Google Play allein: Apple verlangt sein Abzeichen zuerst,
+    # sobald mehrere dastehen.
+    assert [a["art"] for a in reihe] == (["appstore", "play"] if erst == "appstore" else ["play"]), name
+    links = {a["art"]: a["href"] for a in reihe}
+    if erst == "appstore":
+        assert links["appstore"] == seite_bauen.app_store_link("tiktok") == \
+            "https://apps.apple.com/app/id6834527008?ct=tiktok"
+    else:
+        assert s.page.locator("a.appstore").count() == 0
+    assert links["play"] == seite_bauen.play_link("tiktok")
+    # In jeder Sprache dieselbe Reihenfolge und derselbe Kanal.
+    alle = s.page.evaluate("""() => [...document.querySelectorAll('.stores')].map(d =>
+      [...d.children].map(a => a.className + ' ' + a.href))""")
+    assert len(alle) == 8
+    for st in alle:
+        assert [x.split()[0] for x in st] == [a["art"] for a in reihe]
+        assert all(x.endswith("tiktok") or x.endswith("tiktok%26utm_medium%3Dbio") for x in st), st
+    s.sauber()
+
+
+@pytest.mark.parametrize("ua", [IPHONE, WINDOWS])
+def test_app_store_im_handyformat(linkseite_appstore, ua):
+    """Beide Abzeichen geladen, gleich hoch (das tuerkische etwas flacher,
+    nie breiter als Googles), Apples mindestens 40 px, ein Viertel der
+    Hoehe Freiraum zwischen ihnen und ringsum, nichts breiter als der
+    Bildschirm, und ein Tipp fuehrt in den Store."""
+    import seite_bauen
+    for locale, code in (("en-US", "en"), ("tr-TR", "tr"), ("fr-FR", "fr")):
+        s = linkseite_appstore(ua=ua, locale=locale, groesse=(360, 740))
+        s.oeffnen("instagram")
+        assert s.sichtbar() == [code]
+        reihe = _reihe(s)
+        assert all(a["geladen"] for a in reihe), reihe
+        apple = next(a for a in reihe if a["art"] == "appstore")
+        play = next(a for a in reihe if a["art"] == "play")
+        assert apple["src"] == "app-store-%s.svg" % code
+        breite, hoehe = seite_bauen.apple_abzeichen(code)
+        assert abs(apple["h"] - hoehe) < 1.5 and abs(apple["b"] - breite) < 1, apple
+        assert 40 <= apple["h"] <= play["h"] + 0.5 and apple["b"] <= play["b"] + 0.5, (apple, play)
+        oben, unten = reihe
+        assert unten["y"] - (oben["y"] + oben["h"]) >= max(apple["h"], play["h"]) / 4, reihe
+        for a in reihe:
+            assert a["x"] >= a["h"] / 4 and a["x"] + a["b"] <= 360 - a["h"] / 4, a
+            assert a["y"] + a["h"] <= 740, a
+        assert s.page.evaluate("document.documentElement.scrollWidth") <= 360
+        s.sauber()
+    s.page.click("section:not([hidden]) a.appstore")
+    s.page.wait_for_url(APPLE)
+    assert s.apple == [seite_bauen.app_store_link("instagram")]
+
+
+def test_app_store_ohne_javascript(linkseite_appstore):
+    import seite_bauen
+    s = linkseite_appstore(skript=False, ua=ANDROID, locale="de-DE")
+    s.oeffnen("youtube")
+    reihe = _reihe(s)
+    assert s.sichtbar() == ["en"]
+    assert [a["art"] for a in reihe] == ["appstore", "play"]
+    assert [a["href"] for a in reihe] == [seite_bauen.app_store_link("linkseite"), seite_bauen.play_link("linkseite")]
+    assert all(a["geladen"] for a in reihe)
+    assert s.page.is_visible('[data-fuss="en"] .zeichen')
+    s.sauber()
+
+
+def test_app_store_startseite_unveraendert(linkseite_appstore):
+    """index.html hat keinen Store-Knopf; sie oeffnet sich in der Fassung
+    mit App Store ohne Fehler, wie bisher."""
+    s = linkseite_appstore(ua=IPHONE)
+    s.page.goto(s.basis + "/index.html")
+    assert s.page.locator("a.appstore, a.play, .stores").count() == 0
+    assert s.page.evaluate("document.documentElement.scrollWidth") <= 360
+    s.sauber()
+
+
+def test_android_im_handyformat(linkseite_appstore):
+    """Android: nur Googles Abzeichen, und ein Tipp fuehrt zu Google Play
+    mit dem Kanal."""
+    import seite_bauen
+    s = linkseite_appstore(ua=ANDROID, locale="de-DE", groesse=(360, 740))
+    s.oeffnen("instagram")
+    reihe = _reihe(s)
+    assert [a["art"] for a in reihe] == ["play"] and reihe[0]["geladen"]
+    assert reihe[0]["y"] + reihe[0]["h"] <= 740
+    assert s.page.evaluate("document.documentElement.scrollWidth") <= 360
+    s.sauber()
+    s.page.click("section:not([hidden]) a.play")
+    s.page.wait_for_url(PLAY)
+    assert s.play == [seite_bauen.play_link("instagram")] and s.apple == []
