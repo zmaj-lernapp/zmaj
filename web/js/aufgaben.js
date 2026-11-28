@@ -550,8 +550,11 @@ function aufgabeZeichnen(task, body, done, opts={}){
       return true;
     };
   };
-  // Geschuetztes Leerzeichen: das Zeichen bricht nie allein in eine neue Zeile
-  const skipBtn = (text)=> opts.noSkip ? '' : '<button class="skip" id="xSkip">'+text+'\u00a0'+zeichen('weiter')+'</button>';
+  // Das Zeichen bricht nie allein in eine neue Zeile. Das geschuetzte
+  // Leerzeichen allein reichte nicht: Chrome bricht vor einem inline-block
+  // trotzdem (28.11.2026, CI \u201eApp in Chromium\u201c: sv bei 344-356 px, de bei
+  // 364-376 px). Darum wie bei mitKonfetti in .amwort (white-space:nowrap).
+  const skipBtn = (text)=> opts.noSkip ? '' : '<button class="skip" id="xSkip">'+text+'<span class="amwort">\u00a0'+zeichen('weiter')+'</span></button>';
   const wireSkip = ()=>{ const b=$$('xSkip'); if(b) b.addEventListener('click',()=>done({ok:false, skipped:true})); };
 
   if(task.typ==='intro'){

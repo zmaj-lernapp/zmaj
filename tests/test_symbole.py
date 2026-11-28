@@ -225,7 +225,7 @@ def test_zeichen_selbst_gezeichnet(index_html):
     regel = re.search(r"\n\s*\.zei\{([^}]*)\}", index_html).group(1)
     assert "fill:currentColor" in regel and "stroke:currentColor" in regel, regel
     assert "width:1em" in regel and "height:1em" in regel and "vertical-align:calc(.35em - .5em)" in regel, regel
-    assert "'<button class=\"skip\" id=\"xSkip\">'+text+'\\u00a0'+zeichen('weiter')+'</button>'" in code
+    assert "'<button class=\"skip\" id=\"xSkip\">'+text+'<span class=\"amwort\">\\u00a0'+zeichen('weiter')+'</span></button>'" in code
     assert code.count("knopfVor.innerHTML = zeichen('pause') + ' ' + esc(t('gesch.pause'));") == 2
     assert "hidden>'+zeichen('stopp')+'</button>" in code
     for k in ("lQuit", "tQuit", "eQuit"):

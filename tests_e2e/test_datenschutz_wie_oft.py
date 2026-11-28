@@ -6,16 +6,17 @@ tests/test_datenschutz_wie_oft.py.
 Die Browser-Tests laufen auf der Web-Demo (demo_bauen.py), und die zeigt die
 Fassung ohne Konto: dort gibt es „Wie oft“ nicht, und vom alten Satz darf auch
 nichts dastehen. Die Fassung mit Konto, die die Android-App bekommt, kommt aus
-web/inhalt/<sprache>.json, so wie inhalt_bauen.py sie geschrieben hat: Der
-Test setzt sie in die laufende Demo ein und liest, was in den Einstellungen
-steht.
+sprachen.texte(), derselben Quelle, aus der inhalt_bauen.py web/inhalt/
+schreibt: Der Test setzt sie in die laufende Demo ein und liest, was in den
+Einstellungen steht. web/inhalt/ selbst ist nicht im Repo (.gitignore), und
+die Browser-Tests in der CI bauen es nicht (28.11.2026).
 """
 import importlib.util
 import os
 
 import pytest
 
-import texte_pruefen
+import sprachen
 
 _PFAD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                      "tests", "test_datenschutz_wie_oft.py")
@@ -46,8 +47,8 @@ def test_wie_oft_in_den_einstellungen(seite, heute_stand, code):
     assert _wie_oft(demo["html"], code) == [], code
     for alt in SAETZE.ALT[code]:
         assert alt not in demo["html"], (code, alt)
-    # Mit Konto, aus web/inhalt
-    gebaut = texte_pruefen.texte_holen(code)["set.datenschutz_text"]
+    # Mit Konto, aus sprachen.texte (Quelle von web/inhalt)
+    gebaut = sprachen.texte(code)["set.datenschutz_text"]
     z = seite.js(OEFFNEN, gebaut)
     assert z["offen"] and z["sichtbar"], code
     assert _wie_oft(z["html"], code) == [SAETZE.UEBERSCHRIFT[code] + SAETZE.NEU[code]], code

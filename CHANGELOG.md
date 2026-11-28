@@ -6,6 +6,16 @@ are in the Play Store listing. Format:
 
 ## [Unreleased]
 
+### After 1.5 (goes out with 1.6)
+
+- The "Skip" button in listening, speaking and tile exercises no longer wraps
+  its arrow alone onto a second line. Chrome broke the line before the arrow
+  despite the non-breaking space, for example in German at 364-376 px and in
+  Swedish at 344-356 px screen width.
+- Browser test for the privacy text "How often" reads the account version from
+  `sprachen.texte()` instead of the gitignored `web/inhalt/`, so it also runs
+  in CI.
+
 ### Android 1.5 (Google Play, versionCode 118, store package built 28.11.2026)
 
 What learners notice compared with 1.4. The details of each change are in the
