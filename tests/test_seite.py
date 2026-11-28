@@ -41,7 +41,10 @@ def test_loeschseite_nennt_app_und_mail_in_jeder_sprache():
         assert "<i>%s</i>" % sprachen.texte(code)["set.konto_loeschen"] in text, code
         assert 'href="mailto:{mail}"' in text and "30" in text, code
         assert "Google Play" in text, code
-        assert text.count("<p>") == text.count("</p>") == 8, code
+        # Seit 20.11.2026 oben ein Hinweis aufs iPhone und am Ende zwei
+        # Absaetze dafuer, der erste mit dem Sprungziel des Hinweises.
+        assert text.count("<p>") + text.count('<p id="') == text.count("</p>") == 11, code
+        assert 'href="#iphone-%s"' % code in text and '<p id="iphone-%s">' % code in text, code
 
 
 def test_seite_mit_nojekyll_und_assetlinks(tmp_path, monkeypatch):

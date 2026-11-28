@@ -37,7 +37,8 @@ Seiten im Ordner `github-seite`:
     app-store-*.svg           Apples Abzeichen "Laden im App Store" in den
                               acht Sprachen, Kopie aus grafik/marken/app-store.
                               Nur mit APP_STORE_LIVE (oder --appstore), dann
-                              im Ordner `github-seite-appstore` (20.11.2026)
+                              im Ordner `github-seite-appstore` (20.11.2026);
+                              diese Fassung ist seit 23.11.2026 online
 
 Die Seiten kommen ohne fremde Server aus: keine Schriften, keine Skripte
 von außen, alles steht in der Datei selbst. Einzige Ausnahme ist das
@@ -259,31 +260,50 @@ def baue_rechtsseite(datei, titel_schluessel, text_schluessel):
 
 # Kurztext der Startseite. Bewusst knapp – die Seite ist kein Werbeauftritt,
 # sie existiert, weil der Store eine öffentliche Adresse verlangt.
+# Seit 20.11.2026 (Zmaj 1.4) ohne "65 Levels": die Zahl stimmte laengst
+# nicht mehr, und jede neue Zahl veraltet mit dem naechsten Update. Online
+# gingen Startseite (060ccad) und Linkseite (af95879, 23.11.) von Hand, hier
+# nachgezogen am 28.11.2026. links.html nimmt denselben Text als bio.
 START = {
     "de": ("Bosnisch lernen mit Zmaj",
-           "Zmaj ist eine App zum Bosnischlernen: 65 Levels, Grammatik und Geschichten.",
+           "Zmaj ist eine App zum Bosnischlernen: Wörter, Grammatik und Geschichten.",
            "Datenschutzerklärung", "Nutzungsbedingungen", "Kontakt"),
     "en": ("Learn Bosnian with Zmaj",
-           "Zmaj is an app for learning Bosnian: 65 levels, grammar and stories.",
+           "Zmaj is an app for learning Bosnian: words, grammar and stories.",
            "Privacy policy", "Terms of use", "Contact"),
     "tr": ("Zmaj ile Boşnakça öğren",
-           "Zmaj, Boşnakça öğrenmek için bir uygulamadır: 65 seviye, dilbilgisi ve hikâyeler.",
+           "Zmaj, Boşnakça öğrenmek için bir uygulamadır: kelimeler, dilbilgisi ve hikâyeler.",
            "Gizlilik politikası", "Kullanım koşulları", "İletişim"),
     "sv": ("Lär dig bosniska med Zmaj",
-           "Zmaj är en app för att lära sig bosniska: 65 nivåer, grammatik och berättelser.",
+           "Zmaj är en app för att lära sig bosniska: ord, grammatik och berättelser.",
            "Integritetspolicy", "Användarvillkor", "Kontakt"),
     "nl": ("Bosnisch leren met Zmaj",
-           "Zmaj is een app om Bosnisch te leren: 65 niveaus, grammatica en verhalen.",
+           "Zmaj is een app om Bosnisch te leren: woorden, grammatica en verhalen.",
            "Privacyverklaring", "Gebruiksvoorwaarden", "Contact"),
     "nb": ("Lær bosnisk med Zmaj",
-           "Zmaj er en app for å lære bosnisk: 65 nivåer, grammatikk og fortellinger.",
+           "Zmaj er en app for å lære bosnisk: ord, grammatikk og fortellinger.",
            "Personvernerklæring", "Bruksvilkår", "Kontakt"),
     "da": ("Lær bosnisk med Zmaj",
-           "Zmaj er en app til at lære bosnisk: 65 niveauer, grammatik og fortællinger.",
+           "Zmaj er en app til at lære bosnisk: ord, grammatik og fortællinger.",
            "Privatlivspolitik", "Brugsvilkår", "Kontakt"),
     "fr": ("Apprendre le bosnien avec Zmaj",
-           "Zmaj est une application pour apprendre le bosnien : 65 niveaux, de la grammaire et des histoires.",
+           "Zmaj est une application pour apprendre le bosnien : des mots, de la grammaire et des histoires.",
            "Politique de confidentialité", "Conditions d'utilisation", "Contact"),
+}
+
+# Die Zeile unter den Knoepfen der Startseite (060ccad, 20.11.2026): Fuer
+# iPhone und iPad gelten eigene Rechtstexte (datenschutz-ios.html und
+# nutzungsbedingungen-ios.html, gebaut von
+# Release/Webseite_iOS/ios_seiten_bauen.py). Die Linknamen kommen aus START.
+START_IOS = {
+    "de": "Für iPhone und iPad gelten eigene Fassungen:",
+    "en": "iPhone and iPad have their own versions:",
+    "tr": "iPhone ve iPad için ayrı metinler var:",
+    "sv": "För iPhone och iPad finns egna versioner:",
+    "nl": "Voor iPhone en iPad gelden eigen versies:",
+    "nb": "For iPhone og iPad gjelder egne versjoner:",
+    "da": "For iPhone og iPad gælder egne versioner:",
+    "fr": "Pour iPhone et iPad, il existe des versions à part :",
 }
 
 # Google Play verlangt fuer jede App, in der man ein Konto anlegen kann,
@@ -300,10 +320,16 @@ START = {
 # noch fuer Version 1.1 und frueher - wer damals eine Datei gespeichert
 # hat, muss sie weiter selbst loeschen (Pruefbericht 01.11.2026).
 # Online erst zusammen mit v109 - fuer v108 stimmt die alte Fassung.
+# Seit 20.11.2026 (060ccad, Zmaj 1.4 und das iPhone) oben ein Hinweis und
+# am Ende zwei Absaetze fuer iPhone und iPad: Loeschen mit Apple, die
+# Weiterleitungsadresse bei verborgener E-Mail, und das Abo haengt am Apple
+# Account. Online ging das von Hand, hier nachgezogen am 28.11.2026.
 LOESCHEN = {
     "de": {
         "titel": "Konto und Daten löschen",
         "text": """
+<p><i>iPhone oder iPad?</i> Was dort anders ist, steht <a href="#iphone-de">weiter unten</a>.</p>
+
 <p><b>In der App</b><br>
 Öffne Zmaj, tippe oben auf dein Profil und dann auf <i>Konto löschen</i>.
 Das löscht dein Konto und deinen Lernstand sofort – in der Cloud und auf
@@ -350,11 +376,26 @@ löschen sie – innerhalb von 30 Tagen.</p>
 Sie hängt an deinem Google-Konto bei Google Play, nicht an deinem
 Zmaj-Konto. Wer das Konto löscht, kündigt damit kein Abo – das kündigst du
 in Google Play.</p>
+
+<p id="iphone-de"><b>Auf dem iPhone oder iPad</b><br>
+In der App löschst du genauso: oben auf dein Profil tippen, dann <i>Konto löschen</i>.
+Hast du dich mit Apple angemeldet, bestätigst du das Löschen noch einmal bei Apple,
+und die App widerruft dabei deine Anmeldung mit Apple. Schreibst du uns ohne die App
+und hast bei der Anmeldung deine E-Mail-Adresse verborgen, nenn uns die
+Weiterleitungsadresse, die auf @privaterelay.appleid.com endet. Nur so finden wir dein
+Konto. Entfernst du nur die App, ist der Lernstand auf dem Gerät weg, dein Konto aber nicht.</p>
+
+<p><b>Die Vollversion auf dem iPhone oder iPad</b><br>
+Sie hängt an deinem Apple Account, nicht an deinem Zmaj-Konto. Wer das Konto löscht,
+kündigt damit kein Abo – das kündigst du unter <i>Einstellungen → [dein Name] →
+Abonnements</i>.</p>
 """,
     },
     "en": {
         "titel": "Delete your account and data",
         "text": """
+<p><i>On an iPhone or iPad?</i> What is different there is <a href="#iphone-en">further down</a>.</p>
+
 <p><b>In the app</b><br>
 Open Zmaj, tap your profile at the top and then <i>Delete account</i>.
 This deletes your account and your progress immediately – in the cloud and
@@ -399,11 +440,26 @@ it – within 30 days.</p>
 It belongs to your Google account in Google Play, not to your Zmaj account.
 Deleting the account does not cancel a subscription – you cancel it in
 Google Play.</p>
+
+<p id="iphone-en"><b>On an iPhone or iPad</b><br>
+You delete in the app the same way: tap your profile at the top, then <i>Delete account</i>.
+If you signed in with Apple, you confirm the deletion with Apple once more, and the app
+revokes your Sign in with Apple at the same time. If you write to us without the app and
+hid your email address when signing in, tell us the forwarding address that ends in
+@privaterelay.appleid.com. That is the only way we can find your account. If you only
+remove the app, your progress on the device is gone, but your account is not.</p>
+
+<p><b>The full version on an iPhone or iPad</b><br>
+It belongs to your Apple Account, not to your Zmaj account. Deleting the account does
+not cancel a subscription – you cancel it under <i>Settings → [your name] →
+Subscriptions</i>.</p>
 """,
     },
     "tr": {
         "titel": "Hesabını ve verilerini sil",
         "text": """
+<p><i>iPhone ya da iPad mi?</i> Orada farklı olanlar <a href="#iphone-tr">aşağıda</a>.</p>
+
 <p><b>Uygulamada</b><br>
 Zmaj'ı aç, yukarıda profiline, ardından <i>Hesabı sil</i>'e dokun. Bu,
 hesabını ve öğrenme ilerlemeni hemen siler – hem bulutta hem bu telefonda.</p>
@@ -447,11 +503,25 @@ kutumuzda kalır. <a href="mailto:{mail}">{mail}</a> adresine yaz, sileriz –
 <p><b>Tam sürüm</b><br>
 Tam sürüm Zmaj hesabına değil, Google Play'deki Google hesabına bağlıdır.
 Hesabı silmek aboneliği iptal etmez – onu Google Play'de iptal edersin.</p>
+
+<p id="iphone-tr"><b>iPhone veya iPad'de</b><br>
+Uygulamada aynı şekilde silersin: yukarıda profiline, ardından <i>Hesabı sil</i>'e dokun.
+Apple ile giriş yaptıysan silmeyi Apple'da bir kez daha onaylarsın; uygulama bu sırada
+Apple ile giriş iznini de iptal eder. Bize uygulama olmadan yazıyorsan ve girişte
+e-posta adresini gizlediysen, @privaterelay.appleid.com ile biten yönlendirme adresini
+bize bildir. Hesabını ancak böyle bulabiliriz. Yalnızca uygulamayı kaldırırsan cihazdaki
+ilerlemen gider, ama hesabın kalır.</p>
+
+<p><b>iPhone veya iPad'de tam sürüm</b><br>
+Tam sürüm Zmaj hesabına değil, Apple Hesabına bağlıdır. Hesabı silmek aboneliği iptal
+etmez – onu <i>Ayarlar → [adın] → Abonelikler</i> bölümünden iptal edersin.</p>
 """,
     },
     "sv": {
         "titel": "Radera konto och data",
         "text": """
+<p><i>iPhone eller iPad?</i> Det som skiljer sig där står <a href="#iphone-sv">längre ner</a>.</p>
+
 <p><b>I appen</b><br>
 Öppna Zmaj, tryck på din profil högst upp och sedan på <i>Radera konto</i>.
 Det raderar ditt konto och dina framsteg direkt – i molnet och på den här
@@ -491,11 +561,26 @@ Ett mejl med feedback blir kvar i vår inkorg, tillsammans med din avsändaradre
 Den är kopplad till ditt Google-konto i Google Play, inte till ditt
 Zmaj-konto. Att radera kontot säger inte upp något abonnemang – det säger
 du upp i Google Play.</p>
+
+<p id="iphone-sv"><b>På iPhone eller iPad</b><br>
+I appen raderar du på samma sätt: tryck på din profil högst upp och sedan på
+<i>Radera konto</i>. Om du loggade in med Apple bekräftar du raderingen en gång till
+hos Apple, och appen återkallar samtidigt din inloggning med Apple. Skriver du till oss
+utan appen och dolde din e-postadress när du loggade in, ange vidarebefordringsadressen
+som slutar på @privaterelay.appleid.com. Bara så hittar vi ditt konto. Tar du bara bort
+appen försvinner framstegen på enheten, men inte ditt konto.</p>
+
+<p><b>Fullversionen på iPhone eller iPad</b><br>
+Den är kopplad till ditt Apple-konto, inte till ditt Zmaj-konto. Att radera kontot
+säger inte upp något abonnemang – det säger du upp under <i>Inställningar →
+[ditt namn] → Abonnemang</i>.</p>
 """,
     },
     "nl": {
         "titel": "Account en gegevens wissen",
         "text": """
+<p><i>iPhone of iPad?</i> Wat daar anders is, staat <a href="#iphone-nl">verderop</a>.</p>
+
 <p><b>In de app</b><br>
 Open Zmaj, tik bovenaan op je profiel en dan op <i>Account verwijderen</i>.
 Dat verwijdert je account en je voortgang meteen – in de cloud en op deze
@@ -542,11 +627,26 @@ we hem – binnen 30 dagen.</p>
 Die is gekoppeld aan je Google-account in Google Play, niet aan je
 Zmaj-account. Wie het account verwijdert, zegt daarmee geen abonnement op –
 dat doe je in Google Play.</p>
+
+<p id="iphone-nl"><b>Op een iPhone of iPad</b><br>
+In de app verwijder je op dezelfde manier: tik bovenaan op je profiel en dan op
+<i>Account verwijderen</i>. Heb je met Apple ingelogd, dan bevestig je het verwijderen
+nog een keer bij Apple, en de app trekt daarbij je inlog met Apple in. Schrijf je ons
+zonder de app en heb je bij het inloggen je e-mailadres verborgen, geef ons dan het
+doorstuuradres dat eindigt op @privaterelay.appleid.com. Alleen zo vinden we je account.
+Verwijder je alleen de app, dan is je voortgang op het apparaat weg, maar je account niet.</p>
+
+<p><b>De volledige versie op een iPhone of iPad</b><br>
+Die is gekoppeld aan je Apple Account, niet aan je Zmaj-account. Wie het account
+verwijdert, zegt daarmee geen abonnement op – dat doe je via <i>Instellingen →
+[je naam] → Abonnementen</i>.</p>
 """,
     },
     "nb": {
         "titel": "Slett konto og data",
         "text": """
+<p><i>iPhone eller iPad?</i> Det som er annerledes der, står <a href="#iphone-nb">lenger ned</a>.</p>
+
 <p><b>I appen</b><br>
 Åpne Zmaj, trykk på profilen din øverst og deretter på <i>Slett konto</i>.
 Det sletter kontoen og framgangen din med en gang – i skyen og på denne
@@ -586,11 +686,26 @@ En tilbakemelding på e-post blir liggende i postkassen vår, sammen med avsende
 Den hører til Google-kontoen din i Google Play, ikke til Zmaj-kontoen din.
 Å slette kontoen sier ikke opp et abonnement – det sier du opp i Google
 Play.</p>
+
+<p id="iphone-nb"><b>På iPhone eller iPad</b><br>
+I appen sletter du på samme måte: trykk på profilen din øverst og deretter på
+<i>Slett konto</i>. Logget du inn med Apple, bekrefter du slettingen én gang til hos
+Apple, og appen trekker samtidig tilbake innloggingen din med Apple. Skriver du til oss
+uten appen og skjulte e-postadressen din da du logget inn, oppgi videresendingsadressen
+som slutter på @privaterelay.appleid.com. Bare slik finner vi kontoen din. Sletter du
+bare appen, er framgangen borte fra enheten, men ikke kontoen din.</p>
+
+<p><b>Fullversjonen på iPhone eller iPad</b><br>
+Den hører til Apple-kontoen din, ikke til Zmaj-kontoen din. Å slette kontoen sier ikke
+opp et abonnement – det sier du opp under <i>Innstillinger → [navnet ditt] →
+Abonnementer</i>.</p>
 """,
     },
     "da": {
         "titel": "Slet konto og data",
         "text": """
+<p><i>iPhone eller iPad?</i> Det, der er anderledes dér, står <a href="#iphone-da">længere nede</a>.</p>
+
 <p><b>I appen</b><br>
 Åbn Zmaj, tryk på din profil øverst og derefter på <i>Slet konto</i>. Det
 sletter din konto og din fremgang med det samme – i skyen og på denne
@@ -637,11 +752,26 @@ sletter vi den – inden for 30 dage.</p>
 Den er knyttet til din Google-konto i Google Play, ikke til din
 Zmaj-konto. At slette kontoen opsiger ikke et abonnement – det opsiger du
 i Google Play.</p>
+
+<p id="iphone-da"><b>På iPhone eller iPad</b><br>
+I appen sletter du på samme måde: tryk på din profil øverst og derefter på
+<i>Slet konto</i>. Loggede du ind med Apple, bekræfter du sletningen én gang til hos
+Apple, og appen tilbagekalder samtidig dit login med Apple. Skriver du til os uden appen
+og skjulte din e-mailadresse, da du loggede ind, så oplys den videresendelsesadresse,
+der ender på @privaterelay.appleid.com. Kun sådan kan vi finde din konto. Sletter du kun
+appen, er fremgangen væk fra enheden, men din konto er der stadig.</p>
+
+<p><b>Fuld version på iPhone eller iPad</b><br>
+Den er knyttet til din Apple-konto, ikke til din Zmaj-konto. At slette kontoen opsiger
+ikke et abonnement – det opsiger du under <i>Indstillinger → [dit navn] →
+Abonnementer</i>.</p>
 """,
     },
     "fr": {
         "titel": "Supprimer ton compte et tes données",
         "text": """
+<p><i>Sur iPhone ou iPad ?</i> Ce qui y change est expliqué <a href="#iphone-fr">plus bas</a>.</p>
+
 <p><b>Dans l'application</b><br>
 Ouvre Zmaj, touche ton profil en haut, puis <i>Supprimer le compte</i>.
 Cela supprime ton compte et ta progression immédiatement – dans le cloud et
@@ -690,6 +820,19 @@ nous le supprimons – sous 30 jours.</p>
 Elle est liée à ton compte Google dans Google Play, pas à ton compte Zmaj.
 Supprimer le compte ne résilie pas un abonnement – tu le résilies dans
 Google Play.</p>
+
+<p id="iphone-fr"><b>Sur iPhone ou iPad</b><br>
+Dans l'application, la suppression se fait de la même façon : touche ton profil en haut,
+puis <i>Supprimer le compte</i>. Si tu t'es connecté avec Apple, tu confirmes la
+suppression une fois de plus auprès d'Apple, et l'application révoque en même temps ta
+connexion avec Apple. Si tu nous écris sans l'application et que tu as masqué ton adresse
+e-mail lors de la connexion, indique-nous l'adresse de relais qui se termine par
+@privaterelay.appleid.com. C'est la seule façon de retrouver ton compte. Si tu supprimes
+seulement l'application, ta progression disparaît de l'appareil, mais pas ton compte.</p>
+
+<p><b>La version complète sur iPhone ou iPad</b><br>
+Elle est liée à ton compte Apple, pas à ton compte Zmaj. Supprimer le compte ne résilie
+pas un abonnement – tu le résilies dans <i>Réglages → [ton nom] → Abonnements</i>.</p>
 """,
     },
 }
@@ -742,10 +885,13 @@ def baue_startseite():
             '<a class="knopf" href="nutzungsbedingungen.html">%s</a>'
             '<a class="knopf" href="konto-loeschen.html">%s</a>'
             '<a class="knopf" href="impressum.html">%s</a></p>\n'
+            '<p class="recht">%s <a href="datenschutz-ios.html">%s</a> · '
+            '<a href="nutzungsbedingungen-ios.html">%s</a></p>\n'
             '<p class="recht">%s: <a href="mailto:%s">%s</a></p>\n'
             '</div>\n</section>\n'
             % (code, echt, k[0], k[1], k[2], k[3], l["titel"],
                sprachen.texte(code)["set.impressum"],
+               START_IOS.get(code, START_IOS["en"]), k[2], k[3],
                k[4], mail, mail))
     teile.append(fuss(hier="index.html"))
     schreibe("index.html", "".join(teile))
@@ -912,9 +1058,23 @@ KONTAKT_ABTEILUNG = """<section data-sprache="%(code)s" lang="%(code)s" hidden>
 <button type="submit" disabled>%(senden)s</button>
 <p class="meldung" role="status" aria-live="polite"></p>
 </form>
+%(rechtstexte)s
 </div>
 </section>
 """
+
+# Unter dem Formular die Rechtstexte beider Fassungen (060ccad, 20.11.2026):
+# Android und Rechner, darunter iPhone und iPad. Die Linknamen aus START.
+KONTAKT_RECHT = {
+    "de": ("Rechtstexte für Android:", "Für iPhone und iPad:"),
+    "en": ("Legal texts for Android:", "For iPhone and iPad:"),
+    "tr": ("Android için yasal metinler:", "iPhone ve iPad için:"),
+    "sv": ("Juridiska texter för Android:", "För iPhone och iPad:"),
+    "nl": ("Juridische teksten voor Android:", "Voor iPhone en iPad:"),
+    "nb": ("Juridiske tekster for Android:", "For iPhone og iPad:"),
+    "da": ("Juridiske tekster til Android:", "Til iPhone og iPad:"),
+    "fr": ("Textes juridiques pour Android :", "Pour iPhone et iPad :"),
+}
 
 
 def kontakt_zugang(datei=None):
@@ -985,6 +1145,12 @@ def baue_kontaktseite(zugang):
             werte[name] = escape(k[name], quote=True)
         for name in ("einleitung", "hinweis", "ohne_skript"):
             werte[name] = k[name].replace("{mail}", link)
+        r = KONTAKT_RECHT.get(s["code"], KONTAKT_RECHT["en"])
+        st = START.get(s["code"], START["en"])
+        werte["rechtstexte"] = (
+            '<p class="recht">%s <a href="datenschutz.html">%s</a> · '
+            '<a href="nutzungsbedingungen.html">%s</a><br>%s <a href="datenschutz-ios.html">%s</a> · '
+            '<a href="nutzungsbedingungen-ios.html">%s</a></p>' % (r[0], st[2], st[3], r[1], st[2], st[3]))
         teile.append(KONTAKT_ABTEILUNG % werte)
     teile.append(fuss(hier="kontakt.html", skript_dazu=skript))
     schreibe("kontakt.html", "".join(teile))
@@ -1081,12 +1247,13 @@ ABZEICHEN = {
 ABZEICHEN_MIT_RAND = ("en",)
 
 # Der App Store (Ajdin am 20.11.2026: "ah wir müssten noch beim linktree
-# noch den app store link rein machen"). Der Link fuehrt erst ins Leere,
-# wenn Apple die App freigegeben hat - bis dahin bleibt die gebaute Seite
-# in github-seite Zeichen fuer Zeichen wie vorher. APP_STORE_LIVE = True
-# (oder "seite_bauen.py --appstore") baut dieselben Seiten mit dem
-# App-Store-Knopf nach github-seite-appstore. Hochladen am Tag der Freigabe:
-# Release/Linkseite_AppStore_Upload.md.
+# noch den app store link rein machen"). Seit 23.11.2026 ist Zmaj auch in
+# der EU im App Store, und online steht die Fassung mit App-Store-Knopf.
+# Die baut "seite_bauen.py --appstore" (oder APP_STORE_LIVE = True) nach
+# github-seite-appstore; NUR diesen Ordner hochladen. Ohne --appstore
+# entsteht in github-seite die alte Fassung ohne App Store - die bleibt
+# vorerst der Standard, weil die Tests beide Fassungen nebeneinander
+# pruefen. Wie hochgeladen wird: Release/Linkseite_AppStore_Upload.md.
 #
 # Den Kanal traegt der Link wie bei Google Play, hier in Apples
 # Kampagnen-Kennung ct= (App Store Connect, App Analytics, Kampagnen):
@@ -1187,21 +1354,19 @@ APPLE_STIL = """
 """
 
 # Kommt an die Stelle __APPLE__ in LINKS_SKRIPT (ohne App Store steht dort
-# nur die Leerzeile, die immer da war). Der Kanal wie bei Google Play. Auf
-# dem iPhone und iPad steht der App Store vorn - so steht er auch im HTML -,
-# auf Android steht Google Play vorn, und zwar allein: Apple verlangt
-# woertlich "Place the App Store badge first in the lineup of badges"
-# (Richtlinien, 20.11.2026 nachgelesen). Google Play vor Apple waere ein
-# Verstoss, ein App-Store-Knopf nuetzt auf Android ohnehin nichts. Das iPad
-# meldet sich seit iPadOS 13 als Mac, hat aber einen Touchscreen. Am
-# Rechner und ohne Skript stehen beide da, der App Store zuerst.
+# nur die Leerzeile, die immer da war). Der Kanal wie bei Google Play.
+# Seit 23.11.2026 (bc42666 auf der Seite) stehen beide Abzeichen auf jedem
+# Geraet da, auch auf Android, und immer der App Store zuerst - so steht er
+# auch im HTML. Apple verlangt woertlich "Place the App Store badge first
+# in the lineup of badges" (Richtlinien, 20.11.2026 nachgelesen). Bis dahin
+# nahm das Skript auf Android Apples Abzeichen heraus. ua und ios werden
+# nicht mehr gebraucht, bleiben aber stehen: So hat das Skript denselben
+# Fingerabdruck in der Content-Security-Policy wie die Seite, die online ist.
 APPLE_SKRIPT = """  var APPLE = __APPLE_LINK__;
   document.querySelectorAll('a.appstore').forEach(function(a){ a.href = APPLE.replace('__QUELLE__', quelle); });
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  if(!ios && /Android/i.test(ua)){
-    document.querySelectorAll('a.appstore').forEach(function(a){ a.parentNode.removeChild(a); });
-  }"""
+  /* Beide Store-Knöpfe auf allen Geräten, App Store zuerst. */"""
 
 # Die drei Profile als grosse Knoepfe, in Ajdins Reihenfolge ("insta tiktok
 # und yt"). Je Profil der Name aus SOZIAL und das Zeichen aus
@@ -1610,7 +1775,7 @@ def _main(app_store):
     print("\nFertig in: %s" % ZIEL)
     print("Wie es online kommt, steht in github-seite/LIESMICH.txt")
     if app_store:
-        print("Am Tag der Freigabe durch Apple: Release/Linkseite_AppStore_Upload.md")
+        print("Das ist die Fassung, die online steht (seit 23.11.2026). Hochladen: Release/Linkseite_AppStore_Upload.md")
 
 
 if __name__ == "__main__":

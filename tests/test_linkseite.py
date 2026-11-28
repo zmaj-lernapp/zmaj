@@ -25,7 +25,7 @@ Geprueft wird hier, ohne Browser:
     store link rein machen"): Mit APP_STORE_LIVE kommt Apples Abzeichen vor
     das von Google, in der Sprache der Abteilung, mit ct=<kanal> und Apples
     Markenhinweis - in einen eigenen Ordner. Ohne bleibt links.html, wie sie
-    war.
+    war. Seit 23.11.2026 auf jedem Geraet beide Abzeichen, auch auf Android.
 Die drei ?von=-Varianten, die Sprache des Handys, die Seite ohne
 JavaScript und das Handyformat prueft tests_e2e/test_linkseite.py im
 Browser.
@@ -478,11 +478,12 @@ def test_linkseite_mit_app_store(tmp_path, monkeypatch, sprachcodes, wurzel):
     assert not re.search(r"<script[^>]+src=|<link[^>]+stylesheet|@import|url\(|<iframe|xlink:|<use", html)
     assert "unsafe" not in html and not re.search(r"\sstyle=|\son[a-z]+=", html)
 
-    # Das Skript: der Kanal auch fuer Apple, Android stellt Google Play vor.
+    # Das Skript: der Kanal auch fuer Apple. Seit 23.11.2026 nimmt es auf
+    # Android nichts mehr heraus, beide Abzeichen stehen ueberall da.
     skript = skripte[0]
     for verboten in ("localStorage", "sessionStorage", "indexedDB", "cookie", "fetch(", "XMLHttpRequest",
                      "sendBeacon", "innerHTML", "eval(", "new Function", "http://"):
         assert verboten not in skript, verboten
     assert re.findall(r"https://[^/'\"]+", skript) == ["https://play.google.com", "https://apps.apple.com"]
     assert json.dumps(seite_bauen.app_store_link("__QUELLE__")) in skript
-    assert "__APPLE" not in skript and "/Android/i" in skript and "maxTouchPoints" in skript
+    assert "__APPLE" not in skript and "/Android/i" not in skript and "removeChild" not in skript

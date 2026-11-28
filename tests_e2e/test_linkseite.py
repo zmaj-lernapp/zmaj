@@ -31,10 +31,10 @@ Geprueft wird:
     und damit etwa so hoch wie sie, mit dem Freiraum, den Google verlangt
     (ein Viertel der Hoehe ringsum), und vom Abzeichen ist nichts
     abgeschnitten.
-  - Seit 20.11.2026 die Fassung mit App Store (APP_STORE_LIVE): Auf dem
-    iPhone und iPad steht Apples Abzeichen vorn, auf Android nur Googles
-    (Apple will sein Abzeichen in jeder Reihe zuerst), am Rechner und ohne
-    Skript beide mit Apple zuerst. Beide tragen den Kanal
+  - Seit 20.11.2026 die Fassung mit App Store (APP_STORE_LIVE): Auf jedem
+    Geraet und ohne Skript stehen beide da, Apples Abzeichen zuerst (Apple
+    will es in jeder Reihe vorn). Bis 23.11.2026 stand auf Android nur
+    Googles. Beide tragen den Kanal
     (ct= bei Apple), beide mit dem verlangten Freiraum, und der App Store
     beantwortet der Test ebenfalls selbst.
 """
@@ -350,25 +350,23 @@ def _reihe(s):
     }).sort((p, q) => p.y - q.y)""")
 
 
-@pytest.mark.parametrize("name,ua,touch,erst", [
-    ("iphone", IPHONE, None, "appstore"), ("ipad", IPAD, None, "appstore"),
-    ("ipad-als-mac", MAC, 5, "appstore"), ("android", ANDROID, None, "play"),
-    ("mac", MAC, 0, "appstore"), ("windows", WINDOWS, None, "appstore")])
-def test_app_store_reihenfolge_nach_geraet(linkseite_appstore, name, ua, touch, erst):
+@pytest.mark.parametrize("name,ua,touch", [
+    ("iphone", IPHONE, None), ("ipad", IPAD, None),
+    ("ipad-als-mac", MAC, 5), ("android", ANDROID, None),
+    ("mac", MAC, 0), ("windows", WINDOWS, None)])
+def test_app_store_reihenfolge_nach_geraet(linkseite_appstore, name, ua, touch):
     import seite_bauen
     s = linkseite_appstore(ua=ua, touch=touch, locale="de-DE")
     s.oeffnen("tiktok")
     assert s.sichtbar() == ["de"]
     reihe = _reihe(s)
-    # Auf Android Google Play allein: Apple verlangt sein Abzeichen zuerst,
-    # sobald mehrere dastehen.
-    assert [a["art"] for a in reihe] == (["appstore", "play"] if erst == "appstore" else ["play"]), name
+    # Seit 23.11.2026 ueberall beide, auch auf Android, und immer der App
+    # Store zuerst: Apple verlangt sein Abzeichen vorn, sobald mehrere
+    # dastehen.
+    assert [a["art"] for a in reihe] == ["appstore", "play"], name
     links = {a["art"]: a["href"] for a in reihe}
-    if erst == "appstore":
-        assert links["appstore"] == seite_bauen.app_store_link("tiktok") == \
-            "https://apps.apple.com/app/id6834527008?ct=tiktok"
-    else:
-        assert s.page.locator("a.appstore").count() == 0
+    assert links["appstore"] == seite_bauen.app_store_link("tiktok") == \
+        "https://apps.apple.com/app/id6834527008?ct=tiktok"
     assert links["play"] == seite_bauen.play_link("tiktok")
     # In jeder Sprache dieselbe Reihenfolge und derselbe Kanal.
     alle = s.page.evaluate("""() => [...document.querySelectorAll('.stores')].map(d =>
@@ -435,14 +433,15 @@ def test_app_store_startseite_unveraendert(linkseite_appstore):
 
 
 def test_android_im_handyformat(linkseite_appstore):
-    """Android: nur Googles Abzeichen, und ein Tipp fuehrt zu Google Play
+    """Android: seit 23.11.2026 beide Abzeichen, der App Store zuerst, beide
+    ohne Scrollen sichtbar, und ein Tipp auf Googles fuehrt zu Google Play
     mit dem Kanal."""
     import seite_bauen
     s = linkseite_appstore(ua=ANDROID, locale="de-DE", groesse=(360, 740))
     s.oeffnen("instagram")
     reihe = _reihe(s)
-    assert [a["art"] for a in reihe] == ["play"] and reihe[0]["geladen"]
-    assert reihe[0]["y"] + reihe[0]["h"] <= 740
+    assert [a["art"] for a in reihe] == ["appstore", "play"] and all(a["geladen"] for a in reihe), reihe
+    assert all(a["y"] + a["h"] <= 740 for a in reihe), reihe
     assert s.page.evaluate("document.documentElement.scrollWidth") <= 360
     s.sauber()
     s.page.click("section:not([hidden]) a.play")
