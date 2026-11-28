@@ -39,6 +39,16 @@ ERSATZ_WAHL = {"w10059.mp3": "sam_K3.mp3", "w10066.mp3": "niz_K1.mp3",
 GLEICHE_NUMMER = {"w0275.mp3": "kuća", "w0276.mp3": "grad", "w0851.mp3": "most", "w0207.mp3": "more",
                   "w0083.mp3": "sin", "w1760.mp3": "lift", "w3554.mp3": "film", "w9855.mp3": "sit",
                   "w0358.mp3": "on", "w9705.mp3": "mom", "w9477.mp3": "sale"}
+# Am 28.11.2026 noch einmal neu unter der alten Nummer: App-Woerter, die englisch klangen,
+# Ajdins Wahl „1 A, …, 19 C, 20 ALT, 21 A“ (app_woerter_2026-11-28/LIESMICH.md). Die alte
+# Fassung liegt in audio_emir/_alt_2026-11-28_app_woerter. Fuenf behielten ihre alte Aufnahme
+# (w2966, w5105, w6399, w7519, w9345), parodontitis bekam die neue Nummer w10169.
+APP_WOERTER = os.path.join(STIMME, "app_woerter_2026-11-28", "alle")
+NACH_2811 = {d + ".mp3": d + "_" + t + ".mp3" for d, t in (
+    ("w0078", "A"), ("w0315", "A"), ("w0648", "A"), ("w1261", "A"), ("w1812", "A"),
+    ("w1851", "A"), ("w5324", "A"), ("w5366", "A"), ("w6019", "A"), ("w6165", "A"),
+    ("w7647", "A"), ("w8006", "A"), ("w9245", "A"), ("w9548", "A"), ("w9919", "C"))}
+PARODONTITIS = ("w10169.mp3", "parodontitis_A.mp3")
 
 
 def _nummer(datei):
@@ -167,7 +177,7 @@ def test_nur_in_der_huelle(wurzel):
 def test_ajdins_fassungen_in_der_huelle():
     """Jede Datei in beiden Huellen ist Byte fuer Byte die gewaehlte aus Stimme_Emir_neu."""
     huellen = _huellen()
-    if not huellen or not all(os.path.isdir(p) for p in (K2_ALT, K2_NEU, BEDEUTUNG, ERSATZ)):
+    if not huellen or not all(os.path.isdir(p) for p in (K2_ALT, K2_NEU, BEDEUTUNG, ERSATZ, APP_WOERTER)):
         pytest.skip("Huelle oder Einbau-Ordner nicht da")
     import ton_bauen
     import ton_bedeutung
@@ -183,6 +193,8 @@ def test_ajdins_fassungen_in_der_huelle():
     for d in GLEICHE_NUMMER:
         quelle[d] = os.path.join(K2_NEU, d)
     assert len(quelle) == 187 + 1 + 34 + 11
+    for d in quelle.keys() & NACH_2811.keys():  # w9919 (češljati se)
+        quelle[d] = os.path.join(APP_WOERTER, NACH_2811[d])
     for d, ers in ERSATZ_WAHL.items():          # in gewaehlt eingesetzt, die alte liegt in _alt
         assert _md5(os.path.join(BEDEUTUNG, d)) == _md5(os.path.join(ERSATZ, ers)), d
     for h in huellen:

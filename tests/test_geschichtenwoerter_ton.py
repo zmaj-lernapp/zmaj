@@ -185,9 +185,9 @@ def test_d_abgenommene_fassungen_in_der_huelle():
     Fassung B und tiho Ck. sit, mom und sale klangen englisch und haben seit dem 27.11.2026
     unter derselben Nummer eine neue Aufnahme (tests/test_k2_ton.py, GLEICHE_NUMMER)."""
     import ton_pruefen
-    from test_k2_ton import GLEICHE_NUMMER, K2_NEU
+    from test_k2_ton import APP_WOERTER, GLEICHE_NUMMER, K2_NEU, NACH_2811
     huelle = ton_pruefen._huelle_audio()
-    if not huelle or not os.path.isdir(os.path.join(EINBAU, "fertig")):
+    if not huelle or not all(os.path.isdir(p) for p in (os.path.join(EINBAU, "fertig"), APP_WOERTER)):
         pytest.skip("Huelle oder Einbau-Ordner nicht da")
 
     def md5(p):
@@ -201,6 +201,8 @@ def test_d_abgenommene_fassungen_in_der_huelle():
                 else os.path.join(EINBAU, "fertig", e["key"] + ".mp3"))
         if e["key"] in neu_gesprochen and not os.path.isdir(K2_NEU):
             continue
+        if e["datei"] in NACH_2811:  # rafting, am 28.11.2026 neu (test_k2_ton.NACH_2811)
+            soll = os.path.join(APP_WOERTER, NACH_2811[e["datei"]])
         assert md5(os.path.join(huelle, e["datei"])) == md5(soll), e
     neu = {e["key"]: e["datei"] for e in _neu()}
     for key, datei in GEWAEHLT.items():
