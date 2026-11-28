@@ -150,6 +150,16 @@
      Uebersetzung in der Loesung, kleiner als der Hoeren-Knopf eines neuen
      Worts, damit Weiter am kleinen Handy im Bild bleibt. */
   .loesung .satzton{margin-top:6px; padding:5px 14px; font-size:13px}
+  /* Ab 560 Punkten Breite (Tablet, Handy quer) steht der Knopf rechts neben
+     Satz und Uebersetzung statt darunter (28.11.2026). Darunter kostete er
+     31 Punkte Hoehe: Bei der Grammatik-Luecke sprangen am Tablet hochkant
+     die Antworten nach oben, am 7-Zoll-Tablet quer rutschte Weiter unter
+     den Rand. Daneben ist die Loesung so hoch wie ohne Knopf. */
+  @media (min-width:560px){
+    .loesung:has(> .satzton){display:grid; grid-template-columns:1fr auto; column-gap:12px; align-items:center}
+    .loesung:has(> .satzton) > :not(.satzton){grid-column:1}
+    .loesung > .satzton{grid-column:2; grid-row:1 / span 3; margin-top:0}
+  }
   /* "jezero = See" hinter der Loesung einer Auswahl (27.11.2026): bricht als
      Ganzes in die naechste Zeile statt zwischen Wort und Bedeutung. */
   .feedback .gewaehlt{display:inline-block}

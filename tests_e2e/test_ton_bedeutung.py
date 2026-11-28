@@ -131,8 +131,15 @@ GRAMMATIK = """async () => {
 
 
 def test_grammatik_mi_als_mir(seite, heute_stand):
-    """„Hladno ___ je.“ (Mir ist kalt.): nach der Antwort "mi" als "mir"."""
+    """„Hladno ___ je.“ (Mir ist kalt.): seit 28.11.2026 kommt nach der Antwort der ganze
+    Satz „Hladno mi je“ (w0568, gramSatz in web/js/aufgaben.js). Ohne Aufnahme des Satzes
+    bleibt es bei der Antwort allein, und dann "mi" als "mir"."""
     seite.starten(stand=heute_stand())
+    seite.js(MITSCHREIBEN, {})
+    assert seite.js(GRAMMATIK) == {"richtig": "mi", "ton": "mi (mir)", "gespielt": "w0568.mp3"}
+    seite.js(MITSCHREIBEN, NEU)
+    assert seite.js(GRAMMATIK) == {"richtig": "mi", "ton": "mi (mir)", "gespielt": "w0568.mp3"}
+    assert seite.js("() => AUDIO.delete('hladno mi je')") is True
     seite.js(MITSCHREIBEN, {})
     assert seite.js(GRAMMATIK) == {"richtig": "mi", "ton": "mi (mir)", "gespielt": "w1370.mp3"}
     seite.js(MITSCHREIBEN, NEU)

@@ -63,9 +63,19 @@ ANTWORTEN = """async ([lektion, richtig]) => {
   const knopf = [...body.querySelectorAll('#xOpts .opt')].find(b => b.textContent === richtig);
   if(!knopf) throw new Error('kein Knopf ' + richtig);
   knopf.click();
-  const ende = Date.now() + 3000;
-  while(!window.__gespielt.length && Date.now() < ende) await new Promise(r => setTimeout(r, 15));
-  return {ok: Lx.results[0], datei: window.__gespielt[0] || null, lang: knopf.lang};
+  const warten = async () => { const ende = Date.now() + 3000;
+    while(!window.__gespielt.length && Date.now() < ende) await new Promise(r => setTimeout(r, 15)); };
+  await warten();
+  const raus = {ok: Lx.results[0], datei: window.__gespielt[0] || null, lang: knopf.lang,
+                luecke: String(g.frage || '').indexOf('___') >= 0};
+  // Seit 28.11.2026: bei einer Luecke der ganze Satz, dazu ein Hoeren-Knopf in der Loesung.
+  const gl = gramLoesung(g);
+  raus.satz = gl ? gl[0] : null;
+  raus.satzDatei = raus.satz ? audioDatei(raus.satz) : null;
+  const hoeren = body.querySelector('.loesung .satzton');
+  raus.knopf = !!hoeren;
+  if(hoeren){ window.__gespielt = []; hoeren.click(); await warten(); raus.knopfDatei = window.__gespielt[0] || null; }
+  return raus;
 }"""
 
 
@@ -91,7 +101,10 @@ def test_jede_bosnische_antwort_findet_ihre_aufnahme(seite, heute_stand):
 
 def test_nach_der_antwort_spricht_emir(seite, heute_stand):
     """Wie beim Handytest aus EINBAU.md: „___ ideš?“ -> Kuda, die Konjugation „Ja sam
-    umoran.“, der Instrumental „bratom“, dazu Ko (Fassung C2) und plačem (K2)."""
+    umoran.“, der Instrumental „bratom“, dazu Ko (Fassung C2) und plačem (K2).
+    Seit 28.11.2026 spricht eine Luecke den ganzen Satz (tests/test_gram_saetze_ton.py):
+    Ajdin: „bei ko je to sagt zmaj nur ko“ - jetzt kommt „Ko je to?“ (w10095), und
+    der Hoeren-Knopf in der Loesung spielt denselben Satz."""
     emir = _emir()
     seite.starten(stand=heute_stand())
     seite.js(VORBEREITEN, [[k, d] for k, d in emir.items()])
@@ -99,9 +112,19 @@ def test_nach_der_antwort_spricht_emir(seite, heute_stand):
         (GRAMMAR[id].uebungen || []).some(u => u.richtig === t)) || null)""",
                          ["Kuda", "Ja sam umoran.", "bratom", "Ko", "plačem"])
     assert None not in lektionen, lektionen
+    luecken = 0
     for lektion, (richtig, key) in zip(lektionen, [("Kuda", "kuda"), ("Ja sam umoran.", "ja sam umoran."),
                                                     ("bratom", "bratom"), ("Ko", "ko"), ("plačem", "plačem")]):
         r = seite.js(ANTWORTEN, [lektion, richtig])
-        assert r == {"ok": True, "datei": emir[key], "lang": "bs"}, (richtig, r)
+        assert r["ok"] is True and r["lang"] == "bs", (richtig, r)
         assert ERSTE <= _nummer(emir[key]) <= LETZTE, (richtig, emir[key])
+        if r["luecke"]:
+            luecken += 1
+            assert r["satzDatei"] and r["datei"] == r["satzDatei"] != emir[key], (richtig, r)
+            assert r["knopf"] and r["knopfDatei"] == r["satzDatei"], (richtig, r)
+        else:
+            assert r["datei"] == emir[key] and not r["knopf"], (richtig, r)
+        if richtig == "Ko":
+            assert r["satz"] == "Ko je to?" and r["datei"] == emir["ko je to?"] == "w10095.mp3", r
+    assert luecken >= 3, luecken
     assert seite.fehler == []

@@ -345,6 +345,26 @@ def sammle(mit_zahnarzt=True):
             if k and k not in gesehen and schluessel(r) not in gesehen and kurz not in gesehen:
                 gesehen.add(k)
                 posten.append({"art": "wort", "key": k, "text": r})
+
+    # Die ganzen Grammatik-Lueckensaetze (28.11.2026). Nach einer Luecke spricht die App den
+    # ganzen Satz, wie gramLoesung() in aufgaben.js ihn baut (gramSatz), wenn es dafuer eine
+    # Aufnahme gibt, sonst nur g.richtig. Ajdin: „das ist voll komisch manche lueckentexte werden
+    # komplett ausgesporchen und manche nicht“. 45 hatten schon eine Aufnahme, die 74 anderen
+    # spricht nur Emir (ton_nur_emir.json, w10095 bis w10168). Ganz am Ende wie oben.
+    anf = re.compile("^[„“”\"«»‘’'\\s]+")
+    end = re.compile("[„“”\"«»‘’'\\s]+$")
+    for lektion in _modul("grammatik").GRAMMATIK.values():
+        for ue in lektion.get("uebungen", []):
+            roh, r = str(ue.get("frage", "")).strip(), ue.get("richtig", "")
+            if "___" not in roh or not r or re.search(r"\((on|ona|ono)\)\s*$", r):
+                continue
+            kl = re.search(r"\(([^()]{2,})\)\s*$", roh)
+            satz = end.sub("", anf.sub("", (roh[:kl.start()] if kl else roh).replace("___", r, 1))).strip()
+            k = schluessel(satz)
+            kurz = re.sub(r"[.!?…]+$", "", k).strip()
+            if satz and k not in gesehen and kurz not in gesehen:
+                gesehen.add(k)
+                posten.append({"art": "satz", "key": k, "text": satz})
     return posten
 
 

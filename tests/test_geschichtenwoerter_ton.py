@@ -119,7 +119,10 @@ def test_b_nummern_lueckenlos_in_der_reihenfolge_von_sammle(monkeypatch):
     dahinter = sorted(_nummer(e["datei"]) for k, e in ton_bauen.nur_emir().items()
                       if k not in eigene and _nummer(e["datei"]) > LETZTE)
     assert TON_ERSTE == LETZTE + 1
-    assert dahinter == list(range(TON_ERSTE, TON_LETZTE + 1)) + [_nummer(TON_HOSE["datei"])]
+    # Seit dem 28.11.2026 dahinter die ganzen Grammatik-Lueckensaetze (tests/test_gram_saetze_ton.py).
+    from test_gram_saetze_ton import ERSTE as G_ERSTE, LETZTE as G_LETZTE
+    assert dahinter == (list(range(TON_ERSTE, TON_LETZTE + 1)) + [_nummer(TON_HOSE["datei"])]
+                        + list(range(G_ERSTE, G_LETZTE + 1)))
     # sammle() kennt alle als Wort aus einer Geschichte, mit demselben Text, und die Nummern
     # folgen seiner Reihenfolge vom 16.11.2026. Heute bringt sammle() dieselben Woerter,
     # nur steht ein Wort vielleicht zuerst gross in einer anderen Geschichte ("Boli").

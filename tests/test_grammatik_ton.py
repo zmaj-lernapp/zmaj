@@ -112,11 +112,14 @@ def test_b_nummern_lueckenlos_in_der_reihenfolge_der_lektionen():
     from k2_einbau import FRUEHER_IN_SAMMLE
     schon = SCHON_IN_SAMMLE + sorted(e["key"] for e in neu if e["key"] in FRUEHER_IN_SAMMLE)
     assert schon[len(SCHON_IN_SAMMLE):] == ["sedmi"]
-    keys = [p["key"] for p in ton_bauen.sammle()]
+    posten = ton_bauen.sammle()
+    keys = [p["key"] for p in posten]
     assert {e["key"] for e in neu} <= set(keys)
     start = min(keys.index(e["key"]) for e in neu if e["key"] not in schon)
-    block = keys[start:]
+    block = keys[start:start + ANZAHL - len(schon)]
     assert len(block) == ANZAHL - len(schon)
+    # Dahinter seit dem 28.11.2026 nur die ganzen Lueckensaetze (tests/test_gram_saetze_ton.py).
+    assert all(p["art"] == "satz" for p in posten[start + len(block):])
     assert block == [e["key"] for e in neu if e["key"] not in schon]
     assert all(keys.index(k) < start for k in schon)
 

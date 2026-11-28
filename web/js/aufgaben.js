@@ -333,6 +333,18 @@ function gramLoesung(g){
   return inhalt ? [g.richtig, inhalt] : null;
 }
 
+/* Grammatik-Luecke: den ganzen Satz sprechen, wenn es ihn als Aufnahme gibt
+   (28.11.2026). Ajdin: "manche lückentexte werden komplett ausgesporchen und
+   manche nicht". Die Woerter-Luecken sprachen den ganzen Satz, die
+   Grammatik-Luecken nur die Antwort - bei "Ko je to?" kam nur "Ko". Nur bei
+   einer Luecke in der Frage und bosnischer Antwort; ohne Aufnahme des ganzen
+   Satzes (Computerstimme, Web) bleibt es bei der Antwort allein. */
+function gramSatz(g){
+  if(!g || String(g.frage || '').indexOf('___') < 0 || !gramAntwortBosnisch(g.richtig)) return null;
+  const gl = gramLoesung(g);
+  return gl && audioDatei(gl[0]) ? gl[0] : null;
+}
+
 /* Ist die Antwort einer Grammatikaufgabe bosnisch? (17.10.2026) Fast immer:
    "moja", "smo", "Gdje" - dann lang="bs". Nicht bei der Frage nach dem
    Geschlecht ("Welches Geschlecht hat „kuća“?"): dort heissen die Antworten
@@ -397,7 +409,7 @@ function aufgabeText(task){
     const s = zahlFassung(task.s, task.v);
     return task.typ === 'gap' ? lueckeText(s) : s.bs;
   }
-  if(task.typ === 'gram') return task.g && gramAntwortBosnisch(task.g.richtig) ? eigenerTon(task.g.richtig, task.g.ton) : null;
+  if(task.typ === 'gram') return task.g && gramAntwortBosnisch(task.g.richtig) ? (gramSatz(task.g) || eigenerTon(task.g.richtig, task.g.ton)) : null;
   return task.w ? wortTon(task.w) : null;
 }
 /* Die Aufgabe nach dieser - in Lektion, Level-Test oder Einstufung. */
@@ -1060,7 +1072,21 @@ function aufgabeZeichnen(task, body, done, opts={}){
     // Stimme der Sprachausgabe - ein deutsches Wort mit bosnischer Aussprache.
     const bsRichtig = gramAntwortBosnisch(g.richtig);
     const gTon = eigenerTon(g.richtig, g.ton);   // "mi" als "mir" kurz (21.11.2026), sonst g.richtig
-    renderChoice($$('xOpts'), shuffle(g.optionen.map(o=>({k:o}))), g.richtig, o=>o.k, ok=>{ fb(ok, g.richtig, '', bsRichtig ? undefined : false); const gl=gramLoesung(g); if(gl) loesung(gl[0], gl[1]); if(!ok && g.tipp) $$('xTipp').textContent=g.tipp; if(bsRichtig && vorlesbar(gTon)) spaeterSprechen(gTon, nachAntwort(ok), ok); done({ok, slow:!ok && !!g.tipp}); },
+    // Bei einer Luecke mit Aufnahme der ganze Satz, mit Hoeren-Knopf wie in der Woerter-Luecke (28.11.2026).
+    const satzTon = gramSatz(g);
+    renderChoice($$('xOpts'), shuffle(g.optionen.map(o=>({k:o}))), g.richtig, o=>o.k, ok=>{
+      fb(ok, g.richtig, '', bsRichtig ? undefined : false);
+      const gl=gramLoesung(g); if(gl) loesung(gl[0], gl[1]);
+      const lbox = satzTon ? body.querySelector('.loesung') : null;
+      if(lbox){
+        lbox.insertAdjacentHTML('beforeend',
+          '<button type="button" class="listen satzton">'+mitSymbol('lautsprecher', esc(t('task.hoeren')))+'</button>');
+        lbox.lastElementChild.addEventListener('click', ()=>{ stilleBitte(true); speak(satzTon); });
+      }
+      if(!ok && g.tipp) $$('xTipp').textContent=g.tipp;
+      const gesagt = satzTon || gTon;   // derselbe Text wie in aufgabeText(), dort vorgeladen
+      if(bsRichtig && vorlesbar(gesagt)) spaeterSprechen(gesagt, nachAntwort(ok), ok);
+      done({ok, slow:!ok && !!g.tipp}); },
       o => gramAntwortBosnisch(o) ? 'bs' : '');
     return;
   }

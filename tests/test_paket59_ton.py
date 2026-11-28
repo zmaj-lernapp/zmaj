@@ -52,7 +52,10 @@ def test_nummern_lueckenlos_und_in_der_reihenfolge_der_app():
     import ton_bedeutung
     from k2_einbau import TON_HOSE
     eigene = set(ton_bedeutung.eigene_schluessel())
-    assert max(_nummer(e["datei"]) for k, e in emir.items() if k not in eigene) == _nummer(TON_HOSE["datei"])
+    # dahinter seit dem 28.11.2026 die ganzen Lueckensaetze (tests/test_gram_saetze_ton.py)
+    from test_gram_saetze_ton import ERSTE as G_ERSTE
+    assert max(_nummer(e["datei"]) for k, e in emir.items()
+               if k not in eigene and _nummer(e["datei"]) < G_ERSTE) == _nummer(TON_HOSE["datei"])
     # Die 40 Grundwoerter, die am 13.11.2026 in zwei A-Level gezogen sind, kommen in der
     # App jetzt frueher dran; ihre Nummern bleiben (grundwoerter_umzug.py).
     from grundwoerter_umzug import UMZUG

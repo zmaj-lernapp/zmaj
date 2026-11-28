@@ -79,7 +79,10 @@ def test_nummern_lueckenlos_und_in_der_reihenfolge_der_app():
     from k2_einbau import TON_ERSTE, TON_HOSE
     eigene = set(ton_bedeutung.eigene_schluessel())
     assert TON_ERSTE == GESCHICHTEN_LETZTE + 1
-    assert max(_nummer(e["datei"]) for k, e in emir.items() if k not in eigene) == _nummer(TON_HOSE["datei"])
+    # dahinter seit dem 28.11.2026 die ganzen Lueckensaetze (tests/test_gram_saetze_ton.py)
+    from test_gram_saetze_ton import ERSTE as G_ERSTE
+    assert max(_nummer(e["datei"]) for k, e in emir.items()
+               if k not in eigene and _nummer(e["datei"]) < G_ERSTE) == _nummer(TON_HOSE["datei"])
     nach = sorted(e["datei"] for e in emir.values() if LETZTE < _nummer(e["datei"]) < GRAMMATIK_ERSTE)
     assert nach == sorted(d for d, _ in DAHINTER.values()), nach
     for key, (datei, text) in DAHINTER.items():
