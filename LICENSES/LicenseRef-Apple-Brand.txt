@@ -1,0 +1,11 @@
+The "Download on the App Store" badges (grafik/marken/app-store/*.svg) are
+trademarks of Apple Inc.
+
+They are not licensed under this project's licenses. They appear unchanged
+on the link page links.html, in the language of the page, to link to the
+app on the App Store, as permitted by Apple's App Store marketing
+guidelines:
+https://developer.apple.com/app-store/marketing/guidelines/
+Apple, the Apple logo and App Store are trademarks of Apple Inc.
+
+Do not use them for anything else.

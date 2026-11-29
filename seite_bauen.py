@@ -34,6 +34,11 @@ Seiten im Ordner `github-seite`:
     google-play-*.png         das Abzeichen von Google Play in den acht
                               Sprachen, fuer links.html, Kopie aus
                               grafik/marken/google-play
+    app-store-*.svg           Apples Abzeichen "Laden im App Store" in den
+                              acht Sprachen, Kopie aus grafik/marken/app-store.
+                              Nur mit APP_STORE_LIVE (oder --appstore), dann
+                              im Ordner `github-seite-appstore` (20.11.2026);
+                              diese Fassung ist seit 23.11.2026 online
 
 Die Seiten kommen ohne fremde Server aus: keine Schriften, keine Skripte
 von außen, alles steht in der Datei selbst. Einzige Ausnahme ist das
@@ -255,31 +260,50 @@ def baue_rechtsseite(datei, titel_schluessel, text_schluessel):
 
 # Kurztext der Startseite. Bewusst knapp – die Seite ist kein Werbeauftritt,
 # sie existiert, weil der Store eine öffentliche Adresse verlangt.
+# Seit 20.11.2026 (Zmaj 1.4) ohne "65 Levels": die Zahl stimmte laengst
+# nicht mehr, und jede neue Zahl veraltet mit dem naechsten Update. Online
+# gingen Startseite (060ccad) und Linkseite (af95879, 23.11.) von Hand, hier
+# nachgezogen am 28.11.2026. links.html nimmt denselben Text als bio.
 START = {
     "de": ("Bosnisch lernen mit Zmaj",
-           "Zmaj ist eine App zum Bosnischlernen: 65 Levels, Grammatik und Geschichten.",
+           "Zmaj ist eine App zum Bosnischlernen: Wörter, Grammatik und Geschichten.",
            "Datenschutzerklärung", "Nutzungsbedingungen", "Kontakt"),
     "en": ("Learn Bosnian with Zmaj",
-           "Zmaj is an app for learning Bosnian: 65 levels, grammar and stories.",
+           "Zmaj is an app for learning Bosnian: words, grammar and stories.",
            "Privacy policy", "Terms of use", "Contact"),
     "tr": ("Zmaj ile Boşnakça öğren",
-           "Zmaj, Boşnakça öğrenmek için bir uygulamadır: 65 seviye, dilbilgisi ve hikâyeler.",
+           "Zmaj, Boşnakça öğrenmek için bir uygulamadır: kelimeler, dilbilgisi ve hikâyeler.",
            "Gizlilik politikası", "Kullanım koşulları", "İletişim"),
     "sv": ("Lär dig bosniska med Zmaj",
-           "Zmaj är en app för att lära sig bosniska: 65 nivåer, grammatik och berättelser.",
+           "Zmaj är en app för att lära sig bosniska: ord, grammatik och berättelser.",
            "Integritetspolicy", "Användarvillkor", "Kontakt"),
     "nl": ("Bosnisch leren met Zmaj",
-           "Zmaj is een app om Bosnisch te leren: 65 niveaus, grammatica en verhalen.",
+           "Zmaj is een app om Bosnisch te leren: woorden, grammatica en verhalen.",
            "Privacyverklaring", "Gebruiksvoorwaarden", "Contact"),
     "nb": ("Lær bosnisk med Zmaj",
-           "Zmaj er en app for å lære bosnisk: 65 nivåer, grammatikk og fortellinger.",
+           "Zmaj er en app for å lære bosnisk: ord, grammatikk og fortellinger.",
            "Personvernerklæring", "Bruksvilkår", "Kontakt"),
     "da": ("Lær bosnisk med Zmaj",
-           "Zmaj er en app til at lære bosnisk: 65 niveauer, grammatik og fortællinger.",
+           "Zmaj er en app til at lære bosnisk: ord, grammatik og fortællinger.",
            "Privatlivspolitik", "Brugsvilkår", "Kontakt"),
     "fr": ("Apprendre le bosnien avec Zmaj",
-           "Zmaj est une application pour apprendre le bosnien : 65 niveaux, de la grammaire et des histoires.",
+           "Zmaj est une application pour apprendre le bosnien : des mots, de la grammaire et des histoires.",
            "Politique de confidentialité", "Conditions d'utilisation", "Contact"),
+}
+
+# Die Zeile unter den Knoepfen der Startseite (060ccad, 20.11.2026): Fuer
+# iPhone und iPad gelten eigene Rechtstexte (datenschutz-ios.html und
+# nutzungsbedingungen-ios.html, gebaut von
+# Release/Webseite_iOS/ios_seiten_bauen.py). Die Linknamen kommen aus START.
+START_IOS = {
+    "de": "Für iPhone und iPad gelten eigene Fassungen:",
+    "en": "iPhone and iPad have their own versions:",
+    "tr": "iPhone ve iPad için ayrı metinler var:",
+    "sv": "För iPhone och iPad finns egna versioner:",
+    "nl": "Voor iPhone en iPad gelden eigen versies:",
+    "nb": "For iPhone og iPad gjelder egne versjoner:",
+    "da": "For iPhone og iPad gælder egne versioner:",
+    "fr": "Pour iPhone et iPad, il existe des versions à part :",
 }
 
 # Google Play verlangt fuer jede App, in der man ein Konto anlegen kann,
@@ -296,10 +320,16 @@ START = {
 # noch fuer Version 1.1 und frueher - wer damals eine Datei gespeichert
 # hat, muss sie weiter selbst loeschen (Pruefbericht 01.11.2026).
 # Online erst zusammen mit v109 - fuer v108 stimmt die alte Fassung.
+# Seit 20.11.2026 (060ccad, Zmaj 1.4 und das iPhone) oben ein Hinweis und
+# am Ende zwei Absaetze fuer iPhone und iPad: Loeschen mit Apple, die
+# Weiterleitungsadresse bei verborgener E-Mail, und das Abo haengt am Apple
+# Account. Online ging das von Hand, hier nachgezogen am 28.11.2026.
 LOESCHEN = {
     "de": {
         "titel": "Konto und Daten löschen",
         "text": """
+<p><i>iPhone oder iPad?</i> Was dort anders ist, steht <a href="#iphone-de">weiter unten</a>.</p>
+
 <p><b>In der App</b><br>
 Öffne Zmaj, tippe oben auf dein Profil und dann auf <i>Konto löschen</i>.
 Das löscht dein Konto und deinen Lernstand sofort – in der Cloud und auf
@@ -346,11 +376,26 @@ löschen sie – innerhalb von 30 Tagen.</p>
 Sie hängt an deinem Google-Konto bei Google Play, nicht an deinem
 Zmaj-Konto. Wer das Konto löscht, kündigt damit kein Abo – das kündigst du
 in Google Play.</p>
+
+<p id="iphone-de"><b>Auf dem iPhone oder iPad</b><br>
+In der App löschst du genauso: oben auf dein Profil tippen, dann <i>Konto löschen</i>.
+Hast du dich mit Apple angemeldet, bestätigst du das Löschen noch einmal bei Apple,
+und die App widerruft dabei deine Anmeldung mit Apple. Schreibst du uns ohne die App
+und hast bei der Anmeldung deine E-Mail-Adresse verborgen, nenn uns die
+Weiterleitungsadresse, die auf @privaterelay.appleid.com endet. Nur so finden wir dein
+Konto. Entfernst du nur die App, ist der Lernstand auf dem Gerät weg, dein Konto aber nicht.</p>
+
+<p><b>Die Vollversion auf dem iPhone oder iPad</b><br>
+Sie hängt an deinem Apple Account, nicht an deinem Zmaj-Konto. Wer das Konto löscht,
+kündigt damit kein Abo – das kündigst du unter <i>Einstellungen → [dein Name] →
+Abonnements</i>.</p>
 """,
     },
     "en": {
         "titel": "Delete your account and data",
         "text": """
+<p><i>On an iPhone or iPad?</i> What is different there is <a href="#iphone-en">further down</a>.</p>
+
 <p><b>In the app</b><br>
 Open Zmaj, tap your profile at the top and then <i>Delete account</i>.
 This deletes your account and your progress immediately – in the cloud and
@@ -395,11 +440,26 @@ it – within 30 days.</p>
 It belongs to your Google account in Google Play, not to your Zmaj account.
 Deleting the account does not cancel a subscription – you cancel it in
 Google Play.</p>
+
+<p id="iphone-en"><b>On an iPhone or iPad</b><br>
+You delete in the app the same way: tap your profile at the top, then <i>Delete account</i>.
+If you signed in with Apple, you confirm the deletion with Apple once more, and the app
+revokes your Sign in with Apple at the same time. If you write to us without the app and
+hid your email address when signing in, tell us the forwarding address that ends in
+@privaterelay.appleid.com. That is the only way we can find your account. If you only
+remove the app, your progress on the device is gone, but your account is not.</p>
+
+<p><b>The full version on an iPhone or iPad</b><br>
+It belongs to your Apple Account, not to your Zmaj account. Deleting the account does
+not cancel a subscription – you cancel it under <i>Settings → [your name] →
+Subscriptions</i>.</p>
 """,
     },
     "tr": {
         "titel": "Hesabını ve verilerini sil",
         "text": """
+<p><i>iPhone ya da iPad mi?</i> Orada farklı olanlar <a href="#iphone-tr">aşağıda</a>.</p>
+
 <p><b>Uygulamada</b><br>
 Zmaj'ı aç, yukarıda profiline, ardından <i>Hesabı sil</i>'e dokun. Bu,
 hesabını ve öğrenme ilerlemeni hemen siler – hem bulutta hem bu telefonda.</p>
@@ -443,11 +503,25 @@ kutumuzda kalır. <a href="mailto:{mail}">{mail}</a> adresine yaz, sileriz –
 <p><b>Tam sürüm</b><br>
 Tam sürüm Zmaj hesabına değil, Google Play'deki Google hesabına bağlıdır.
 Hesabı silmek aboneliği iptal etmez – onu Google Play'de iptal edersin.</p>
+
+<p id="iphone-tr"><b>iPhone veya iPad'de</b><br>
+Uygulamada aynı şekilde silersin: yukarıda profiline, ardından <i>Hesabı sil</i>'e dokun.
+Apple ile giriş yaptıysan silmeyi Apple'da bir kez daha onaylarsın; uygulama bu sırada
+Apple ile giriş iznini de iptal eder. Bize uygulama olmadan yazıyorsan ve girişte
+e-posta adresini gizlediysen, @privaterelay.appleid.com ile biten yönlendirme adresini
+bize bildir. Hesabını ancak böyle bulabiliriz. Yalnızca uygulamayı kaldırırsan cihazdaki
+ilerlemen gider, ama hesabın kalır.</p>
+
+<p><b>iPhone veya iPad'de tam sürüm</b><br>
+Tam sürüm Zmaj hesabına değil, Apple Hesabına bağlıdır. Hesabı silmek aboneliği iptal
+etmez – onu <i>Ayarlar → [adın] → Abonelikler</i> bölümünden iptal edersin.</p>
 """,
     },
     "sv": {
         "titel": "Radera konto och data",
         "text": """
+<p><i>iPhone eller iPad?</i> Det som skiljer sig där står <a href="#iphone-sv">längre ner</a>.</p>
+
 <p><b>I appen</b><br>
 Öppna Zmaj, tryck på din profil högst upp och sedan på <i>Radera konto</i>.
 Det raderar ditt konto och dina framsteg direkt – i molnet och på den här
@@ -487,11 +561,26 @@ Ett mejl med feedback blir kvar i vår inkorg, tillsammans med din avsändaradre
 Den är kopplad till ditt Google-konto i Google Play, inte till ditt
 Zmaj-konto. Att radera kontot säger inte upp något abonnemang – det säger
 du upp i Google Play.</p>
+
+<p id="iphone-sv"><b>På iPhone eller iPad</b><br>
+I appen raderar du på samma sätt: tryck på din profil högst upp och sedan på
+<i>Radera konto</i>. Om du loggade in med Apple bekräftar du raderingen en gång till
+hos Apple, och appen återkallar samtidigt din inloggning med Apple. Skriver du till oss
+utan appen och dolde din e-postadress när du loggade in, ange vidarebefordringsadressen
+som slutar på @privaterelay.appleid.com. Bara så hittar vi ditt konto. Tar du bara bort
+appen försvinner framstegen på enheten, men inte ditt konto.</p>
+
+<p><b>Fullversionen på iPhone eller iPad</b><br>
+Den är kopplad till ditt Apple-konto, inte till ditt Zmaj-konto. Att radera kontot
+säger inte upp något abonnemang – det säger du upp under <i>Inställningar →
+[ditt namn] → Abonnemang</i>.</p>
 """,
     },
     "nl": {
         "titel": "Account en gegevens wissen",
         "text": """
+<p><i>iPhone of iPad?</i> Wat daar anders is, staat <a href="#iphone-nl">verderop</a>.</p>
+
 <p><b>In de app</b><br>
 Open Zmaj, tik bovenaan op je profiel en dan op <i>Account verwijderen</i>.
 Dat verwijdert je account en je voortgang meteen – in de cloud en op deze
@@ -538,11 +627,26 @@ we hem – binnen 30 dagen.</p>
 Die is gekoppeld aan je Google-account in Google Play, niet aan je
 Zmaj-account. Wie het account verwijdert, zegt daarmee geen abonnement op –
 dat doe je in Google Play.</p>
+
+<p id="iphone-nl"><b>Op een iPhone of iPad</b><br>
+In de app verwijder je op dezelfde manier: tik bovenaan op je profiel en dan op
+<i>Account verwijderen</i>. Heb je met Apple ingelogd, dan bevestig je het verwijderen
+nog een keer bij Apple, en de app trekt daarbij je inlog met Apple in. Schrijf je ons
+zonder de app en heb je bij het inloggen je e-mailadres verborgen, geef ons dan het
+doorstuuradres dat eindigt op @privaterelay.appleid.com. Alleen zo vinden we je account.
+Verwijder je alleen de app, dan is je voortgang op het apparaat weg, maar je account niet.</p>
+
+<p><b>De volledige versie op een iPhone of iPad</b><br>
+Die is gekoppeld aan je Apple Account, niet aan je Zmaj-account. Wie het account
+verwijdert, zegt daarmee geen abonnement op – dat doe je via <i>Instellingen →
+[je naam] → Abonnementen</i>.</p>
 """,
     },
     "nb": {
         "titel": "Slett konto og data",
         "text": """
+<p><i>iPhone eller iPad?</i> Det som er annerledes der, står <a href="#iphone-nb">lenger ned</a>.</p>
+
 <p><b>I appen</b><br>
 Åpne Zmaj, trykk på profilen din øverst og deretter på <i>Slett konto</i>.
 Det sletter kontoen og framgangen din med en gang – i skyen og på denne
@@ -582,11 +686,26 @@ En tilbakemelding på e-post blir liggende i postkassen vår, sammen med avsende
 Den hører til Google-kontoen din i Google Play, ikke til Zmaj-kontoen din.
 Å slette kontoen sier ikke opp et abonnement – det sier du opp i Google
 Play.</p>
+
+<p id="iphone-nb"><b>På iPhone eller iPad</b><br>
+I appen sletter du på samme måte: trykk på profilen din øverst og deretter på
+<i>Slett konto</i>. Logget du inn med Apple, bekrefter du slettingen én gang til hos
+Apple, og appen trekker samtidig tilbake innloggingen din med Apple. Skriver du til oss
+uten appen og skjulte e-postadressen din da du logget inn, oppgi videresendingsadressen
+som slutter på @privaterelay.appleid.com. Bare slik finner vi kontoen din. Sletter du
+bare appen, er framgangen borte fra enheten, men ikke kontoen din.</p>
+
+<p><b>Fullversjonen på iPhone eller iPad</b><br>
+Den hører til Apple-kontoen din, ikke til Zmaj-kontoen din. Å slette kontoen sier ikke
+opp et abonnement – det sier du opp under <i>Innstillinger → [navnet ditt] →
+Abonnementer</i>.</p>
 """,
     },
     "da": {
         "titel": "Slet konto og data",
         "text": """
+<p><i>iPhone eller iPad?</i> Det, der er anderledes dér, står <a href="#iphone-da">længere nede</a>.</p>
+
 <p><b>I appen</b><br>
 Åbn Zmaj, tryk på din profil øverst og derefter på <i>Slet konto</i>. Det
 sletter din konto og din fremgang med det samme – i skyen og på denne
@@ -633,11 +752,26 @@ sletter vi den – inden for 30 dage.</p>
 Den er knyttet til din Google-konto i Google Play, ikke til din
 Zmaj-konto. At slette kontoen opsiger ikke et abonnement – det opsiger du
 i Google Play.</p>
+
+<p id="iphone-da"><b>På iPhone eller iPad</b><br>
+I appen sletter du på samme måde: tryk på din profil øverst og derefter på
+<i>Slet konto</i>. Loggede du ind med Apple, bekræfter du sletningen én gang til hos
+Apple, og appen tilbagekalder samtidig dit login med Apple. Skriver du til os uden appen
+og skjulte din e-mailadresse, da du loggede ind, så oplys den videresendelsesadresse,
+der ender på @privaterelay.appleid.com. Kun sådan kan vi finde din konto. Sletter du kun
+appen, er fremgangen væk fra enheden, men din konto er der stadig.</p>
+
+<p><b>Fuld version på iPhone eller iPad</b><br>
+Den er knyttet til din Apple-konto, ikke til din Zmaj-konto. At slette kontoen opsiger
+ikke et abonnement – det opsiger du under <i>Indstillinger → [dit navn] →
+Abonnementer</i>.</p>
 """,
     },
     "fr": {
         "titel": "Supprimer ton compte et tes données",
         "text": """
+<p><i>Sur iPhone ou iPad ?</i> Ce qui y change est expliqué <a href="#iphone-fr">plus bas</a>.</p>
+
 <p><b>Dans l'application</b><br>
 Ouvre Zmaj, touche ton profil en haut, puis <i>Supprimer le compte</i>.
 Cela supprime ton compte et ta progression immédiatement – dans le cloud et
@@ -686,6 +820,19 @@ nous le supprimons – sous 30 jours.</p>
 Elle est liée à ton compte Google dans Google Play, pas à ton compte Zmaj.
 Supprimer le compte ne résilie pas un abonnement – tu le résilies dans
 Google Play.</p>
+
+<p id="iphone-fr"><b>Sur iPhone ou iPad</b><br>
+Dans l'application, la suppression se fait de la même façon : touche ton profil en haut,
+puis <i>Supprimer le compte</i>. Si tu t'es connecté avec Apple, tu confirmes la
+suppression une fois de plus auprès d'Apple, et l'application révoque en même temps ta
+connexion avec Apple. Si tu nous écris sans l'application et que tu as masqué ton adresse
+e-mail lors de la connexion, indique-nous l'adresse de relais qui se termine par
+@privaterelay.appleid.com. C'est la seule façon de retrouver ton compte. Si tu supprimes
+seulement l'application, ta progression disparaît de l'appareil, mais pas ton compte.</p>
+
+<p><b>La version complète sur iPhone ou iPad</b><br>
+Elle est liée à ton compte Apple, pas à ton compte Zmaj. Supprimer le compte ne résilie
+pas un abonnement – tu le résilies dans <i>Réglages → [ton nom] → Abonnements</i>.</p>
 """,
     },
 }
@@ -738,10 +885,13 @@ def baue_startseite():
             '<a class="knopf" href="nutzungsbedingungen.html">%s</a>'
             '<a class="knopf" href="konto-loeschen.html">%s</a>'
             '<a class="knopf" href="impressum.html">%s</a></p>\n'
+            '<p class="recht">%s <a href="datenschutz-ios.html">%s</a> · '
+            '<a href="nutzungsbedingungen-ios.html">%s</a></p>\n'
             '<p class="recht">%s: <a href="mailto:%s">%s</a></p>\n'
             '</div>\n</section>\n'
             % (code, echt, k[0], k[1], k[2], k[3], l["titel"],
                sprachen.texte(code)["set.impressum"],
+               START_IOS.get(code, START_IOS["en"]), k[2], k[3],
                k[4], mail, mail))
     teile.append(fuss(hier="index.html"))
     schreibe("index.html", "".join(teile))
@@ -908,9 +1058,23 @@ KONTAKT_ABTEILUNG = """<section data-sprache="%(code)s" lang="%(code)s" hidden>
 <button type="submit" disabled>%(senden)s</button>
 <p class="meldung" role="status" aria-live="polite"></p>
 </form>
+%(rechtstexte)s
 </div>
 </section>
 """
+
+# Unter dem Formular die Rechtstexte beider Fassungen (060ccad, 20.11.2026):
+# Android und Rechner, darunter iPhone und iPad. Die Linknamen aus START.
+KONTAKT_RECHT = {
+    "de": ("Rechtstexte für Android:", "Für iPhone und iPad:"),
+    "en": ("Legal texts for Android:", "For iPhone and iPad:"),
+    "tr": ("Android için yasal metinler:", "iPhone ve iPad için:"),
+    "sv": ("Juridiska texter för Android:", "För iPhone och iPad:"),
+    "nl": ("Juridische teksten voor Android:", "Voor iPhone en iPad:"),
+    "nb": ("Juridiske tekster for Android:", "For iPhone og iPad:"),
+    "da": ("Juridiske tekster til Android:", "Til iPhone og iPad:"),
+    "fr": ("Textes juridiques pour Android :", "Pour iPhone et iPad :"),
+}
 
 
 def kontakt_zugang(datei=None):
@@ -981,6 +1145,12 @@ def baue_kontaktseite(zugang):
             werte[name] = escape(k[name], quote=True)
         for name in ("einleitung", "hinweis", "ohne_skript"):
             werte[name] = k[name].replace("{mail}", link)
+        r = KONTAKT_RECHT.get(s["code"], KONTAKT_RECHT["en"])
+        st = START.get(s["code"], START["en"])
+        werte["rechtstexte"] = (
+            '<p class="recht">%s <a href="datenschutz.html">%s</a> · '
+            '<a href="nutzungsbedingungen.html">%s</a><br>%s <a href="datenschutz-ios.html">%s</a> · '
+            '<a href="nutzungsbedingungen-ios.html">%s</a></p>' % (r[0], st[2], st[3], r[1], st[2], st[3]))
         teile.append(KONTAKT_ABTEILUNG % werte)
     teile.append(fuss(hier="kontakt.html", skript_dazu=skript))
     schreibe("kontakt.html", "".join(teile))
@@ -995,21 +1165,34 @@ def baue_kontaktseite(zugang):
 # Der Play-Link traegt den Kanal wie in Abschnitt 4.2 URL-codiert im
 # Parameter referrer= - nur so wertet die Play Console "UTM-Quelle" aus.
 # Den Kanal setzt ein kleines Skript aus ?von=; ohne Skript gilt der Link im
-# HTML mit utm_source=web, der Knopf funktioniert also immer.
+# HTML mit utm_source=linkseite, der Knopf funktioniert also immer.
+#
+# Seit 12.11.2026 (Ajdin am 11.11.: "die link seite so machen das dieser
+# link den du mir geschickt hast drin ist wenn man drauf klickt"): Die
+# Kennung ist utm_source=<kanal>&utm_medium=bio, wie im geschickten Link.
+# Vorher hiess es utm_source=web&utm_medium=social&utm_campaign=bio. Kommt
+# jemand ohne ?von= oder mit einem anderen Wert, heisst die Quelle
+# "linkseite" statt "web" - so ist in der Play Console klar, dass er ueber
+# diese Seite kam und nicht ueber den In-App-Link (app_teilen) oder die
+# Suche. Die Console zeigt UTM-Quelle und UTM-Kampagne; utm_medium sieht
+# man dort nicht, der Kanal steckt aber ohnehin in utm_source.
 #
 # Kein Zaehler, keine Cookies, kein localStorage: Die Seite liest und
 # speichert nichts auf dem Geraet, sonst braeuchte es nach § 25 TDDDG eine
 # Einwilligung. Deshalb merkt sie sich die Sprache auch nicht, anders als
 # die uebrigen Seiten (SKRIPT), sondern nimmt jedes Mal die des Browsers.
+# ?von= liest das Skript nur aus der Adresse, die der Browser ohnehin hat;
+# gezaehlt wird erst bei Google Play, nicht hier.
 PAKET = "de.smartdragon.zmaj"
 PLAY = "https://play.google.com/store/apps/details?id=" + PAKET
 KANAELE = ("tiktok", "instagram", "youtube")
-REFERRER = "utm_source=%s&utm_medium=social&utm_campaign=bio"
+OHNE_KANAL = "linkseite"
+REFERRER = "utm_source=%s&utm_medium=bio"
 
 
-def play_link(quelle="web"):
-    """Der Play-Link mit der Kampagnen-Kennung, wie in Abschnitt 4.2:
-    ...&referrer=utm_source%3Dtiktok%26utm_medium%3Dsocial%26utm_campaign%3Dbio"""
+def play_link(quelle=OHNE_KANAL):
+    """Der Play-Link mit der Kampagnen-Kennung, seit 12.11.2026:
+    ...&referrer=utm_source%3Dinstagram%26utm_medium%3Dbio"""
     return PLAY + "&referrer=" + quote(REFERRER % quelle, safe="")
 
 
@@ -1062,6 +1245,128 @@ ABZEICHEN = {
 # Breite und haben nur oben und unten 29 px (646 x 192). LINKS_STIL gleicht
 # das aus: Sichtbar ist jedes Abzeichen gleich gross, rund 202 x 60 px.
 ABZEICHEN_MIT_RAND = ("en",)
+
+# Der App Store (Ajdin am 20.11.2026: "ah wir müssten noch beim linktree
+# noch den app store link rein machen"). Seit 23.11.2026 ist Zmaj auch in
+# der EU im App Store, und online steht die Fassung mit App-Store-Knopf.
+# Die baut "seite_bauen.py --appstore" (oder APP_STORE_LIVE = True) nach
+# github-seite-appstore; NUR diesen Ordner hochladen. Ohne --appstore
+# entsteht in github-seite die alte Fassung ohne App Store - die bleibt
+# vorerst der Standard, weil die Tests beide Fassungen nebeneinander
+# pruefen. Wie hochgeladen wird: Release/Linkseite_AppStore_Upload.md.
+#
+# Den Kanal traegt der Link wie bei Google Play, hier in Apples
+# Kampagnen-Kennung ct= (App Store Connect, App Analytics, Kampagnen):
+# ?ct=tiktok, ?ct=instagram, ?ct=youtube, sonst ?ct=linkseite. Gezaehlt wird
+# eine Kampagne in App Analytics nur mit dem Anbieter-Kennzeichen pt= dazu.
+# Es steht in App Store Connect unter App Analytics > Kampagnen > Kampagnen-
+# Link erstellen und ist kein Geheimnis (es steht in jedem solchen Link).
+# Leer gibt es nur ct=; der Link funktioniert trotzdem.
+APP_STORE_LIVE = False
+APP_STORE_ZIEL = os.path.join(ORDNER, "github-seite-appstore")
+APPLE_ID = "6834527008"
+APP_STORE = "https://apps.apple.com/app/id" + APPLE_ID
+APP_STORE_PT = ""
+
+
+def app_store_link(quelle=OHNE_KANAL):
+    """Der App-Store-Link mit der Kampagnen-Kennung: ...id6834527008?ct=tiktok,
+    mit APP_STORE_PT in der Form, die App Store Connect selbst erzeugt
+    (?pt=...&ct=...&mt=8)."""
+    if APP_STORE_PT:
+        return APP_STORE + "?pt=%s&ct=%s&mt=8" % (quote(APP_STORE_PT, safe=""), quote(quelle, safe=""))
+    return APP_STORE + "?ct=" + quote(quelle, safe="")
+
+
+# Apples Abzeichen, unveraendert in der Sprache der Seite, schwarz wie Apple
+# es bevorzugt, sobald ein zweites Abzeichen danebensteht (Regeln und
+# Quelle in grafik/marken/QUELLEN.md). Der Text auf dem Abzeichen ist das
+# alt, wie bei Google Play. Norwegisch heisst bei Apple "no-no" (nb-no
+# liefert das englische). Auf der Seite liegen sie als app-store-<code>.svg.
+APPLE_ORDNER = os.path.join(ORDNER, "grafik", "marken", "app-store")
+APPLE_ABZEICHEN = {
+    "de": ("download_on_the_app_store_black_de-de.svg", "Laden im App Store"),
+    "en": ("download_on_the_app_store_black_en-us.svg", "Download on the App Store"),
+    "tr": ("download_on_the_app_store_black_tr-tr.svg", "App Store’dan İndirin"),
+    "sv": ("download_on_the_app_store_black_sv-se.svg", "Hämta i App Store"),
+    "nl": ("download_on_the_app_store_black_nl-nl.svg", "Download in de App Store"),
+    "nb": ("download_on_the_app_store_black_no-no.svg", "Last ned fra App Store"),
+    "da": ("download_on_the_app_store_black_da-dk.svg", "Hent i App Store"),
+    "fr": ("download_on_the_app_store_black_fr-fr.svg", "Télécharger dans l’App Store"),
+}
+
+# Apples Hinweis, in der Form "Apple, das Apple-Logo und App Store sind
+# Marken der Apple Inc." aus Apples Richtlinien (Credit Lines). Die Namen
+# ("das Apple-Logo", "Apples logotyp" ...) wie in Apples eigenen
+# Markenhinweisen der jeweiligen Sprache auf support.apple.com.
+APPLE_MARKE = {
+    "de": "Apple, das Apple-Logo und App Store sind Marken der Apple Inc.",
+    "en": "Apple, the Apple logo and App Store are trademarks of Apple Inc.",
+    "tr": "Apple, Apple logosu ve App Store, Apple Inc.'in ticari markalarıdır.",
+    "sv": "Apple, Apples logotyp och App Store är varumärken som tillhör Apple Inc.",
+    "nl": "Apple, het Apple logo en App Store zijn handelsmerken van Apple Inc.",
+    "nb": "Apple, Apple-logoen og App Store er varemerker for Apple Inc.",
+    "da": "Apple, Apple-logoet og App Store er varemærker tilhørende Apple Inc.",
+    "fr": "Apple, le logo Apple et App Store sont des marques d'Apple Inc.",
+}
+
+# Groesse: so hoch wie das Google-Abzeichen (sichtbar 60 px, Apple verlangt
+# mindestens 40 px), aber nie breiter als es (202 px) - Google verlangt,
+# dass sein Abzeichen gleich gross oder groesser ist als die anderen. Das
+# trifft nur das tuerkische, das breiteste: 202 x 53 px. Freiraum: Beide
+# verlangen ein Viertel der Hoehe (15 px); zwischen den Abzeichen sind es
+# 16 px, oben und unten 24 px wie bisher.
+APPLE_HOEHE = 60
+APPLE_BREITE_MAX = 202
+APPLE_FORM = re.compile(r'<svg id="livetype" xmlns="http://www\.w3\.org/2000/svg" width="([0-9.]+)" '
+                        r'height="40" viewBox="0 0 \1 40">')
+APPLE_VERBOTEN = re.compile(r"(?i)<script|<style|<image|<use|<foreignobject|<a[\s>]|<!|<\?|href|"
+                            r"url\(|javascript:|\son[a-z]+\s*=")
+
+
+def apple_abzeichen(code):
+    """Breite und Hoehe in px, mit der das Abzeichen auf der Seite steht.
+    Bricht ab, wenn die Datei nicht wie Apples Abzeichen aussieht (svg mit
+    40 Einheiten Hoehe) oder etwas enthaelt, das ein Bild nicht braucht -
+    dann ist es nicht mehr die heruntergeladene Datei."""
+    pfad = os.path.join(APPLE_ORDNER, APPLE_ABZEICHEN[code][0])
+    with io.open(pfad, encoding="utf-8") as f:
+        text = f.read()
+    treffer = APPLE_FORM.match(text)
+    if not treffer or APPLE_VERBOTEN.search(text) or not text.rstrip().endswith("</svg>"):
+        raise SystemExit("ABBRUCH: %s ist nicht Apples Abzeichen." % pfad)
+    breite = float(treffer.group(1)) * APPLE_HOEHE / 40
+    if breite <= APPLE_BREITE_MAX:
+        return round(breite), APPLE_HOEHE
+    return APPLE_BREITE_MAX, round(APPLE_HOEHE * APPLE_BREITE_MAX / breite)
+
+
+# Im Stil nur, was dazukommt: Die beiden Abzeichen untereinander, mittig.
+# a.play behaelt seine Breite, verliert nur den eigenen Abstand; das img
+# des App Store bekommt seine Hoehe aus width/height und dem Seitenverhaeltnis
+# der Datei (height:auto), so wird nichts verzerrt.
+APPLE_STIL = """
+.stores{display:flex;flex-direction:column;align-items:center;gap:16px;margin:24px 0}
+.stores .play{margin:0}
+.appstore{display:block}
+.appstore img{display:block;height:auto}
+.appstore:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+"""
+
+# Kommt an die Stelle __APPLE__ in LINKS_SKRIPT (ohne App Store steht dort
+# nur die Leerzeile, die immer da war). Der Kanal wie bei Google Play.
+# Seit 23.11.2026 (bc42666 auf der Seite) stehen beide Abzeichen auf jedem
+# Geraet da, auch auf Android, und immer der App Store zuerst - so steht er
+# auch im HTML. Apple verlangt woertlich "Place the App Store badge first
+# in the lineup of badges" (Richtlinien, 20.11.2026 nachgelesen). Bis dahin
+# nahm das Skript auf Android Apples Abzeichen heraus. ua und ios werden
+# nicht mehr gebraucht, bleiben aber stehen: So hat das Skript denselben
+# Fingerabdruck in der Content-Security-Policy wie die Seite, die online ist.
+APPLE_SKRIPT = """  var APPLE = __APPLE_LINK__;
+  document.querySelectorAll('a.appstore').forEach(function(a){ a.href = APPLE.replace('__QUELLE__', quelle); });
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  /* Beide Store-Knöpfe auf allen Geräten, App Store zuerst. */"""
 
 # Die drei Profile als grosse Knoepfe, in Ajdins Reihenfolge ("insta tiktok
 # und yt"). Je Profil der Name aus SOZIAL und das Zeichen aus
@@ -1153,12 +1458,12 @@ LINKS_STIL = """
 # mit Skript, ohne taeten sie nichts.
 LINKS_SKRIPT = """
 (function(){
-  var KANAELE = __KANAELE__, LINK = __LINK__;
+  var KANAELE = __KANAELE__, LINK = __LINK__, OHNE = __OHNE__;
   var von = '';
   try{ von = (new URLSearchParams(location.search).get('von') || '').toLowerCase(); }catch(e){}
-  var quelle = KANAELE.indexOf(von) >= 0 ? von : 'web';
+  var quelle = KANAELE.indexOf(von) >= 0 ? von : OHNE;
   document.querySelectorAll('a.play').forEach(function(a){ a.href = LINK.replace('__QUELLE__', quelle); });
-
+__APPLE__
   var knoepfe = document.querySelectorAll('.sprachen button');
   var teile = document.querySelectorAll('section[data-sprache]');
   var fuesse = document.querySelectorAll('[data-fuss]');
@@ -1196,6 +1501,13 @@ LINKS_ABTEILUNG = """<section data-sprache="%(code)s" lang="%(echt)s"%(versteckt
 </section>
 """
 
+# Mit App Store: beide Abzeichen in einem .stores, der App Store zuerst.
+LINKS_ABTEILUNG_APPLE = LINKS_ABTEILUNG.replace(
+    '<a class="play"',
+    '<div class="stores">\n<a class="appstore" href="%(apple_link)s"><img src="%(apple_bild)s" '
+    'width="%(apple_breite)d" height="%(apple_hoehe)d" alt="%(apple_alt)s"%(laden)s></a>\n<a class="play"', 1
+).replace("</a>\n</section>", "</a>\n</div>\n</section>", 1)
+
 LINKS_PROFIL = ('<li><a class="%(klasse)s" href="%(adresse)s" rel="noopener">'
                 '<span class="symbol"><svg viewBox="%(box)s" aria-hidden="true" focusable="false">'
                 '<path d="%(pfad)s"/></svg></span>'
@@ -1209,9 +1521,14 @@ LINKS_FUSS = """<div data-fuss="%(code)s" lang="%(echt)s"%(versteckt)s>
 <p class="zeichen">%(marke)s</p>
 </div>
 """
+# Mit App Store steht Apples Hinweis vor dem von Google, in der Reihenfolge
+# der Abzeichen.
+LINKS_FUSS_APPLE = LINKS_FUSS.replace('<p class="zeichen">%(marke)s</p>\n',
+                                      '<p class="zeichen">%(apple_marke)s</p>\n'
+                                      '<p class="zeichen">%(marke)s</p>\n', 1)
 
 
-def baue_linkseite():
+def baue_linkseite(app_store=False):
     """links.html und die acht Abzeichen daneben. Kontakt fuehrt zum
     Formular, wenn es gebaut wird (main() schaltet KONTAKT_FORMULAR dafuer
     um), sonst zur E-Mail-Adresse.
@@ -1220,13 +1537,23 @@ def baue_linkseite():
     Die Seite ruft nichts ab, sie verweist nur. Die Zeichen von Instagram,
     TikTok und YouTube stehen als SVG in der Seite, die Abzeichen liegen
     daneben (img-src 'self') - zur Laufzeit kommt nichts von fremden
-    Servern."""
+    Servern.
+
+    app_store: dazu Apples Abzeichen vor dem von Google (20.11.2026). Die
+    Policy bleibt dieselbe; Skript und Stil sind laenger, ihre
+    Fingerabdruecke deshalb andere."""
     mail = post_adresse()
     skript = (LINKS_SKRIPT.replace("__KANAELE__", json.dumps(list(KANAELE)))
-              .replace("__LINK__", json.dumps(play_link("__QUELLE__"))))
+              .replace("__LINK__", json.dumps(play_link("__QUELLE__")))
+              .replace("__OHNE__", json.dumps(OHNE_KANAL))
+              .replace("__APPLE__", APPLE_SKRIPT.replace("__APPLE_LINK__", json.dumps(app_store_link("__QUELLE__")))
+                       if app_store else ""))
+    stil = LINKS_STIL + APPLE_STIL if app_store else LINKS_STIL
+    abteilung = LINKS_ABTEILUNG_APPLE if app_store else LINKS_ABTEILUNG
+    fuss_vorlage = LINKS_FUSS_APPLE if app_store else LINKS_FUSS
     csp = ("default-src 'none'; script-src %s; style-src %s; img-src 'self'; "
-           "form-action 'none'; base-uri 'none'" % (csp_hash(skript), csp_hash(STIL + LINKS_STIL)))
-    teile = [kopf(escape(START["en"][0], quote=False), csp=csp, stil=LINKS_STIL, sprache="en"),
+           "form-action 'none'; base-uri 'none'" % (csp_hash(skript), csp_hash(STIL + stil)))
+    teile = [kopf(escape(START["en"][0], quote=False), csp=csp, stil=stil, sprache="en"),
              '<main class="links">\n'
              '<img class="bild" src="icon-256.png" width="88" height="88" alt="">\n']
     fuesse = []
@@ -1235,13 +1562,22 @@ def baue_linkseite():
         echt = code if code in LINKS and code in START and code in ABZEICHEN else "en"
         k, l = START[echt], LINKS[echt]
         versteckt = "" if code == "en" else " hidden"
-        teile.append(LINKS_ABTEILUNG % {
+        werte = {
             "code": code, "echt": echt, "versteckt": versteckt,
             "titel": escape(k[0], quote=False), "bio": escape(k[1], quote=False),
             "play_link": escape(play_link(), quote=True),
             "rand": ' class="rand"' if echt in ABZEICHEN_MIT_RAND else "",
             "bild": "google-play-%s.png" % echt, "alt": escape(ABZEICHEN[echt][1], quote=True),
-            "laden": "" if code == "en" else ' loading="lazy"'})
+            "laden": "" if code == "en" else ' loading="lazy"'}
+        if app_store:
+            # Fehlt eine Sprache bei Apple, das englische Abzeichen - wie
+            # bei Google Play, nur unabhaengig davon.
+            apple = code if code in APPLE_ABZEICHEN and code in APPLE_MARKE else "en"
+            breite, hoehe = apple_abzeichen(apple)
+            werte.update({"apple_link": escape(app_store_link(), quote=True),
+                          "apple_bild": "app-store-%s.svg" % apple, "apple_breite": breite,
+                          "apple_hoehe": hoehe, "apple_alt": escape(APPLE_ABZEICHEN[apple][1], quote=True)})
+        teile.append(abteilung % werte)
         if sprachen.KONTAKT_FORMULAR:
             kontakt = ("kontakt.html", sprachen.kontakt_texte(code)["titel"])
         else:
@@ -1250,13 +1586,18 @@ def baue_linkseite():
                     ("impressum.html", sprachen.texte(code)["set.impressum"]),
                     ("datenschutz.html", k[2]),
                     ("nutzungsbedingungen.html", k[3]))
-        fuesse.append(LINKS_FUSS % {
+        fuss_werte = {
             "code": code, "echt": echt, "versteckt": versteckt,
             "verweise": "\n".join('<a href="%s">%s</a>' % (escape(d, quote=True), escape(n, quote=False))
                                   for d, n in verweise),
             # "LLC" nicht allein in die zweite Zeile.
             "ki": escape(l["ki"], quote=False),
-            "marke": escape(l["marke"], quote=False).replace("Google LLC", "Google LLC")})
+            "marke": escape(l["marke"], quote=False).replace("Google LLC", "Google LLC")}
+        if app_store:
+            # Ebenso "Inc." nicht allein in die zweite Zeile.
+            fuss_werte["apple_marke"] = (escape(APPLE_MARKE[apple], quote=False)
+                                         .replace("Apple Inc.", "Apple Inc."))
+        fuesse.append(fuss_vorlage % fuss_werte)
     adressen = dict(SOZIAL)
     teile.append('<ul class="profile">\n')
     for name in PROFIL_REIHE:
@@ -1275,6 +1616,13 @@ def baue_linkseite():
         pfad = os.path.join(ZIEL, datei)
         shutil.copyfile(os.path.join(ABZEICHEN_ORDNER, quelle), pfad)
         print("  %-26s %6d Bytes" % (datei, os.path.getsize(pfad)))
+    # Und Apples, ebenso Byte fuer Byte - nur mit App Store.
+    if app_store:
+        for code, (quelle, _) in sorted(APPLE_ABZEICHEN.items()):
+            datei = "app-store-%s.svg" % code
+            pfad = os.path.join(ZIEL, datei)
+            shutil.copyfile(os.path.join(APPLE_ORDNER, quelle), pfad)
+            print("  %-26s %6d Bytes" % (datei, os.path.getsize(pfad)))
 
 
 def post_adresse():
@@ -1353,11 +1701,27 @@ def schreibe(datei, text):
     print("  %-26s %6d Bytes" % (datei, os.path.getsize(pfad)))
 
 
-def main():
+def main(app_store=None):
     """Alle Seiten nach ZIEL. Eine eigene Funktion seit 28.10.2026, damit
-    tests/test_seite.py sie in einen Probeordner bauen kann."""
+    tests/test_seite.py sie in einen Probeordner bauen kann.
+
+    app_store (seit 20.11.2026): mit dem Knopf zum App Store auf links.html,
+    dann nach APP_STORE_ZIEL statt ZIEL. None heisst APP_STORE_LIVE."""
+    global ZIEL
+    if app_store is None:
+        app_store = APP_STORE_LIVE
+    vorher_ziel = ZIEL
+    if app_store:
+        ZIEL = APP_STORE_ZIEL
+    try:
+        _main(app_store)
+    finally:
+        ZIEL = vorher_ziel
+
+
+def _main(app_store):
     os.makedirs(ZIEL, exist_ok=True)
-    print("Seiten für GitHub Pages:")
+    print("Seiten für GitHub Pages%s:" % (" (mit App Store)" if app_store else ""))
     if sprachen.anbieter_fehlt():
         print("  ACHTUNG: In sprachen.py steht bei ANBIETER noch ein Platzhalter.")
     if sprachen.ustidnr_fehlt():
@@ -1380,7 +1744,7 @@ def main():
         baue_kontaktseite(zugang)
         # Hier drin, damit Kontakt auf links.html nur dann zum Formular
         # fuehrt, wenn kontakt.html auch gebaut wurde.
-        baue_linkseite()
+        baue_linkseite(app_store)
     finally:
         sprachen.KONTAKT_FORMULAR = vorher
     schreibe("app-ads.txt", APP_ADS)
@@ -1410,7 +1774,10 @@ def main():
         print("  %-26s %6d Bytes" % (datei, os.path.getsize(pfad)))
     print("\nFertig in: %s" % ZIEL)
     print("Wie es online kommt, steht in github-seite/LIESMICH.txt")
+    if app_store:
+        print("Das ist die Fassung, die online steht (seit 23.11.2026). Hochladen: Release/Linkseite_AppStore_Upload.md")
 
 
 if __name__ == "__main__":
-    main()
+    # --appstore baut die Fassung mit App Store, ohne APP_STORE_LIVE zu aendern.
+    main(True if "--appstore" in sys.argv[1:] else None)

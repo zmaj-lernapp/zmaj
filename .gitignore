@@ -45,6 +45,8 @@ web/inhalt/
 
 # erzeugt seite_bauen.py
 github-seite/
+# dasselbe mit den App-Store-Knoepfen (APP_STORE_LIVE), fuer den Tag der Freigabe
+github-seite-appstore/
 
 # nur zum Ansehen beim Entwickeln, kommt ohnehin nicht in die App
 web/_probe/
