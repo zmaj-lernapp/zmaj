@@ -170,6 +170,7 @@
 <link rel="stylesheet" href="css/wegmarke_leben.css">
 <link rel="stylesheet" href="css/level.css">
 <link rel="stylesheet" href="css/einstellungen.css">
+<link rel="stylesheet" href="css/karta.css">
 <link rel="stylesheet" href="css/tablet.css">
 <style id="festStil"></style>
 </head>
@@ -304,6 +305,9 @@
            Ajdin am 23.10.2026: "warum kann man beim muenzen icon auch auf den
            shop zugreifen es sollte nur der shop button dafuer funktionieren". -->
       <div class="muenzbar" id="muenzBar" hidden></div>
+      <!-- Die Flamme der Lernserie, nur auf der Startseite (Design 1.6,
+           body.karta). Ein Tipp zeigt Woche und Serienschutz (flammeAuf). -->
+      <button type="button" class="kopfflamme" id="kopfFlamme"></button>
     </div>
     <div class="hbtns">
       <button class="back nursymbol" id="btnShop" style="display:none" data-t-title="laden.titel"><img class="sym" src="symbole/laden.webp" alt="" aria-hidden="true"></button>
@@ -429,10 +433,26 @@
       <!-- Die Stufen-Reiter A1 bis C1 (13.11.2026). Leiste und Karte
            zeichnet showPath() mit reiterLeisteZeichnen() und
            reiterKarteZeichnen(). -->
-      <div class="reiterleiste" id="reiterLeiste" role="tablist"></div>
-      <div class="summary" id="summary"></div>
-      <div id="reiterKarte" hidden></div>
-      <div id="sections"></div>
+      <!-- Design 1.6 (Stufe 1): die Sektion als gemalte Karte. Band und
+           Stationen zeichnet karteZeichnen() in js/karte.js. Ein Tipp aufs
+           Band oeffnet die Liste der Sektionen darunter als Blatt. -->
+      <button type="button" class="kband" id="karteBand"></button>
+      <button type="button" class="kheute-knopf" id="heuteKnopf" hidden></button>
+      <div class="kartefeld" id="karteFeld"></div>
+      <div class="sektionsblatt" id="sektionsBlatt" hidden>
+        <div class="kblatt sektionen" role="dialog" aria-modal="true">
+          <div class="kgriff" aria-hidden="true"></div>
+          <div class="kblatt-kopf">
+            <div class="reiterleiste" id="reiterLeiste" role="tablist"></div>
+            <button type="button" class="kzu" id="sektionsZu"></button>
+          </div>
+          <div class="kblatt-liste">
+            <div class="summary" id="summary"></div>
+            <div id="reiterKarte" hidden></div>
+            <div id="sections"></div>
+          </div>
+        </div>
+      </div>
     </div>
     <div id="storiesHome" style="display:none">
       <!-- Dieselben Stufen-Reiter wie im Lernpfad (17.11.2026, Offen-Liste 7).
@@ -839,6 +859,7 @@ const APPLE_APP_ID = '__APPLE_ID__';
 <script src="js/cloud_seiten.js"></script>
 <script src="js/feedback.js"></script>
 <script src="js/startseite.js"></script>
+<script src="js/karte.js"></script>
 <script src="js/geschichten.js"></script>
 <script src="js/level.js"></script>
 <script src="js/aufgaben.js"></script>

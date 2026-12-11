@@ -28,6 +28,8 @@ function showHome(){
   kartenNachreichen();
   if(einstufungBereit) agbHinweis();
   if(stelle) window.scrollTo({top: stelle, behavior: 'instant'});
+  else if(homeMode === 'words') karteZurStation();
+  karteNachholen();       // Design 1.6: zurueck ins Sektionsblatt, an dieselbe Stelle
 }
 /* Der Laden ist keine Lernsache, deshalb steht er oben bei Profil und
    Einstellungen und nicht in der Reiterleiste. */
@@ -340,6 +342,7 @@ function showPath(){
     const naechste = mitFarbe[i + 1] || el;
     el.style.setProperty('--sek-next', 'var(--sek' + farbNr(naechste) + ')');
   });
+  karteZeichnen();     // Design 1.6: die gezeigte Sektion als Karte (js/karte.js)
   geschenkNachreichen();
 }
 

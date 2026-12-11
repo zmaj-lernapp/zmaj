@@ -170,7 +170,10 @@ function renderLives(){
   bar.innerHTML = '<button type="button" class="herz" id="livesKnopf" aria-expanded="'+zeigen+'">'
                 + herzSymbol(t('stat.leben'))+' <b>'+(unlimited()?'∞':n)+'</b></button>'
                 + (zeigen ? '<span class="info">'+esc(lebenText(n))+'</span>' : '');
-  $('livesKnopf').addEventListener('click', ()=>{ livesInfoAn = !livesInfoAn; renderLives(); });
+  $('livesKnopf').addEventListener('click', ()=>{
+    // Auf der Startseite (Design 1.6) zeigt ein Blatt alles zu den Leben
+    if(document.body.classList.contains('karta')){ herzAuf(); return; }
+    livesInfoAn = !livesInfoAn; renderLives(); });
   const b=$('btnLesson'); if(b){ b.disabled = n===0; b.innerHTML = n===0 ? mitSymbol('herz', esc(t('leben.warten'))) : mitSymbol('play', esc(t('level.lektion'))); }
   testKnopf(n);
   kopfEng();
@@ -639,6 +642,7 @@ function renderHero(){
   profilPunkt();   // Erfolge: seit 14.11.2026 statt der Leiste nur der rote Punkt
   faelligZaehler();   // roter Zaehler am Reiter Wiederholen (O10, 20.11.2026)
   renderQuests();
+  heuteZeichnen(); kopfFlammeZeichnen();   // Design 1.6, js/karte.js
 }
 /* Als Pfeil, nicht als Wert: showErfolge() steht weiter unten. Ist das Skript
    in Dateien geteilt, gibt es kein Heben ueber Dateigrenzen - die Zeile warf

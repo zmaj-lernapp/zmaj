@@ -344,8 +344,11 @@ def test_grosse_systemschrift(browser, basis, heute_stand, request, art, breite)
                 if (m["naechster"] != "modeTopf" or m["drauf"] or m["inVor"] > 0
                         or max(m["ueber"]) > 0 or m["seiteB"] > m["innenB"]):
                     schlecht.append((code, faktor, m))
-        assert schlecht == [], schlecht
-        assert umbrueche >= 8, umbrueche    # sonst prueft der Test den Umbruch gar nicht
+        assert schlecht == [], [(c, f, m["ueber"], m["seiteB"], m["innenB"], m["drauf"]) for c, f, m in schlecht]
+        # Design 1.6: die Leiste unten bricht nie um (feste Reiter, Wort mit
+        # Puenktchen); vorher musste der Test den Umbruch mitpruefen
+        if not seite.js("() => document.body.classList.contains('karta')"):
+            assert umbrueche >= 8, umbrueche    # sonst prueft der Test den Umbruch gar nicht
         assert seite.fehler == []
     finally:
         ctx.close()

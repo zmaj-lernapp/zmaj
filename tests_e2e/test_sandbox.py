@@ -152,6 +152,7 @@ def test_test_app_alles_offen_ohne_lernstand(seite, heute_stand, test_paket):
     assert (lage["bestanden"], lage["gewusst"], lage["gelesen"]) == (0, 0, 0), lage
 
     # Im letzten Reiter die letzte Sektion aufklappen und ihr letztes Level antippen
+    seite.page.click("#karteBand")       # Design 1.6: Reiter und Liste im Sektionsblatt
     seite.page.click("#reiterLeiste button[data-stufe='B2']")
     letzte = seite.page.locator("#sections .section").last
     letzte.locator(".skopf").click()

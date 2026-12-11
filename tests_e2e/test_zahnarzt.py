@@ -68,6 +68,7 @@ def probe(seite, probe_html):
 def _wort(seite, wort):
     """Einstellungen auf, siebenmal auf die Versionszeile, Wort eingeben."""
     if not seite.page.locator("#ueberZeile").is_visible():
+        seite.js("() => sektionenZu()")      # das Sektionsblatt liegt ueber dem Kopf
         seite.page.locator("#btnSettings").click()
     for _ in range(7):
         seite.page.locator("#ueberZeile").click()
@@ -86,7 +87,8 @@ def _freischalten(seite):
 
 
 def _heim(seite):
-    seite.js("() => { homeMode = 'words'; showHome(); }")
+    # Design 1.6: die Liste mit den Sektionen steht im Sektionsblatt
+    seite.js("() => { homeMode = 'words'; showHome(); sektionenAuf(); }")
 
 
 def _gespeichert(seite):
@@ -252,6 +254,7 @@ def test_codewort_schaltet_keine_vollversion_frei(probe, heute_stand):
     assert probe.js("async () => await dauerWortStimmt('zahnarzt')") is False
     probe.js("() => { festHeute = () => ''; }")
     _heim(probe)
+    probe.js("() => sektionenZu()")
     probe.page.locator("#btnShop").click()
     probe.page.locator("#ladenKopf").click()
     probe.page.locator('#ladenListe .sprachzeile[data-gruppe="farbe"]').click()

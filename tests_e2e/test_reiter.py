@@ -100,7 +100,8 @@ def _pfad(seite, stand):
     seite.starten(stand=stand)
     seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
     seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
-    seite.js("() => { homeMode = 'words'; showHome(); }")
+    # Seit Design 1.6 stehen Reiter und Liste im Sektionsblatt (Band antippen)
+    seite.js("() => { homeMode = 'words'; showHome(); sektionenAuf(); }")
 
 
 @pytest.fixture

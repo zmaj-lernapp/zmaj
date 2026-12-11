@@ -172,6 +172,15 @@ Two more icons in web/symbole (party popper, play) are AI-generated with
 Google Gemini in the same style. We cut them out, scaled them down and saved
 them as WebP in the same way; the same terms apply.
 
+Stand 11.12.2026. Die neun Karten der Startseite in web/karten (je eine
+für den Tag und eine für die Nacht) hat Google Gemini im selben Stil
+gemalt. Wir haben sie verkleinert und als WebP gespeichert; es gilt
+dasselbe wie oben.
+
+The nine maps of the start page in web/karten (one for the day and one for
+the night each) are AI-generated with Google Gemini in the same style. We
+scaled them down and saved them as WebP; the same terms apply.
+
 
 Das „G“ von Google / The Google “G”
 -----------------------------------

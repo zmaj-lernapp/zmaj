@@ -247,7 +247,13 @@ def test_mittig_und_waechst_mit_der_schrift(browser, basis, faktor):
             # nichts - .livesbar .herz hat feste 17 px, die das Handy selbst skaliert.
             seite.js(SCHRIFT, faktor)
         mitte = seite.js(MITTE)
-        assert set(mitte) >= {"reiter", "fuss", "muenzen", "leben", "laden", "zahnrad", "schloss"}, mitte
+        # Design 1.6: in der Reiterleiste unten steht das Bild ueber dem Wort,
+        # nicht in der Zeile, und den Fuss gibt es auf der Startseite nicht
+        if seite.js("() => document.body.classList.contains('karta')"):
+            mitte["reiter"] = seite.js("""() => { const b = $('modeWords'), i = b.querySelector('img.sym').getBoundingClientRect(),
+                r = b.getBoundingClientRect(); return Math.round(((i.left + i.right) / 2 - (r.left + r.right) / 2) * 10) / 10; }""")
+            mitte.pop("fuss", None)
+        assert set(mitte) >= {"reiter", "muenzen", "leben", "laden", "zahnrad", "schloss"}, mitte
         assert all(abs(v) <= 1.5 for v in mitte.values()), mitte
         nachher = {b["src"]: b["h"] for b in seite.js(BILDER)}
         deckel = {"symbole/muenze.webp": 30, "symbole/herz.webp": 30, "symbole/laden.webp": 30}
@@ -299,7 +305,8 @@ def test_kopf_bei_360_und_grosser_schrift(browser, basis, faktor):
         # also wie bei einer Drehung des Geraets neu messen.
         seite.js("() => window.dispatchEvent(new Event('resize'))")
         k = seite.js(KOPF)
-        assert not k["eng"] and k["hoehe"] <= 40, k
+        # Design 1.6: auf der Startseite ist der Kopf eine 48 Punkte hohe Pille
+        assert not k["eng"] and k["hoehe"] <= 48, k
         assert k["inhalt"] <= k["rechts"] + 0.5 and k["seite"] <= k["breit"], k
         seite.js("() => openStory(0)")
         k = seite.js(KOPF)

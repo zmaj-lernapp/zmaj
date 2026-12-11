@@ -157,12 +157,17 @@ function showView(id){
      diesem Merker gaelten fuer sie die Regeln des Teils. Nach uhrAus(): die
      letzten Sekunden gehoeren noch zum Teil. */
   if(id !== 'levelView' && imZa()) catIdx = 0;
+  /* Design 1.6: offene Blaetter der Karte zu, die Stelle im Sektionsblatt
+     merken - vor dem Ausblenden, danach ist sie nicht mehr zu lesen. */
+  if(typeof karteAnsicht === 'function') karteAnsicht(id);
   VIEWS.forEach(v=>{ $(v).style.display = v===id ? 'block' : 'none'; });
   zmajeAnpassen();        // Drachen ausgeblendeter Ansichten anhalten, die sichtbaren wecken
   $('kopfLeiste').style.display = '';     // wer sie nicht will, blendet sie danach aus
   nurHerz(false);                         // Lektion, Test und Runde setzen es selbst wieder
   // Auf der Anmeldeseite faellt die leere Kopfzeile weg - siehe CSS oben
   document.body.classList.toggle('vorAnmeldung', id === 'profileView');
+  /* Design 1.6: die Startseite als Karte (css/karta.css) */
+  document.body.classList.toggle('karta', id === 'pfad');
   /* Hier und nicht in showHome(): so stimmt die Farbe auch in den
      Einstellungen, im Laden und bei den Geschichten. */
   sektionsFarbe();

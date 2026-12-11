@@ -193,7 +193,9 @@ def test_320_bricht_nicht(browser, basis, cloud_html, heute_stand):
             for stand in STAENDE:
                 k = ansicht(seite, js, stand[1:])
                 assert len(k["teile"]) == 5, (name, stand, k)
-                pruefen(k, eine_zeile=stand[1] < 1000)
+                # Design 1.6: auf der Startseite steht die Flamme mit im Kopf,
+                # bei 320 Punkten duerfen die Muenzen dort immer darunter
+                pruefen(k, eine_zeile=stand[1] < 1000 and name != "start")
         assert seite.fehler == []
     finally:
         ctx.close()

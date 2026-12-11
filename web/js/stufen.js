@@ -269,6 +269,7 @@ function sektionAufklappen(id){
   const vorher = kasten ? oben() : null;
 
   offeneSektion = (offeneSektion === id) ? '' : id;
+  if(typeof karteZeichnen === 'function') karteZeichnen();   // Design 1.6: die Karte zeigt die gewaehlte
   [].slice.call(box.children).forEach(el => {
     const auf = el.dataset.sid === offeneSektion;
     el.classList.toggle('zu', !auf);

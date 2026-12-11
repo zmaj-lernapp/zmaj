@@ -1,0 +1,223 @@
+  /* ---------- Design 1.6, Stufe 1: die Startseite als Karte ----------
+     Entwurf "A Karta" (Release/Design_1.6, Ajdin 10./11.12.2026). Gilt nur,
+     solange die Startseite steht (body.karta, gesetzt in showView) - und
+     fuer die Blaetter, die dort aufgehen. Alle Farben, Schriften und Masse
+     als Werte hier oben, damit eine andere Sprach-App sie tauschen kann.
+     Alle Sektionen tragen EIN gedecktes Petrol (Ajdin 10.12.); die neun
+     Sektionsfarben von frueher gelten hier nicht. */
+  :root{
+    --k-grund:hsl(45 60% 96%); --k-karte:#fff; --k-erhaben:hsl(40 30% 87%);
+    --k-text:hsl(230 30% 16%); --k-text2:hsl(230 15% 38%); --k-text3:hsl(230 10% 50%);
+    --k-linie:hsl(230 30% 16% / .10);
+    --k-gelb:hsl(48 95% 55%); --k-gelb-text:hsl(35 60% 22%);
+    --k-richtig:hsl(148 55% 38%); --k-falsch:hsl(3 70% 50%); --k-falsch-klein:hsl(3 70% 50%);
+    --k-flamme-text:hsl(20 70% 40%); --k-flamme-tag:hsl(30 95% 92%); --k-schutz-tag:hsl(210 80% 94%);
+    --k-schutz-balken:hsl(210 75% 55%); --k-schutz-leer:hsl(210 80% 85%);
+    --k-petrol:hsl(200 35% 36%); --k-petrol-dunkel:hsl(200 35% 26%); --k-petrol-hell:hsl(200 30% 92%);
+    --k-schatten:0 3px 10px hsl(30 30% 25% / .18);
+    --k-titel:"Nunito","Inter",system-ui,sans-serif;
+    --k-kopf-oben:10px;      /* Abstand der Kopfleiste vom oberen Rand */
+    --k-kopf-hoch:48px;
+    --k-unten:68px;          /* Hoehe der Reiterleiste unten */
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --k-grund:hsl(230 25% 11%); --k-karte:hsl(230 20% 17%); --k-erhaben:hsl(230 18% 24%);
+      --k-text:hsl(40 30% 94%); --k-text2:hsl(40 12% 76%); --k-text3:hsl(40 8% 64%);
+      --k-linie:hsl(0 0% 100% / .10);
+      --k-richtig:hsl(148 55% 58%); --k-falsch-klein:hsl(3 90% 72%);
+      --k-flamme-text:hsl(25 90% 66%); --k-flamme-tag:hsl(25 40% 22%); --k-schutz-tag:hsl(215 40% 24%);
+      --k-schutz-leer:hsl(215 40% 34%);
+      --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
+      --k-schatten:0 3px 10px hsl(230 40% 3% / .45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --k-grund:hsl(230 25% 11%); --k-karte:hsl(230 20% 17%); --k-erhaben:hsl(230 18% 24%);
+    --k-text:hsl(40 30% 94%); --k-text2:hsl(40 12% 76%); --k-text3:hsl(40 8% 64%);
+    --k-linie:hsl(0 0% 100% / .10);
+    --k-richtig:hsl(148 55% 58%); --k-falsch-klein:hsl(3 90% 72%);
+    --k-flamme-text:hsl(25 90% 66%); --k-flamme-tag:hsl(25 40% 22%); --k-schutz-tag:hsl(215 40% 24%);
+    --k-schutz-leer:hsl(215 40% 34%);
+    --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
+    --k-schatten:0 3px 10px hsl(230 40% 3% / .45);
+  }
+
+  /* ---- Seite ---- */
+  body.karta{background:var(--k-grund); color:var(--k-text);
+    padding-top:calc(var(--k-kopf-oben) + env(safe-area-inset-top, 0px));
+    padding-left:max(12px, env(safe-area-inset-left, 0px)); padding-right:max(12px, env(safe-area-inset-right, 0px));
+    padding-bottom:calc(var(--k-unten) + 56px + 34px + env(safe-area-inset-bottom, 0px))}
+  body.karta footer{display:none}
+  /* Die Startseite ohne Drachen und ohne die alte Serienzeile: die Serie
+     steht oben als Flamme, die Tagesaufgaben hinter "Heute". */
+  body.karta .obenreihe, body.karta #questBox{display:none}
+
+  /* ---- Kopfleiste: eine weisse Pille, mitlaufend ---- */
+  /* Ueber der Pille rollt die Karte nicht sichtbar weiter */
+  html body.karta::before{content:''; position:fixed; z-index:29; left:0; right:0; top:0; pointer-events:none;
+    height:calc(var(--k-kopf-oben) + env(safe-area-inset-top, 0px)); background:var(--k-grund)}
+  .kopfflamme{display:none}
+  body.karta header{position:sticky; top:calc(var(--k-kopf-oben) + env(safe-area-inset-top, 0px)); z-index:30;
+    background:var(--k-karte); border-radius:16px; box-shadow:var(--k-schatten);
+    min-height:var(--k-kopf-hoch); padding:5px 6px 5px 4px; margin-bottom:8px;
+    grid-template-columns:auto auto auto 1fr; gap:2px}
+  body.karta header .livesbar, body.karta header .muenzbar{background:none; border:0; padding-left:4px; padding-right:4px}
+  body.karta header .livesbar .info{display:none}
+  body.karta header .livesbar{grid-column:1}
+  body.karta header .muenzbar{grid-column:2; color:var(--k-text); font-size:16px}
+  body.karta header .muenzbar b, body.karta header .livesbar .herz b{color:var(--k-text); font-size:16px}
+  /* "KM" nur fuer Bildschirmleser: sichtbar steht die Muenze */
+  body.karta header .muenzbar .km{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0}
+  body.karta .kopfflamme{grid-column:3; display:inline-flex; align-items:center; gap:4px; height:38px; position:relative;
+    border:0; background:none; padding:0 6px; font:800 16px var(--k-titel); color:var(--k-flamme-text); cursor:pointer}
+  body.karta .kopfflamme::after{content:""; position:absolute; left:-2px; right:-2px; top:calc(50% - 24px); height:48px}
+  body.karta .kopfflamme.aus{color:var(--k-text3)}
+  .kopfflamme .mitschutz{position:relative; display:inline-flex}
+  .kopfflamme .kfl{width:24px; height:24px; object-fit:contain}
+  .kopfflamme.aus .kfl{filter:grayscale(1)}
+  .kopfflamme .kschutz{position:absolute; right:-6px; bottom:-4px; width:15px; height:15px}
+  body.karta header .hbtns{grid-column:4}
+  body.karta .hbtns .back.nursymbol{border:0; background:var(--k-erhaben); border-radius:10px}
+  body.karta header.eng{grid-template-columns:auto auto 1fr}
+  body.karta header.eng .kopfflamme{grid-column:2}
+  body.karta header.eng .hbtns{grid-column:3}
+
+  /* ---- Band: Reiter, Sektion, Stand - immer einzeilig ---- */
+  .kband{display:none}
+  body.karta .kband{position:sticky; top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 8px + env(safe-area-inset-top, 0px)); z-index:25;
+    display:flex; align-items:center; gap:10px; width:100%; margin:0 0 8px; padding:10px 14px; border:0; border-radius:16px;
+    background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten); text-align:left; cursor:pointer; font-family:var(--k-titel)}
+  .kband > *{min-width:0}
+  .kband .kstufe{flex:none; font:800 15px var(--k-titel); background:hsl(0 0% 100% / .22); border-radius:10px; padding:4px 8px; white-space:nowrap}
+  .kband .kstufe i{font-style:normal; font-size:11px; opacity:.85}
+  .kband .kname{flex:1; font:800 17px var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .kband .kname.lang{font-size:15px}
+  .kband .kzahl{flex:none; font:800 15px var(--k-titel); background:hsl(0 0% 100% / .22); border-radius:10px; padding:4px 10px; white-space:nowrap}
+
+  /* ---- "Heute": drei Punkte fuer die drei Tagesaufgaben ---- */
+  .kheute-knopf{display:none}
+  body.karta .kheute-knopf:not([hidden]){position:sticky; top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 70px + env(safe-area-inset-top, 0px)); z-index:24;
+    display:flex; align-items:center; gap:5px; width:max-content; margin:0 0 -34px auto; padding:5px 10px 5px 6px;
+    border:0; border-radius:14px; background:var(--k-karte); box-shadow:var(--k-schatten);
+    font:800 12px var(--font-ui); color:var(--k-text2); cursor:pointer}
+  .kheute-knopf .sym{--sg:1.4em}
+  .kheute-knopf span{margin-right:2px}
+  .kheute-knopf i{width:9px; height:9px; border-radius:50%; background:var(--k-erhaben); box-shadow:inset 0 0 0 1.5px var(--k-linie)}
+  .kheute-knopf i.voll{background:var(--k-richtig); box-shadow:none}
+
+  /* ---- Die Karte ---- */
+  .kartefeld{display:none}
+  body.karta .kartefeld{display:block; margin:0 -12px; border-radius:0}
+  .kstueck{position:relative; width:100%; overflow:hidden}
+  .kbild{position:absolute; inset:0; width:100%; height:100%; display:block; -webkit-user-select:none; user-select:none; pointer-events:none}
+  .kbild.nacht{display:none}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .kbild.tag{display:none}
+    :root:not([data-theme="light"]) .kbild.nacht{display:block}
+  }
+  :root[data-theme="dark"] .kbild.tag{display:none}
+  :root[data-theme="dark"] .kbild.nacht{display:block}
+
+  /* Stationen: fertig = Stern auf Petrol, jetzt = gelb mit Nummer, offen =
+     weiss mit Nummer, zu = Schloss. */
+  .station{position:absolute; width:46px; height:46px; margin:-23px 0 0 -23px; padding:0; border:0; border-radius:50%;
+    display:grid; place-items:center; z-index:3; cursor:pointer; font:800 18px var(--k-titel);
+    -webkit-tap-highlight-color:transparent}
+  .station::after{content:""; position:absolute; inset:-4px; border-radius:50%}
+  .station .sym{--sg:min(1.34em, 24px)}
+  .station.fertig{background:var(--k-petrol); box-shadow:var(--k-schatten), 0 0 0 3px #fff}
+  .station.offen{background:var(--k-karte); color:var(--k-petrol); box-shadow:var(--k-schatten), 0 0 0 3px var(--k-petrol)}
+  :root[data-theme="dark"] .station.offen{color:var(--k-petrol-dunkel)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .station.offen{color:var(--k-petrol-dunkel)} }
+  .station.zu{background:var(--k-karte); box-shadow:var(--k-schatten)}
+  .station.zu .sym{--sg:min(1.12em, 20px)}
+  .station.zu img{opacity:.55}
+  .station.jetzt{width:66px; height:66px; margin:-33px 0 0 -33px; z-index:4; background:var(--k-gelb); color:var(--k-gelb-text);
+    font-size:24px; box-shadow:var(--k-schatten), 0 0 0 5px #fff}
+
+  /* ---- Weitermachen und Reiterleiste unten, fest ---- */
+  body.karta #weiterKnopf{position:fixed; z-index:28; left:50%; transform:translateX(-50%);
+    bottom:calc(var(--k-unten) + 20px + env(safe-area-inset-bottom, 0px));
+    width:min(calc(100% - 32px), 508px); height:56px; margin:0; padding:0 16px; border:0; border-radius:16px;
+    background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
+    font:800 19px var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  body.karta #weiterKnopf img{filter:brightness(0) invert(1)}
+  body.karta #pfad > .mode{position:fixed; z-index:28; left:0; right:0; bottom:0; margin:0; padding:0 8px env(safe-area-inset-bottom, 0px);
+    height:calc(var(--k-unten) + env(safe-area-inset-bottom, 0px)); border-radius:0; flex-wrap:nowrap;
+    display:flex; justify-content:space-around; align-items:center; gap:4px;
+    background:var(--k-karte); border-top:2px solid var(--k-erhaben)}
+  body.karta #pfad > .mode button{flex:1 1 0; min-width:0; max-width:140px; display:flex; flex-direction:column; align-items:center; gap:2px;
+    padding:5px 12px; border-radius:12px; background:none; color:var(--k-text2); font:800 11px var(--font-ui)}
+  body.karta #pfad > .mode button .sym{--sg:2.55em}
+  body.karta #pfad > .mode button[aria-selected="true"]{color:var(--k-petrol-dunkel); background:var(--k-petrol-hell)}
+  /* Der Zaehler "heute faellig" sitzt oben rechts auf der Kante des Reiters */
+  body.karta #pfad > .mode button{position:relative}
+  body.karta #pfad > .mode button .anker{position:static}
+  /* oben rechts auf der Kante des Reiters, neben dem Bild */
+  body.karta #pfad > .mode .zaehler{bottom:auto; left:auto; top:-.6em; right:0; z-index:1}
+  body.karta #pfad > .mode button [data-t]{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  body.karta #pfad > .mode button .anker{max-width:100%; display:flex}
+  /* Die Reiterleiste bekommt das Petrol statt der Sektionsfarbe */
+  body.karta #storiesHome .reiterleiste button[aria-selected="true"]{outline-color:var(--k-petrol)}
+
+  /* ---- Blaetter ---- */
+  .kblatt-huelle{position:fixed; inset:0; z-index:900}
+  .kabdunkeln{position:absolute; inset:0; background:hsl(230 30% 8% / .45)}
+  .kblatt{position:absolute; left:0; right:0; bottom:0; margin:0 auto; max-width:540px; max-height:86vh; overflow:auto;
+    background:var(--k-karte); color:var(--k-text); border-radius:26px 26px 0 0;
+    padding:10px 20px calc(26px + env(safe-area-inset-bottom, 0px)); box-shadow:0 -6px 24px hsl(230 30% 8% / .25)}
+  .kgriff{width:40px; height:5px; border-radius:3px; background:var(--k-erhaben); margin:0 auto 14px}
+  .kbl-kopf{display:flex; align-items:center; gap:12px}
+  .kbl-kopf img{width:48px; height:48px; object-fit:contain}
+  .kbl-kopf b{display:block; font:800 26px/1.1 var(--k-titel)}
+  .kbl-kopf span{font:700 13px var(--font-ui); color:var(--k-text3)}
+  .kwoche{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:16px 0 4px}
+  .kwoche div{text-align:center; font:800 11px var(--font-ui); color:var(--k-text3)}
+  .kwoche div::before{content:""; display:block; height:34px; margin-bottom:5px; border-radius:10px; background:var(--k-erhaben)}
+  .kwoche div.v::before{background:url(../flamme/flamme.webp) center/22px no-repeat, var(--k-flamme-tag)}
+  .kwoche div.f::before{background:url(../symbole/serienschutz.webp) center/22px no-repeat, var(--k-schutz-tag)}
+  .kwoche div.hz::before{background:transparent; border:2px dashed hsl(30 60% 70%)}
+  .ktrenn{height:1.5px; background:var(--k-linie); margin:14px 0}
+  .kbl-abschnitt{display:flex; align-items:baseline; margin-top:4px}
+  .kbl-abschnitt b{font:800 18px var(--k-titel)}
+  .kbl-abschnitt .rechts{margin-left:auto; font:800 14px var(--font-ui); color:var(--k-text2)}
+  .kschilde{display:flex; align-items:center; gap:10px; margin-top:10px}
+  .kschilde > span{position:relative; width:54px; height:54px; border-radius:16px; display:grid; place-items:center; background:var(--k-schutz-tag); flex:none; overflow:hidden}
+  .kschilde > span img{width:34px; position:relative; z-index:1}
+  .kschilde > span.leer{background:var(--k-erhaben)}
+  .kschilde > span.leer img{filter:grayscale(1) opacity(.35)}
+  .kschilde > span.leer i{position:absolute; left:0; right:0; bottom:0; background:var(--k-schutz-leer)}
+  .kschild-text{flex:1; min-width:0}
+  .kschild-text b{font:800 14px var(--font-ui)}
+  .kschild-text span{display:block; font:700 11px var(--font-ui); color:var(--k-text3); margin-top:4px}
+  .kbalken{height:7px; border-radius:4px; background:var(--k-erhaben); overflow:hidden; margin-top:6px}
+  .kbalken i{display:block; height:100%; background:var(--k-schutz-balken); border-radius:4px}
+  .kbalken i.rot{background:var(--k-falsch)}
+  .kbalken.gross{height:10px; margin-top:10px}
+  .kerkl{font:700 13px/1.4 var(--font-ui); color:var(--k-text2); margin:12px 0 14px}
+  .kerkl:empty{display:none}
+  .kbl-knopf{width:100%; height:48px; border:0; border-radius:15px; background:var(--k-erhaben); color:var(--k-text);
+    display:flex; align-items:center; justify-content:center; font:800 16px var(--k-titel); cursor:pointer}
+  .kbl-knopf small{font:800 12px var(--font-ui); color:var(--k-falsch-klein); margin-left:4px}
+  .kbl-knopf:disabled{opacity:.6}
+  .kbl-zeile{display:flex; gap:10px}
+  .kbl-zeile .kbl-knopf{flex:1}
+  .kherzen{display:flex; gap:10px; margin:16px 0 14px}
+  .kherzen img{width:40px; height:40px; object-fit:contain}
+  .kherzen img.leer{filter:grayscale(1) opacity(.3)}
+  /* "Heute": die Tagesaufgaben aus #questBox */
+  .kheute .qkopf{font:800 22px var(--k-titel)}
+
+  /* Die Liste der Sektionen als Blatt (Tipp aufs Band) */
+  .sektionsblatt{position:fixed; inset:0; z-index:900; background:hsl(230 30% 8% / .45)}
+  .sektionsblatt[hidden]{display:none}
+  /* Oben stehen Griff, Reiter und Schliessen fest, darunter rollt die Liste */
+  .sektionsblatt .kblatt{display:flex; flex-direction:column; overflow:hidden; height:86vh; padding-bottom:0}
+  .kblatt-kopf{display:flex; align-items:center; gap:8px; flex:none; margin-bottom:10px}
+  .kblatt-kopf .reiterleiste{flex:1; min-width:0; margin:0}
+  .kblatt-liste{flex:1; overflow:auto; overscroll-behavior:contain; margin:0 -20px; padding:0 20px calc(20px + env(safe-area-inset-bottom, 0px))}
+  .kzu .zei{width:20px; height:20px}
+  .kzu{flex:none; width:40px; height:40px; border:0; border-radius:12px;
+    background:var(--k-erhaben); color:var(--k-text); font:800 18px var(--font-ui); cursor:pointer}
+  body.sektionenOffen{overflow:hidden}

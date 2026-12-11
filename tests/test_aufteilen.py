@@ -3,7 +3,7 @@
 
 An einer kleinen erfundenen App: schneiden, Byte-Probe, Zeilenkarte, der
 Rueckweg --zusammen, und dass es bei jedem Fehler abbricht, ohne etwas
-liegen zu lassen. An der echten App: alle 35 + 13 Anker stehen genau einmal,
+liegen zu lassen. An der echten App: alle 36 + 14 Anker stehen genau einmal,
 und der Schnitt (nur in tmp_path) setzt sich Byte fuer Byte wieder zusammen.
 Die Tests schreiben nie in web/.
 """
@@ -255,8 +255,8 @@ def test_main_meldet_abbruch(tmp_path, klein, capsys):
 def test_tabellen_wie_im_plan():
     js = [n for n, _ in aufteilen.SCHNITTE_JS]
     css = [n for n, _ in aufteilen.SCHNITTE_CSS]
-    assert len(js) == 35 and js[0] == "grundwerte" and js[-1] == "start"
-    assert len(css) == 13 and css[0] == "grund" and css[-1] == "tablet"
+    assert len(js) == 36 and js[0] == "grundwerte" and js[-1] == "start"
+    assert len(css) == 14 and css[0] == "grund" and css[-1] == "tablet"
     for name in js + css:
         assert aufteilen.NAME.fullmatch(name) and "vorfuehrung" not in name, name
     assert all(a.startswith("  /* ") for _, a in aufteilen.SCHNITTE_CSS)          # G9
@@ -277,7 +277,7 @@ def test_echte_app_schneiden_und_zusammensetzen(tmp_path):
         f.write(alt)
     _schneiden(web, mit_node=False)
     assert app_quelle.lesen(web).encode("utf-8") == alt.encode("utf-8")
-    assert len(plan.teile) == 48
+    assert len(plan.teile) == 50
     groesse = os.path.getsize(os.path.join(web, "index.html"))
     assert groesse < 100 * 1024, groesse                 # vorher ueber 1 MB
     if app_quelle.dateien(WEB)[1:]:

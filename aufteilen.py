@@ -98,6 +98,7 @@ SCHNITTE_JS = [
     ("cloud_seiten", "/* ---- Das Tor: ohne Anmeldung geht es nach der 1. Lektion nicht weiter ----"),
     ("feedback", "/* ===== Zmaj bewerten und empfehlen (Einstellungen, Ueber die App) ====="),
     ("startseite", "/* =================== STARTSEITE =================== */"),
+    ("karte", "/* =================== KARTE (Design 1.6, Stufe 1) =================== */"),
     ("geschichten", "/* =================== GESCHICHTEN-PFAD =================== */"),
     ("level", "/* =================== LEVEL =================== */"),
     ("aufgaben", "/* =================== AUFGABEN-BAUSTEINE =================== */"),
@@ -124,6 +125,7 @@ SCHNITTE_CSS = [
     ("wegmarke_leben", "  /* ---- Wegmarke ----"),
     ("level", "  /* ---------- Level ---------- */"),
     ("einstellungen", "  /* ---------- Einstellungen ---------- */"),
+    ("karta", "  /* ---------- Design 1.6, Stufe 1: die Startseite als Karte ----------"),
     ("tablet", "  /* ---------- Tablets (30.10.2026) ----------"),
 ]
 
