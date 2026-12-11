@@ -52,6 +52,8 @@
   /* Die Startseite ohne Drachen und ohne die alte Serienzeile: die Serie
      steht oben als Flamme, die Tagesaufgaben hinter "Heute". */
   body.karta .obenreihe, body.karta #questBox{display:none}
+  /* Feste (11.12.): Girlande, Gruss und Wiese schoben die Karte nach unten. Auf der Karte bleibt nur der fallende Schmuck (Schnee usw.). */
+  body.karta #pfad .festgirlande, body.karta #pfad .festnacht, body.karta #pfad .festgruss, body.karta #pfad .festwiese{display:none}
 
   /* ---- Kopfleiste: eine weisse Pille, mitlaufend ---- */
   /* Ueber der Pille rollt die Karte nicht sichtbar weiter */
