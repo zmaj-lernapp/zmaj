@@ -176,10 +176,14 @@ Stand 11.12.2026. Die neun Karten der Startseite in web/karten (je eine
 für den Tag und eine für die Nacht) hat Google Gemini im selben Stil
 gemalt. Wir haben sie verkleinert und als WebP gespeichert; es gilt
 dasselbe wie oben.
+Dazu kommen drei Festfassungen der ersten Karte (fest_weihnachten,
+fest_ostern, fest_bajram), ebenso entstanden.
 
 The nine maps of the start page in web/karten (one for the day and one for
 the night each) are AI-generated with Google Gemini in the same style. We
 scaled them down and saved them as WebP; the same terms apply.
+Three holiday versions of the first map (fest_weihnachten, fest_ostern,
+fest_bajram) were made the same way.
 
 
 Das „G“ von Google / The Google “G”

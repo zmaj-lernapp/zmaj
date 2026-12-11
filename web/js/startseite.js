@@ -24,6 +24,7 @@ function showHome(){
   erfolgeNachreichen();   // Erfolge (13.11.2026): still nachtragen, vor der Leiste in renderHero()
   renderHero(); renderLives();
   if(homeMode==='words') showPath(); else if(homeMode==='topf') showTopf(); else showStoryPath();
+  serieKarte(); karteModus();   // Design 1.6: Serienkarte, Feste, Liste oder Karte
   einstufungAnbieten();
   kartenNachreichen();
   if(einstufungBereit) agbHinweis();
@@ -113,7 +114,10 @@ function stufeStand(st){
    bis wieder ein Reiter gewaehlt wird oder die Startseite neu aufgeht
    (showHome); vorher wegnehmen hiesse, die Seite springt doch noch. */
 function stufeWaehlen(st){
-  leisteStehenLassen($('reiterLeiste'), $('wordsHome'), () => {
+  /* Design 1.6: festhalten, welche Leiste man sieht - die in der Liste
+     (#stufenLeiste) oder die im Sektionsblatt (#reiterLeiste) */
+  const sl = $('stufenLeiste');
+  leisteStehenLassen(sl && sl.offsetParent ? sl : $('reiterLeiste'), $('wordsHome'), () => {
     stufeGewaehlt = {st, bei: stufeVon(firstOpen())};
     offeneSektion = laufendeSektion(st);
     showPath();

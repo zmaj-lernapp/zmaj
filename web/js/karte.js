@@ -61,6 +61,7 @@ function karteZeichnen(){
   if(!feld || !band || !CATEGORIES.length) return;
   if(!KARTEN){ kartenHolen(); }
   const stufe = angezeigteStufe();
+  sektionKartenZeichnen(stufe);
   const liste = karteSektionen(stufe);
   const sid = karteSektion(stufe, liste);
   const si = Math.max(0, liste.findIndex(s => s.id === sid));
@@ -76,6 +77,8 @@ function karteZeichnen(){
     (levels.length ? '<span class="kzahl">' + fertig + ' / ' + levels.length + '</span>' : '');
   band.setAttribute('aria-label', stufe + ', ' + name + (levels.length ? ', ' + t('pfad.sektion_stand', {done: fertig, n: levels.length}) : ''));
   heuteZeichnen();
+  const zur = $('karteZurueck');
+  if(zur){ zur.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; zur.setAttribute('aria-label', t('karte.zur_liste')); }
 
   const nr = (si % 9) + 1;
   const karte = KARTEN && KARTEN.karten[String(nr)];
@@ -144,9 +147,11 @@ function heuteZeichnen(){
   if(!profil || !CATEGORIES.length){ k.hidden = true; return; }
   const qs = questsHeute(), fertig = qs.filter(questFertig).length;
   k.hidden = false;
-  k.innerHTML = symbol('ziel') + '<span>' + esc(t('quest.titel')) + '</span>' +
-    qs.map(q => '<i class="' + (questFertig(q) ? 'voll' : '') + '"></i>').join('');
-  k.setAttribute('aria-label', t('quest.titel') + ' ' + fertig + '/' + qs.length);
+  /* "Ziele" statt "Heute" (Ajdin 11.12.); oben das Wort, darunter die
+     drei Punkte. */
+  k.innerHTML = '<span class="kz-wort">' + symbol('ziel') + '<span>' + esc(t('karte.ziele')) + '</span></span><span class="kz-punkte">' +
+    qs.map(q => '<i class="' + (questFertig(q) ? 'voll' : '') + '"></i>').join('') + '</span>';
+  k.setAttribute('aria-label', t('karte.ziele') + ' ' + fertig + '/' + qs.length);
 }
 
 /* ---- Blaetter (unten aufgehend) ---- */
@@ -199,7 +204,7 @@ function karteNachholen(){
   sektionenAuf(s);
 }
 /* Zuruecktaste und Tipp daneben schliessen, was offen ist. */
-function karteBlattZu(){ return blattZu() || sektionenZu(); }
+function karteBlattZu(){ return blattZu() || sektionenZu() || karteSchliessen(); }
 /* Ansichtswechsel (showView): Wer aus dem offenen Sektionsblatt ein Level
    oder den Sprung-Test startet, kommt danach wieder ins Blatt, an dieselbe
    Stelle der Liste - wie frueher zurueck in die Liste (pfadStelle). Nur
@@ -209,6 +214,16 @@ function karteAnsicht(id){
   const b = $('sektionsBlatt'), von = karteVon;
   karteVon = id;
   blattZu();
+  /* Die offene Karte bleibt gemerkt (nach dem Level ist man wieder dort),
+     nur ihr Aussehen gilt allein auf der Startseite. */
+  if(id !== 'pfad') document.body.classList.remove('kartaKarte');
+  /* Anmeldung: Zmaj als Standbild. Die App bekommt WebP, web/ hat PNG
+     (wie zmaj() in drache.js), darum erst hier, wenn MASCOT bekannt ist. */
+  const az = $('anmZmaj');
+  if(id === 'profileView' && az && !az.getAttribute('src')){
+    const f = ['zmaj-jubel.webp', 'zmaj-jubel.png', 'zmaj-frei.webp', 'zmaj-frei.png'].find(n => MASCOT.has(n));
+    if(f){ az.src = 'maskottchen/' + f; az.hidden = false; }
+  }
   if(id === 'pfad'){
     const s = sektionenStelle;
     if(von !== 'pfad') sektionenStelle = null;
@@ -230,6 +245,19 @@ function heuteAuf(){
   blattAuf('<div class="kheute">' + (box ? box.innerHTML : '') + '</div>', 'heuteblatt');
 }
 
+/* Die Woche Mo-So: gelernt (v), geschuetzt (f), heute noch offen (hz).
+   Fuer das Flammen-Blatt und die Serienkarte auf der Startseite. */
+function wocheTage(){
+  const heute = new Date(); heute.setHours(12, 0, 0, 0);
+  const mo = new Date(heute); mo.setDate(heute.getDate() - ((heute.getDay() + 6) % 7));
+  let fmt; try{ fmt = new Intl.DateTimeFormat(SPRACHE, {weekday: 'short'}); }catch(e){ fmt = new Intl.DateTimeFormat('en', {weekday: 'short'}); }
+  return [0, 1, 2, 3, 4, 5, 6].map(k => {
+    const d = new Date(mo); d.setDate(mo.getDate() + k);
+    const key = dayKey(d), istHeute = key === today();
+    return {art: days.has(key) ? 'v' : (frost.has(key) ? 'f' : (istHeute ? 'hz' : '')), name: fmt.format(d).replace(/\.$/, '')};
+  });
+}
+
 /* ---- Flamme in der Kopfleiste ---- */
 function kopfFlammeZeichnen(){
   const k = $('kopfFlamme'); if(!k) return;
@@ -244,15 +272,7 @@ function flammeAuf(){
   /* Die Woche Mo-So: gelernt (Flamme), geschuetzt (Schutz), heute noch
      offen (gestrichelt). Die Tagesnamen kommen vom Browser in der Sprache
      der App. */
-  const heute = new Date(); heute.setHours(12, 0, 0, 0);
-  const mo = new Date(heute); mo.setDate(heute.getDate() - ((heute.getDay() + 6) % 7));
-  let fmt; try{ fmt = new Intl.DateTimeFormat(SPRACHE, {weekday: 'short'}); }catch(e){ fmt = new Intl.DateTimeFormat('en', {weekday: 'short'}); }
-  const woche = [0, 1, 2, 3, 4, 5, 6].map(k => {
-    const d = new Date(mo); d.setDate(mo.getDate() + k);
-    const key = dayKey(d), istHeute = key === today();
-    const art = days.has(key) ? 'v' : (frost.has(key) ? 'f' : (istHeute ? 'hz' : ''));
-    return '<div class="' + art + '">' + esc(fmt.format(d).replace(/\.$/, '')) + '</div>';
-  }).join('');
+  const woche = wocheTage().map(w => '<div class="' + w.art + '">' + esc(w.name) + '</div>').join('');
   const anteil = naechster ? Math.round((1 - naechster / SCHUTZ_MS) * 100) : 100;
   const schilde = Array.from({length: SCHUTZ_MAX}, (_, k) => k < schutz
     ? '<span class="voll"><img src="' + SCHUTZ_BILD + '" alt=""></span>'
@@ -297,7 +317,214 @@ function herzAuf(){
   if(v) v.addEventListener('click', e => { werbungFuerLeben(e); blattZu(); });
 }
 
+/* =========== Stufe 2 (11.12.2026): Liste, Serie, Feste =========== */
+/* Die Startseite zeigt wieder den gewohnten Aufbau (Ajdin 11.12.: "das
+   startlayout gleich aufgebaut bleibt wie jetzt nur das es im neuen stil
+   ist und wenn man in eine sektion reingeht oeffnet sich die karte"):
+   Serie mit Flamme und Zmaj, Weitermachen und Ziele, die Reiter A1-C1 und
+   die Sektionen als Karten mit einem Stueck ihrer Landschaft. Ein Tipp
+   auf eine Sektion oeffnet ihre Karte (body.kartaKarte). Gesperrte
+   Sektionen bleiben zu, es kommt nur eine kurze Meldung (Ajdin 11.12.). */
+let karteOffen = false;
+/* Welcher Ausschnitt der Karte in der Sektionskarte steht: das
+   Wahrzeichen, nicht der leere Weg. Unbekannte Karten: die Mitte. */
+const KARTE_AUSSCHNITT = {1: '50% 62%', 2: '50% 40%', 3: '50% 45%', 4: '50% 30%'};
+function karteModus(){
+  document.body.classList.toggle('kartaKarte', karteOffen && homeMode === 'words' && sichtbar('pfad'));
+}
+function sektionKartenZeichnen(stufe){
+  const box = $('sektionKarten'), leiste = $('stufenLeiste'), hinweis = $('stufenHinweis');
+  if(!box) return;
+  if(leiste) reiterKnoepfe(leiste, stufe, stufeStand, stufeWaehlen);
+  /* Reiter zu oder "kommt bald": ein Hinweis. Der Sprung-Test selbst
+     steht weiter im Sektionsblatt (#reiterKarte), der Knopf oeffnet es. */
+  const st = stufeStand(stufe);
+  if(hinweis){
+    if(st.art === 'bald' || st.art === 'zu'){
+      const vorher = sprungVorher(stufe), geht = st.art === 'zu' && !!vorher && stufeStand(vorher).art !== 'zu';
+      hinweis.hidden = false;
+      hinweis.innerHTML = '<b>' + esc(st.art === 'bald' ? t('reiter.bald_titel', {stufe}) : t('reiter.zu_titel', {stufe})) + '</b>' +
+        (st.art === 'zu' && vorher ? '<span>' + esc(geht ? t('reiter.zu_text', {vorher}) : t('reiter.zu_erst', {vorher})) + '</span>' : '') +
+        (geht ? '<button type="button" class="kbl-knopf" id="stufenSprung">' + esc(t('sprung.starten')) + '</button>' : '');
+      const k = hinweis.querySelector('#stufenSprung');
+      if(k) k.addEventListener('click', () => sektionenAuf());
+    } else { hinweis.hidden = true; hinweis.innerHTML = ''; }
+  }
+  const liste = karteSektionen(stufe), next = firstOpen();
+  const zaNext = CATEGORIES.length + zaLevel().findIndex(c => !passed.has(c.id));
+  const fest = festHeute(), festBild = ['weihnachten', 'ostern', 'bajram'].indexOf(fest) >= 0;
+  box.innerHTML = liste.map((s, si) => {
+    const levels = karteLevel(s); if(!levels.length) return '';
+    const fertig = levels.filter(x => passed.has(x.c.id)).length;
+    const jetztL = levels.find(x => !passed.has(x.c.id) && x.i === (x.i < CATEGORIES.length ? next : zaNext));
+    const offenL = levels.find(x => isUnlocked(x.i) && !passed.has(x.c.id));
+    const art = fertig === levels.length ? 'fertig' : (jetztL ? 'jetzt' : (levels.some(x => isUnlocked(x.i)) ? 'offen' : 'zu'));
+    const nr = (si % 9) + 1, karte = KARTEN && KARTEN.karten && KARTEN.karten[String(nr)];
+    const teil = String(s.label || '').match(/^([^·]*)·/);
+    const oben = [teil ? teil[1].trim() : '', karte && karte.ort ? karte.ort : ''].filter(Boolean).join(' · ');
+    const pin = art === 'fertig' ? symbol('stern') : (art === 'zu' ? symbol('schloss') : esc(String(levelNummer((jetztL || offenL || levels[0]).i))));
+    const lage = KARTE_AUSSCHNITT[nr] || '50% 50%';
+    /* Zum Fest liegt auf Mostar Schnee, Eier oder Laternen (gemalt) */
+    const bild = !karte ? '' : (festBild && nr === 1
+      ? '<img class="ksbild" src="karten/fest_' + fest + '.webp" alt="" style="object-position:' + lage + '">'
+      : '<img class="ksbild tag" src="karten/' + esc(karte.tag) + '" alt="" loading="lazy" style="object-position:' + lage + '">' +
+        '<img class="ksbild nacht" src="karten/' + esc(karte.nacht) + '" alt="" loading="lazy" style="object-position:' + lage + '">');
+    const zustand = art === 'fertig' ? t('zustand.bestanden') : (art === 'zu' ? t('zustand.gesperrt') : (art === 'jetzt' ? t('zustand.jetzt') : t('zustand.offen')));
+    return '<button type="button" class="ksek ' + art + '" data-sid="' + esc(s.id) + '" data-si="' + si + '"' +
+      ' aria-label="' + esc(s.label + ', ' + t('pfad.sektion_stand', {done: fertig, n: levels.length}) + ', ' + zustand) + '">' +
+      '<span class="ksbilder" aria-hidden="true">' + bild + '<span class="ksblende"></span></span>' +
+      '<span class="kst" aria-hidden="true"><small>' + esc(oben) + '</small><b>' + esc(sektionKurz(s.label)) + '</b>' +
+      '<span class="ksbar"><span class="ksb"><i style="width:' + Math.round(fertig / levels.length * 100) + '%"></i></span><span class="ksz">' + fertig + '/' + levels.length + '</span></span></span>' +
+      '<span class="kspin" aria-hidden="true">' + pin + '</span></button>';
+  }).join('');
+  box.querySelectorAll('.ksek').forEach(b => b.addEventListener('click', () => sektionAntippen(b)));
+  festEier();
+}
+function sektionAntippen(b){
+  if(b.classList.contains('zu')){
+    const si = +b.dataset.si;
+    const text = si > 0 ? t('pfad.sektion_gesperrt', {n: si}).replace(/^\s*·\s*/, '') : t('reiter.zu_titel', {stufe: angezeigteStufe()});
+    kurzMeldung(text.charAt(0).toUpperCase() + text.slice(1));
+    return;
+  }
+  karteOeffnen(b.dataset.sid, b);
+}
+/* Das Landschaftsbild der Sektion waechst zur ganzen Karte auf (Entwurf
+   "Uebergang", etwa 0,4 s). Gerechnet in Prozent der Karte - so stimmt es
+   auch bei grosser Schrift (zoom), wo getBoundingClientRect und CSS-Pixel
+   auseinandergehen. */
+function karteOeffnen(sid, von){
+  const a = von ? von.getBoundingClientRect() : null;
+  offeneSektion = sid; karteOffen = true;
+  karteZeichnen(); karteModus();
+  window.scrollTo({top: 0, behavior: 'instant'});
+  karteZurStation();
+  const feld = $('karteFeld');
+  if(!a || !feld || kachelnRuhig() || !feld.animate) return;
+  const b = feld.getBoundingClientRect();
+  if(!b.height || !b.width) return;
+  const p = (v, g) => Math.max(0, v / g * 100).toFixed(2) + '%';
+  const start = 'inset(' + p(a.top - b.top, b.height) + ' ' + p(b.right - a.right, b.width) + ' ' + p(b.bottom - a.bottom, b.height) + ' ' + p(a.left - b.left, b.width) + ' round 18px)';
+  try{ feld.animate([{clipPath: start}, {clipPath: 'inset(0% 0% 0% 0% round 0px)'}], {duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)'}); }catch(e){}
+  const zeile = document.querySelector('.kbandzeile');
+  if(zeile) try{ zeile.animate([{opacity: 0, transform: 'translateY(-8px)'}, {opacity: 1, transform: 'none'}], {duration: 300, delay: 160, fill: 'backwards'}); }catch(e){}
+}
+function karteSchliessen(){
+  const war = karteOffen && document.body.classList.contains('kartaKarte');
+  karteOffen = false;
+  if(!war) return false;
+  karteModus();
+  window.scrollTo({top: 0, behavior: 'instant'});
+  const k = [...document.querySelectorAll('#sektionKarten .ksek')].find(x => x.dataset.sid === offeneSektion);
+  if(k){
+    const r = k.getBoundingClientRect(), f = rectFaktor();
+    if(r.bottom * f > innerHeight - 90) window.scrollTo({top: Math.max(0, r.top * f - innerHeight / 2), behavior: 'instant'});
+  }
+  return true;
+}
+
+/* ---- Die Serie: "Tage", der Schutz als kleines Schild, die Woche ---- */
+function serieKarte(){
+  const n = streak(), w = $('serieWort'), sch = $('serieSchild'), wo = $('serieWoche');
+  if(w) w.textContent = tp('zeit.tage', n).replace(String(n), '').trim();
+  if(sch){
+    const s = schutzNow();
+    sch.hidden = false;
+    sch.classList.toggle('leer', !s);
+    sch.innerHTML = '<img src="' + SCHUTZ_BILD + '" alt="" aria-hidden="true"><span>' + s + '</span>';
+    sch.setAttribute('aria-label', t('laden.schutz') + ' ' + s + '/' + SCHUTZ_MAX);
+  }
+  if(wo) wo.innerHTML = wocheTage().map(x => '<span><i class="' + x.art + '"></i>' + esc(x.name) + '</span>').join('');
+  festBand();
+  festSeite();
+}
+
+/* ---- Feste: die ganze Startseite verwandelt sich ----
+   Ajdin 11.12.: zu Weihnachten eine Schneelandschaft, zu Halloween
+   duester mit Nebel, zu Ostern liegen Eier herum, zu Bajram ist alles
+   geschmueckt - "es muss scheinen und nicht nur dieser komische banner".
+   Der Gruss aus festSchmuck() (drache.js) wird zum Festband mit den
+   restlichen Tagen und dem Festziel. */
+/* Festziel: so viele Lerntage im Fest (Ajdin 11.12.: "mit einbauen"),
+   hoechstens so viele, wie das Fest Tage hat. */
+const FESTZIEL = {weihnachten: 7, ostern: 5, halloween: 5, bajram: 3};
+function festZeitHeute(id){
+  const n = heuteNr(), j = new Date().getFullYear();
+  const z = festZeiten(j - 1).concat(festZeiten(j)).find(x => x.id === id && x.von <= n && n <= x.bis);
+  if(z) return z;
+  /* Nur fuers Ansehen am Geraet (zmaj_fest_probe): ein Fest, das heute
+     nicht ist, bekommt eine Probe-Woche um heute. */
+  let probe = ''; try{ probe = localStorage.getItem('zmaj_fest_probe') || ''; }catch(e){}
+  return probe === id ? {id, von: n - 2, bis: n + 4} : null;
+}
+function festZielStand(id, z){
+  const ziel = Math.min(FESTZIEL[id] || 5, z.bis - z.von + 1);
+  let gelernt = 0;
+  for(let k = z.von; k <= Math.min(z.bis, heuteNr()); k++){
+    const d = new Date(k * 864e5);
+    if(days.has(dayKey(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())))) gelernt++;
+  }
+  return {gelernt: Math.min(gelernt, ziel), ziel};
+}
+function festBand(){
+  const g = document.querySelector('#pfad .festgruss'), id = festHeute();
+  if(!g || !FESTE[id]) return;
+  const z = festZeitHeute(id);
+  let chips = '';
+  if(z){
+    const rest = z.bis - heuteNr() + 1, fz = festZielStand(id, z), voll = fz.gelernt >= fz.ziel;
+    const tage = tp('zeit.tage', rest);
+    chips = '<span class="fchip" aria-label="' + esc(t('karte.fest_noch', {zeit: tage})) + '"><b>' + rest + '</b>' + esc(tage.replace(String(rest), '').trim()) + '</span>' +
+      '<span class="fchip' + (voll ? ' geschafft' : '') + '" aria-label="' + esc(t('karte.festziel_sagt', {n: fz.gelernt, max: fz.ziel})) + '"><b>' + (voll ? '✓' : fz.gelernt + '/' + fz.ziel) + '</b>' + esc(t('karte.festziel')) + '</span>';
+  }
+  let c = g.querySelector('.fchips');
+  if(!c){ c = document.createElement('span'); c.className = 'fchips'; g.appendChild(c); }
+  if(c.dataset.html !== chips){ c.innerHTML = chips; c.dataset.html = chips; }
+}
+const FEST_KETTE = farbe => '<svg class="fkette" viewBox="0 0 360 30" preserveAspectRatio="none"><path d="M0 4 Q45 26 90 6 T180 6 T270 6 T360 4" fill="none" stroke="' + farbe + '" stroke-width="1.6"/>' +
+  [[14, 10, '#ff5a5a'], [36, 18, '#ffd84a'], [58, 19, '#5ad1ff'], [80, 11, '#7dff8a'], [110, 13, '#ff5a5a'], [134, 19, '#ffd84a'], [158, 14, '#5ad1ff'], [196, 12, '#7dff8a'], [222, 19, '#ff5a5a'], [248, 15, '#ffd84a'], [286, 13, '#5ad1ff'], [310, 19, '#7dff8a'], [336, 12, '#ff5a5a']]
+    .map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="3.6" fill="' + c + '"/>').join('') + '</svg>';
+let festSeiteFuer = null;
+function festSeite(){
+  const el = $('festSeite'); if(!el) return;
+  const id = FESTE[festHeute()] ? festHeute() : '';
+  if(id) document.body.dataset.fest = id; else delete document.body.dataset.fest;
+  if(id === festSeiteFuer) return;
+  festSeiteFuer = id;
+  if(!id){ el.hidden = true; el.innerHTML = ''; return; }
+  const bild = id === 'halloween'
+    ? '<img class="fsbild tag" src="karten/s1_tag.webp" alt=""><img class="fsbild nacht" src="karten/s1_nacht.webp" alt="">'
+    : '<img class="fsbild" src="karten/fest_' + id + '.webp" alt="">';
+  let vorn = '', hinten = '';
+  if(id === 'weihnachten') vorn = FEST_KETTE('hsl(140 30% 25%)') + '<i class="verweht"></i>';
+  if(id === 'bajram') vorn = FEST_KETTE('hsl(35 40% 30%)') + /* Laternen nur am Rand und in der Luecke vor Zmaj: die Zahl der Serie
+     bleibt frei */
+    [[2, 10], [67, 16], [98, 10]].map(([x, h]) => '<span class="laterne" style="left:' + x + '%"><i style="height:' + h + 'px"></i><b></b></span>').join('');
+  if(id === 'ostern') hinten = [[5, 46], [93, 63], [90, 88], [8, 95]].map(([x, y]) => '<i class="blume" style="left:' + x + '%;top:' + y + '%"></i>').join('');
+  /* Der Nebel zieht hinter den Kaesten durch, sonst waeren sie schlecht zu lesen */
+  if(id === 'halloween') hinten = [[8, .6, 0], [26, 1, -14], [44, .9, -6], [62, 1, -20], [80, .8, -9]].map(([y, o, v]) => '<i class="nebel" style="top:' + y + '%;opacity:' + o + ';animation-delay:' + v + 's"></i>').join('');
+  el.innerHTML = '<div class="fshinten">' + bild + '<div class="fstonung"></div>' + hinten + '</div><div class="fsvorn">' + vorn + '</div>';
+  el.hidden = false;
+}
+/* Ostern: ein paar Eier liegen herum, halb hinter den Kaesten versteckt */
+function festEier(){
+  document.querySelectorAll('#pfad .festei').forEach(e => e.remove());
+  if(festHeute() !== 'ostern') return;
+  const ei = (farbe, dreh, wo) => '<i class="festei" aria-hidden="true" style="background:' + farbe + ';transform:rotate(' + dreh + 'deg);' + wo + '"></i>';
+  const h = $('heuteKnopf'), sek = document.querySelectorAll('#sektionKarten .ksek');
+  if(h) h.insertAdjacentHTML('beforeend', ei('hsl(330 70% 78%)', 14, 'right:-8px;bottom:-12px'));
+  if(sek[0]) sek[0].insertAdjacentHTML('beforeend', ei('hsl(15 80% 74%)', -12, 'left:-9px;bottom:-8px'));
+  if(sek[2]) sek[2].insertAdjacentHTML('beforeend', ei('hsl(200 70% 74%)', 10, 'left:-9px;top:20px'));
+}
+
 $('karteBand').addEventListener('click', sektionenAuf);
+$('karteZurueck').addEventListener('click', karteSchliessen);
+(function(){
+  /* Ein Tipp auf die Serie zeigt Woche und Serienschutz, wie die Flamme
+     oben auf der Karte */
+  const b = document.querySelector('#pfad .serieblock'); if(!b) return;
+  b.addEventListener('click', () => { if(document.body.classList.contains('karta')) flammeAuf(); });
+})();
 $('heuteKnopf').addEventListener('click', heuteAuf);
 $('kopfFlamme').addEventListener('click', flammeAuf);
 $('sektionsZu').addEventListener('click', sektionenZu);

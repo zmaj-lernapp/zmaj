@@ -65,7 +65,9 @@ BILDER = ["flamme", "glut", "aus", "kohle", "ebene_flaemmchen", "ebene_kohle_hei
 BILD = {"an": "flamme/flamme.webp", "glut": "flamme/glut.webp", "aus": "flamme/aus.webp"}
 # Rahmenhoehe oben (34 px neben Spectral 46 px) und in der Statistik
 # (18 px neben Nunito 18 px), Seitenverhaeltnis 403:512
-OBEN = 34
+# Seit Design 1.6 (11.12.2026) steht die Zahl kleiner in der Serienkarte:
+# Schrift 25/.7391 px, damit der Rahmen genau 25 px hoch ist.
+OBEN = 25
 STATISTIK = 18
 SEITEN = 403 / 512
 # Die sichtbare Flamme reicht im Rahmen von Zeile 2 bis 190 (von 192)
@@ -220,7 +222,7 @@ def _foto(seite, rand=12):
     r = seite.js("""(rand) => { const r = document.querySelector('.seriezahl .flammenbox').getBoundingClientRect();
         let s = document.getElementById('ohneFunken');
         if(!s){ s = document.createElement('style'); s.id = 'ohneFunken'; document.head.appendChild(s); }
-        s.textContent = '.fk{visibility:hidden!important}';
+        s.textContent = '.fk, .seriewoche, .festseite{visibility:hidden!important}';   // Design 1.6: Woche und Festschmuck (blinkt) nicht mitfotografieren
         return {x: r.left - rand, y: r.top - rand, width: r.width + rand + 4, height: r.height + 2 * rand}; }""", rand)
     bild = base64.b64encode(seite.page.screenshot(clip=r)).decode("ascii")
     seite.js("() => { document.getElementById('ohneFunken').textContent = ''; }")
@@ -458,7 +460,9 @@ def test_aufbau_ohne_sprung(browser, basis, heute_stand, vorher):
         vorn = seite.js(VERGLEICH, [davor, anfang])
         hinten = seite.js(VERGLEICH, [ende, danach])
         for v in (vorn, hinten):
-            assert v["max"] <= 64 and v["viele"] <= 0.002 * v["pixel"], (vorn, hinten)
+            # Design 1.6 (11.12.2026): Rahmen 25 statt 34 px, der Umriss ist anteilig
+            # groesser - 37 von 6720 Pixeln, alle auf dem Umriss. Versatz aendert Tausende.
+            assert v["max"] <= 64 and v["viele"] <= 0.008 * v["pixel"], (vorn, hinten)
         assert seite.fehler == []
     finally:
         ctx.close()

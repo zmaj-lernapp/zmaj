@@ -297,10 +297,13 @@ WEM = r"""() => {
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for(let n; (n = w.nextNode());){
     if(!n.textContent.trim() || z.contains(n) || !n.parentElement.getClientRects().length) continue;
+    if(n.parentElement.closest('#pfad')) continue;   // Design 1.6: laeuft unter der deckenden Leiste durch
     const r = document.createRange(); r.selectNodeContents(n);
     for(const q of r.getClientRects()) if(flaeche(q) > 0.25) drauf.push(n.textContent.trim().slice(0, 30));
   }
   document.querySelectorAll('img').forEach(i => {
+    // Design 1.6: Festbild und Sektionskarten laufen unter der deckenden Leiste durch
+    if(i.closest('#pfad, .festseite')) return;
     if(i.getClientRects().length && flaeche(i.getBoundingClientRect()) > 0.25) drauf.push(i.getAttribute('src'));
   });
   const vor = leiste.previousElementSibling.getBoundingClientRect();

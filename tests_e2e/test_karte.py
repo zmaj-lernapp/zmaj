@@ -58,6 +58,8 @@ def _karte_da(seite):
     seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
     seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
     seite.js("() => { homeMode = 'words'; showHome(); }")
+    # Design 1.6 Stufe 2: erst die Liste, ein Tipp auf die Sektion oeffnet die Karte
+    seite.js("() => { if(!document.body.classList.contains('kartaKarte')) karteOeffnen(offeneSektion); }")
     seite.page.wait_for_function("() => document.querySelectorAll('#karteFeld .station').length > 0", timeout=10000)
     try:
         _bilder_da(seite)
@@ -204,6 +206,7 @@ def test_flamme_herz_heute(browser, basis, heute_stand, dunkel):
         seite.page.wait_for_function("() => sichtbar('shopView')")
         # Heute: die drei Tagesaufgaben
         seite.js("() => { homeMode = 'words'; showHome(); }")
+        seite.js("() => karteSchliessen()")   # Ziele stehen seit Stufe 2 in der Liste
         assert seite.js("() => document.querySelectorAll('#heuteKnopf i').length") == 3
         seite.page.click("#heuteKnopf")
         assert seite.js("() => document.querySelectorAll('.kblatt .qring').length") == 3

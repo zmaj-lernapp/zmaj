@@ -172,9 +172,15 @@ def test_plaetze_und_text(browser, basis, lage, plaetze, tage, b, small):
         assert "❄" not in z["pfad"]
         assert z["blase"]["hidden"] and z["blase"]["anzeige"] == "none"
         # was der Bildschirmleser bekommt: nur Text, kein Bild
+        # Design 1.6 (11.12.2026): Die Reihe bleibt als Datenquelle, sichtbar
+        # sind Schild und Zahl in der Serienkarte; die Plaetze zeigt das
+        # Flammenfenster (test_karte.py).
+        assert seite.js("() => getComputedStyle(document.getElementById('streakLine')).clipPath") == "inset(50%)"
         snap = seite.page.locator("#streakLine").aria_snapshot()
         assert "img" not in snap, snap
         assert re.sub(r"\s+", " ", " ".join(re.findall(r"text: (.*)", snap))).replace(" ,", ",") == b + ", " + small, snap
+        chip = seite.js("() => { const c = document.getElementById('serieSchild'); return [c.hidden, c.textContent.trim()]; }")
+        assert chip == [False, b.split()[0]], chip
         assert seite.fehler == [] and seite.fremd == []
     finally:
         ctx.close()
@@ -209,6 +215,8 @@ def _platz_foto(seite, i):
 
 
 @pytest.mark.parametrize("schema", ["light", "dark"])
+@pytest.mark.skip(reason="Design 1.6: die Schutzplaetze sind auf der Startseite ausgeblendet, "
+                         "der Fortschritt steht im Flammenfenster (test_karte.py)")
 def test_fortschritt_tag_fuer_tag(browser, basis, schema):
     """Gezaehlt wird wie im Text daneben: "noch 9 Tage" = 1 Tag um, "noch 1
     Tag" = 9 Tage um; in den letzten Stunden bleibt es bei 9 - ein ganzes
@@ -277,7 +285,7 @@ def test_gerettet_als_sprechblase(browser, basis, fall):
         zp = seite.js(ZIPFEL)
         assert zp["inhalt"] == '""' and zp["top"] == "-8px"
         assert zp["links"] + 30 < zp["mitte"] < zp["rechts"] - 30, zp
-        assert zp["davor"] == "obenreihe" and "weiterknopf" in zp["danach"], zp
+        assert zp["davor"] == "obenreihe" and zp["danach"] == "kzeile", zp   # Weiter + Ziele (Design 1.6)
         assert "❄" not in z["pfad"]
         assert seite.fehler == []
     finally:
@@ -391,9 +399,9 @@ def test_alle_sprachen_ohne_schneeflocke_und_ohne_ueberstand(browser, basis, spr
             seite.page.set_viewport_size({"width": breite, "height": 740})
             mass = seite.js(MASS)
             lage = (sprache, faktor, breite, z["b"], mass)
-            assert mass["seite"] <= mass["breit"] and mass["zeile"] <= 0, lage
-            assert mass["rechts"] <= mass["block"] + 0.5 and mass["blase"] <= mass["breit"], lage
-            assert abs(mass["drache"] - 120) < 0.5, lage
+            assert mass["seite"] <= mass["breit"], lage   # die Zeile ist seit Design 1.6 nur fuer den Bildschirmleser
+            assert mass["blase"] <= mass["breit"], lage
+            assert abs(mass["drache"] - 86) < 0.5, lage   # Design 1.6: 86 px in der Serienkarte
         assert seite.fehler == []
     finally:
         ctx.close()

@@ -49,11 +49,12 @@
     padding-left:max(12px, env(safe-area-inset-left, 0px)); padding-right:max(12px, env(safe-area-inset-right, 0px));
     padding-bottom:calc(var(--k-unten) + 56px + 34px + env(safe-area-inset-bottom, 0px))}
   body.karta footer{display:none}
-  /* Die Startseite ohne Drachen und ohne die alte Serienzeile: die Serie
-     steht oben als Flamme, die Tagesaufgaben hinter "Heute". */
-  body.karta .obenreihe, body.karta #questBox{display:none}
-  /* Feste (11.12.): Girlande, Gruss und Wiese schoben die Karte nach unten. Auf der Karte bleibt nur der fallende Schmuck (Schnee usw.). */
-  body.karta #pfad .festgirlande, body.karta #pfad .festnacht, body.karta #pfad .festgruss, body.karta #pfad .festwiese{display:none}
+  /* Die Tagesaufgaben stehen hinter "Ziele"; auf der offenen Karte steht
+     die Serie oben als Flamme (Stufe 2, unten). */
+  body.karta #questBox{display:none}
+  /* Feste (11.12.): Girlande, Nachtzeile und Wiese der alten Startseite
+     braucht es nicht mehr - das Fest verwandelt die ganze Seite (unten). */
+  body.karta #pfad .festgirlande, body.karta #pfad .festnacht, body.karta #pfad .festwiese{display:none}
 
   /* ---- Kopfleiste: eine weisse Pille, mitlaufend ---- */
   /* Ueber der Pille rollt die Karte nicht sichtbar weiter */
@@ -87,7 +88,7 @@
 
   /* ---- Band: Reiter, Sektion, Stand - immer einzeilig ---- */
   .kband{display:none}
-  body.karta .kband{position:sticky; top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 8px + env(safe-area-inset-top, 0px)); z-index:25;
+  body.karta .kband{
     display:flex; align-items:center; gap:10px; width:100%; margin:0 0 8px; padding:10px 14px; border:0; border-radius:16px;
     background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten); text-align:left; cursor:pointer; font-family:var(--k-titel)}
   .kband > *{min-width:0}
@@ -99,10 +100,6 @@
 
   /* ---- "Heute": drei Punkte fuer die drei Tagesaufgaben ---- */
   .kheute-knopf{display:none}
-  body.karta .kheute-knopf:not([hidden]){position:sticky; top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 70px + env(safe-area-inset-top, 0px)); z-index:24;
-    display:flex; align-items:center; gap:5px; width:max-content; margin:0 0 -34px auto; padding:5px 10px 5px 6px;
-    border:0; border-radius:14px; background:var(--k-karte); box-shadow:var(--k-schatten);
-    font:800 12px var(--font-ui); color:var(--k-text2); cursor:pointer}
   .kheute-knopf .sym{--sg:1.4em}
   .kheute-knopf span{margin-right:2px}
   .kheute-knopf i{width:9px; height:9px; border-radius:50%; background:var(--k-erhaben); box-shadow:inset 0 0 0 1.5px var(--k-linie)}
@@ -110,7 +107,7 @@
 
   /* ---- Die Karte ---- */
   .kartefeld{display:none}
-  body.karta .kartefeld{display:block; margin:0 -12px; border-radius:0}
+  body.kartaKarte .kartefeld{display:block; margin:0 -12px; border-radius:0}
   .kstueck{position:relative; width:100%; overflow:hidden}
   .kbild{position:absolute; inset:0; width:100%; height:100%; display:block; -webkit-user-select:none; user-select:none; pointer-events:none}
   .kbild.nacht{display:none}
@@ -139,12 +136,12 @@
     font-size:24px; box-shadow:var(--k-schatten), 0 0 0 5px #fff}
 
   /* ---- Weitermachen und Reiterleiste unten, fest ---- */
-  body.karta #weiterKnopf{position:fixed; z-index:28; left:50%; transform:translateX(-50%);
+  body.kartaKarte #weiterKnopf{position:fixed; z-index:28; left:50%; transform:translateX(-50%);
     bottom:calc(var(--k-unten) + 20px + env(safe-area-inset-bottom, 0px));
     width:min(calc(100% - 32px), 508px); height:56px; margin:0; padding:0 16px; border:0; border-radius:16px;
     background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
     font:800 19px var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  body.karta #weiterKnopf img{filter:brightness(0) invert(1)}
+  body.kartaKarte #weiterKnopf img, body.karta:not(.kartaKarte) #weiterKnopf img{filter:brightness(0) invert(1)}
   body.karta #pfad > .mode{position:fixed; z-index:28; left:0; right:0; bottom:0; margin:0; padding:0 8px env(safe-area-inset-bottom, 0px);
     height:calc(var(--k-unten) + env(safe-area-inset-bottom, 0px)); border-radius:0; flex-wrap:nowrap;
     display:flex; justify-content:space-around; align-items:center; gap:4px;
@@ -223,3 +220,253 @@
   .kzu{flex:none; width:40px; height:40px; border:0; border-radius:12px;
     background:var(--k-erhaben); color:var(--k-text); font:800 18px var(--font-ui); cursor:pointer}
   body.sektionenOffen{overflow:hidden}
+
+  /* ---------- Design 1.6, Stufe 2 (11.12.2026): Liste und Karte ----------
+     Die Startseite (body.karta) zeigt den gewohnten Aufbau im neuen Stil:
+     Serie, Weitermachen mit Zielen, die Reiter und die Sektionen als
+     Karten mit einem Stueck ihrer Landschaft. Erst ein Tipp auf eine
+     Sektion zeigt die Karte (body.kartaKarte, js/karte.js). */
+  body.karta #pfad{display:flex; flex-direction:column}
+  body.karta:not(.kartaKarte) .kopfflamme{display:none}
+  body.karta:not(.kartaKarte) header{grid-template-columns:auto auto 1fr}
+  body.karta:not(.kartaKarte) header .hbtns{grid-column:3}
+  body.karta:not(.kartaKarte) header.eng{grid-template-columns:auto 1fr}
+  body.karta:not(.kartaKarte) header.eng .hbtns{grid-column:2}
+  body.karta .kliste{display:block}
+  .kliste, .kbandzeile, .seriewoche, .seriewort, .serieschild{display:none}
+  body.kartaKarte .kliste, body.kartaKarte .obenreihe, body.kartaKarte #schutzMeldung,
+  body.kartaKarte #pfad .festgruss, body.kartaKarte .kheute-knopf{display:none !important}
+
+  /* ---- Serie als Karte: Flamme, Zahl, "Tage", Schutz, Woche, Zmaj ---- */
+  body.karta:not(.kartaKarte) .obenreihe{display:flex; align-items:center; gap:10px; position:relative; margin:0 0 10px;
+    min-height:84px; padding:10px 8px 10px 12px; border-radius:20px; background:var(--k-karte); box-shadow:var(--k-schatten)}
+  body.karta .serieblock{cursor:pointer; min-width:0}
+  body.karta .seriezahl{font:800 calc(25px / .7391)/1 var(--k-titel);   /* Flammenrahmen genau 25 px: ganze Pixel, sonst verschwimmt der Aufbau */
+     color:var(--k-flamme-text); gap:6px}
+  /* Zahl, "Tage" und Schild in einer Zeile; die Zahl selbst bleibt
+     allein in .seriezahl, so wie test_flamme.py sie misst */
+  body.karta .seriekopf{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap}
+  body.karta .seriewort{display:inline; font:800 14px var(--font-ui); color:var(--k-text2)}
+  body.karta .serieschild:not([hidden]){display:inline-flex; align-items:center; gap:2px; align-self:center;
+    background:var(--k-schutz-tag); color:hsl(205 60% 32%); border-radius:10px; padding:2px 7px 2px 3px; font:800 12px var(--font-ui)}
+  :root[data-theme="dark"] body.karta .serieschild{color:hsl(205 70% 80%)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.karta .serieschild{color:hsl(205 70% 80%)} }
+  .serieschild img{width:18px; height:18px; object-fit:contain}
+  .serieschild.leer img{filter:grayscale(1) opacity(.45)}
+  /* nur fuer den Bildschirmleser: "1 Schutz, noch 9 Tage"; sichtbar ist das Schild in der Karte */
+  body.karta .obenreihe .streakline{position:absolute; left:0; top:0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; padding:0}
+  body.karta .seriewoche{display:flex; gap:4px; margin-top:7px}
+  .seriewoche span{width:20px; text-align:center; font:800 10px var(--font-ui); color:var(--k-text2); overflow:hidden; white-space:nowrap}
+  .seriewoche i{display:block; width:18px; height:18px; margin:0 auto 2px; border-radius:50%; background:var(--k-erhaben)}
+  .seriewoche i.v{background:linear-gradient(#ffb347, #e8662a)}
+  .seriewoche i.f{background:url(../symbole/serienschutz.webp) center/14px no-repeat, var(--k-schutz-tag)}
+  .seriewoche i.hz{background:none; box-shadow:inset 0 0 0 2px hsl(30 70% 62%)}
+  body.karta .obenreihe .zmaj{width:86px; height:86px; flex:0 0 86px; margin:-8px 0 -8px auto}
+  body.karta #schutzMeldung{margin-top:-2px}
+
+  /* ---- Weitermachen und Ziele in einer Zeile ---- */
+  body.karta:not(.kartaKarte) .kzeile{display:flex; gap:8px; margin:0 0 12px; position:relative}
+  body.karta:not(.kartaKarte) #weiterKnopf{position:relative; left:auto; bottom:auto; transform:none; flex:1; min-width:0; width:auto;
+    height:54px; margin:0; padding:0 14px; border:0; border-radius:16px; background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
+    font:800 18px var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  body.karta:not(.kartaKarte) .kheute-knopf:not([hidden]){display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    position:relative; width:auto; min-width:104px; max-width:42%; flex:none; margin:0; padding:4px 6px; border:0; border-radius:16px;
+    background:var(--k-karte); box-shadow:var(--k-schatten); font:800 12px var(--font-ui); color:var(--k-text2); cursor:pointer}
+  .kheute-knopf .kz-wort, .kheute-knopf .kz-punkte{display:flex; align-items:center; gap:4px}
+  /* grosse Systemschrift: das Wort kuerzt sich, statt die Seite zu verbreitern */
+  .kheute-knopf .kz-wort{max-width:100%; min-width:0}
+  .kheute-knopf .kz-wort > span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .kheute-knopf .kz-wort .sym{--sg:1.5em}
+
+  /* ---- Reiter A1-C1 ueber der Liste ---- */
+  body.karta .kstufen{margin:0 0 10px}
+  body.karta .kstufen button{background:var(--k-karte); border-color:transparent; box-shadow:var(--k-schatten); color:var(--k-text2)}
+  body.karta .kstufen button[aria-selected="true"]{background:var(--k-petrol); border-color:var(--k-petrol); color:#fff}
+  body.karta .kstufen button[aria-selected="true"] .sz{color:#fff}
+  body.karta .kstufen .sb i{background:var(--k-gelb)}
+  body.karta .kstufen button:not([aria-selected="true"]) .st{color:var(--k-text)}
+  body.karta .kstufen button:not([aria-selected="true"]) .sz{color:var(--k-text2)}
+  body.karta .kstufen :is(.zu, .bald):not([aria-selected="true"]) .st{color:var(--k-text3)}
+  body.karta .kstufen .sb{background:var(--k-erhaben)}
+  body[data-fest="halloween"].karta .serieschild{color:hsl(205 70% 80%)}
+  body.karta .kstufen .bald{background:transparent; box-shadow:none}
+  .kstufe-hinweis:not([hidden]){display:flex; flex-direction:column; gap:6px; margin:0 0 12px; padding:14px 16px; border-radius:18px;
+    background:var(--k-karte); box-shadow:var(--k-schatten); font:700 14px/1.4 var(--font-ui); color:var(--k-text2)}
+  .kstufe-hinweis b{font:800 18px var(--k-titel); color:var(--k-text)}
+  .kstufe-hinweis .kbl-knopf{margin-top:6px; background:var(--k-petrol); color:#fff}
+
+  /* ---- Sektionen als Karten mit einem Stueck Landschaft ---- */
+  .ksek{position:relative; display:block; width:100%; min-height:92px; margin:0 0 10px; padding:0; border:0; border-radius:18px;
+    background:var(--k-karte); box-shadow:var(--k-schatten); color:var(--k-text); text-align:left; cursor:pointer;
+    font:inherit; -webkit-tap-highlight-color:transparent}
+  .ksek:focus-visible{outline:3px solid var(--k-gelb); outline-offset:2px}
+  .ksbilder{position:absolute; inset:0; border-radius:18px; overflow:hidden; pointer-events:none}
+  .ksbild{position:absolute; right:0; top:0; width:62%; height:100%; object-fit:cover; display:block}
+  .ksbild.nacht{display:none}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .ksbild.tag{display:none}
+    :root:not([data-theme="light"]) .ksbild.nacht{display:block}
+  }
+  :root[data-theme="dark"] .ksbild.tag{display:none}
+  :root[data-theme="dark"] .ksbild.nacht{display:block}
+  .ksblende{position:absolute; inset:0; background:linear-gradient(90deg, var(--k-karte) 0%, var(--k-karte) 40%,
+    color-mix(in srgb, var(--k-karte) 70%, transparent) 55%, transparent 80%)}
+  .kst{position:relative; z-index:1; display:block; width:64%; padding:12px 0 12px 14px}
+  .kst small{display:block; font:800 10px var(--font-ui); color:var(--k-text3); letter-spacing:.03em; text-transform:uppercase;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .kst b{display:block; font:800 17px/1.15 var(--k-titel); margin:2px 0 8px; overflow-wrap:anywhere}
+  .ksbar{display:flex; align-items:center; gap:10px}
+  .ksb{display:block; width:120px; max-width:70%; height:8px; border-radius:4px; background:var(--k-erhaben); overflow:hidden}
+  .ksb i{display:block; height:100%; background:var(--k-petrol); border-radius:4px}
+  .ksz{font:800 11px var(--font-ui); color:var(--k-text3)}
+  .ksek.jetzt{box-shadow:0 0 0 3px var(--k-petrol), var(--k-schatten)}
+  .ksek.jetzt .ksb i{background:var(--k-gelb)}
+  .kspin{position:absolute; z-index:2; right:12px; bottom:10px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
+    background:var(--k-karte); color:var(--k-petrol); box-shadow:0 0 0 3px #fff, var(--k-schatten); font:800 15px var(--k-titel)}
+  :root[data-theme="dark"] .kspin{color:var(--k-petrol-dunkel)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .kspin{color:var(--k-petrol-dunkel)} }
+  .kspin .sym{--sg:min(1.34em, 20px)}
+  .ksek.jetzt .kspin{background:var(--k-gelb); color:var(--k-gelb-text)}
+  .ksek.fertig .kspin{background:var(--k-petrol)}
+  .ksek.zu .kspin img{opacity:.55}
+  .ksek.zu .ksbild{filter:grayscale(.85) brightness(1.05); opacity:.8}
+  .ksek.zu .kst b{color:var(--k-text2)}
+
+  /* ---- Die offene Karte: Band mit Pfeil zurueck ---- */
+  body.kartaKarte .kbandzeile{position:sticky; top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 8px + env(safe-area-inset-top, 0px)); z-index:25;
+    display:flex; gap:8px; margin:0 0 8px}
+  body.kartaKarte .kbandzeile .kband{position:static; flex:1; min-width:0; margin:0}
+  .kzurueck{flex:none; display:grid; place-items:center; width:52px; border:0; border-radius:16px; background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
+    cursor:pointer; padding:0}
+  body.karta:not(.kartaKarte) .kartefeld{display:none}
+  body.karta:not(.kartaKarte) #wordsHome{min-height:0 !important}
+
+  /* ---------- Feste: die ganze Startseite verwandelt sich ---------- */
+  .festseite{display:none}
+  body.karta:not(.kartaKarte) .festseite:not([hidden]){display:block}
+  .festseite .fshinten{position:fixed; inset:0; z-index:-1; pointer-events:none}
+  .festseite .fsvorn{position:fixed; inset:0; z-index:6; pointer-events:none; overflow:hidden}
+  .fsbild{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+  .fsbild.nacht{display:none}
+  .fstonung{position:absolute; inset:0}
+  body.karta[data-fest]:not(.kartaKarte){background:transparent}
+  body.karta[data-fest]:not(.kartaKarte)::before{background:transparent}
+  /* Das Festband: Gruss, wie lange noch, Festziel */
+  body.karta:not(.kartaKarte) #pfad .festgruss{order:-1; position:relative; display:flex; align-items:center; gap:8px; min-height:64px;
+    margin:0 0 10px; padding:8px 10px 8px 14px; border:0; border-radius:18px; color:#fff; box-shadow:var(--k-schatten)}
+  body.karta #pfad .festgruss > div{flex:1; min-width:0}
+  body.karta #pfad .festgruss b{color:#fff; font:800 19px/1.1 var(--k-titel); padding:0}
+  body.karta #pfad .festgruss span{color:hsl(0 0% 100% / .88); padding:0; font:800 11px var(--font-ui)}
+  body.karta #pfad .festgruss .fchips{display:flex; gap:6px; flex:none}
+  body.karta #pfad .festgruss .fchip{display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:54px;
+    padding:5px 7px; border-radius:12px; background:hsl(0 0% 0% / .25); color:#fff; font:800 10px/1.25 var(--font-ui); text-align:center}
+  body.karta #pfad .festgruss .fchip b{font:800 16px/1.1 var(--k-titel)}
+  body.karta #pfad .festgruss .fchip.geschafft{background:hsl(48 95% 55% / .9); color:hsl(35 60% 22%)}
+  body.karta #pfad .festgruss .fchip.geschafft b{color:hsl(35 60% 22%)}
+  body.karta[data-fest="weihnachten"] #pfad .festgruss{background:linear-gradient(90deg, hsl(355 62% 40%), hsl(355 55% 50%))}
+  body.karta[data-fest="ostern"] #pfad .festgruss{background:linear-gradient(90deg, hsl(150 42% 34%), hsl(120 38% 44%))}
+  body.karta[data-fest="bajram"] #pfad .festgruss{background:linear-gradient(90deg, hsl(262 38% 34%), hsl(30 70% 48%))}
+  body.karta[data-fest="halloween"] #pfad .festgruss{background:linear-gradient(90deg, hsl(268 40% 20%), hsl(25 85% 42%))}
+  body.karta #pfad .festgruss b{font-size:18px}
+
+  /* Weihnachten: Schnee liegt auf allem (Entwurf "dickes Kissen", Ajdin
+     11.12.: "Passt, einbauen") */
+  body[data-fest="weihnachten"] .fstonung{background:linear-gradient(hsl(205 60% 90% / .45), hsl(205 50% 96% / .55) 40%, hsl(205 40% 98% / .6))}
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) :is(header, #pfad .festgruss, .obenreihe, .ksek, #stufenLeiste button, .kheute-knopf){position:relative}
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) :is(header, #pfad .festgruss, .obenreihe, .ksek, .kheute-knopf)::after{
+    content:""; position:absolute; left:-3px; right:-3px; top:-13px; height:28px; z-index:6; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20340%2028%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ffffff%27/%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23f6fafe%27/%3E%3Cstop%20offset%3D%27.8%27%20stop-color%3D%27%23dde9f5%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23c5d8ec%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M4%2026%20C1%2022%200%2017%203%2013%20C6%208%2012%206%2020%206%20C30%202%2044%203%2054%205%20C66%201%2084%201%2096%205%20C110%202%20128%202%20140%205%20C156%201%20176%202%20188%205%20C202%202%20220%202%20232%205%20C246%201%20266%202%20278%205%20C292%203%20308%203%20318%207%20C330%208%20338%2012%20338%2018%20C338%2023%20336%2027%20333%2027%20C329%2027%20328%2022%20324%2020%20C312%2018%20300%2019%20288%2019%20C276%2019%20268%2018%20258%2019%20C252%2020%20251%2026%20247%2026%20C243%2026%20243%2020%20236%2019%20C220%2018%20200%2020%20184%2019%20C168%2018%20150%2019%20134%2019%20C120%2019%20110%2018%20100%2019%20C94%2020%2094%2024%2090%2024%20C86%2024%2086%2020%2080%2019%20C64%2018%2044%2019%2030%2019%20C20%2019%2014%2020%2011%2023%20C9%2026%206%2027%204%2026%20Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23aec5dc%27%20stroke-width%3D%27.9%27/%3E%3Cpath%20d%3D%27M16%209%20C40%206%2070%205%20104%208%20M150%207%20C180%205%20214%205%20240%208%20M270%208%20C290%207%20306%208%20322%2011%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.95%27/%3E%3Cg%20fill%3D%27%23a9c8e8%27%3E%3Ccircle%20cx%3D%2762%27%20cy%3D%2712%27%20r%3D%27.9%27/%3E%3Ccircle%20cx%3D%27166%27%20cy%3D%2711%27%20r%3D%27.8%27/%3E%3Ccircle%20cx%3D%27212%27%20cy%3D%2713%27%20r%3D%27.9%27/%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%2713%27%20r%3D%27.8%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; filter:drop-shadow(0 2px 1.5px hsl(212 45% 40% / .28))}
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) :is(.ksek:nth-child(odd), #pfad .festgruss)::after{transform:scaleX(-1)}
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) header::after{top:-15px}
+  body[data-fest="weihnachten"] .flammenbox .funke{display:none}
+  body[data-fest="weihnachten"] .festfall .flocke{opacity:1; box-shadow:0 0 3px hsl(210 60% 45% / .75)}
+  .festseite .verweht{position:absolute; left:-10px; right:-10px; bottom:calc(var(--k-unten) - 10px + env(safe-area-inset-bottom, 0px)); height:46px; z-index:7;
+    background:radial-gradient(ellipse 90px 30px at 20% 100%, #fff 97%, transparent), radial-gradient(ellipse 120px 34px at 70% 100%, #fff 97%, transparent), radial-gradient(ellipse 70px 24px at 102% 100%, #fff 97%, transparent);
+    filter:drop-shadow(0 -2px 2px hsl(210 30% 60% / .35))}
+  .festseite .fkette{position:absolute; left:0; right:0; top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 2px + env(safe-area-inset-top, 0px)); width:100%; height:30px}
+  .festseite .fkette circle{filter:drop-shadow(0 0 3px currentColor)}
+  /* Ostern: Eier und Blumen */
+  body[data-fest="ostern"] .fstonung{background:linear-gradient(hsl(95 55% 92% / .5), hsl(55 70% 95% / .6))}
+  .festei{position:absolute; z-index:7; width:24px; height:31px; border-radius:50% 50% 48% 48% / 58% 58% 42% 42%; pointer-events:none;
+    box-shadow:inset -3px -3px 0 hsl(0 0% 0% / .1), 0 2px 3px hsl(0 0% 0% / .18)}
+  .festei::before{content:""; position:absolute; left:0; right:0; top:11px; height:5px; background:hsl(0 0% 100% / .8)}
+  .festei::after{content:""; position:absolute; left:6px; top:20px; width:4px; height:4px; border-radius:50%; background:#fff; box-shadow:6px 0 #fff}
+  body.kartaKarte .festei{display:none}
+  .festseite .blume{position:absolute; width:6px; height:6px; border-radius:50%; background:hsl(48 95% 58%);
+    box-shadow:0 -6px 0 #fff, 0 6px 0 #fff, 6px 0 0 #fff, -6px 0 0 #fff}
+  /* Bajram: Lichterkette, Laternen, warmes Licht */
+  body[data-fest="bajram"] .fstonung{background:linear-gradient(hsl(30 80% 92% / .45), hsl(40 70% 95% / .6))}
+  body[data-fest="bajram"].karta:not(.kartaKarte) :is(.ksek.jetzt, .obenreihe){box-shadow:0 0 0 3px hsl(43 90% 60% / .9), 0 0 22px hsl(43 95% 60% / .45)}
+  .festseite .laterne{position:absolute; top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 10px + env(safe-area-inset-top, 0px)); width:16px; margin-left:-8px}
+  .festseite .laterne i{display:block; width:2px; margin:0 auto; background:hsl(35 40% 35%)}
+  .festseite .laterne b{display:block; width:16px; height:22px; border-radius:4px 4px 7px 7px; border-top:3px solid hsl(35 45% 30%);
+    background:radial-gradient(circle at 50% 55%, hsl(48 100% 75%), hsl(35 95% 55%) 60%, hsl(25 80% 38%)); box-shadow:0 0 14px hsl(43 100% 60% / .9)}
+  /* Halloween: duester, Nebel zieht - immer mit den dunklen Farben */
+  body[data-fest="halloween"] .fsbild{filter:saturate(.35) brightness(.45) hue-rotate(-10deg)}
+  body[data-fest="halloween"] .fstonung{background:linear-gradient(hsl(268 40% 14% / .55), hsl(268 35% 10% / .78))}
+  body[data-fest="halloween"].karta:not(.kartaKarte){
+    --k-grund:hsl(230 25% 11%); --k-karte:hsl(230 20% 17%); --k-erhaben:hsl(230 18% 24%);
+    --k-text:hsl(40 30% 94%); --k-text2:hsl(40 12% 76%); --k-text3:hsl(40 8% 64%); --k-linie:hsl(0 0% 100% / .10);
+    --k-flamme-text:hsl(25 90% 66%); --k-schutz-tag:hsl(215 40% 24%);
+    --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
+    --k-schatten:0 3px 10px hsl(230 40% 3% / .45); color:var(--k-text)}
+  body[data-fest="halloween"].karta:not(.kartaKarte) .ksbild{filter:saturate(.4) brightness(.62)}
+  body[data-fest="halloween"].karta:not(.kartaKarte) .ksbild.tag{display:none}
+  body[data-fest="halloween"].karta:not(.kartaKarte) .ksbild.nacht{display:block}
+  .festseite .nebel{position:absolute; left:-40%; width:180%; height:130px; border-radius:50%;
+    background:radial-gradient(closest-side, hsl(265 25% 90% / .75), hsl(265 25% 90% / 0)); filter:blur(5px);
+    animation:festNebel 28s ease-in-out infinite alternate}
+  @keyframes festNebel{from{translate:-8% 0} to{translate:8% 0}}
+  /* Nachts: dunkle Toenung ueber dem Festbild */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) body[data-fest="weihnachten"] .fstonung{background:linear-gradient(hsl(225 40% 12% / .82), hsl(225 35% 14% / .9))}
+    :root:not([data-theme="light"]) body[data-fest="ostern"] .fstonung{background:linear-gradient(hsl(140 25% 12% / .84), hsl(150 20% 13% / .9))}
+    :root:not([data-theme="light"]) body[data-fest="bajram"] .fstonung{background:linear-gradient(hsl(260 30% 12% / .8), hsl(270 25% 12% / .9))}
+    :root:not([data-theme="light"]) body[data-fest="weihnachten"] :is(header, .festgruss, .obenreihe, .ksek, .kheute-knopf)::after{filter:drop-shadow(0 2px 2px hsl(225 50% 5% / .6)) brightness(.93)}
+    :root:not([data-theme="light"]) .festseite .verweht{filter:drop-shadow(0 -2px 2px hsl(210 30% 10% / .5)) brightness(.86)}
+    :root:not([data-theme="light"]) body[data-fest="halloween"] .fsbild.tag{display:none}
+    :root:not([data-theme="light"]) body[data-fest="halloween"] .fsbild.nacht{display:block}
+  }
+  :root[data-theme="dark"] body[data-fest="weihnachten"] .fstonung{background:linear-gradient(hsl(225 40% 12% / .82), hsl(225 35% 14% / .9))}
+  :root[data-theme="dark"] body[data-fest="ostern"] .fstonung{background:linear-gradient(hsl(140 25% 12% / .84), hsl(150 20% 13% / .9))}
+  :root[data-theme="dark"] body[data-fest="bajram"] .fstonung{background:linear-gradient(hsl(260 30% 12% / .8), hsl(270 25% 12% / .9))}
+  :root[data-theme="dark"] body[data-fest="weihnachten"] :is(header, .festgruss, .obenreihe, .ksek, .kheute-knopf)::after{filter:drop-shadow(0 2px 2px hsl(225 50% 5% / .6)) brightness(.93)}
+  :root[data-theme="dark"] .festseite .verweht{filter:drop-shadow(0 -2px 2px hsl(210 30% 10% / .5)) brightness(.86)}
+  :root[data-theme="dark"] body[data-fest="halloween"] .fsbild.tag{display:none}
+  :root[data-theme="dark"] body[data-fest="halloween"] .fsbild.nacht{display:block}
+  .no-anim .festseite .nebel{animation:none}
+  @media (prefers-reduced-motion: reduce){ .festseite .nebel{animation:none} }
+
+  /* ---------- Anmeldung: Karte oben, Blatt von unten, Zmaj guckt ----------
+     Ajdin 11.12.: "das zmaj von unten kommt und so rausguckt". Das Bild
+     steht fest, das Blatt (#profileView) liegt darueber und rollt mit. */
+  .anmbuehne{display:none}
+  body.vorAnmeldung .anmbuehne{display:block; position:fixed; left:0; right:0; top:0; height:44vh; z-index:-1; pointer-events:none}
+  .anmbild{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 40%}
+  .anmbild.nacht{display:none}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .anmbild.tag{display:none}
+    :root:not([data-theme="light"]) .anmbild.nacht{display:block}
+  }
+  :root[data-theme="dark"] .anmbild.tag{display:none}
+  :root[data-theme="dark"] .anmbild.nacht{display:block}
+  .anmzmaj{position:absolute; left:50%; bottom:-20px; width:150px; margin-left:-75px}
+  body.vorAnmeldung{background:var(--k-grund)}
+  /* Die Kopfzeile ("Zurueck" in der E-Mail-Maske) liegt ueber dem Bild,
+     sonst schoebe sie das Blatt nach unten */
+  body.vorAnmeldung header{position:absolute; z-index:2; top:calc(16px + env(safe-area-inset-top, 0px)); left:16px; right:16px; margin:0}
+  body.vorAnmeldung #profileView{position:relative; margin:calc(44vh - 46px) -16px 0; padding:28px 22px 10px;
+    min-height:100vh; background:var(--k-grund); border-radius:30px 30px 0 0; box-shadow:0 -8px 24px rgb(0 0 0 / .14)}
+  body.vorAnmeldung #profileView .seitentitel{margin:0 0 4px; text-align:center; font:800 34px/1.1 var(--k-titel); color:var(--k-text)}
+  body.vorAnmeldung #profileView .hero{display:block; background:none; border:0; box-shadow:none; padding:0; margin:0 0 18px; min-height:0}
+  body.vorAnmeldung #profileView .hero .zmaj{display:none}
+  body.vorAnmeldung #profileView .hero .bubble{display:block; background:none; border:0; box-shadow:none; padding:0; margin:0; text-align:center;
+    font:700 15px/1.45 var(--font-ui); color:var(--k-text2); max-width:none}
+  body.vorAnmeldung #profileView .hero .bubble::before, body.vorAnmeldung #profileView .hero .bubble::after{display:none}
+  body.vorAnmeldung #profileView .hero .bubble small{display:block; font:inherit; color:inherit}
+  body.vorAnmeldung #profileView .anmwahl button{height:52px; border-radius:16px; font:700 16px var(--font-ui)}
+  body.vorAnmeldung #profileView #anmMail{background:var(--k-petrol); color:#fff; border:0; font:800 17px var(--k-titel)}
+  /* Die E-Mail-Maske braucht Platz: Zmaj guckt nur noch ein wenig */
+  body.vorAnmeldung:has(#anmWahl[hidden]) .anmbuehne{height:30vh}
+  body.vorAnmeldung:has(#anmWahl[hidden]) .anmzmaj{width:110px; margin-left:-55px; bottom:4px}
+  body.vorAnmeldung:has(#anmWahl[hidden]) #profileView{margin-top:calc(30vh - 46px)}

@@ -115,17 +115,19 @@ def test_s17_hinweis_ohne_leben_verdeckt_die_serie_nicht(browser, basis, heute_s
         # Volle Leben: der Hinweis ist zu, nichts rueckt
         seite.js("(km) => { muenzenGes = km; muenzenAus = 0; homeMode = 'words'; showHome(); }", km)
         voll = seite.js(LEBEN_HINWEIS)
-        assert voll["hinweis"] is None and voll["polster"] == "0px", voll
+        # Design 1.6: die Serie ist eine Karte mit eigenem Innenrand; gilt nur: nichts rueckt
+        assert voll["hinweis"] is None and voll["polster"] in ("0px", "10px"), voll
         # 0 Leben: der Hinweis steht da, Serie und Drache darunter
         seite.js("() => { lives = {anzahl: 0, zeit: Date.now()}; renderLives(); showHome(); }")
         m = seite.js(LEBEN_HINWEIS)
-        if not gross:
+        # Design 1.6: in der Liste fehlt die Flamme oben, 12345 Muenzen passen ohne "eng"
+        if not gross and not seite.js("() => document.body.classList.contains('karta')"):
             assert m["eng"] == (km > 0), m
         assert m["hinweis"] is not None and m["oben"] >= m["hinweis"] + 2, (sprache, m)
         assert m["zahl"] >= m["hinweis"] + 2 and m["breit"] <= breite, (sprache, m)
         # Ein Leben waechst nach: alles wieder wie vorher
         seite.js("() => { lives = {anzahl: 1, zeit: Date.now()}; livesInfoAn = false; renderLives(); }")
-        assert seite.js(LEBEN_HINWEIS)["polster"] == "0px"
+        assert seite.js(LEBEN_HINWEIS)["polster"] == voll["polster"]
         assert seite.fehler == []
     finally:
         ctx.close()

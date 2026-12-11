@@ -266,5 +266,6 @@ def test_b14_kurze_titel_wie_vorher(seite, heute_stand):
     # Seit dem 18.11.2026 ohne Schildchen: die Stufe steht nur noch im Reiter.
     for x in r:
         assert x["schild"] is False, x
-        assert x["hoehe"] <= x["titelHoehe"] + 0.5, x
+        # eine Zeile; Design 1.6: bei Viertelpixel-Lage rundet Chrome die Zeile auf 21 statt 20 px
+        assert x["hoehe"] <= x["titelHoehe"] + 1.01, x
     assert seite.fehler == []

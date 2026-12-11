@@ -325,6 +325,11 @@
 
   <!-- ===== Profilauswahl ===== -->
   <div id="profileView" style="display:none">
+    <!-- Design 1.6 (11.12.2026): oben die eigene Karte, darueber ein Blatt,
+         das von unten hochkommt, und Zmaj guckt hinter dessen Kante hervor
+         (Ajdin: "zmaj von unten kommt und so rausguckt"). Nur Bild, nichts
+         fuer den Bildschirmleser. -->
+    <div class="anmbuehne" aria-hidden="true"><img class="anmbild tag" src="karten/s1_tag.webp" alt=""><img class="anmbild nacht" src="karten/s1_nacht.webp" alt=""><img class="anmzmaj" id="anmZmaj" alt="" hidden></div>
     <h1 class="seitentitel" id="kontoTitel"></h1>
     <div class="hero"><div class="zmaj idle" id="zmajProfile"></div><div class="bubble"><span data-t="profil.gruss"></span><small id="kontoFrage"></small></div></div>
     <div class="langbar" id="langBar"></div>
@@ -388,6 +393,10 @@
 
   <!-- ===== Startseite ===== -->
   <div id="pfad">
+    <!-- Design 1.6: zu einem Fest verwandelt sich die ganze Startseite
+         (Hintergrund, Schnee, Eier, Laternen, Nebel). festSeite() in
+         js/karte.js fuellt das. -->
+    <div class="festseite" id="festSeite" aria-hidden="true" hidden></div>
     <!-- Oben die Lernserie gross, der Drache rechts daneben. Bis zum
          26.09.2026 stand hier der blaue Kasten mit Drache und Sprechblase.
          Der Entwurf A+C+D stellt den Einstieg nach vorn: man soll auf einen
@@ -400,8 +409,10 @@
              Seit dem 24.10.2026 ein gemaltes Bild statt des Emojis. Die
              Funken des Funkenflugs (.fk, 24.10.2026) legt funkenRichten()
              dazu, sobald sie gebraucht werden. -->
-        <div class="seriezahl"><span class="flammenbox" aria-hidden="true"><span class="flamme" id="serieFlamme" aria-hidden="true"><img class="flammenbild" src="flamme/flamme.webp" alt=""></span><span class="funke f1"><img class="sym sym-funken" src="symbole/funken.webp" alt="" aria-hidden="true"></span><span class="funke f2"><img class="sym sym-funken" src="symbole/funken.webp" alt="" aria-hidden="true"></span><span class="funke f3"><img class="sym sym-funken" src="symbole/funken.webp" alt="" aria-hidden="true"></span></span><span id="serieZahl">0</span></div>
+        <div class="seriekopf"><div class="seriezahl"><span class="flammenbox" aria-hidden="true"><span class="flamme" id="serieFlamme" aria-hidden="true"><img class="flammenbild" src="flamme/flamme.webp" alt=""></span><span class="funke f1"><img class="sym sym-funken" src="symbole/funken.webp" alt="" aria-hidden="true"></span><span class="funke f2"><img class="sym sym-funken" src="symbole/funken.webp" alt="" aria-hidden="true"></span><span class="funke f3"><img class="sym sym-funken" src="symbole/funken.webp" alt="" aria-hidden="true"></span></span><span id="serieZahl">0</span></div><small class="seriewort" id="serieWort"></small><span class="serieschild" id="serieSchild" hidden></span></div>
         <div class="streakline" id="streakLine"></div>
+        <!-- Design 1.6: die Woche Mo-So als Punkte (karte.js, serieKarte) -->
+        <div class="seriewoche" id="serieWoche" aria-hidden="true"></div>
       </div>
       <div class="zmaj idle" id="zmajHome"></div>
     </div>
@@ -412,7 +423,12 @@
     <div class="schutzblase" id="schutzMeldung" hidden></div>
     <!-- Der Einstieg. Er traegt den Namen des Levels, das als naechstes dran
          ist, und fuehrt direkt hinein. -->
-    <button class="btn know weiterknopf" id="weiterKnopf"></button>
+    <!-- Design 1.6: Weitermachen und daneben "Ziele" (die drei
+         Tagesaufgaben als Punkte) in einer Zeile. -->
+    <div class="kzeile">
+      <button class="btn know weiterknopf" id="weiterKnopf"></button>
+      <button type="button" class="kheute-knopf" id="heuteKnopf" hidden></button>
+    </div>
     <!-- Die Leiste der Erfolge stand hier vom 13. bis 14.11.2026. Sie ist ins
          Profil gewandert (#kontoView); auf der Startseite zeigt nur noch ein
          roter Punkt am Profilknopf, dass ein neues Abzeichen da ist
@@ -436,8 +452,19 @@
       <!-- Design 1.6 (Stufe 1): die Sektion als gemalte Karte. Band und
            Stationen zeichnet karteZeichnen() in js/karte.js. Ein Tipp aufs
            Band oeffnet die Liste der Sektionen darunter als Blatt. -->
-      <button type="button" class="kband" id="karteBand"></button>
-      <button type="button" class="kheute-knopf" id="heuteKnopf" hidden></button>
+      <!-- Design 1.6, Stufe 2 (11.12.2026): die Startseite zeigt wieder die
+           Sektionen untereinander, jede mit einem Stueck ihrer Landschaft.
+           Ein Tipp oeffnet ihre Karte (body.kartaKarte); Pfeil im Band oder
+           Zuruecktaste fuehren zurueck. Gezeichnet in js/karte.js. -->
+      <div class="kliste" id="karteListe">
+        <div class="reiterleiste kstufen" id="stufenLeiste" role="tablist"></div>
+        <div class="kstufe-hinweis" id="stufenHinweis" hidden></div>
+        <div class="ksektionen" id="sektionKarten"></div>
+      </div>
+      <div class="kbandzeile">
+        <button type="button" class="kzurueck" id="karteZurueck"></button>
+        <button type="button" class="kband" id="karteBand"></button>
+      </div>
       <div class="kartefeld" id="karteFeld"></div>
       <div class="sektionsblatt" id="sektionsBlatt" hidden>
         <div class="kblatt sektionen" role="dialog" aria-modal="true">
