@@ -16,6 +16,24 @@
    eines Reiters bekommt Karte ((k-1) mod 9) + 1. Hat eine Sektion mehr Level,
    als auf einer Karte Platz haben (karte.max, mindestens 86 Punkte
    Abstand), steht dieselbe Karte mehrmals untereinander. */
+/* Jede Sektion ihre eigene Karte (Ajdin 11.12.: "jede sektion ein eigenes
+   bild"): gezaehlt ueber alle Reiter, A1 Sektion 1 ist Karte 1, B2 Sektion 9
+   Karte 27. Gibt es weniger Karten, wiederholen sie sich. */
+function karteNr(sid){
+  const alle = ['A1', 'A2', 'B1', 'B2', 'C1'].flatMap(st => reiterSektionen(st) || []);
+  const i = Math.max(0, alle.findIndex(x => x.id === sid));
+  const n = KARTEN && KARTEN.karten ? Object.keys(KARTEN.karten).length : 9;
+  return (i % n) + 1;
+}
+/* Zu Weihnachten liegt Schnee auf jeder Karte (Ajdin 11.12.: "der winter
+   hintergrund fehlt"): gemalte Winterkarte mit eigenen Stationen, weil sich
+   der Weg beim Uebermalen leicht verschiebt. Nachts dieselbe Karte, im CSS
+   abgedunkelt (.winter). */
+function karteJetzt(karte){
+  const w = karte.winter && festHeute() === 'weihnachten' ? karte.winter : null;
+  return w ? {winter: true, tag: w.bild, nacht: w.bild, stationen: w.stationen, seite: w.seite, max: w.max}
+           : {winter: false, tag: karte.tag, nacht: karte.nacht, stationen: karte.stationen, seite: karte.seite, max: karte.max};
+}
 let KARTEN = null;            // Inhalt von karten/karten.json, null bis geladen
 let kartenLaden = null, kartenVersuche = 0;
 function kartenHolen(){
@@ -80,11 +98,13 @@ function karteZeichnen(){
   const zur = $('karteZurueck');
   if(zur){ zur.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; zur.setAttribute('aria-label', t('karte.zur_liste')); }
 
-  const nr = (si % 9) + 1;
+  const nr = karteNr(s ? s.id : '');
   const karte = KARTEN && KARTEN.karten[String(nr)];
   feld.dataset.karte = nr;
   if(!karte){ feld.innerHTML = ''; return; }
-  const max = Math.max(1, karte.max || 10);
+  const kw = karteJetzt(karte);
+  feld.classList.toggle('winter', kw.winter);
+  const max = Math.max(1, kw.max || 10);
   const stuecke = Math.max(1, Math.ceil(levels.length / max));
   const next = firstOpen();
   const zaNext = CATEGORIES.length + zaLevel().findIndex(c => !passed.has(c.id));
@@ -99,7 +119,7 @@ function karteZeichnen(){
   /* Der Weg laeuft von unten nach oben: das erste Level unten auf der
      untersten Karte. */
   feld.innerHTML = teile.map((teil, k) => {
-    const lage = karte.stationen[String(teil.length)] || [];
+    const lage = kw.stationen[String(teil.length)] || [];
     const st = teil.map(({c, i}, j) => {
       const d = passed.has(c.id), o = isUnlocked(i);
       const jetzt = !d && i === (i < CATEGORIES.length ? next : zaNext);
@@ -110,9 +130,9 @@ function karteZeichnen(){
       return '<button type="button" class="station ' + art + '" data-i="' + i + '" style="left:' + p[0] + '%;top:' + p[1] + '%"' +
              ' aria-label="' + esc(sagt) + '">' + innen + '</button>';
     }).join('');
-    return '<div class="kstueck" data-stueck="' + k + '" style="aspect-ratio:1 / ' + (karte.seite || 1.79) + '">' +
-      '<img class="kbild tag" src="karten/' + esc(karte.tag) + '" alt="" aria-hidden="true" loading="lazy" decoding="async">' +
-      '<img class="kbild nacht" src="karten/' + esc(karte.nacht) + '" alt="" aria-hidden="true" loading="lazy" decoding="async">' +
+    return '<div class="kstueck" data-stueck="' + k + '" style="aspect-ratio:1 / ' + (kw.seite || 1.79) + '">' +
+      '<img class="kbild tag" src="karten/' + esc(kw.tag) + '" alt="" aria-hidden="true" loading="lazy" decoding="async">' +
+      '<img class="kbild nacht" src="karten/' + esc(kw.nacht) + '" alt="" aria-hidden="true" loading="lazy" decoding="async">' +
       st + '</div>';
   }).reverse().join('');
   feld.querySelectorAll('.station').forEach(b => b.addEventListener('click', () => stationAntippen(b)));
@@ -328,7 +348,12 @@ function herzAuf(){
 let karteOffen = false;
 /* Welcher Ausschnitt der Karte in der Sektionskarte steht: das
    Wahrzeichen, nicht der leere Weg. Unbekannte Karten: die Mitte. */
-const KARTE_AUSSCHNITT = {1: '50% 62%', 2: '50% 40%', 3: '50% 45%', 4: '50% 30%'};
+/* Je Karte die Hoehe des Wahrzeichens (11.12., Ajdin: die Bilder seien
+   "so komisch abgeschnitten"): Bruecke, Burg, Wasserfall statt leerem Weg. */
+const KARTE_AUSSCHNITT = {1: '50% 62%', 2: '50% 40%', 3: '50% 45%', 4: '50% 30%', 5: '50% 32%', 6: '50% 28%',
+  7: '50% 30%', 8: '50% 32%', 9: '50% 45%', 10: '50% 40%', 11: '50% 45%', 12: '50% 35%', 13: '50% 30%',
+  14: '50% 25%', 15: '50% 32%', 16: '50% 45%', 17: '50% 28%', 18: '50% 25%', 19: '50% 30%', 20: '50% 50%',
+  21: '50% 40%', 22: '50% 32%', 23: '50% 32%', 24: '50% 92%', 25: '50% 15%', 26: '50% 55%', 27: '50% 40%'};
 function karteModus(){
   document.body.classList.toggle('kartaKarte', karteOffen && homeMode === 'words' && sichtbar('pfad'));
 }
@@ -359,13 +384,16 @@ function sektionKartenZeichnen(stufe){
     const jetztL = levels.find(x => !passed.has(x.c.id) && x.i === (x.i < CATEGORIES.length ? next : zaNext));
     const offenL = levels.find(x => isUnlocked(x.i) && !passed.has(x.c.id));
     const art = fertig === levels.length ? 'fertig' : (jetztL ? 'jetzt' : (levels.some(x => isUnlocked(x.i)) ? 'offen' : 'zu'));
-    const nr = (si % 9) + 1, karte = KARTEN && KARTEN.karten && KARTEN.karten[String(nr)];
+    const nr = karteNr(s.id), karte = KARTEN && KARTEN.karten && KARTEN.karten[String(nr)];
     const teil = String(s.label || '').match(/^([^·]*)·/);
     const oben = [teil ? teil[1].trim() : '', karte && karte.ort ? karte.ort : ''].filter(Boolean).join(' · ');
     const pin = art === 'fertig' ? symbol('stern') : (art === 'zu' ? symbol('schloss') : esc(String(levelNummer((jetztL || offenL || levels[0]).i))));
     const lage = KARTE_AUSSCHNITT[nr] || '50% 50%';
     /* Zum Fest liegt auf Mostar Schnee, Eier oder Laternen (gemalt) */
-    const bild = !karte ? '' : (festBild && nr === 1
+    const kw = karte ? karteJetzt(karte) : null;
+    const bild = !karte ? '' : (kw.winter
+      ? '<img class="ksbild winter" src="karten/' + esc(kw.tag) + '" alt="" loading="lazy" style="object-position:' + lage + '">'
+      : festBild && nr === 1
       ? '<img class="ksbild" src="karten/fest_' + fest + '.webp" alt="" style="object-position:' + lage + '">'
       : '<img class="ksbild tag" src="karten/' + esc(karte.tag) + '" alt="" loading="lazy" style="object-position:' + lage + '">' +
         '<img class="ksbild nacht" src="karten/' + esc(karte.nacht) + '" alt="" loading="lazy" style="object-position:' + lage + '">');
@@ -406,6 +434,11 @@ function karteOeffnen(sid, von){
   const p = (v, g) => Math.max(0, v / g * 100).toFixed(2) + '%';
   const start = 'inset(' + p(a.top - b.top, b.height) + ' ' + p(b.right - a.right, b.width) + ' ' + p(b.bottom - a.bottom, b.height) + ' ' + p(a.left - b.left, b.width) + ' round 18px)';
   try{ feld.animate([{clipPath: start}, {clipPath: 'inset(0% 0% 0% 0% round 0px)'}], {duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)'}); }catch(e){}
+  /* Erst das Bild, dann ploppen die Level von unten nach oben auf
+     (Ajdin 11.12.: "erst kommt das bild dann ploppen die level auf") */
+  const st = [...feld.querySelectorAll('.station')].filter(s => { const r = s.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).sort((x, y) => y.getBoundingClientRect().top - x.getBoundingClientRect().top);
+  st.forEach((s, k) => { try{ s.animate([{scale: 0, opacity: 0}, {scale: 1.18, opacity: 1, offset: .7}, {scale: 1, opacity: 1}],
+    {duration: 320, delay: 380 + Math.min(k, 12) * 60, easing: 'ease-out', fill: 'backwards'}); }catch(e){} });
   const zeile = document.querySelector('.kbandzeile');
   if(zeile) try{ zeile.animate([{opacity: 0, transform: 'translateY(-8px)'}, {opacity: 1, transform: 'none'}], {duration: 300, delay: 160, fill: 'backwards'}); }catch(e){}
 }
@@ -481,9 +514,6 @@ function festBand(){
   if(!c){ c = document.createElement('span'); c.className = 'fchips'; g.appendChild(c); }
   if(c.dataset.html !== chips){ c.innerHTML = chips; c.dataset.html = chips; }
 }
-const FEST_KETTE = farbe => '<svg class="fkette" viewBox="0 0 360 30" preserveAspectRatio="none"><path d="M0 4 Q45 26 90 6 T180 6 T270 6 T360 4" fill="none" stroke="' + farbe + '" stroke-width="1.6"/>' +
-  [[14, 10, '#ff5a5a'], [36, 18, '#ffd84a'], [58, 19, '#5ad1ff'], [80, 11, '#7dff8a'], [110, 13, '#ff5a5a'], [134, 19, '#ffd84a'], [158, 14, '#5ad1ff'], [196, 12, '#7dff8a'], [222, 19, '#ff5a5a'], [248, 15, '#ffd84a'], [286, 13, '#5ad1ff'], [310, 19, '#7dff8a'], [336, 12, '#ff5a5a']]
-    .map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="3.6" fill="' + c + '"/>').join('') + '</svg>';
 let festSeiteFuer = null;
 function festSeite(){
   const el = $('festSeite'); if(!el) return;
@@ -496,8 +526,9 @@ function festSeite(){
     ? '<img class="fsbild tag" src="karten/s1_tag.webp" alt=""><img class="fsbild nacht" src="karten/s1_nacht.webp" alt="">'
     : '<img class="fsbild" src="karten/fest_' + id + '.webp" alt="">';
   let vorn = '', hinten = '';
-  if(id === 'weihnachten') vorn = FEST_KETTE('hsl(140 30% 25%)') + '<i class="verweht"></i>';
-  if(id === 'bajram') vorn = FEST_KETTE('hsl(35 40% 30%)') + /* Laternen nur am Rand und in der Luecke vor Zmaj: die Zahl der Serie
+  /* Die Lichterkette haengt seit 11.12. am Serienkasten (css/karta.css) */
+  if(id === 'weihnachten') vorn = '<i class="verweht"></i>';
+  if(id === 'bajram') vorn = /* Laternen nur am Rand und in der Luecke vor Zmaj: die Zahl der Serie
      bleibt frei */
     [[2, 10], [67, 16], [98, 10]].map(([x, h]) => '<span class="laterne" style="left:' + x + '%"><i style="height:' + h + 'px"></i><b></b></span>').join('');
   if(id === 'ostern') hinten = [[5, 46], [93, 63], [90, 88], [8, 95]].map(([x, y]) => '<i class="blume" style="left:' + x + '%;top:' + y + '%"></i>').join('');

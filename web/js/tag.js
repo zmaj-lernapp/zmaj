@@ -205,7 +205,10 @@ function kopfEng(){
   if(!h || !h.offsetParent) return;
   h.classList.remove('eng', 'knapp');
   const passt = () => {
-    h.style.gridTemplateColumns = 'auto auto auto'; h.style.width = 'max-content';
+    /* So viele Spalten wie sichtbare Teile: im Karta-Kopf steht die Flamme
+       als vierter Teil mit drin (Design 1.6). */
+    const teile = [...h.children].filter(e => getComputedStyle(e).display !== 'none').length;
+    h.style.gridTemplateColumns = 'repeat(' + Math.max(3, teile) + ', auto)'; h.style.width = 'max-content';
     const noetig = h.offsetWidth;
     h.style.gridTemplateColumns = ''; h.style.width = '';
     return noetig <= h.offsetWidth;

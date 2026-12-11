@@ -32,7 +32,11 @@ BREITE = 412          # Bezugsbreite (Handy), Hoehe folgt dem Bild
 MIN_ABSTAND = 86
 RAND = 0.03           # oben und unten 3 % frei
 ORTE = {1: "Mostar", 2: "Dorf", 3: "Una", 4: "Jajce", 5: "Pocitelj",
-        6: "Lukomir", 7: "Travnik", 8: "Blagaj", 9: "Visegrad"}
+        6: "Lukomir", 7: "Travnik", 8: "Blagaj", 9: "Visegrad",
+        10: "Sarajevo", 11: "Konjic", 12: "Kravice", 13: "Tuzla", 14: "Bjelasnica",
+        15: "Banja Luka", 16: "Stolac", 17: "Bihac", 18: "Prokosko jezero",
+        19: "Vrelo Bosne", 20: "Brcko", 21: "Jablanica", 22: "Tesanj", 23: "Vranduk",
+        24: "Neum", 25: "Gradacac", 26: "Hercegovina", 27: "Livno"}
 
 JS = r"""async ([W, schritt]) => { const im = document.images[0]; await im.decode();
  const H = Math.round(W * im.naturalHeight / im.naturalWidth);
@@ -114,39 +118,69 @@ def stationen(kett, n, W, H):
     return gierig(punkte, lo)[:n], lo
 
 
+# Flaechen in Prozent (x0, y0, x1, y1), die wie Sand aussehen, aber kein Weg
+# sind: der Strand in Neum, das goldene Gras oben in Livno.
+AUSSCHLUSS = {24: [(0, 84, 100, 100)], 27: [(0, 0, 100, 31), (84, 0, 100, 100)]}
+
+
+def messen(pg, datei, nr=0):
+    """Stationen fuer n = 1..10 auf einer Karte, dazu Seitenverhaeltnis und max."""
+    pg.goto("file:///" + datei.replace("\\", "/"))
+    r = pg.evaluate(JS, [BREITE, 5])
+    W, H = r["W"], r["H"]
+    roh = []
+    weg = AUSSCHLUSS.get(nr, [])
+    for s in r["stuecke"]:
+        s = [q for q in s if q[2] >= 4 and not any(x0 <= q[0] * 100 / W <= x1 and y0 <= q[1] * 100 / H <= y1
+                                                    for x0, y0, x1, y1 in weg)]   # nur echte Wegmitte
+        if len(s) >= 8:
+            roh.append(glaetten(s))
+    kett = kette(roh)
+    sts, mind = {}, []
+    for k in range(1, 11):
+        st, ab = stationen(kett, k, W, H)
+        sts[str(k)] = [[round(x * 100 / W, 2), round(y * 100 / H, 2)] for x, y in st]
+        mind.append(round(ab))
+    mx = max(k for k in range(1, 11) if mind[k - 1] >= MIN_ABSTAND or k == 1)
+    return {"seite": round(H / W, 4), "max": mx, "stationen": sts}, mind, r["bild"]
+
+
 def main():
-    masken = sys.argv[1] if len(sys.argv) > 1 else None
-    karten = {}
+    """Ohne Zusatz: nur neue Karten (bestehende Eintraege und ihre von Hand
+    nachgesetzten Stationen bleiben). Mit --alle: alles neu messen.
+    Winterkarten (sN_winter.webp, Sektion 1: fest_weihnachten.webp) bekommen
+    eigene Stationen unter "winter", weil sich der Weg beim Uebermalen leicht
+    verschiebt (11.12.2026)."""
+    alle = "--alle" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--alle"]
+    masken = args[0] if args else None
+    pfad = os.path.join(ORDNER, "karten.json")
+    karten = {} if alle or not os.path.exists(pfad) else json.load(open(pfad, encoding="utf-8"))["karten"]
     with sync_playwright() as p:
         b = p.chromium.launch(channel="chrome")
         pg = b.new_page()
-        for n in range(1, 10):
+        n = 0
+        while True:
+            n += 1
             datei = os.path.join(ORDNER, "s%d_tag.webp" % n)
-            pg.goto("file:///" + datei.replace("\\", "/"))
-            r = pg.evaluate(JS, [BREITE, 5])
-            W, H = r["W"], r["H"]
-            roh = []
-            for s in r["stuecke"]:
-                s = [q for q in s if q[2] >= 4]          # nur echte Wegmitte
-                if len(s) >= 8:
-                    roh.append(glaetten(s))
-            kett = kette(roh)
-            sts, mind = {}, []
-            for k in range(1, 11):
-                st, ab = stationen(kett, k, W, H)
-                sts[str(k)] = [[round(x * 100 / W, 2), round(y * 100 / H, 2)] for x, y in st]
-                mind.append(round(ab))
-            karten[str(n)] = {"ort": ORTE[n], "tag": "s%d_tag.webp" % n, "nacht": "s%d_nacht.webp" % n,
-                              "seite": round(H / W, 4),
-                              "max": max(k for k in range(1, 11) if mind[k - 1] >= MIN_ABSTAND or k == 1),
-                              "stationen": sts}
-            print(n, ORTE[n], "Stuecke", len(roh), "->", len(kett), "Mindestabstand n=1..10:", mind,
-                  "hoechstens", karten[str(n)]["max"])
-            if masken:
-                with open(os.path.join(masken, "maske_%d.png" % n), "wb") as f:
-                    f.write(base64.b64decode(r["bild"].split(",")[1]))
+            if not os.path.exists(datei):
+                break
+            if str(n) not in karten:
+                m, mind, bild = messen(pg, datei, n)
+                karten[str(n)] = {"ort": ORTE.get(n, ""), "tag": "s%d_tag.webp" % n, "nacht": "s%d_nacht.webp" % n, **m}
+                print(n, ORTE.get(n, ""), "Mindestabstand:", mind, "hoechstens", m["max"])
+                if masken:
+                    open(os.path.join(masken, "maske_%d.png" % n), "wb").write(base64.b64decode(bild.split(",")[1]))
+            wname = "fest_weihnachten.webp" if n == 1 else "s%d_winter.webp" % n
+            wdatei = os.path.join(ORDNER, wname)
+            if os.path.exists(wdatei) and (alle or "winter" not in karten[str(n)]):
+                m, mind, bild = messen(pg, wdatei, n)
+                karten[str(n)]["winter"] = {"bild": wname, **m}
+                print(n, "Winter Mindestabstand:", mind, "hoechstens", m["max"])
+                if masken:
+                    open(os.path.join(masken, "maske_%d_winter.png" % n), "wb").write(base64.b64decode(bild.split(",")[1]))
         b.close()
-    with open(os.path.join(ORDNER, "karten.json"), "w", encoding="utf-8", newline="\n") as f:
+    with open(pfad, "w", encoding="utf-8", newline="\n") as f:
         json.dump({"breite": BREITE, "abstand": MIN_ABSTAND, "karten": karten}, f, separators=(",", ":"))
         f.write("\n")
 

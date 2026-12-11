@@ -281,8 +281,11 @@ def test_mit_zuruecktaste_in_einer_zeile(browser, basis, heute_stand, plattform,
                     if breite == 440 and sprache == "en" and name == "geschichte" and stand[1] == 0:
                         assert not z["knapp"], (fall, z)
             # Tippflaechen im knappen Kopf, einmal je Breite (deutsch)
-            if sprache == "de":
-                ansicht(seite, ANSICHTEN[2][1], (999 if breite == 360 else 12345, 5, False))
+            # Design 1.6 (11.12.2026): die Kopfleiste ohne Kaesten um die Knoepfe
+            # und ohne Flamme ausserhalb der Startseite hat bei 440 Punkten Platz
+            # fuer das ganze Wort, auch mit 12 345 Muenzen. Knapp nur noch bei 360.
+            if sprache == "de" and breite == 360:
+                ansicht(seite, ANSICHTEN[2][1], (999, 5, False))
                 seite.page.wait_for_function(RUHIG, timeout=5000)
                 assert seite.js(ZURUECK)["knapp"]
                 trefferflaechen(seite)
@@ -291,7 +294,7 @@ def test_mit_zuruecktaste_in_einer_zeile(browser, basis, heute_stand, plattform,
                 assert seite.js("""() => { const e = document.getElementById('btnBack'), r = e.getBoundingClientRect();
                     const z = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
                     return z === e || e.contains(z); }""")
-        assert knapp > 0
+        assert knapp > 0 or breite > 360
         assert seite.fehler == []
     finally:
         ctx.close()

@@ -492,7 +492,9 @@ def test_axe_beim_mitlesen(browser, basis, heute_stand, schema):
             assert e["verstoesse"] == [], (schema, sek, e["verstoesse"])
             assert e["unklar"] == [], (schema, sek, e["unklar"])
             assert e["geprueft"].count("gelesen") == 5 and e["geprueft"].count("mitlesen") == 2, (schema, sek, e)
-        assert len(karten) == 9                     # jede Sektion hat wirklich ihre eigene Flaeche
+        # Design 1.6 (Ajdin 11.12.2026): alle Sektionen eine gedeckte Farbe,
+        # die Karten tragen den Unterschied - eine Flaeche fuer alle
+        assert len(karten) == 1
         if schema == "light":
             seite.js("""() => { const s = document.createElement('style');
               s.textContent = '.story{--mitlesen:#A07D00} .story .w.gelesen{opacity:.55}';

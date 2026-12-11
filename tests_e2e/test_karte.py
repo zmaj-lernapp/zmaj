@@ -116,7 +116,10 @@ def test_karte_mit_stationen(browser, basis, heute_stand, dunkel):
         assert band["hoch"] < 60 and band["voll"], band
         assert "A1" in band["text"] and "4 / %d" % n in band["text"], band
         bilder = seite.js(BILD)
-        assert bilder and all(("nacht" in b) == dunkel for b in bilder), bilder
+        # Zu Weihnachten (11.12.2026) liegt die gemalte Winterkarte da, hell und
+        # dunkel dieselbe; die Nacht dunkelt das CSS ab.
+        winter = ("_winter.webp", "fest_weihnachten.webp")
+        assert bilder and all(b.endswith(winter) or ("nacht" in b) == dunkel for b in bilder), bilder
         # Weitermachen und Reiter stehen unten, ueber nichts
         unten = seite.js("""() => ['weiterKnopf', 'modeWords', 'modeStories', 'modeTopf'].map(id => {
             const r = document.getElementById(id).getBoundingClientRect(); return [r.top, r.bottom]; })""")

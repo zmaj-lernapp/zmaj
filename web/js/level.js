@@ -44,6 +44,26 @@ function showLevelHome(){
      Reiter davor ("A2 · Sektion 1"): die Nummern zaehlen je Reiter. */
   $('lvTitle').innerHTML = t('level.titel',{i:levelNummer(catIdx), label:esc(c.label)})+'<small>'+esc(s ? (imZa() ? s.label.replace(/ /g, ' ') : stufeVon(catIdx) + ' · ' + s.label.replace(/ ·.*$/,'')) : '')+'</small>';
   $('lvTipp').textContent = c.tipp || '';
+  /* Design 1.6: oben ein Stueck der Karte dieser Sektion */
+  const lb = $('lvBild'), kn = s && typeof karteNr === 'function' ? karteNr(s.id) : 0,
+        kk = kn && KARTEN && KARTEN.karten ? KARTEN.karten[String(kn)] : null;
+  if(lb){
+    lb.hidden = !kk;
+    const kw = kk ? karteJetzt(kk) : null;
+    lb.classList.toggle('winter', !!(kw && kw.winter));
+    lb.innerHTML = kk ? '<img class="ksbild tag" src="karten/' + esc(kw.tag) + '" alt=""><img class="ksbild nacht" src="karten/' + esc(kw.nacht) + '" alt="">' : '';
+    if(kk) lb.style.setProperty('--lage', KARTE_AUSSCHNITT[kn] || '50% 50%');
+    /* Dasselbe Bild oben im Kasten von Lektion und Test (Ajdin 11.12.:
+       "auch beim spielen das design ist gleich") */
+    /* volle Adresse: ein url() in einer Variablen wuerde sonst neben
+       css/karta.css gesucht */
+    const lv = $('levelView');
+    if(kk){
+      lv.style.setProperty('--kb-tag', 'url("' + new URL('karten/' + kw.tag, document.baseURI).href + '")');
+      lv.style.setProperty('--kb-nacht', 'url("' + new URL('karten/' + kw.nacht, document.baseURI).href + '")');
+      lv.style.setProperty('--kb-y', (KARTE_AUSSCHNITT[kn] || '50% 50%').split(' ')[1]);
+    } else ['--kb-tag', '--kb-nacht', '--kb-y'].forEach(v => lv.style.removeProperty(v));
+  }
   const basis = $('lvBasis'); basis.innerHTML='';
   if(c.baut_auf && c.baut_auf.length){
     basis.appendChild(document.createTextNode(t('level.baut_auf')));

@@ -22,7 +22,7 @@
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --k-grund:hsl(230 25% 11%); --k-karte:hsl(230 20% 17%); --k-erhaben:hsl(230 18% 24%);
+      --k-grund:hsl(205 32% 11%); --k-karte:hsl(203 28% 19%); --k-erhaben:hsl(203 24% 27%);
       --k-text:hsl(40 30% 94%); --k-text2:hsl(40 12% 76%); --k-text3:hsl(40 8% 64%);
       --k-linie:hsl(0 0% 100% / .10);
       --k-richtig:hsl(148 55% 58%); --k-falsch-klein:hsl(3 90% 72%);
@@ -33,7 +33,7 @@
     }
   }
   :root[data-theme="dark"]{
-    --k-grund:hsl(230 25% 11%); --k-karte:hsl(230 20% 17%); --k-erhaben:hsl(230 18% 24%);
+    --k-grund:hsl(205 32% 11%); --k-karte:hsl(203 28% 19%); --k-erhaben:hsl(203 24% 27%);
     --k-text:hsl(40 30% 94%); --k-text2:hsl(40 12% 76%); --k-text3:hsl(40 8% 64%);
     --k-linie:hsl(0 0% 100% / .10);
     --k-richtig:hsl(148 55% 58%); --k-falsch-klein:hsl(3 90% 72%);
@@ -48,7 +48,7 @@
     padding-top:calc(var(--k-kopf-oben) + env(safe-area-inset-top, 0px));
     padding-left:max(12px, env(safe-area-inset-left, 0px)); padding-right:max(12px, env(safe-area-inset-right, 0px));
     padding-bottom:calc(var(--k-unten) + 56px + 34px + env(safe-area-inset-bottom, 0px))}
-  body.karta footer{display:none}
+  body:not(.vorAnmeldung) footer{display:none}
   /* Die Tagesaufgaben stehen hinter "Ziele"; auf der offenen Karte steht
      die Serie oben als Flamme (Stufe 2, unten). */
   body.karta #questBox{display:none}
@@ -58,33 +58,40 @@
 
   /* ---- Kopfleiste: eine weisse Pille, mitlaufend ---- */
   /* Ueber der Pille rollt die Karte nicht sichtbar weiter */
-  html body.karta::before{content:''; position:fixed; z-index:29; left:0; right:0; top:0; pointer-events:none;
+  html body:not(.vorAnmeldung)::before{content:''; position:fixed; z-index:29; left:0; right:0; top:0; pointer-events:none;
     height:calc(var(--k-kopf-oben) + env(safe-area-inset-top, 0px)); background:var(--k-grund)}
   .kopfflamme{display:none}
-  body.karta header{position:sticky; top:calc(var(--k-kopf-oben) + env(safe-area-inset-top, 0px)); z-index:30;
+  body:not(.vorAnmeldung) header{position:sticky; top:calc(var(--k-kopf-oben) + env(safe-area-inset-top, 0px)); z-index:30;
     background:var(--k-karte); border-radius:16px; box-shadow:var(--k-schatten);
     min-height:var(--k-kopf-hoch); padding:5px 6px 5px 4px; margin-bottom:8px;
     grid-template-columns:auto auto auto 1fr; gap:2px}
-  body.karta header .livesbar, body.karta header .muenzbar{background:none; border:0; padding-left:4px; padding-right:4px}
-  body.karta header .livesbar .info{display:none}
-  body.karta header .livesbar{grid-column:1}
-  body.karta header .muenzbar{grid-column:2; color:var(--k-text); font-size:16px}
-  body.karta header .muenzbar b, body.karta header .livesbar .herz b{color:var(--k-text); font-size:16px}
+  body:not(.vorAnmeldung) header .livesbar, body:not(.vorAnmeldung) header .muenzbar{background:none; border:0; padding-left:4px; padding-right:4px}
+  body:not(.vorAnmeldung) header .livesbar .info{display:none}
+  body:not(.vorAnmeldung) header .livesbar{grid-column:1}
+  body:not(.vorAnmeldung) header .muenzbar{grid-column:2; color:var(--k-text); font-size:16px}
+  body:not(.vorAnmeldung) header .muenzbar b, body:not(.vorAnmeldung) header .livesbar .herz b{color:var(--k-text); font-size:16px}
   /* "KM" nur fuer Bildschirmleser: sichtbar steht die Muenze */
-  body.karta header .muenzbar .km{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0}
-  body.karta .kopfflamme{grid-column:3; display:inline-flex; align-items:center; gap:4px; height:38px; position:relative;
+  body:not(.vorAnmeldung) header .muenzbar .km{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0}
+  body:not(.vorAnmeldung) .kopfflamme{grid-column:3; display:inline-flex; align-items:center; gap:4px; height:38px; position:relative;
     border:0; background:none; padding:0 6px; font:800 16px var(--k-titel); color:var(--k-flamme-text); cursor:pointer}
-  body.karta .kopfflamme::after{content:""; position:absolute; left:-2px; right:-2px; top:calc(50% - 24px); height:48px}
-  body.karta .kopfflamme.aus{color:var(--k-text3)}
+  body:not(.vorAnmeldung) .kopfflamme::after{content:""; position:absolute; left:-2px; right:-2px; top:calc(50% - 24px); height:48px}
+  body:not(.vorAnmeldung) .kopfflamme.aus{color:var(--k-text3)}
   .kopfflamme .mitschutz{position:relative; display:inline-flex}
   .kopfflamme .kfl{width:24px; height:24px; object-fit:contain}
   .kopfflamme.aus .kfl{filter:grayscale(1)}
   .kopfflamme .kschutz{position:absolute; right:-6px; bottom:-4px; width:15px; height:15px}
-  body.karta header .hbtns{grid-column:4}
-  body.karta .hbtns .back.nursymbol{border:0; background:var(--k-erhaben); border-radius:10px}
+  body:not(.vorAnmeldung) header .hbtns{grid-column:4}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol{border:0; background:none; box-shadow:none; border-radius:10px}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{background:var(--k-erhaben)}
   body.karta header.eng{grid-template-columns:auto auto 1fr}
   body.karta header.eng .kopfflamme{grid-column:2}
   body.karta header.eng .hbtns{grid-column:3}
+  /* Die Flamme steht nur auf der Startseite im Kopf; sonst bleibt es bei
+     Leben, Muenzen, Knoepfen - sonst bricht der Kopf bei 320 Punkten
+     (test_kopfleiste). Der knappe Kopf (eng) bleibt wie bisher. */
+  body:not(.vorAnmeldung):not(.karta) .kopfflamme{display:none}
+  body:not(.vorAnmeldung):not(.karta) header:not(.eng){grid-template-columns:auto auto 1fr}
+  body:not(.vorAnmeldung):not(.karta) header:not(.eng) .hbtns{grid-column:3}
 
   /* ---- Band: Reiter, Sektion, Stand - immer einzeilig ---- */
   .kband{display:none}
@@ -373,18 +380,25 @@
      11.12.: "Passt, einbauen") */
   body[data-fest="weihnachten"] .fstonung{background:linear-gradient(hsl(205 60% 90% / .45), hsl(205 50% 96% / .55) 40%, hsl(205 40% 98% / .6))}
   body[data-fest="weihnachten"].karta:not(.kartaKarte) :is(header, #pfad .festgruss, .obenreihe, .ksek, #stufenLeiste button, .kheute-knopf){position:relative}
-  body[data-fest="weihnachten"].karta:not(.kartaKarte) :is(header, #pfad .festgruss, .obenreihe, .ksek, .kheute-knopf)::after{
+  /* Schnee (Ajdin 11.12.: "nicht ueberall drauf, aber natuerlich"): auf der
+     Kopfleiste, dem Festgruss, Weitermachen und Ziele zusammen und jeder
+     dritten Sektion, nie ueber die ganze Breite gleich. Kein Filter mehr. */
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) :is(header, #pfad .festgruss, .kzeile, .kheute-knopf, .ksek:nth-child(3n+1))::after{
     content:""; position:absolute; left:-3px; right:-3px; top:-13px; height:28px; z-index:6; pointer-events:none;
-    background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20340%2028%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ffffff%27/%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23f6fafe%27/%3E%3Cstop%20offset%3D%27.8%27%20stop-color%3D%27%23dde9f5%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23c5d8ec%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M4%2026%20C1%2022%200%2017%203%2013%20C6%208%2012%206%2020%206%20C30%202%2044%203%2054%205%20C66%201%2084%201%2096%205%20C110%202%20128%202%20140%205%20C156%201%20176%202%20188%205%20C202%202%20220%202%20232%205%20C246%201%20266%202%20278%205%20C292%203%20308%203%20318%207%20C330%208%20338%2012%20338%2018%20C338%2023%20336%2027%20333%2027%20C329%2027%20328%2022%20324%2020%20C312%2018%20300%2019%20288%2019%20C276%2019%20268%2018%20258%2019%20C252%2020%20251%2026%20247%2026%20C243%2026%20243%2020%20236%2019%20C220%2018%20200%2020%20184%2019%20C168%2018%20150%2019%20134%2019%20C120%2019%20110%2018%20100%2019%20C94%2020%2094%2024%2090%2024%20C86%2024%2086%2020%2080%2019%20C64%2018%2044%2019%2030%2019%20C20%2019%2014%2020%2011%2023%20C9%2026%206%2027%204%2026%20Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23aec5dc%27%20stroke-width%3D%27.9%27/%3E%3Cpath%20d%3D%27M16%209%20C40%206%2070%205%20104%208%20M150%207%20C180%205%20214%205%20240%208%20M270%208%20C290%207%20306%208%20322%2011%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.95%27/%3E%3Cg%20fill%3D%27%23a9c8e8%27%3E%3Ccircle%20cx%3D%2762%27%20cy%3D%2712%27%20r%3D%27.9%27/%3E%3Ccircle%20cx%3D%27166%27%20cy%3D%2711%27%20r%3D%27.8%27/%3E%3Ccircle%20cx%3D%27212%27%20cy%3D%2713%27%20r%3D%27.9%27/%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%2713%27%20r%3D%27.8%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; filter:drop-shadow(0 2px 1.5px hsl(212 45% 40% / .28))}
-  body[data-fest="weihnachten"].karta:not(.kartaKarte) :is(.ksek:nth-child(odd), #pfad .festgruss)::after{transform:scaleX(-1)}
+    background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20340%2028%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ffffff%27/%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23f6fafe%27/%3E%3Cstop%20offset%3D%27.8%27%20stop-color%3D%27%23dde9f5%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23c5d8ec%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M4%2026%20C1%2022%200%2017%203%2013%20C6%208%2012%206%2020%206%20C30%202%2044%203%2054%205%20C66%201%2084%201%2096%205%20C110%202%20128%202%20140%205%20C156%201%20176%202%20188%205%20C202%202%20220%202%20232%205%20C246%201%20266%202%20278%205%20C292%203%20308%203%20318%207%20C330%208%20338%2012%20338%2018%20C338%2023%20336%2027%20333%2027%20C329%2027%20328%2022%20324%2020%20C312%2018%20300%2019%20288%2019%20C276%2019%20268%2018%20258%2019%20C252%2020%20251%2026%20247%2026%20C243%2026%20243%2020%20236%2019%20C220%2018%20200%2020%20184%2019%20C168%2018%20150%2019%20134%2019%20C120%2019%20110%2018%20100%2019%20C94%2020%2094%2024%2090%2024%20C86%2024%2086%2020%2080%2019%20C64%2018%2044%2019%2030%2019%20C20%2019%2014%2020%2011%2023%20C9%2026%206%2027%204%2026%20Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23aec5dc%27%20stroke-width%3D%27.9%27/%3E%3Cpath%20d%3D%27M16%209%20C40%206%2070%205%20104%208%20M150%207%20C180%205%20214%205%20240%208%20M270%208%20C290%207%20306%208%20322%2011%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.95%27/%3E%3Cg%20fill%3D%27%23a9c8e8%27%3E%3Ccircle%20cx%3D%2762%27%20cy%3D%2712%27%20r%3D%27.9%27/%3E%3Ccircle%20cx%3D%27166%27%20cy%3D%2711%27%20r%3D%27.8%27/%3E%3Ccircle%20cx%3D%27212%27%20cy%3D%2713%27%20r%3D%27.9%27/%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%2713%27%20r%3D%27.8%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat}
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) #pfad :is(.ksek:nth-child(6n+4), .festgruss)::after{transform:scaleX(-1)}
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) #pfad .festgruss::after{right:38%}
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) #pfad .ksek:nth-child(6n+1)::after{right:30%}
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) #pfad .ksek:nth-child(6n+4)::after{left:42%}
+  /* Weitermachen schneidet seinen Text ab, deshalb liegt sein Schnee auf der Zeile */
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) #pfad :is(.kzeile, .kheute-knopf)::after{top:-10px; height:20px}
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) #pfad .kzeile::after{right:52%}
   body[data-fest="weihnachten"].karta:not(.kartaKarte) header::after{top:-15px}
   body[data-fest="weihnachten"] .flammenbox .funke{display:none}
   body[data-fest="weihnachten"] .festfall .flocke{opacity:1; box-shadow:0 0 3px hsl(210 60% 45% / .75)}
   .festseite .verweht{position:absolute; left:-10px; right:-10px; bottom:calc(var(--k-unten) - 10px + env(safe-area-inset-bottom, 0px)); height:46px; z-index:7;
     background:radial-gradient(ellipse 90px 30px at 20% 100%, #fff 97%, transparent), radial-gradient(ellipse 120px 34px at 70% 100%, #fff 97%, transparent), radial-gradient(ellipse 70px 24px at 102% 100%, #fff 97%, transparent);
     filter:drop-shadow(0 -2px 2px hsl(210 30% 60% / .35))}
-  .festseite .fkette{position:absolute; left:0; right:0; top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 2px + env(safe-area-inset-top, 0px)); width:100%; height:30px}
-  .festseite .fkette circle{filter:drop-shadow(0 0 3px currentColor)}
   /* Ostern: Eier und Blumen */
   body[data-fest="ostern"] .fstonung{background:linear-gradient(hsl(95 55% 92% / .5), hsl(55 70% 95% / .6))}
   .festei{position:absolute; z-index:7; width:24px; height:31px; border-radius:50% 50% 48% 48% / 58% 58% 42% 42%; pointer-events:none;
@@ -422,7 +436,7 @@
     :root:not([data-theme="light"]) body[data-fest="weihnachten"] .fstonung{background:linear-gradient(hsl(225 40% 12% / .82), hsl(225 35% 14% / .9))}
     :root:not([data-theme="light"]) body[data-fest="ostern"] .fstonung{background:linear-gradient(hsl(140 25% 12% / .84), hsl(150 20% 13% / .9))}
     :root:not([data-theme="light"]) body[data-fest="bajram"] .fstonung{background:linear-gradient(hsl(260 30% 12% / .8), hsl(270 25% 12% / .9))}
-    :root:not([data-theme="light"]) body[data-fest="weihnachten"] :is(header, .festgruss, .obenreihe, .ksek, .kheute-knopf)::after{filter:drop-shadow(0 2px 2px hsl(225 50% 5% / .6)) brightness(.93)}
+    :root:not([data-theme="light"]) body[data-fest="weihnachten"] :is(header, .festgruss, .kzeile, .ksek, .kheute-knopf)::after{filter:brightness(.88)}
     :root:not([data-theme="light"]) .festseite .verweht{filter:drop-shadow(0 -2px 2px hsl(210 30% 10% / .5)) brightness(.86)}
     :root:not([data-theme="light"]) body[data-fest="halloween"] .fsbild.tag{display:none}
     :root:not([data-theme="light"]) body[data-fest="halloween"] .fsbild.nacht{display:block}
@@ -430,7 +444,7 @@
   :root[data-theme="dark"] body[data-fest="weihnachten"] .fstonung{background:linear-gradient(hsl(225 40% 12% / .82), hsl(225 35% 14% / .9))}
   :root[data-theme="dark"] body[data-fest="ostern"] .fstonung{background:linear-gradient(hsl(140 25% 12% / .84), hsl(150 20% 13% / .9))}
   :root[data-theme="dark"] body[data-fest="bajram"] .fstonung{background:linear-gradient(hsl(260 30% 12% / .8), hsl(270 25% 12% / .9))}
-  :root[data-theme="dark"] body[data-fest="weihnachten"] :is(header, .festgruss, .obenreihe, .ksek, .kheute-knopf)::after{filter:drop-shadow(0 2px 2px hsl(225 50% 5% / .6)) brightness(.93)}
+  :root[data-theme="dark"] body[data-fest="weihnachten"] :is(header, .festgruss, .kzeile, .ksek, .kheute-knopf)::after{filter:brightness(.88)}
   :root[data-theme="dark"] .festseite .verweht{filter:drop-shadow(0 -2px 2px hsl(210 30% 10% / .5)) brightness(.86)}
   :root[data-theme="dark"] body[data-fest="halloween"] .fsbild.tag{display:none}
   :root[data-theme="dark"] body[data-fest="halloween"] .fsbild.nacht{display:block}
@@ -470,3 +484,120 @@
   body.vorAnmeldung:has(#anmWahl[hidden]) .anmbuehne{height:30vh}
   body.vorAnmeldung:has(#anmWahl[hidden]) .anmzmaj{width:110px; margin-left:-55px; bottom:4px}
   body.vorAnmeldung:has(#anmWahl[hidden]) #profileView{margin-top:calc(30vh - 46px)}
+
+  /* ---------- Design 1.6, Stufe 3 (11.12.2026): die ganze App im neuen Stil ----------
+     Ajdin am Handy: "wenn ich auf ein level klicke dann hat es auch noch das
+     alte design", "auch beim spielen", Wiederholen und Geschichten ebenso.
+     Statt jede alte Regel nachzubauen, biegen wir die alten Grundwerte
+     (grund.css, sektion.css) auf die Karta-Werte um: Grund, Flaechen,
+     Schrift, Linien und Knoepfe folgen so ueberall von selbst - Level,
+     Lektion, Test, Wiederholen, Geschichten, Laden, Einstellungen.
+     :is() hebt die Regel ueber :root[data-sek="N"] aus sektion.css. */
+  :root{ --k-petrol-text:hsl(200 45% 30%); --k-flaeche2:hsl(40 30% 93%) }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){ --k-petrol-text:hsl(200 45% 74%); --k-flaeche2:hsl(203 24% 23%) }
+  }
+  :root[data-theme="dark"]{ --k-petrol-text:hsl(200 45% 74%); --k-flaeche2:hsl(203 24% 23%) }
+  :root:is([data-sek], :not([data-sek])){
+    --bg:var(--k-grund); --surface:var(--k-karte); --ink:var(--k-text); --muted:var(--k-text2);
+    --line:var(--k-erhaben);
+    --primary:var(--k-petrol-text); --primary-dark:var(--k-petrol-dunkel); --primary-soft:var(--k-petrol-hell);
+    --primary-fill:var(--k-petrol); --primary-fill-dark:hsl(200 38% 22%); --on-fill:#fff; --on-primary:#fff;
+    --font-display:var(--k-titel);
+  }
+  body{background:var(--k-grund)}
+  .card, .section, .level, #levelHome details, .tbox{box-shadow:var(--k-schatten)}
+  :is(.card, .section, .level, #levelHome details){border-color:transparent; border-radius:18px}
+  .big{font-weight:800}
+  .sentence{font-weight:700}
+  body:not(.vorAnmeldung):not(.karta){padding-top:calc(var(--k-kopf-oben) + env(safe-area-inset-top, 0px))}
+  /* Level-Seite: oben die Karte der Sektion, darunter Titel und zwei grosse Knoepfe */
+  .level{position:relative; overflow:hidden; padding:0 16px 16px; border:0; background:var(--k-karte); box-shadow:var(--k-schatten)}
+  .lvbild:not([hidden]){display:block; position:relative; height:150px; margin:0 -16px 12px; overflow:hidden}
+  .lvbild .ksbild{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:var(--lage, 50% 55%)}
+  .lvbild::after{content:""; position:absolute; left:0; right:0; bottom:0; height:56px; background:linear-gradient(transparent, var(--k-karte))}
+  .level h2{font:800 22px/1.2 var(--k-titel); color:var(--k-text); display:flex; flex-direction:column-reverse; gap:2px}
+  .level h2 small{margin:0; font:800 12px var(--font-ui); letter-spacing:.04em; text-transform:uppercase; color:var(--k-text2)}
+  .level .tipp{font-size:14px; color:var(--k-text2)}
+  .level .basis span{border:0; background:var(--k-erhaben); color:var(--k-text2)}
+  #levelHome .row .btn{min-height:56px; border-radius:16px; font:800 16px var(--k-titel); border:0}
+  #levelHome .btn.know{background:var(--k-petrol); color:#fff; box-shadow:0 4px 0 hsl(200 38% 22%)}
+  #levelHome .btn.know img:is(.sym){filter:brightness(0) invert(1)}
+  #levelHome .btn.again{background:var(--k-gelb); color:var(--k-gelb-text); box-shadow:0 4px 0 hsl(40 80% 38%)}
+  #levelHome .btn.again:disabled{background:var(--k-erhaben); color:var(--k-text3); box-shadow:none; opacity:1}
+  #levelHome .note{color:var(--k-text2); font-size:12px}
+  #levelHome .progress .bar{background:var(--k-erhaben); border-radius:99px}
+  #levelHome .progress .fill{background:var(--k-gelb)}
+  #levelHome details{background:var(--k-karte); border:0}
+  #levelHome .nav button, #lesson .nav button, #test .nav button, #storyView .nav button{background:var(--k-karte); border-color:transparent; box-shadow:var(--k-schatten); color:var(--k-text)}
+  #levelHome .nav button:disabled{opacity:.45}
+  /* Lichterkette (11.12., Ajdin: "bewegen sich nicht mit ... ruckelt"): sie
+     haengt jetzt am Serienkasten und rollt mit ihm, statt fest ueber der
+     Seite zu stehen. Das Leuchten ist ein zweiter, blasser Kreis im Bild
+     statt eines Filters - der musste bei jedem Bild neu gerechnet werden. */
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) .obenreihe::before,
+  body[data-fest="bajram"].karta:not(.kartaKarte) .obenreihe::before{content:""; position:absolute; left:4px; right:4px; top:6px; height:26px; z-index:7; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20360%2030%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%204%20Q45%2026%2090%206%20T180%206%20T270%206%20T360%204%27%20fill%3D%27none%27%20stroke%3D%27hsl%28140%2030%25%2025%25%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2714%27%20cy%3D%2710%27%20r%3D%277%27%20fill%3D%27%23ff5a5a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%2714%27%20cy%3D%2710%27%20r%3D%273.6%27%20fill%3D%27%23ff5a5a%27%2F%3E%3Ccircle%20cx%3D%2736%27%20cy%3D%2718%27%20r%3D%277%27%20fill%3D%27%23ffd84a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%2736%27%20cy%3D%2718%27%20r%3D%273.6%27%20fill%3D%27%23ffd84a%27%2F%3E%3Ccircle%20cx%3D%2758%27%20cy%3D%2719%27%20r%3D%277%27%20fill%3D%27%235ad1ff%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%2758%27%20cy%3D%2719%27%20r%3D%273.6%27%20fill%3D%27%235ad1ff%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2711%27%20r%3D%277%27%20fill%3D%27%237dff8a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2711%27%20r%3D%273.6%27%20fill%3D%27%237dff8a%27%2F%3E%3Ccircle%20cx%3D%27110%27%20cy%3D%2713%27%20r%3D%277%27%20fill%3D%27%23ff5a5a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27110%27%20cy%3D%2713%27%20r%3D%273.6%27%20fill%3D%27%23ff5a5a%27%2F%3E%3Ccircle%20cx%3D%27134%27%20cy%3D%2719%27%20r%3D%277%27%20fill%3D%27%23ffd84a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27134%27%20cy%3D%2719%27%20r%3D%273.6%27%20fill%3D%27%23ffd84a%27%2F%3E%3Ccircle%20cx%3D%27158%27%20cy%3D%2714%27%20r%3D%277%27%20fill%3D%27%235ad1ff%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27158%27%20cy%3D%2714%27%20r%3D%273.6%27%20fill%3D%27%235ad1ff%27%2F%3E%3Ccircle%20cx%3D%27196%27%20cy%3D%2712%27%20r%3D%277%27%20fill%3D%27%237dff8a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27196%27%20cy%3D%2712%27%20r%3D%273.6%27%20fill%3D%27%237dff8a%27%2F%3E%3Ccircle%20cx%3D%27222%27%20cy%3D%2719%27%20r%3D%277%27%20fill%3D%27%23ff5a5a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27222%27%20cy%3D%2719%27%20r%3D%273.6%27%20fill%3D%27%23ff5a5a%27%2F%3E%3Ccircle%20cx%3D%27248%27%20cy%3D%2715%27%20r%3D%277%27%20fill%3D%27%23ffd84a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27248%27%20cy%3D%2715%27%20r%3D%273.6%27%20fill%3D%27%23ffd84a%27%2F%3E%3Ccircle%20cx%3D%27286%27%20cy%3D%2713%27%20r%3D%277%27%20fill%3D%27%235ad1ff%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27286%27%20cy%3D%2713%27%20r%3D%273.6%27%20fill%3D%27%235ad1ff%27%2F%3E%3Ccircle%20cx%3D%27310%27%20cy%3D%2719%27%20r%3D%277%27%20fill%3D%27%237dff8a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27310%27%20cy%3D%2719%27%20r%3D%273.6%27%20fill%3D%27%237dff8a%27%2F%3E%3Ccircle%20cx%3D%27336%27%20cy%3D%2712%27%20r%3D%277%27%20fill%3D%27%23ff5a5a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27336%27%20cy%3D%2712%27%20r%3D%273.6%27%20fill%3D%27%23ff5a5a%27%2F%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat}
+  body[data-fest="bajram"].karta:not(.kartaKarte) .obenreihe{position:relative}
+  body[data-fest="bajram"].karta:not(.kartaKarte) .obenreihe::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20360%2030%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%204%20Q45%2026%2090%206%20T180%206%20T270%206%20T360%204%27%20fill%3D%27none%27%20stroke%3D%27hsl%2835%2040%25%2030%25%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2714%27%20cy%3D%2710%27%20r%3D%277%27%20fill%3D%27%23ff5a5a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%2714%27%20cy%3D%2710%27%20r%3D%273.6%27%20fill%3D%27%23ff5a5a%27%2F%3E%3Ccircle%20cx%3D%2736%27%20cy%3D%2718%27%20r%3D%277%27%20fill%3D%27%23ffd84a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%2736%27%20cy%3D%2718%27%20r%3D%273.6%27%20fill%3D%27%23ffd84a%27%2F%3E%3Ccircle%20cx%3D%2758%27%20cy%3D%2719%27%20r%3D%277%27%20fill%3D%27%235ad1ff%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%2758%27%20cy%3D%2719%27%20r%3D%273.6%27%20fill%3D%27%235ad1ff%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2711%27%20r%3D%277%27%20fill%3D%27%237dff8a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2711%27%20r%3D%273.6%27%20fill%3D%27%237dff8a%27%2F%3E%3Ccircle%20cx%3D%27110%27%20cy%3D%2713%27%20r%3D%277%27%20fill%3D%27%23ff5a5a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27110%27%20cy%3D%2713%27%20r%3D%273.6%27%20fill%3D%27%23ff5a5a%27%2F%3E%3Ccircle%20cx%3D%27134%27%20cy%3D%2719%27%20r%3D%277%27%20fill%3D%27%23ffd84a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27134%27%20cy%3D%2719%27%20r%3D%273.6%27%20fill%3D%27%23ffd84a%27%2F%3E%3Ccircle%20cx%3D%27158%27%20cy%3D%2714%27%20r%3D%277%27%20fill%3D%27%235ad1ff%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27158%27%20cy%3D%2714%27%20r%3D%273.6%27%20fill%3D%27%235ad1ff%27%2F%3E%3Ccircle%20cx%3D%27196%27%20cy%3D%2712%27%20r%3D%277%27%20fill%3D%27%237dff8a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27196%27%20cy%3D%2712%27%20r%3D%273.6%27%20fill%3D%27%237dff8a%27%2F%3E%3Ccircle%20cx%3D%27222%27%20cy%3D%2719%27%20r%3D%277%27%20fill%3D%27%23ff5a5a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27222%27%20cy%3D%2719%27%20r%3D%273.6%27%20fill%3D%27%23ff5a5a%27%2F%3E%3Ccircle%20cx%3D%27248%27%20cy%3D%2715%27%20r%3D%277%27%20fill%3D%27%23ffd84a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27248%27%20cy%3D%2715%27%20r%3D%273.6%27%20fill%3D%27%23ffd84a%27%2F%3E%3Ccircle%20cx%3D%27286%27%20cy%3D%2713%27%20r%3D%277%27%20fill%3D%27%235ad1ff%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27286%27%20cy%3D%2713%27%20r%3D%273.6%27%20fill%3D%27%235ad1ff%27%2F%3E%3Ccircle%20cx%3D%27310%27%20cy%3D%2719%27%20r%3D%277%27%20fill%3D%27%237dff8a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27310%27%20cy%3D%2719%27%20r%3D%273.6%27%20fill%3D%27%237dff8a%27%2F%3E%3Ccircle%20cx%3D%27336%27%20cy%3D%2712%27%20r%3D%277%27%20fill%3D%27%23ff5a5a%27%20opacity%3D%27.28%27%2F%3E%3Ccircle%20cx%3D%27336%27%20cy%3D%2712%27%20r%3D%273.6%27%20fill%3D%27%23ff5a5a%27%2F%3E%3C%2Fsvg%3E")}
+  /* Feste Ebenen auf eigene Grafikebene: beim Rollen nichts neu malen */
+  .festseite .fshinten, .festseite .fsvorn, .festfall{will-change:transform; transform:translateZ(0)}
+  /* Winterkarte nachts: dieselbe Karte, abgedunkelt */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) :is(.kartefeld.winter .kbild, .ksbild.winter, .lvbild.winter .ksbild){filter:brightness(.6) saturate(.8) hue-rotate(8deg)}
+  }
+  :root[data-theme="dark"] :is(.kartefeld.winter .kbild, .ksbild.winter, .lvbild.winter .ksbild){filter:brightness(.6) saturate(.8) hue-rotate(8deg)}
+  .ksbild.winter{display:block}
+  /* Karte oeffnen: erst das Bild, dann ploppen die Level nacheinander auf */
+  @keyframes stationPlopp{0%{scale:0; opacity:0} 70%{scale:1.18; opacity:1} 100%{scale:1}}
+
+  /* ---- Reiter Wiederholen und Geschichten im Karta-Stil (Stufe 3) ----
+     Ajdin 11.12.: die Kaesten "haben noch das alte design". Jeder Kasten
+     eine Karte wie die Sektionen: gemaltes Symbol links neben dem Titel,
+     die Zahl im gelben Kreis rechts oben, der Knopf petrol. */
+  body.karta #topfHome .section{position:relative; margin:0 0 12px; padding:16px 16px 14px; border:0; border-radius:18px;
+    background:var(--k-karte); box-shadow:var(--k-schatten)}
+  body.karta #topfHome h2{display:flex; align-items:center; gap:10px; margin:0 64px 6px 0; font:800 20px var(--k-titel); color:var(--k-text)}
+  body.karta #topfHome :is(#karteiBox, #topfBox) h2::before{content:""; flex:none; width:38px; height:38px; border-radius:12px;
+    background:url(../symbole/ziel.webp) center / 26px no-repeat, var(--k-petrol-hell)}
+  body.karta #topfHome #topfBox h2::before{background-image:url(../symbole/wiederholen.webp)}
+  body.karta #topfHome #sternBox h2 .sternsym{box-sizing:content-box; width:22px; height:22px; padding:8px; border-radius:12px; background:var(--k-petrol-hell); top:0}
+  body.karta #topfHome .desc{font:600 14px/1.45 var(--font-ui); color:var(--k-text2)}
+  body.karta #topfHome .topfzahl{position:absolute; top:12px; right:14px; width:52px; height:52px; margin:0; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; background:var(--k-gelb); color:hsl(30 40% 18%);
+    font:800 22px var(--k-titel); letter-spacing:0; box-shadow:0 2px 0 hsl(40 70% 38% / .35)}
+  body.karta #topfHome .topfwort{text-align:left; margin:8px 0 0; font:800 13px var(--font-ui); color:var(--k-text2)}
+  body.karta #topfHome .topfleer{margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--k-flaeche2, var(--k-erhaben)); color:var(--k-text2); font:700 14px/1.45 var(--font-ui)}
+  body.karta #topfHome .row{margin-top:12px}
+  body.karta #topfHome .btn.know{background:var(--k-petrol); color:#fff; border:0; border-radius:14px; box-shadow:none; font:800 17px var(--k-titel)}
+  /* Ohne Weitermachen (nichts offen) traegt "Ziele" die ganze Zeile */
+  body.karta .kzeile:has(> #weiterKnopf[style*="none"]) .kheute-knopf:not([hidden]){flex:1; max-width:none; flex-direction:row; gap:14px; height:48px}
+  body[data-fest="weihnachten"].karta:not(.kartaKarte) .kzeile:has(> #weiterKnopf[style*="none"])::after{display:none}
+
+  /* Lektion und Test: oben im Kasten ein Stueck der Sektionskarte, der
+     Drache steht darauf; nach unten laeuft es in die Karte aus. */
+  #levelView .card:has(> .kastenkopf){--kb:var(--kb-tag, none); --kb-ton:hsl(0 0% 100% / 0);
+    background:linear-gradient(var(--kb-ton), var(--k-karte) 170px), var(--kb) center var(--kb-y, 40%) / 100% auto no-repeat, var(--k-karte);
+    border-color:transparent; border-radius:22px; box-shadow:var(--k-schatten)}
+  /* Heller Grund unter Punkten und Stern als Schatten statt Polster: die
+     Aufgabe bleibt an derselben Stelle wie in der Einstufung */
+  #levelView .card > .kastenkopf{position:relative; z-index:1; background:hsl(0 0% 100% / .82); border-radius:14px; box-shadow:0 0 0 5px hsl(0 0% 100% / .82)}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) #levelView .card:has(> .kastenkopf){--kb:var(--kb-nacht, none); --kb-ton:hsl(205 32% 11% / .35)}
+    :root:not([data-theme="light"]) #levelView .card > .kastenkopf{background:hsl(203 28% 19% / .85); box-shadow:0 0 0 5px hsl(203 28% 19% / .85)}
+  }
+  :root[data-theme="dark"] #levelView .card:has(> .kastenkopf){--kb:var(--kb-nacht, none); --kb-ton:hsl(205 32% 11% / .35)}
+  :root[data-theme="dark"] #levelView .card > .kastenkopf{background:hsl(203 28% 19% / .85); box-shadow:0 0 0 5px hsl(203 28% 19% / .85)}
+  /* Der grosse Knopf mit Kante wie auf der Karte */
+  #levelView .card .btn.know:not(:disabled){box-shadow:0 4px 0 var(--k-petrol-dunkel)}
+  :root[data-theme="dark"] #levelView .card .btn.know:not(:disabled){box-shadow:0 4px 0 hsl(200 38% 18%)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #levelView .card .btn.know:not(:disabled){box-shadow:0 4px 0 hsl(200 38% 18%)} }
+  /* Herz-Pille und Stern-Knopf (beide --bg) als Scheibe vom Kasten
+     abgesetzt (test_stern: mind. 1,25:1) */
+  #levelView .card > .kastenkopf{--bg:var(--k-erhaben)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #levelView .card > .kastenkopf{--bg:var(--k-grund)} }
+  :root[data-theme="dark"] #levelView .card > .kastenkopf{--bg:var(--k-grund)}
+  /* Zahl auf den Abzeichen: auf den hellen Sektionsfarben der Nacht dunkle
+     Schrift (--on-primary ist im Karta-Stil immer weiss) */
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .abzring:is(.k-woerter, .k-stufen, .k-lesen, .k-kopf){--ef-text:#0B1330} }
+  :root[data-theme="dark"] .abzring:is(.k-woerter, .k-stufen, .k-lesen, .k-kopf){--ef-text:#0B1330}
