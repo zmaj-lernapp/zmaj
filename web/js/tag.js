@@ -152,7 +152,9 @@ function renderLives(){
      mitgezeichnet - so stimmen sie nach jedem Kauf und jeder Tagesaufgabe,
      ohne dass jede Stelle daran denken muss. */
   const mb=$('muenzBar');
-  if(mb){ mb.hidden = !profil; if(profil) mb.innerHTML = symbol('muenze')+' <b>'+muenzen()+'</b> <span class="km">KM</span>'; }
+  /* Muenzen und Laden in einem Knopf (Ajdin 12.12.2026) */
+  if(mb){ mb.hidden = !profil; if(profil){ mb.innerHTML = symbol('muenze')+' <b>'+muenzen()+'</b> <span class="km">KM</span><img class="sym kladen" src="symbole/laden.webp" alt="" aria-hidden="true">';
+    mb.setAttribute('aria-label', muenzen()+' KM, '+t('laden.titel')); } }
   const bar=$('livesBar'); if(!profil){ bar.style.display='none'; return; } bar.style.display='inline-flex';
   const n = livesNow();
   /* Das Herz im Fragenkasten. Sichtbar in der Lektion (#lHerz) und im
@@ -203,7 +205,7 @@ function testKnopf(n){
 function kopfEng(){
   const h = document.querySelector('header');
   if(!h || !h.offsetParent) return;
-  h.classList.remove('eng', 'knapp');
+  h.classList.remove('eng', 'knapp', 'ohneprofil');
   const passt = () => {
     /* So viele Spalten wie sichtbare Teile: im Karta-Kopf steht die Flamme
        als vierter Teil mit drin (Design 1.6). */
@@ -218,7 +220,11 @@ function kopfEng(){
   if(zurueck && zurueck.style.display !== 'none'){
     h.classList.add('knapp');
     if(passt()) return;
-    h.classList.remove('knapp');
+    /* Seit Muenzen und Laden ein Knopf sind (12.12.2026), reicht es mit
+       Flamme oft erst ohne das Profil - das liegt auf der Startseite */
+    h.classList.add('ohneprofil');
+    if(passt()) return;
+    h.classList.remove('knapp', 'ohneprofil');
   }
   h.classList.add('eng');
 }

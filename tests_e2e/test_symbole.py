@@ -178,7 +178,9 @@ def test_bildschirmleser(browser, basis):
         assert a["zahnrad"] == ["Einstellungen", ["", "true"], ""], a
         assert a["reiter"] == [["Lernpfad", ["", "true"]], ["Geschichten", ["", "true"]],
                                ["Wiederholen", ["", "true"]]], a
-        assert a["muenzen"] == [["", "true"], "500 KM"], a
+        # seit 12.12.2026 ohne "KM", dafuer mit der Tasche: Muenzen und Laden
+        # sind ein Knopf (das KM steht noch im aria-label)
+        assert a["muenzen"] == [["", "true"], "500"], a
         assert a["leben"] == [["Leben", None], "5"], a
         assert a["fuss"] == ["⚙"], a
         assert a["vorrat"] == "18:true", a   # mit konfetti und play (15.11.2026)

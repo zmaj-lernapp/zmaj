@@ -63,7 +63,7 @@ def probe(seite, probe_html):
 def _laden(seite, reiter="farbe"):
     """Laden ueber den Einkaufswagen oeffnen, Reiter ueber die Aufklappliste."""
     seite.js("() => { festHeute = () => ''; }")
-    seite.page.locator("#btnShop").click()
+    seite.page.locator("#muenzBar" if seite.page.is_visible("#muenzBar") else "#btnShop").click()   # seit 12.12.2026 der Muenzknopf, in den Einstellungen weiter der Wagen
     seite.page.locator("#ladenKopf").click()
     seite.page.locator('#ladenListe .sprachzeile[data-gruppe="%s"]' % reiter).click()
     assert seite.js("() => ladenReiter") == reiter
@@ -245,7 +245,7 @@ def test_ueberschrift_sonst_ohne_wirkung(probe, heute_stand):
     assert probe.page.locator("#ladenTitel").count() == 1
 
     # Andere Reiter: beliebig oft tippen, nichts geht auf
-    probe.page.locator("#btnShop").click()
+    probe.page.locator("#muenzBar" if probe.page.is_visible("#muenzBar") else "#btnShop").click()   # seit 12.12.2026 der Muenzknopf, in den Einstellungen weiter der Wagen
     assert probe.js("() => ladenReiter") == "vorrat"
     _tippen(probe, 8)
     assert _kasten(probe) == 0

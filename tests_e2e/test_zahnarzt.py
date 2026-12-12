@@ -255,7 +255,7 @@ def test_codewort_schaltet_keine_vollversion_frei(probe, heute_stand):
     probe.js("() => { festHeute = () => ''; }")
     _heim(probe)
     probe.js("() => sektionenZu()")
-    probe.page.locator("#btnShop").click()
+    probe.page.locator("#muenzBar" if probe.page.is_visible("#muenzBar") else "#btnShop").click()   # seit 12.12.2026 der Muenzknopf, in den Einstellungen weiter der Wagen
     probe.page.locator("#ladenKopf").click()
     probe.page.locator('#ladenListe .sprachzeile[data-gruppe="farbe"]').click()
     for _ in range(7):

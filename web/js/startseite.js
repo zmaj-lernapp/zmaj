@@ -52,6 +52,7 @@ $('btnShop').addEventListener('click', async ()=>{
   await saveProgress(); showLaden();
 });
 $('btnBack').addEventListener('click', ()=>{ if(backTarget) backTarget(); });
+$('muenzBar').addEventListener('click', ()=>{ $('btnShop').click(); });
 
 /* =================== LERNPFAD =================== */
 /* Der Pfad sprang frueher beim Oeffnen zur aktuellen Lektion. Das kam aus

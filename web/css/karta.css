@@ -932,3 +932,62 @@
   body.vorAnmeldung #profileView .seitentitel{font-size:30px}
   body.vorAnmeldung #profileView .hero{margin-bottom:12px}
   body.vorAnmeldung #profileView .hero .bubble{font-size:14px; line-height:1.4}
+
+  /* ---- 12.12.2026 abends (Ajdin nach v16e) ---- */
+  /* Karte: ein durchgehendes Band je Reiter. Die Stuecke sind schon
+     nahtlos gemalt, darum kein Ueberlappen und kein Ausblenden mehr; nur
+     ganz unten und ganz oben laeuft die Karte weich aus. */
+  .kartefeld .kstueck, .kartefeld .kstueck ~ .kstueck{margin-top:0; -webkit-mask-image:none; mask-image:none}
+  .kartefeld .kstueck{margin-bottom:-1px}
+  .kartefeld .kstueck.unten{-webkit-mask-image:linear-gradient(#000 94%, transparent); mask-image:linear-gradient(#000 94%, transparent)}
+  .kartefeld .kende + .kstueck, .kartefeld > .kstueck:first-child{-webkit-mask-image:linear-gradient(transparent, #000 6%); mask-image:linear-gradient(transparent, #000 6%)}
+  .kende{padding:26px 16px 22px}
+  .kweiter-stufe{display:inline-flex; align-items:center; gap:10px; min-height:52px; padding:6px 18px 6px 8px; border:0; border-radius:99px; cursor:pointer;
+    background:linear-gradient(180deg, hsl(199 40% 35%), hsl(202 48% 24%)); color:#fff; font:800 17px var(--k-titel);
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), 0 4px 0 hsl(204 55% 13% / .55), 0 8px 16px hsl(204 50% 10% / .22)}
+  .kweiter-stufe .kschild-stufe{display:inline-grid; place-items:center; min-width:40px; height:40px; padding:0 6px; border-radius:99px; background:var(--k-gelb); color:hsl(30 40% 18%); font:800 16px var(--k-titel)}
+  .kweiter-stufe i{font-style:normal; font-size:20px}
+  .kweiter-stufe.zu{background:linear-gradient(180deg, hsl(210 10% 52%), hsl(210 12% 40%))}
+  .kweiter-stufe .sym{--sg:1.3em}
+  .kweiter-stufe:active{transform:translateY(3px); box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), 0 1px 0 hsl(204 55% 13% / .55)}
+
+  /* Startseite: Zmaj steht ueber Weitermachen auf der Ziele-Leiste. Auf der
+     Karte gibt es die Leiste nicht. */
+  body.karta:not(.kartaKarte) .kzeile{display:flex; flex-direction:column; gap:10px; margin:0 0 16px}
+  .kziele{display:none}
+  body.karta:not(.kartaKarte) .kziele{display:block; position:relative; margin-top:56px}
+  body.kartaKarte .kziele, body.kartaKarte #heuteKnopf{display:none !important}
+  body.karta:not(.kartaKarte) .kziele .kheute-knopf:not([hidden]){display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:12px;
+    width:100%; max-width:none; min-width:0; height:56px; padding:0 112px 0 14px; border-radius:18px; font:800 17px var(--k-titel); color:var(--k-text)}
+  body.karta:not(.kartaKarte) .kziele .kheute-knopf .kz-wort .sym{--sg:30px}
+  body.karta:not(.kartaKarte) .kziele .kheute-knopf .kz-punkte{gap:6px; margin-left:auto}
+  body.karta:not(.kartaKarte) .kziele .kheute-knopf .kz-punkte i{width:12px; height:12px}
+  .kzmaj{position:absolute; right:10px; bottom:18px; width:100px; height:100px; z-index:3; pointer-events:none}
+  .kzmaj #zmajHome.aufziele{position:static; width:100px; height:100px; margin:0; flex:none; filter:drop-shadow(0 4px 4px hsl(204 40% 10% / .28))}
+  body.kartaKarte .kzmaj{display:none}
+
+  /* Kopfleiste: alles dieselben Pillen. Muenzen und Laden sind ein Knopf. */
+  /* Wo die Muenzen nicht im Kopf stehen (Einstellungen, Konto), bleibt der
+     Einkaufswagen wie bisher - sonst kaeme man von dort nicht in den Laden */
+  body:not(.vorAnmeldung) header:not(:has(#kopfLeiste[style*="none"])) #btnShop{display:none !important}
+  /* "KM" faellt weg, die Tasche sagt schon, dass es um Muenzen geht -
+     sonst passte die Leiste mit Zuruecktaste nicht mehr in eine Zeile */
+  body:not(.vorAnmeldung) header .muenzbar{padding-right:4px; cursor:pointer}
+  body:not(.vorAnmeldung) header .muenzbar .km{display:none}
+  body:not(.vorAnmeldung) header .muenzbar .kladen{margin-left:5px}
+  body:not(.vorAnmeldung) .kzeile #weiterKnopf{flex:none}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol, body:not(.vorAnmeldung) .hbtns #btnBack{
+    background:linear-gradient(180deg, hsl(199 40% 35%), hsl(202 48% 24%)); color:#fff;
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), inset 0 0 0 1.5px hsl(0 0% 100% / .10), 0 3px 0 hsl(204 55% 13% / .55), 0 6px 12px hsl(204 50% 10% / .2)}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym[src]{filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
+  body:not(.vorAnmeldung) .hbtns :is(.back.nursymbol, #btnBack):active{background:linear-gradient(180deg, hsl(199 40% 32%), hsl(202 48% 22%));
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), 0 1px 0 hsl(204 55% 13% / .55)}
+
+  /* Wiederholen: gemalte Bilder im Stil des Sterns statt Emoji-Zeichen
+     (Ajdin 12.12.: "das markiert design ist gut die anderen muessen wir
+     andere zeichen nehmen") */
+  body.karta #topfHome #karteiBox{--kopfbild:url(../symbole/faellig.webp)}
+  body.karta #topfHome #topfBox{--kopfbild:url(../symbole/fehler.webp)}
+  body.karta #topfHome #karteiBox::before{background-size:112px auto, auto, auto}
+  body.karta #topfHome #topfBox::before{background-size:100px auto, auto, auto}
+  header.knapp.ohneprofil #btnProfil{display:none !important}

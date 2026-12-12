@@ -301,10 +301,10 @@
     </div>
     <div class="kopfleiste" id="kopfLeiste">
       <div class="livesbar" id="livesBar" style="display:none"></div>
-      <!-- Nur Anzeige, kein Knopf: in den Laden fuehrt allein der Einkaufswagen.
-           Ajdin am 23.10.2026: "warum kann man beim muenzen icon auch auf den
-           shop zugreifen es sollte nur der shop button dafuer funktionieren". -->
-      <div class="muenzbar" id="muenzBar" hidden></div>
+      <!-- Seit dem 12.12.2026 Muenzen und Laden in einem Knopf (Ajdin: "mach
+           die muenzen zusammen mit dem laden knopf"). Vom 23.10. bis dahin
+           fuehrte allein der Einkaufswagen in den Laden. -->
+      <button type="button" class="muenzbar" id="muenzBar" hidden></button>
       <!-- Die Flamme der Lernserie, nur auf der Startseite (Design 1.6,
            body.karta). Ein Tipp zeigt Woche und Serienschutz (flammeAuf). -->
       <button type="button" class="kopfflamme" id="kopfFlamme"></button>
@@ -426,6 +426,14 @@
     <!-- Design 1.6: Weitermachen und daneben "Ziele" (die drei
          Tagesaufgaben als Punkte) in einer Zeile. -->
     <div class="kzeile">
+      <!-- Ajdin 12.12.2026: "mach zmaj ueber weitermachen knopf" und "mach
+           am besten den ziele knopf zwischen zmaj und weitermachen". Zmaj
+           steht auf der Ziele-Leiste (dracheAufSektion in js/karte.js), auf
+           der Karte selbst gibt es Ziele nicht. -->
+      <div class="kziele">
+        <div class="kzmaj" id="zmajPlatz"></div>
+        <button type="button" class="kheute-knopf" id="heuteKnopf" hidden></button>
+      </div>
       <button class="btn know weiterknopf" id="weiterKnopf"></button>
     </div>
     <!-- Die Leiste der Erfolge stand hier vom 13. bis 14.11.2026. Sie ist ins
@@ -464,7 +472,6 @@
            daneben "Ziele" mit den drei Tagesaufgaben -->
       <div class="kbandzeile">
         <button type="button" class="kband" id="karteBand"></button>
-        <button type="button" class="kheute-knopf" id="heuteKnopf" hidden></button>
       </div>
       <div class="kartefeld" id="karteFeld"></div>
       <div class="sektionsblatt" id="sektionsBlatt" hidden>

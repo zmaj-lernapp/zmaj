@@ -108,13 +108,14 @@ def trefferflaechen(seite):
     zum Tippen aber 42 x 48 (::after); das Herz nimmt Tipps auf der ganzen
     Pille an statt nur auf 49 x 23. Nichts ueberlappt: die Muenzen und
     jeder Knopf bekommen den Tipp auf ihre eigene Mitte."""
-    for knopf in ("btnShop", "btnProfil", "btnSettings"):
+    # Seit 12.12.2026 ist der Laden Teil des Muenzknopfs (kein btnShop mehr)
+    for knopf in ("btnProfil", "btnSettings"):
         f = seite.js(TREFFER, knopf)
         assert f["kreis"] == [38, 38] and f["oben"] >= 0, (knopf, f)
         assert f["hoch"] >= 47.5 and f["breit"] >= 41.5, (knopf, f)
     f = seite.js(TREFFER, "livesKnopf")
     assert f["hoch"] >= 47.5 and f["breit"] >= 48, f
-    assert seite.js("""() => ['muenzBar', 'btnShop', 'btnProfil', 'btnSettings', 'livesKnopf'].every(id => {
+    assert seite.js("""() => ['muenzBar', 'btnProfil', 'btnSettings', 'livesKnopf'].every(id => {
         const e = document.getElementById(id), r = e.getBoundingClientRect();
         const z = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
         return z === e || e.contains(z); })""")
@@ -146,7 +147,7 @@ def test_angemeldet_alles_in_einer_zeile(browser, basis, cloud_html, heute_stand
             for stand in STAENDE:
                 k = ansicht(seite, js, stand[1:])
                 ids = [x["id"] for x in k["teile"]]
-                assert ids == ["livesBar", "muenzBar", "btnShop", "btnProfil", "btnSettings"], (name, stand, ids)
+                assert ids == ["livesBar", "muenzBar", "btnProfil", "btnSettings"], (name, stand, ids)
                 pruefen(k)
         # Der Profilknopf: nur die Figur, rund wie Laden und Zahnrad, der
         # Name fuer Bildschirmleser im title.
@@ -172,7 +173,7 @@ def test_ohne_anmeldung_alles_in_einer_zeile(browser, basis, heute_stand, breite
         for name, js in ANSICHTEN:
             for stand in STAENDE:
                 k = ansicht(seite, js, stand[1:])
-                assert [x["id"] for x in k["teile"]] == ["livesBar", "muenzBar", "btnShop", "btnProfil", "btnSettings"], (name, stand)
+                assert [x["id"] for x in k["teile"]] == ["livesBar", "muenzBar", "btnProfil", "btnSettings"], (name, stand)
                 pruefen(k)
         for name, js in (ANSICHTEN[0], ANSICHTEN[3]):
             ansicht(seite, js, STAENDE[-1][1:])
@@ -192,7 +193,7 @@ def test_320_bricht_nicht(browser, basis, cloud_html, heute_stand):
         for name, js in ANSICHTEN:
             for stand in STAENDE:
                 k = ansicht(seite, js, stand[1:])
-                assert len(k["teile"]) == 5, (name, stand, k)
+                assert len(k["teile"]) == 4, (name, stand, k)   # Laden steckt im Muenzknopf
                 # Design 1.6: auf der Startseite steht die Flamme mit im Kopf,
                 # bei 320 Punkten duerfen die Muenzen dort immer darunter
                 pruefen(k, eine_zeile=stand[1] < 1000 and name != "start")
@@ -258,9 +259,12 @@ def test_mit_zuruecktaste_in_einer_zeile(browser, basis, heute_stand, plattform,
                     seite.page.wait_for_function(RUHIG, timeout=5000)
                     k, z = seite.js(KOPF), seite.js(ZURUECK)
                     fall = (sprache, name, stand[0])
-                    soll = ["livesBar", "muenzBar", "btnShop", "btnProfil", "btnSettings"]
+                    soll = ["livesBar", "muenzBar", "btnProfil", "btnSettings"]
                     if name != "start":
                         soll.append("btnBack")
+                    # wird es zu eng, faellt mit Zuruecktaste das Profil weg
+                    if seite.js("() => document.querySelector('header').classList.contains('ohneprofil')"):
+                        soll.remove("btnProfil")
                     eine = breite > 360 or stand[1] < 1000
                     ids = [x["id"] for x in k["teile"]]
                     assert ids == soll if eine else sorted(ids) == sorted(soll), (fall, k)

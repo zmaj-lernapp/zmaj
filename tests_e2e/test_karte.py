@@ -97,10 +97,14 @@ def test_welt_mit_stationen(browser, basis, heute_stand, dunkel):
         ids = _ids(seite)
         seite.starten(stand=heute_stand(bestanden=ids[:4]))
         _karte_da(seite)
-        soll = seite.js("""() => { const s = weltSektionen();
+        # Seit dem 12.12.2026 abends zeigt die Karte nur den Reiter der
+        # offenen Sektion, als ein durchgehendes Band (karten/band)
+        soll = seite.js("""() => { const st = document.getElementById('karteFeld').dataset.stufe;
+            const s = weltSektionen().filter(x => x.st === st);
             return {level: s.reduce((a, x) => a + x.levels.length, 0), sektionen: s.length,
-                    stuecke: s.reduce((a, x) => a + Math.max(1, Math.ceil(x.levels.length / WELT_JE)), 0),
-                    erste: s[0].levels.length}; }""")
+                    stuecke: s.reduce((a, x) => a + Math.max(bandStuecke(karteNr(x.s.id)).length || 1, Math.ceil(x.levels.length / 9)), 0),
+                    erste: s[0].levels.length, stufe: st}; }""")
+        assert soll["stufe"] == "A1", soll
         st = seite.js(STATIONEN)
         assert len(st) == soll["level"], (len(st), soll)
         assert seite.js("() => document.querySelectorAll('#karteFeld .kstueck').length") == soll["stuecke"]
@@ -109,7 +113,7 @@ def test_welt_mit_stationen(browser, basis, heute_stand, dunkel):
         assert [arten[i] for i in range(4)] == ["fertig"] * 4 and arten[4] == "jetzt", arten
         assert all(arten[i] == "zu" for i in range(5, soll["erste"])), arten
         # Der Weg geht nach oben weiter: jedes Level hoeher als das davor
-        y = [s["y"] for s in sorted(st, key=lambda s: s["i"]) if s["i"] < len(ids)]
+        y = [s["y"] for s in sorted(st, key=lambda s: s["i"])]
         assert all(a > b for a, b in zip(y, y[1:])), y[:20]
         # Abstand zum Nachbarn auf dem Weg: die Kreise beruehren sich nicht
         for a, b in zip(sorted(st, key=lambda s: s["i"]), sorted(st, key=lambda s: s["i"])[1:]):
@@ -128,7 +132,8 @@ def test_welt_mit_stationen(browser, basis, heute_stand, dunkel):
         assert band["hoch"] < 60 and band["voll"], band
         assert "A1" in band["text"] and "4 / %d" % soll["erste"] in band["text"], band
         bilder = seite.js(BILD)
-        assert bilder and all(("nacht" in b) == dunkel or b.endswith("_winter.webp") for b in bilder), bilder
+        assert bilder and all(b.startswith("karten/band/") for b in bilder), bilder
+        assert all(("/nacht/" in b) == dunkel or "/winter/" in b for b in bilder), bilder
         # Weitermachen und Reiter stehen unten, ueber nichts
         unten = seite.js("""() => ['weiterKnopf', 'modeWords', 'modeStories', 'modeTopf'].map(id => {
             const r = document.getElementById(id).getBoundingClientRect(); return [r.top, r.bottom]; })""")
@@ -136,9 +141,10 @@ def test_welt_mit_stationen(browser, basis, heute_stand, dunkel):
         # Die aktuelle Station ist zu sehen, nicht unter Kopf oder Knopf
         jetzt = seite.js("() => document.querySelector('#karteFeld .station.jetzt').getBoundingClientRect().top")
         assert 120 < jetzt < 915 - 160, jetzt
-        # Weiter oben zeigt das Band die Sektion, die dort liegt
+        # Ganz oben fuehrt ein Knopf zum naechsten Reiter (gesperrt: Schloss)
         seite.js("() => window.scrollTo(0, 0)")
-        seite.page.wait_for_function("() => !document.getElementById('karteBand').textContent.includes('A1')")
+        oben = seite.js("() => { const k = document.querySelector('#karteFeld .kweiter-stufe'); return k && [k.dataset.stufe, k.classList.contains('zu')]; }")
+        assert oben == ["A2", True], oben
         _foto(seite, "app_welt_%s" % ("dunkel" if dunkel else "hell"))
         assert seite.fehler == [] and seite.fremd == []
     finally:
@@ -156,6 +162,27 @@ def test_station_antippen(browser, basis, heute_stand):
         seite.page.click("#karteFeld .station.jetzt")
         seite.page.wait_for_function("() => sichtbar('levelView')")
         assert seite.js("() => catIdx") == 0
+        assert seite.fehler == []
+    finally:
+        ctx.close()
+
+
+def test_wieder_offen_startseite(browser, basis, heute_stand):
+    """Ajdin 12.12.2026: "wenn man die app oeffnet lass immer den
+    startbildschirm starten nicht direkt in der sektion". Nach mehr als
+    einer Minute im Hintergrund schliesst sich die Karte, nach kurzer Zeit
+    nicht."""
+    ctx, seite = _seite(browser, basis, 360, 800)
+    try:
+        seite.starten(stand=heute_stand())
+        _karte_da(seite)
+        weg = """(ms) => { Object.defineProperty(document, 'hidden', {configurable: true, get: () => true});
+            document.dispatchEvent(new Event('visibilitychange')); weltWegSeit -= ms;
+            Object.defineProperty(document, 'hidden', {configurable: true, get: () => false});
+            document.dispatchEvent(new Event('visibilitychange')); return karteOffen; }"""
+        assert seite.js(weg, 5000) is True
+        assert seite.js(weg, 61000) is False
+        assert not seite.js("() => document.body.classList.contains('kartaKarte')")
         assert seite.fehler == []
     finally:
         ctx.close()
@@ -217,8 +244,11 @@ def test_flamme_herz_heute(browser, basis, heute_stand, dunkel):
         _foto(seite, "app_stufe1_herz_%s" % ("dunkel" if dunkel else "hell"))
         seite.page.click("#herzLaden")
         seite.page.wait_for_function("() => sichtbar('shopView')")
-        # Heute: die drei Tagesaufgaben
+        # Heute: die drei Tagesaufgaben - seit 12.12.2026 nur auf der
+        # Startseite zwischen Zmaj und Weitermachen, auf der Karte nicht
         seite.js("() => { homeMode = 'words'; showHome(); }")
+        assert not seite.page.is_visible("#heuteKnopf")
+        seite.js("() => karteSchliessen()")
         assert seite.js("() => document.querySelectorAll('#heuteKnopf i').length") == 3
         seite.page.click("#heuteKnopf")
         assert seite.js("() => document.querySelectorAll('.kblatt .qring').length") == 3
