@@ -942,14 +942,36 @@
   .kartefeld .kstueck.unten{-webkit-mask-image:linear-gradient(#000 94%, transparent); mask-image:linear-gradient(#000 94%, transparent)}
   .kartefeld .kende + .kstueck, .kartefeld > .kstueck:first-child{-webkit-mask-image:linear-gradient(transparent, #000 6%); mask-image:linear-gradient(transparent, #000 6%)}
   .kende{padding:26px 16px 22px}
-  .kweiter-stufe{display:inline-flex; align-items:center; gap:10px; min-height:52px; padding:6px 18px 6px 8px; border:0; border-radius:99px; cursor:pointer;
-    background:linear-gradient(180deg, hsl(199 40% 35%), hsl(202 48% 24%)); color:#fff; font:800 17px var(--k-titel);
-    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), 0 4px 0 hsl(204 55% 13% / .55), 0 8px 16px hsl(204 50% 10% / .22)}
-  .kweiter-stufe .kschild-stufe{display:inline-grid; place-items:center; min-width:40px; height:40px; padding:0 6px; border-radius:99px; background:var(--k-gelb); color:hsl(30 40% 18%); font:800 16px var(--k-titel)}
-  .kweiter-stufe i{font-style:normal; font-size:20px}
-  .kweiter-stufe.zu{background:linear-gradient(180deg, hsl(210 10% 52%), hsl(210 12% 40%))}
-  .kweiter-stufe .sym{--sg:1.3em}
-  .kweiter-stufe:active{transform:translateY(3px); box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), 0 1px 0 hsl(204 55% 13% / .55)}
+  /* Weiter zum naechsten Reiter (13.12.2026, Ajdin: "sieht haesslich aus das
+     mit gelb"): eine weisse Karte wie die Sektionen der Startseite, links ein
+     Ausschnitt der naechsten Karte mit ihrem Namen, rechts ein runder Pfeil */
+  .kweiter-stufe, .kbald{position:relative; display:flex; align-items:center; gap:14px; width:min(100%, 340px); min-height:84px;
+    padding:10px 12px 10px 10px; border:0; border-radius:22px; background:var(--k-karte); color:var(--k-text);
+    box-shadow:0 1px 0 hsl(30 25% 70% / .5), 0 10px 24px hsl(204 40% 12% / .22); cursor:pointer; text-align:left}
+  .kws-bild{flex:none; width:64px; height:64px; border-radius:16px; background:var(--k-erhaben) center 80% / cover no-repeat;
+    box-shadow:inset 0 0 0 1px hsl(0 0% 0% / .08)}
+  .kws-stufe{position:absolute; left:16px; bottom:12px; padding:2px 8px; border-radius:9px; background:var(--k-petrol); color:#fff;
+    font:800 13px var(--k-titel); box-shadow:0 2px 4px hsl(0 0% 0% / .25)}
+  .kende .kweiter-stufe b, .kende .kbald b{flex:1; min-width:0; padding:0; border-radius:0; background:none; box-shadow:none;
+    font:800 18px/1.2 var(--k-titel); color:var(--k-petrol-dunkel)}
+  .kws-pfeil{flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--k-petrol); color:#fff;
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .22), 0 3px 0 hsl(204 55% 13% / .45)}
+  .kws-pfeil .sym{--sg:1.25em}
+  .kweiter-stufe:active{transform:translateY(2px); box-shadow:0 1px 0 hsl(30 25% 70% / .5), 0 4px 10px hsl(204 40% 12% / .2)}
+  .kweiter-stufe.zu .kws-bild{filter:grayscale(.85) brightness(.95)}
+  .kweiter-stufe.zu .kws-pfeil{background:var(--k-erhaben); color:var(--k-text2); box-shadow:none}
+  .kende .kweiter-stufe.zu b{color:var(--k-text2)}
+  .kbald{cursor:default; justify-content:center; min-height:64px; padding:14px 20px}
+  .kbald .kws-stufe{position:static; flex:none}
+  .kende .kbald b{flex:none; color:var(--k-text2); font-size:16px}
+  /* Das Schild ganz unten am Reiter steht im Bild, nicht halb darunter
+     (Ajdin 12.12.: in B2 hing es ueber einer dunklen leeren Flaeche) */
+  .kgrenze.start .kschild{margin-top:-15%}
+  /* Zmaj steht neben der Station auf dem Boden, mit Schatten (Ajdin 12.12.:
+     "steht zmaj manchmal komisch da wie in der Luft") */
+  #karteFeld #zmajHome.aufkarte{transform:translate(-50%, -86%); filter:drop-shadow(0 3px 3px hsl(0 0% 0% / .22))}
+  #karteFeld #zmajHome.aufkarte::before{content:""; position:absolute; left:50%; bottom:5%; width:64%; height:15%; transform:translateX(-50%);
+    border-radius:50%; background:radial-gradient(closest-side, hsl(100 25% 12% / .45), hsl(100 25% 12% / 0)); z-index:-1}
 
   /* Startseite: Zmaj steht ueber Weitermachen auf der Ziele-Leiste. Auf der
      Karte gibt es die Leiste nicht. */
@@ -991,3 +1013,10 @@
   body.karta #topfHome #karteiBox::before{background-size:112px auto, auto, auto}
   body.karta #topfHome #topfBox::before{background-size:100px auto, auto, auto}
   header.knapp.ohneprofil #btnProfil{display:none !important}
+  /* Unter dem untersten Stueck: die Karte gespiegelt statt leerer Flaeche
+     (13.12.2026). Der Platz fuer Weitermachen und die Reiter bleibt gleich. */
+  body.kartaKarte .kartefeld{padding-bottom:0}
+  body.karta.kartaKarte{padding-bottom:0}
+  .kartefeld .kstueck.unten{-webkit-mask-image:none; mask-image:none}
+  .kboden{flex:none; position:relative; overflow:hidden; height:calc(var(--k-unten) + 120px + env(safe-area-inset-bottom, 0px))}
+  .kboden-bild{position:relative; width:100%; transform:scaleY(-1)}

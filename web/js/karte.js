@@ -124,6 +124,17 @@ function bandStuecke(nr){
   WELT.plan.forEach((s, k) => { if(s === nr) ks.push(k); });
   return ks;
 }
+/* Die Stuecke einer Sektion der Karte. Der Zahnarzt steht oben am Reiter, der
+   gerade dran ist, und hat dort sein eigenes Stueck, aus dem obersten des
+   Reiters weitergemalt (13.12.2026: in A1 stand vorher ein Stueck aus A2).
+   Fehlt es noch, wie bisher das Stueck von Sektion 9. */
+function weltStuecke(s, st){
+  if(ZA && s === ZA.sektion){
+    const k = WELT.za && WELT.za[st];
+    return k != null ? [k] : bandStuecke(9);
+  }
+  return bandStuecke(karteNr(s.id));
+}
 /* Schnee nur, wenn jedes Stueck des Reiters seinen Winter hat - eine halb
    verschneite Karte sah aus wie vergessen. Je Reiter, damit ein Reiter mit
    fertigen Winterbildern nicht auf den letzten warten muss. */
@@ -132,7 +143,7 @@ function weltWinter(stufe){
   if(festHeute() !== 'weihnachten' || !WELT) return false;
   const st = stufe || weltStufeJetzt || stufeVon(firstOpen());
   const ks = [];
-  weltSektionen().filter(x => x.st === st).forEach(x => ks.push(...bandStuecke(x.s === (ZA && ZA.sektion) ? 9 : karteNr(x.s.id))));
+  weltSektionen().filter(x => x.st === st).forEach(x => ks.push(...weltStuecke(x.s, x.st)));
   const da = (WELT.arten || {}).winter || [];
   return ks.length > 0 && ks.every(k => da.indexOf(k) >= 0);
 }
@@ -181,8 +192,7 @@ function karteZeichnen(){
   const anfang = WELT.anfang || [];
   const teile = [];
   sek.forEach(x => {
-    const nr = x.s === (ZA && ZA.sektion) ? 9 : karteNr(x.s.id);
-    let ks = bandStuecke(nr);
+    let ks = weltStuecke(x.s, x.st);
     if(!ks.length) ks = [0];
     /* Mehr Level, als die gemalten Stuecke fassen: dieselben noch einmal */
     const n = Math.max(ks.length, Math.ceil(x.levels.length / 9));
@@ -196,10 +206,15 @@ function karteZeichnen(){
     const st = WELT.stuecke['c' + tl.k] || WELT.stuecke.c0;
     const seite = st.seite || 1.78;
     const m = tl.levels.length;
-    /* Unten am ersten Stueck des Reiters steht das Schild, sonst laufen die
-       Stationen fast bis an die Naht - dort geht der Weg ja weiter */
-    const erstes = z === 0 || anfang.indexOf(tl.k) >= 0;
-    const plaetze = m ? weltPlaetze(weltWeg(tl.k, st, variante), m, seite, erstes ? 0.14 : 0.05, 0.93) : [];
+    /* Unten am ersten Stueck jeder Sektion steht ihr Schild, ueber die Naht
+       hinweg. Darunter und darueber keine Station (Ajdin 12.12.: Schilder
+       verdeckten Level). Das Schild ganz unten am Reiter steht im Bild, dort
+       beginnen die Stationen noch etwas hoeher. Sonst laufen sie fast bis an
+       die Naht - dort geht der Weg ja weiter. */
+    const ueber = teile[z + 1];
+    const von = z === 0 ? 0.24 : (tl.j === 0 ? 0.17 : 0.05);
+    const bis = !ueber || ueber.j === 0 ? 0.9 : 0.95;
+    const plaetze = m ? weltPlaetze(weltWeg(tl.k, st, variante), m, seite, von, bis) : [];
     const stationen = tl.levels.map(({c, i}, j) => {
       const d = passed.has(c.id), o = isUnlocked(i);
       const jetzt = !d && i === (i < CATEGORIES.length ? next : zaNext);
@@ -212,18 +227,33 @@ function karteZeichnen(){
     }).join('');
     const stueck = '<div class="kstueck' + (z === 0 ? ' unten' : '') + '" data-sid="' + esc(tl.x.s.id) + '" data-stufe="' + tl.x.st + '" data-k="' + tl.k + '"' +
       ' style="aspect-ratio:1 / ' + seite + '">' + weltBilder(tl.k) + stationen + '</div>';
-    return stueck + (tl.j === 0 ? weltSchild(tl.x) : '');
+    /* Unter dem untersten Stueck geht die Karte gespiegelt weiter, bis hinter
+       Weitermachen und die Reiter. Vorher stand dort eine leere Flaeche, in
+       B2 nachts dunkel (Ajdin 12.12.). */
+    const boden = z === 0 ? '<div class="kboden" aria-hidden="true"><div class="kboden-bild" style="aspect-ratio:1 / ' + seite + '">' + weltBilder(tl.k) + '</div></div>' : '';
+    return stueck + (tl.j === 0 ? weltSchild(tl.x, z === 0) : '') + boden;
   });
   /* Ganz oben: der naechste Reiter, ein Tipp oeffnet seine Karte */
   const reihe = STUFEN.filter(st => alle.some(x => x.st === st));
   const danach = reihe[reihe.indexOf(stufe) + 1];
   const bald = STUFEN.filter(st => stufeStand(st).art === 'bald');
   let ende = '';
+  /* Ajdin 12.12.: "der Button fuer weiter mit B2 sieht haesslich aus das
+     mit gelb usw das muss schoener". Jetzt eine Karte wie die Sektionen auf
+     der Startseite: ein Ausschnitt der naechsten Karte, ihr Name, ein Pfeil. */
+  const vorschau = st => {
+    const x = alle.find(y => y.st === st), k = x ? weltStuecke(x.s, x.st)[0] : null;
+    if(k == null) return '';
+    const art = weltWinter(st) ? 'winter' : (weltDunkel() && bandNacht(k) ? 'nacht' : 'tag');
+    return '<span class="kws-bild" style="background-image:url(\'karten/band/' + art + '/c' + k + '.webp\')" aria-hidden="true"></span>';
+  };
   if(danach){
     const zu = stufeStand(danach).art === 'zu';
     ende = '<div class="kende"><button type="button" class="kweiter-stufe' + (zu ? ' zu' : '') + '" data-stufe="' + danach + '">' +
-      '<span class="kschild-stufe">' + esc(danach) + '</span><b>' + esc(t('karte.weiter_stufe', {stufe: danach})) + '</b>' + (zu ? symbol('schloss') : '<i aria-hidden="true">↑</i>') + '</button></div>';
-  } else if(bald.length) ende = '<div class="kende"><b>' + esc(t('reiter.bald_titel', {stufe: bald[0]})) + '</b></div>';
+      vorschau(danach) + '<span class="kws-stufe">' + esc(danach) + '</span>' +
+      '<b>' + esc(t('karte.weiter_stufe', {stufe: danach})) + '</b>' +
+      '<span class="kws-pfeil" aria-hidden="true">' + (zu ? symbol('schloss') : '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') + '</span></button></div>';
+  } else if(bald.length) ende = '<div class="kende"><div class="kbald"><span class="kws-stufe">' + esc(bald[0]) + '</span><b>' + esc(t('reiter.bald_titel', {stufe: bald[0]})) + '</b></div></div>';
   /* Der Drache steht auf der Karte: vor dem Neuzeichnen in Sicherheit bringen */
   const drache = $('zmajHome'), heim = document.querySelector('#pfad .obenreihe');
   if(drache && heim && feld.contains(drache)) heim.appendChild(drache);
@@ -278,12 +308,12 @@ function dracheHeim(){
 /* Das Schild am Anfang jeder Sektion: am Anfang eines Reiters gross mit
    dem Reiter, sonst nur Name und Stand. Ein noch zugesperrter Reiter
    bietet hier den Sprung-Test an. */
-function weltSchild(x){
+function weltSchild(x, ganzUnten){
   const fertig = x.levels.filter(l => passed.has(l.c.id)).length;
   const stand = x.erste ? stufeStand(x.st) : null;
   const zu = !x.levels.some(l => isUnlocked(l.i));
   const sprung = stand && stand.art === 'zu' && sprungVorher(x.st) && stufeStand(sprungVorher(x.st)).art !== 'zu';
-  return '<div class="kgrenze"><button type="button" class="kschild' + (x.erste ? ' reiter' : '') + (zu ? ' zu' : '') + '" data-sid="' + esc(x.s.id) + '" data-stufe="' + x.st + '"' +
+  return '<div class="kgrenze' + (ganzUnten ? ' start' : '') + '"><button type="button" class="kschild' + (x.erste ? ' reiter' : '') + (zu ? ' zu' : '') + '" data-sid="' + esc(x.s.id) + '" data-stufe="' + x.st + '"' +
     ' aria-label="' + esc(x.s.label + ', ' + t('pfad.sektion_stand', {done: fertig, n: x.levels.length})) + '">' +
     (x.erste ? '<span class="kschild-stufe">' + esc(x.st) + '</span>' : '') +
     '<span class="kschild-name">' + esc(sektionKurz(x.s.label)) + '</span>' +
@@ -662,10 +692,10 @@ function karteSchliessen(){
    Sektion, aus der Mitte. */
 function weltBildFuer(sid){
   if(!WELT) return null;
-  const nr = ZA && sid === ZA.sektion.id ? 9 : karteNr(sid), ks = bandStuecke(nr);
+  const sx = weltSektionen().find(y => y.s.id === sid);
+  const ks = sx ? weltStuecke(sx.s, sx.st) : bandStuecke(karteNr(sid));
   if(!ks.length) return null;
   const k = ks[0], n = '/c' + k + '.webp';
-  const sx = weltSektionen().find(y => y.s.id === sid);
   if(weltWinter(sx && sx.st)) return {winter: true, tag: 'band/winter' + n, nacht: 'band/winter' + n};
   return {winter: false, tag: 'band/tag' + n, nacht: bandNacht(k) ? 'band/nacht' + n : 'band/tag' + n};
 }
