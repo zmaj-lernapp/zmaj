@@ -2,7 +2,7 @@
 """Fehlende Haekchen beim Tippen: "pada kisa" fuer "Pada kiša".
 
 Die Regel steht seit dem Start in matches() (web/index.html): fehlen nur
-Haekchen (š, č, ć, ž, đ als d), Gross/klein, Satzzeichen am Ende, Komma oder
+Haekchen (š, č, ć, ž, đ als d oder dj), Gross/klein, Satzzeichen am Ende, Komma oder
 Bindestrich, ist die Antwort 'almost' - sie zaehlt als richtig, kostet kein
 Leben, und die Rueckmeldung zeigt die Schreibweise ("Richtig! Mit
 Sonderzeichen: Pada kiša", task.fast). Davon getrennt ist "Fast richtig!"
@@ -26,6 +26,12 @@ Gefunden und behoben bei der Pruefung am 12.11.2026:
 - Bei einer weiteren Antwort ("cao" fuer "Doviđenja / Ćao") nannte die
   Rueckmeldung die erste Antwort, also ein anderes Wort als das getippte.
 - Ein Haekchen als eigenes Zeichen (NFD) war nur 'almost', obwohl richtig.
+
+Am 12.12.2026: "dj" fuer đ ("svidja mi se" fuer "Sviđa mi se") bekam den
+Hinweis und war beim zweiten Mal falsch - so blieb das Wort ungewusst. So
+schreibt man đ aber ohne das Zeichen auf der Tastatur. Jetzt zaehlt "dj" wie
+"d" (cleanFormen() in web/js/stufen.js); bis dahin galt die Entscheidung vom
+06.11.2026, "dj ist ein Buchstabe zu viel".
 
 Die Pruefung laeuft in node auf genau den Funktionen aus web/index.html. Den
 Ablauf im Browser pruefen tests_e2e/test_tippfehler.py und
@@ -82,6 +88,7 @@ function bewertung(eingabe, antworten){
 const aus = {
   faelle: ein.faelle.map(([antworten, eingabe]) => bewertung(eingabe, antworten)),
   inhalt: ein.inhalt.map(([antworten, eingabe]) => bewertung(eingabe, antworten)),
+  dj: ein.dj.map(([antworten, eingabe]) => bewertung(eingabe, antworten)),
   typable: ein.woerter.map(bs => f.typable({bs})),
   nie_tippfehler: ein.faelle.map(([antworten, eingabe]) => f.fastRichtig(eingabe, antworten)),
 };
@@ -133,10 +140,24 @@ FAELLE = [
     ("džezva", "DŽEZVA", "richtig", None),
     ("džezva", "dezva", "hinweis", None),
     ("džezva", "dzezvq", "hinweis", None),
-    # đ: d gilt, dj ist ein Buchstabe zu viel (Entscheidung 06.11.2026)
+    # đ: d gilt, und seit 12.12.2026 auch dj - so schreibt man es ohne đ auf
+    # der Tastatur (bis dahin "ein Buchstabe zu viel", Entscheidung 06.11.2026)
     ("Doviđenja", "dovidenja", S, "Doviđenja"),
     ("Doviđenja", "DOVIDENJA", S, "Doviđenja"),
-    ("Doviđenja", "dovidjenja", "hinweis", None),
+    ("Doviđenja", "dovidjenja", S, "Doviđenja"),
+    ("Doviđenja", "DOVIDJENJA!", S, "Doviđenja"),
+    ("Doviđenja", "dovidjnja", "hinweis", None),       # dj und ein Tippfehler
+    ("Sviđa mi se", "svidja mi se", S, "Sviđa mi se"),
+    ("Sviđa mi se", "Svida mi se.", S, "Sviđa mi se"),
+    ("Sviđa mi se", "svidja mi sw", "hinweis", None),
+    ("rođak", "rodjak", S, "rođak"),
+    ("između", "izmedju", S, "između"),
+    ("Doviđenja / Ćao", "dovidjenja", S, "Doviđenja"),
+    # Ein dj, das wirklich dasteht, bleibt, wie es ist
+    ("Gdje?", "gdje", "richtig", None),
+    ("Gdje?", "gde", "hinweis", None),
+    ("djeca", "djeca", "richtig", None),
+    ("djeca", "deca", "hinweis", None),
     # Weitere Antworten: gezeigt wird die, die getippt wurde
     ("Doviđenja / Ćao", "cao", S, "Ćao"),
     ("Doviđenja / Ćao", "Cao!", S, "Ćao"),
@@ -215,17 +236,39 @@ def _inhalt(daten):
     return aus, woerter
 
 
+def _mit_dj(daten):
+    """Jede Antwort im Inhalt mit đ, getippt mit dj und ohne Haekchen
+    ("dovidjenja", "svidja mi se"): (Antworten, Eingabe, Antwort, Wort)."""
+    aus = []
+    for kat in daten["kategorien"]:
+        for w in kat["words"]:
+            alts = [w["bs"]] + list(w.get("auch") or [])
+            for a in alts:
+                for form in a.split(" / "):
+                    if "đ" in form.lower():
+                        aus.append((" / ".join(alts), _ohne_haekchen(form.replace("đ", "dj").replace("Đ", "Dj")),
+                                    form, w["bs"]))
+    for s in daten["saetze"]:
+        alts = [s["answer"]] + list(s.get("auch") or [])
+        for a in alts:
+            if "đ" in a.lower():
+                aus.append((" / ".join(alts), _ohne_haekchen(a.replace("đ", "dj").replace("Đ", "Dj")), a, None))
+    return aus
+
+
 @pytest.fixture(scope="module")
 def node_ergebnis(index_html, grunddaten):
     if not shutil.which("node"):
         pytest.skip("node fehlt")
     inhalt, woerter = _inhalt(grunddaten)
+    dj = _mit_dj(grunddaten)
     ein = {"bloecke": _bloecke(index_html), "faelle": [f[:2] for f in FAELLE],
-           "inhalt": [i[:2] for i in inhalt], "woerter": woerter}
+           "inhalt": [i[:2] for i in inhalt], "woerter": woerter, "dj": [d[:2] for d in dj]}
     aus = subprocess.run(["node", "-e", NODE], input=json.dumps(ein), capture_output=True, text=True,
                          encoding="utf-8", check=True, timeout=120)
     erg = json.loads(aus.stdout)
     erg["_inhalt"] = inhalt
+    erg["_dj"] = dj
     erg["_typable"] = dict(zip(woerter, erg["typable"]))
     return erg
 
@@ -242,7 +285,8 @@ def test_fehlendes_haekchen_ist_nie_der_eine_tippfehler(node_ergebnis):
     oder eine Ziffer ist etwas anderes, hier nur die Haekchen.)"""
     gezaehlt = 0
     for (antworten, eingabe, stufe, _), tipp in zip(FAELLE, node_ergebnis["nie_tippfehler"]):
-        if stufe in (S, "richtig") and _sauber(eingabe) in [_sauber(a) for a in antworten.split(" / ")]:
+        formen = [_sauber(f) for a in antworten.split(" / ") for f in (a, a.replace("đ", "dj").replace("Đ", "Dj"))]
+        if stufe in (S, "richtig") and _sauber(eingabe) in formen:   # auch dj fuer đ (12.12.2026)
             gezaehlt += 1
             assert tipp is False, (antworten, eingabe)
     assert gezaehlt > 40, gezaehlt
@@ -265,6 +309,22 @@ def test_jede_antwort_ohne_haekchen_zaehlt(node_ergebnis):
         elif stufe != S or _sauber(wort) != _sauber(eingabe):
             fehler.append((antworten, eingabe, stufe, wort))
     assert gezaehlt > 1000, gezaehlt
+    assert fehler == [], fehler[:20]
+
+
+def test_jede_antwort_mit_dj_zaehlt(node_ergebnis):
+    """Im ganzen Inhalt: jede Antwort mit đ, die getippt werden kann, gilt
+    mit dj geschrieben als richtig mit Sonderzeichen (12.12.2026) - nie
+    falsch, nie erst der Hinweis -, und die Rueckmeldung nennt die getippte
+    Antwort."""
+    fehler, gezaehlt = [], 0
+    for (antworten, eingabe, form, bs), (stufe, wort) in zip(node_ergebnis["_dj"], node_ergebnis["dj"]):
+        if bs is not None and not node_ergebnis["_typable"][bs]:
+            continue
+        gezaehlt += 1
+        if stufe != S or _sauber(wort) != _sauber(form):
+            fehler.append((antworten, eingabe, stufe, wort))
+    assert gezaehlt > 70, gezaehlt
     assert fehler == [], fehler[:20]
 
 
