@@ -892,10 +892,7 @@
      "Noch eine Lektion" breit oben, "Zurueck zum Level" darunter, der Weg
      zum Lernpfad als leiser Textknopf. ---- */
   :is(#lBody, #tBody):has(> .result-big){text-align:center}
-  :is(#lBody, #tBody) > .ergebnis-titel{font:800 28px/1.15 var(--k-titel); color:var(--k-text); margin:4px 0 0; text-shadow:0 2px 0 hsl(0 0% 100% / .7)}
-  /* Bei grosser Systemschrift darf das Konfetti in die naechste Zeile, sonst ragt der Titel ueber den Rand */
-  :is(#lBody, #tBody) > .ergebnis-titel .amwort{white-space:normal}
-  :is(#lBody, #tBody) > .ergebnis-titel{overflow-wrap:anywhere}
+  :is(#lBody, #tBody) > .ergebnis-titel{font:800 25px/1.15 var(--k-titel); color:var(--k-text); margin:4px 0 0; text-shadow:0 2px 0 hsl(0 0% 100% / .7)}
   :is(#lBody, #tBody) > .celebrate .zmaj{animation:ergSprung .9s cubic-bezier(.3,1.5,.5,1) backwards}
   @keyframes ergSprung{0%{transform:translateY(60px) scale(.6); opacity:0} 55%{transform:translateY(-14px) scale(1.04); opacity:1} 100%{transform:none}}
   :is(#lBody, #tBody) > .result-big{display:inline-flex; align-items:center; justify-content:center; margin:6px auto 16px; padding:6px 26px; border-radius:99px;
