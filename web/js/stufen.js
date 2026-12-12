@@ -357,17 +357,5 @@ const strip = s => s.toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/
    Ausrufezeichen, wie es manche Tastatur anhaengt - blieb das "!" stehen und
    war ein zweiter Fehler. Der Hinweis kam dann nicht. */
 const clean = s => strip(s).trim().replace(/[.!?…]+$/,'').replace(/[,-]/g,' ').replace(/\s+/g,' ').trim();
-/* "dj" fuer đ (12.12.2026). Ohne đ auf der Tastatur schreibt man es "dj":
-   "svidja mi se", "dovidjenja", "rodjak", "izmedju". Bis dahin galt nur "d"
-   wie ein fehlendes Haekchen (Entscheidung vom 06.11.2026, "dj ist ein
-   Buchstabe zu viel"): "dj" bekam erst "Fast richtig!" und war beim zweiten
-   Versuch falsch - so blieb etwa "Sviđa mi se" ungewusst, obwohl richtig
-   geschrieben. Jetzt zaehlt "dj" wie "d": 'almost', und die Rueckmeldung
-   zeigt die Schreibweise mit đ. Die zweite Form bekommt nur eine Antwort
-   mit đ - "gdje" und "djeca" bleiben, wie sie sind, "gde" fuer "gdje"
-   bleibt ein Tippfehler. Am Inhalt geprueft (90 schreibbare Antworten und
-   Luecken mit đ): mit "dj" geschrieben gleicht keine einer anderen Antwort.
-   Benutzt von fastGleich() und fastRichtig(). */
-const cleanFormen = s => /[đĐ]/.test(s) ? [clean(s), clean(String(s).replace(/[đĐ]/g, 'dj'))] : [clean(s)];
 
 var teileDa = (teileDa || 0) + 1;   // dieser Teil ist ganz gelaufen, siehe teileDa oben

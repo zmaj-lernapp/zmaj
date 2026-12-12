@@ -298,14 +298,10 @@ def test_komma_und_bindestrich_sonst_keine_lockerung(seite, heute_stand):
 
 
 @pytest.mark.parametrize("ziel, soll, getippt", [("auf wiedersehen:Doviđenja", "Doviđenja", "Dovidenja"),
-                                                 ("zwischen:između", "između", "izmedu"),
-                                                 ("das gefällt mir:Sviđa mi se", "Sviđa mi se", "Svida mi se")])
-def test_d_oder_dj_fuer_das_durchgestrichene_d_wie_ein_fehlendes_haekchen(seite, heute_stand, ziel, soll, getippt):
-    """d fuer đ ist richtig (06.11.2026), und seit dem 12.12.2026 auch dj -
-    so schreibt man đ ohne das Zeichen auf der Tastatur. Bis dahin bekam dj
-    erst den Hinweis und war beim zweiten Mal falsch ("da ist ja ein
-    Buchstabe zu viel"); "Sviđa mi se" blieb so ungewusst. Jetzt zaehlt es
-    gleich, kostet kein Leben, und die App zeigt die Schreibweise mit đ."""
+                                                 ("zwischen:između", "između", "izmedu")])
+def test_d_fuer_das_durchgestrichene_d_wie_ein_fehlendes_haekchen(seite, heute_stand, ziel, soll, getippt):
+    """Entscheidung vom 06.11.2026: d fuer đ ist richtig, dj nicht ("da ist ja ein
+    Buchstabe zu viel"). dj bekommt wie jeder Tippfehler erst den Hinweis."""
     seite.starten(stand=heute_stand())
     seite.js(STARTEN["Lx"])
     leben = _legen(seite, "Lx", "type", ziel)
@@ -314,35 +310,12 @@ def test_d_oder_dj_fuer_das_durchgestrichene_d_wie_ein_fehlendes_haekchen(seite,
     assert lage["fb"] == "Richtig! Mit Sonderzeichen: " + soll, lage
     assert seite.js("([g, a]) => matches(g.toUpperCase(), a)", [getippt, soll]) == "almost"
     leben = _legen(seite, "Lx", "type", ziel)
-    mit_dj = soll.replace("đ", "dj").lower()
-    assert seite.js("([g, a]) => [matches(g, a), matches(g.toUpperCase(), a)]", [mit_dj, soll]) == ["almost", "almost"]
+    mit_dj = soll.replace("đ", "dj")
+    assert seite.js("([g, a]) => matches(g, a)", [mit_dj, soll]) == "no"
+    _ist_hinweis(_eingeben(seite, mit_dj, soll.lower()), mit_dj, leben)
+    seite.page.wait_for_timeout(1050)       # sonst zaehlt derselbe Text noch nicht als zweiter Versuch
     lage = _eingeben(seite, mit_dj)
-    assert lage["ergebnis"] is True and lage["leben"] == leben, lage
-    assert lage["fb"] == "Richtig! Mit Sonderzeichen: " + soll and "almost" in lage["klasse"].split(), lage
-    assert lage["toene"] == ["ok"], lage
-    assert seite.fehler == []
-
-
-def test_dj_nur_wo_das_durchgestrichene_d_steht(seite, heute_stand):
-    """dj gilt nur fuer đ (12.12.2026): "gdje" und "djeca" bleiben, wie sie
-    sind, "gde" ist weiter ein Tippfehler. Ein Tippfehler neben dem dj
-    bekommt den Hinweis wie neben dem d."""
-    seite.starten(stand=heute_stand())
-    assert seite.js("""() => [matches('gdje', 'Gdje?'), matches('Gdje', 'Gdje?'), matches('djeca', 'djeca'),
-        matches('gde', 'Gdje?'), matches('deca', 'djeca'), matches('svidja mi se', 'Sviđa mi se'),
-        matches('svidja mi sw', 'Sviđa mi se'), matches('svidjja mi se', 'Sviđa mi se')]""") == \
-        ["ok", "ok", "ok", "no", "no", "almost", "no", "no"]
-    assert seite.js("""() => [fastRichtig('svidja mi sw', 'Sviđa mi se'), fastRichtig('svida mi sw', 'Sviđa mi se'),
-        fastRichtig('gde', 'Gdje?'), fastRichtig('svidjja mi se', 'Sviđa mi se')]""") == [True, True, True, True]
-    seite.js(STARTEN["Lx"])
-    leben = _legen(seite, "Lx", "type", "wo?:Gdje?")
-    lage = _eingeben(seite, "gdje")
-    assert lage["ergebnis"] is True and lage["leben"] == leben and "almost" not in lage["klasse"].split(), lage
-    leben = _legen(seite, "Lx", "type", "das gefällt mir:Sviđa mi se")
-    _ist_hinweis(_eingeben(seite, "svidja mi sw", "sviđa mi se"), "svidja mi sw", leben)
-    lage = _eingeben(seite, "svidja mi se")
-    assert lage["ergebnis"] is True and lage["leben"] == leben, lage
-    assert lage["fb"] == "Richtig! Mit Sonderzeichen: Sviđa mi se", lage
+    assert lage["ergebnis"] is False and lage["leben"] == leben - 1, lage
     assert seite.fehler == []
 
 

@@ -566,7 +566,7 @@ function matches(guess, answer){
    damit die Antwort, die gemeint war. */
 function fastGleich(a, g){
   const cg = clean(g);
-  return cleanFormen(a).includes(cg)     // auch "dj" fuer đ, siehe cleanFormen (12.12.2026)
+  return clean(a) === cg
     /* Ziffer und fehlendes Haekchen zusammen: "5 brace" fuer "pet braće",
        "7 cevapa" fuer "sedam ćevapa". Bis zum 12.11.2026 war das 'no' und
        kostete ein Leben, "5 braće" galt dagegen. */
@@ -685,14 +685,9 @@ function einTippfehler(a, b){
    also 4 - vertippen kann man sich auf jeder Taste. Ob sie wie im Alphabet
    als ein Buchstabe zaehlen sollen, war am 24.10.2026 noch offen; auf die
    Rueckfrage am 27.10.2026 blieb es bei zwei. */
-/* Seit dem 12.12.2026 auch gegen die Form mit "dj" (cleanFormen()). Was
-   einer Form gleicht, ist nie der eine Tippfehler: "dovidenja" liegt einen
-   Buchstaben neben "dovidjenja", fehlt aber nur das Haekchen. In der App
-   kommt so eine Eingabe gar nicht hierher (matches() sagt 'almost'). */
 function fastRichtig(eingabe, antworten){
   const g = clean(String(eingabe || ''));
-  const formen = String(antworten || '').split(' / ').flatMap(cleanFormen);
-  return !!g && !formen.includes(g) && formen.some(a =>
+  return !!g && String(antworten || '').split(' / ').map(clean).some(a =>
     (a.match(/[a-z]/g) || []).length >= 4 && einTippfehler(g, a));
 }
 /* So lange nach dem Hinweis ist derselbe Text noch kein zweiter Versuch,
