@@ -711,10 +711,12 @@ $('sektionsZu').addEventListener('click', sektionenZu);
 $('sektionsBlatt').addEventListener('click', e => { if(e.target === $('sektionsBlatt')) sektionenZu(); });
 weltHolen();   // gleich beim Laden, damit die Karte beim ersten Zeichnen schon da ist
 
-var teileDa = (teileDa || 0) + 1;   // dieser Teil ist ganz gelaufen, siehe teileDa oben
-
 /* Hell/dunkel gewechselt: die Stationen gehoeren auf den Weg des anderen
    Bildes */
 function weltThemaNeu(){ if(WELT && sichtbar('pfad')) karteZeichnen(); }
 if(window.matchMedia){ const mq = matchMedia('(prefers-color-scheme: dark)');
   if(mq.addEventListener) mq.addEventListener('change', weltThemaNeu); else if(mq.addListener) mq.addListener(weltThemaNeu); }
+/* Hell/Dunkel in den Einstellungen setzt data-theme am Wurzelelement */
+if(window.MutationObserver) new MutationObserver(weltThemaNeu).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+
+var teileDa = (teileDa || 0) + 1;   // dieser Teil ist ganz gelaufen, siehe teileDa oben

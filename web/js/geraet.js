@@ -128,7 +128,6 @@ function themeAnwenden(blenden){
      herueberblenden koennte, und der Kopf der Seite hat die richtige schon
      gesetzt. Nur ein Tippen blendet. */
   if(blenden) weichUmblenden();
-  if(typeof weltThemaNeu === 'function') weltThemaNeu();
 }
 
 

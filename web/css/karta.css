@@ -749,14 +749,15 @@
     box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), inset 0 0 0 1.5px hsl(0 0% 100% / .10), 0 3px 0 hsl(204 55% 13% / .55), 0 6px 12px hsl(204 50% 10% / .2);
     color:#fff; font:800 16px var(--k-titel); cursor:pointer}
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) b, body:not(.vorAnmeldung) .kopfflamme{color:#fff; text-shadow:0 1.5px 0 hsl(204 60% 12% / .65)}
-  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym{width:24px; height:24px; --sg:24px; filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
+  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym{--sg:1.5em}
+  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym[src]{filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
   body:not(.vorAnmeldung) .kopfflamme .kfl{width:24px; height:24px; filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
   body:not(.vorAnmeldung) .kopfflamme.aus{background:linear-gradient(180deg, hsl(210 10% 52%), hsl(210 12% 40%)); color:#fff}
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar, .kopfflamme):active{transform:translateY(2px); box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), 0 1px 0 hsl(204 55% 13% / .55)}
   body:not(.vorAnmeldung) .hbtns{gap:6px}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol{width:38px; height:38px; padding:0; display:inline-grid; place-items:center; border-radius:50%;
     background:var(--k-karte); box-shadow:0 3px 0 hsl(230 20% 50% / .18), 0 5px 12px hsl(230 30% 10% / .14)}
-  body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym{width:24px; height:24px; --sg:24px}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym{--sg:1.5em}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{background:var(--k-erhaben); transform:translateY(2px)}
   body[data-fest] header::after{display:none !important}
   /* ---- Wiederholen neu (Ajdin 12.12.: "heute faellig und markiert ... sehen
@@ -849,10 +850,10 @@
     font:800 24px/1.15 var(--k-titel); color:var(--rm-text); text-align:left}
   :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback::before{content:""; position:absolute; left:0; top:50%; width:36px; height:36px; margin-top:-18px; border-radius:50%;
     background:var(--rm-knopf) center / 20px no-repeat; box-shadow:0 3px 0 var(--rm-kante);
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E");
     animation:rmPlopp .42s .12s cubic-bezier(.3,1.6,.5,1) backwards}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.no::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E")}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.almost::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 6v8M12 18.5v.5'/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.no::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M7 7l10 10M17 7L7 17%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.almost::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 6v8M12 18.5v.5%27/%3E%3C/svg%3E")}
   :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback:not(.no):not(.almost){font-size:26px}
   @keyframes rmPlopp{from{transform:scale(.3); opacity:0}}
   :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung{margin:12px 0 0; padding:0; background:none; border:0; box-shadow:none; text-align:left; color:var(--rm-text)}
