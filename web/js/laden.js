@@ -5,6 +5,31 @@
 /* Welcher Reiter offen ist. Gekauft wird auch ausserhalb des Ladens - vom
    Bildschirm ohne Leben aus -, deshalb steht der Wert hier draussen. */
 let ladenReiter = 'vorrat', ladenOffen = false;
+/* Wohin der Laden beim Oeffnen springt: "schutz" aus dem Flammenblatt,
+   "herz" aus dem Herzblatt (Ajdin 13.12.2026: "Wenn man Schutz im Laden
+   drueckt dann soll man auch dahin geleitet werden"). Siehe ladenHinZiel(). */
+let ladenZiel = null;
+/* Jede Ware zeigt ihr eigenes Bild statt der Tuete (Ajdin 13.12.2026: "Lass
+   beim laden statt die einkauftueten zb den Schal zu sehen sein damit man
+   weiss was man holt"). Die Bilder sind die gemalten Teile, die der Drache
+   traegt; bei den Farben sein Kopf in dieser Farbe. Herz, Schutz und
+   Vollversion bekommen ihr Bild aus dem Stil. Ohne Bild steht keins da. */
+function wareBild(w){
+  const z = 'maskottchen/zierrat/' + w.id + '/';
+  if(w.gruppe === 'kopf' || w.gruppe === 'brille') return z + 'vorne.webp';
+  if(w.gruppe === 'hals') return z + (w.id === 'umhang' ? 'mantel.webp' : 'rumpf.webp');
+  if(w.gruppe === 'farbe') return hautSatz(w.id) ? 'maskottchen/haut/' + w.id + '/kopf_froh.webp' : '';
+  if(w.id === 'funkeln') return z + 'stern_1.webp';
+  return '';
+}
+function ladenHinZiel(){
+  const id = ladenZiel; ladenZiel = null;
+  const el = id && document.querySelector('#ladenWaren .ware[data-w="' + id + '"]');
+  if(!el) return;
+  el.scrollIntoView({block: 'center', behavior: 'instant'});
+  el.classList.remove('hervor'); void el.offsetWidth; el.classList.add('hervor');
+  setTimeout(() => el.classList.remove('hervor'), 2200);
+}
 function renderLaden(){
   const box=$('ladenWaren'); if(!box) return;
   renderLives();                      // die Muenzzahl oben stimmt sonst nach einem Kauf nicht
@@ -31,10 +56,16 @@ function renderLaden(){
   }
   /* Bei den Farben ein Tupfer neben dem Namen: sonst muesste man kaufen, um
      zu sehen, wovon die Rede ist. */
-  const tupfer = w => FARBEN[w.id]
+  /* Seit 13.12.2026 steht dort Zmajs Kopf in der Farbe (wareBild) - der
+     Tupfer bleibt nur, wo es kein Bild gibt. */
+  const tupfer = w => FARBEN[w.id] && !wareBild(w)
     ? '<span class="farbtupfer" style="background:#'+FARBEN[w.id][0]+'"></span>' : '';
   const zeile = (w, knopf, extra) =>
-    '<div class="ware'+(extra ? ' '+extra : '')+'" data-w="'+w.id+'"><div><div class="wt">'+tupfer(w)+t(w.titel)+'</div>'+
+    '<div class="ware'+(extra ? ' '+extra : '')+(w.gruppe && w.gruppe !== 'farbe' ? ' stueck' : '')+'" data-w="'+w.id+'"'+
+    /* Voller Pfad: ein url() in einer CSS-Variable loest der Browser relativ
+       zur Datei auf, die sie benutzt (css/karta.css) - dort gibt es kein
+       maskottchen/. */
+    (wareBild(w) ? ' style="--wbild:url('+new URL(wareBild(w), document.baseURI).href+')"' : '')+'><div><div class="wt">'+tupfer(w)+t(w.titel)+'</div>'+
     '<div class="wd">'+t(w.sub)+'</div></div>'+knopf+'</div>';
   /* Jeder Knopf nennt seinen Artikel (17.10.2026): "Tragen, Mütze" statt nur
      "Tragen". Wer mit Screenreader von Knopf zu Knopf geht, hoerte sonst

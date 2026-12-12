@@ -42,7 +42,9 @@ function showLaden(){
   ladenOffen = false;
   setzeZurueck(t('btn.zurueck'), showHome);
   $('tag').textContent = t('laden.titel');
+  if(ladenZiel) ladenReiter = 'vorrat';
   renderLaden();
+  ladenHinZiel();
 }
 $('modeWords').addEventListener('click', ()=>{ homeMode='words'; showHome(); });
 $('modeStories').addEventListener('click', ()=>{ homeMode='stories'; showHome(); });

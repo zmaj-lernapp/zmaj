@@ -548,7 +548,7 @@ function flammeAuf(){
       '<span>' + esc(t('karte.schutz_regel', {tage: SCHUTZ_TAGE, max: SCHUTZ_MAX})) + '</span></div></div>' +
     '<p class="kerkl">' + esc(t('karte.schutz_erkl')) + '</p>' +
     '<button type="button" class="kbl-knopf" id="flammeLaden">' + esc(t('karte.schutz_laden')) + '</button>', 'flammeblatt');
-  b.querySelector('#flammeLaden').addEventListener('click', () => { blattZu(); $('btnShop').click(); });
+  b.querySelector('#flammeLaden').addEventListener('click', () => { blattZu(); ladenZiel = 'schutz'; $('btnShop').click(); });
 }
 
 /* ---- Herz in der Kopfleiste ---- */
@@ -572,7 +572,7 @@ function herzAuf(){
     '<div class="kbl-zeile">' +
       (video ? '<button type="button" class="kbl-knopf" id="herzVideo" data-videoleben>' + esc(t('werbung.leben_holen')) + ' <small>+1</small></button>' : '') +
       '<button type="button" class="kbl-knopf" id="herzLaden">' + esc(t('karte.im_laden')) + '</button></div>', 'herzblatt');
-  b.querySelector('#herzLaden').addEventListener('click', () => { blattZu(); $('btnShop').click(); });
+  b.querySelector('#herzLaden').addEventListener('click', () => { blattZu(); ladenZiel = 'herz'; $('btnShop').click(); });
   const v = b.querySelector('#herzVideo');
   if(v) v.addEventListener('click', e => { werbungFuerLeben(e); blattZu(); });
 }

@@ -73,3 +73,40 @@ def test_doppeltipp_auf_zierrat_kauft_und_laesst_ihn_an(seite, heute_stand):
     z = seite.js(ZUSTAND)
     assert ware in z["besitz"] and ware not in z["getragen"], z
     assert seite.fehler == []
+
+
+def test_jede_ware_zeigt_ihr_bild(seite, heute_stand):
+    """Ajdin 13.12.2026: "Lass beim laden statt die einkauftueten zb den Schal
+    zu sehen sein damit man weiss was man holt". Jede Ware traegt ihr gemaltes
+    Stueck (Farben: Zmajs Kopf in der Farbe), das Bild laedt, und die Tuete
+    (frueher symbole/laden.webp) steht an keiner Ware mehr."""
+    _laden(seite, heute_stand)
+    fehlt = seite.js("""async () => { const aus = [];
+      for(const g of GRUPPEN){ ladenReiter = g.id; renderLaden();
+        for(const w of document.querySelectorAll('#ladenWaren .ware')){
+          const st = getComputedStyle(w, '::before');
+          const m = st.backgroundImage.match(/url\\("?([^")]+)"?\\)/);
+          if(!m){ aus.push(g.id + ':' + w.dataset.w + ' ohne Bild'); continue; }
+          if(/laden\\.webp/.test(m[1])) aus.push(g.id + ':' + w.dataset.w + ' zeigt die Tuete');
+          const i = new Image(); i.src = m[1];
+          try{ await i.decode(); }catch(e){ aus.push(g.id + ':' + w.dataset.w + ' laedt nicht'); }
+          if(getComputedStyle(w, '::before').display === 'none') aus.push(g.id + ':' + w.dataset.w + ' unsichtbar');
+        } }
+      return aus; }""")
+    assert fehlt == [], fehlt
+    assert seite.fehler == []
+
+
+def test_schutz_im_laden_springt_zum_schutz(seite, heute_stand):
+    """Ajdin 13.12.2026: "Wenn man Schutz im Laden drueckt dann soll man auch
+    dahin geleitet werden nicht einfach zum laden". Aus dem Flammenblatt geht
+    es in den Vorrat, der Serienschutz steht in der Mitte und leuchtet auf -
+    auch wenn vorher ein anderer Reiter offen war."""
+    _laden(seite, heute_stand)
+    seite.js("() => { ladenReiter = 'kopf'; homeMode = 'words'; showHome(); flammeAuf(); }")
+    seite.page.click("#flammeLaden")
+    seite.page.wait_for_function("() => sichtbar('shopView') && !!document.querySelector('#ladenWaren .ware.hervor')")
+    z = seite.js("""() => { const w = document.querySelector('#ladenWaren .ware.hervor'), r = w.getBoundingClientRect();
+      return {reiter: ladenReiter, ware: w.dataset.w, sichtbar: r.top >= 0 && r.bottom <= innerHeight}; }""")
+    assert z == {"reiter": "vorrat", "ware": "schutz", "sichtbar": True}, z
+    assert seite.fehler == []

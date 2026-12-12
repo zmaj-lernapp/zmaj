@@ -800,7 +800,13 @@
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="herz"]{--wbild:url(../symbole/herz.webp)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="schutz"]{--wbild:url(../symbole/serienschutz.webp)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"]{--wbild:url(../symbole/herzgold.webp)}
-  body:not(.vorAnmeldung) #ladenWaren .ware:not([data-w="herz"]):not([data-w="schutz"]):not([data-w="voll"])::before{--wbild:url(../symbole/laden.webp); background-size:34px}
+  /* Ohne eigenes Bild (wareBild) steht keins da - keine Tuete mehr (13.12.2026) */
+  body:not(.vorAnmeldung) #ladenWaren .ware:not([data-w="herz"]):not([data-w="schutz"]):not([data-w="voll"]):not([style*="--wbild"])::before{display:none}
+  body:not(.vorAnmeldung) #ladenWaren .ware[style*="--wbild"]::before{background-size:48px 48px, auto; background-position:center}
+  body:not(.vorAnmeldung) #ladenWaren .ware.stueck[style*="--wbild"]::before{background-size:contain, auto; background-origin:content-box; padding:7px; box-sizing:border-box}
+  /* Hierher gesprungen (ladenHinZiel): die Ware leuchtet kurz auf */
+  body:not(.vorAnmeldung) #ladenWaren .ware.hervor{animation:wareHervor 1.1s ease-out 2}
+  @keyframes wareHervor{0%{box-shadow:0 0 0 0 hsl(44 96% 56% / .9), var(--k-schatten)} 100%{box-shadow:0 0 0 14px hsl(44 96% 56% / 0), var(--k-schatten)}}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege::before{align-self:flex-start}
   body:not(.vorAnmeldung) #ladenWaren .ware .wt{font:800 17px/1.2 var(--k-titel); color:var(--k-text); display:flex; align-items:center; gap:6px}
   body:not(.vorAnmeldung) #ladenWaren .ware .wd{font:600 13px/1.4 var(--font-ui); color:var(--k-text2); margin-top:2px}
