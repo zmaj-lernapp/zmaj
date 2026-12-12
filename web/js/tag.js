@@ -155,6 +155,13 @@ function renderLives(){
   /* Muenzen und Laden in einem Knopf (Ajdin 12.12.2026) */
   if(mb){ mb.hidden = !profil; if(profil){ mb.innerHTML = symbol('muenze')+' <b>'+muenzen()+'</b> <span class="km">KM</span><img class="sym kladen" src="symbole/laden.webp" alt="" aria-hidden="true">';
     mb.setAttribute('aria-label', muenzen()+' KM, '+t('laden.titel')); } }
+  /* Das Profil zeigt Zmajs Kopf in der Farbe, die er traegt (13.12.2026) */
+  const pk = $('profilKopf');
+  if(pk && typeof getrageneFarbe === 'function'){
+    const f = hautSatz(getrageneFarbe());
+    const src = 'maskottchen/' + (f ? 'haut/' + f + '/' : 'teile/') + 'kopf_froh.webp';
+    if(pk.getAttribute('src') !== src) pk.setAttribute('src', src);
+  }
   const bar=$('livesBar'); if(!profil){ bar.style.display='none'; return; } bar.style.display='inline-flex';
   const n = livesNow();
   /* Das Herz im Fragenkasten. Sichtbar in der Lektion (#lHerz) und im

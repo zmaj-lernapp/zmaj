@@ -294,16 +294,18 @@ function weltDracheSetzen(){
    (Ajdin 12.12.2026: "mach zmaj ueber weitermachen knopf"); vorher stand
    er auf dem Bild der aktuellen Sektion und hing dort mitten im Bild */
 function dracheAufSektion(){
-  const drache = $('zmajHome'), platz = $('zmajPlatz');
+  const fest = document.body.dataset.fest ? document.querySelector('#pfad .festgruss .fzmaj') : null;
+  const drache = $('zmajHome'), platz = fest || $('zmajPlatz');
   if(!drache || !platz) return;
-  drache.classList.remove('aufkarte', 'aufbild'); drache.classList.add('aufziele');
+  document.body.classList.toggle('zmajImFest', !!fest);
+  drache.classList.remove('aufkarte', 'aufbild', 'aufziele', 'auffest'); drache.classList.add(fest ? 'auffest' : 'aufziele');
   drache.style.left = ''; drache.style.top = '';
   if(drache.parentElement !== platz) platz.appendChild(drache);
 }
 /* Vor dem Neuzeichnen von Karte oder Bildkarten in Sicherheit bringen */
 function dracheHeim(){
   const drache = $('zmajHome'), heim = document.querySelector('#pfad .obenreihe');
-  if(drache && heim && drache.parentElement !== heim){ drache.classList.remove('aufkarte', 'aufbild', 'aufziele'); heim.appendChild(drache); }
+  if(drache && heim && drache.parentElement !== heim){ drache.classList.remove('aufkarte', 'aufbild', 'aufziele', 'auffest'); heim.appendChild(drache); }
 }
 /* Das Schild am Anfang jeder Sektion: am Anfang eines Reiters gross mit
    dem Reiter, sonst nur Name und Stand. Ein noch zugesperrter Reiter
@@ -403,12 +405,19 @@ function heuteZeichnen(){
   if(!profil || !CATEGORIES.length){ k.hidden = true; return; }
   const qs = questsHeute(), fertig = qs.filter(questFertig).length;
   k.hidden = false;
-  /* "Ziele" statt "Heute" (Ajdin 11.12.); oben das Wort, darunter die
-     drei Punkte. */
-  k.innerHTML = '<span class="kz-wort">' + symbol('ziel') + '<span>' + esc(t('karte.ziele')) + '</span></span><span class="kz-punkte">' +
-    qs.map(q => '<i class="' + (questFertig(q) ? 'voll' : '') + '"></i>').join('') + '</span>';
+  /* Die Ziele stehen offen da (Ajdin 13.12.: "mach die Ziele auf das man
+     die wieder direkt sieht"), mit der gemalten Rolle statt der Zielflagge
+     ("mach statt dieser Ziel Flagge von WhatsApp wieder was eigenes").
+     Je Aufgabe eine Zeile mit Balken; erledigt ist sie gruen mit Haken. */
+  k.innerHTML = '<div class="kz-kopf">' + symbol('ziele') + '<b>' + esc(t('karte.ziele')) + '</b><span class="kz-zahl">' + fertig + '/' + qs.length + '</span></div>' +
+    '<ul class="kz-liste">' + qs.map(q => {
+      const n = Math.min(questStand(q.id), q.ziel), ok = n >= q.ziel;
+      const zZiel = q.min ? Math.round(q.ziel / 60) : q.ziel, zN = q.min ? Math.floor(n / 60) : n;
+      return '<li class="' + (ok ? 'voll' : '') + '"><span class="kz-haken" aria-hidden="true"></span>' +
+        '<span class="kz-text">' + tp(q.txt, zZiel) + '</span><span class="kz-stand">' + (ok ? '' : zN + '/' + zZiel) + '</span>' +
+        '<i class="kz-balken" aria-hidden="true"><u style="width:' + Math.round(n / q.ziel * 100) + '%"></u></i></li>';
+    }).join('') + '</ul>';
   festEier();
-  k.setAttribute('aria-label', t('karte.ziele') + ' ' + fertig + '/' + qs.length);
 }
 
 /* ---- Blaetter (unten aufgehend) ---- */
@@ -494,12 +503,6 @@ function karteAnsicht(id){
     sektionenStelle = liste ? liste.scrollTop : 0;
     sektionenZu();
   }
-}
-
-function heuteAuf(){
-  renderQuests();
-  const box = $('questBox');
-  blattAuf('<div class="kheute">' + (box ? box.innerHTML : '') + '</div>', 'heuteblatt');
 }
 
 /* Die Woche Mo-So: gelernt (v), geschuetzt (f), heute noch offen (hz).
@@ -722,9 +725,6 @@ function serieKarte(){
    geschmueckt - "es muss scheinen und nicht nur dieser komische banner".
    Der Gruss aus festSchmuck() (drache.js) wird zum Festband mit den
    restlichen Tagen und dem Festziel. */
-/* Festziel: so viele Lerntage im Fest (Ajdin 11.12.: "mit einbauen"),
-   hoechstens so viele, wie das Fest Tage hat. */
-const FESTZIEL = {weihnachten: 7, ostern: 5, halloween: 5, bajram: 3};
 function festZeitHeute(id){
   const n = heuteNr(), j = new Date().getFullYear();
   const z = festZeiten(j - 1).concat(festZeiten(j)).find(x => x.id === id && x.von <= n && n <= x.bis);
@@ -734,33 +734,26 @@ function festZeitHeute(id){
   let probe = ''; try{ probe = localStorage.getItem('zmaj_fest_probe') || ''; }catch(e){}
   return probe === id ? {id, von: n - 2, bis: n + 4} : null;
 }
-function festZielStand(id, z){
-  const ziel = Math.min(FESTZIEL[id] || 5, z.bis - z.von + 1);
-  let gelernt = 0;
-  for(let k = z.von; k <= Math.min(z.bis, heuteNr()); k++){
-    const d = new Date(k * 864e5);
-    if(days.has(dayKey(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())))) gelernt++;
-  }
-  return {gelernt: Math.min(gelernt, ziel), ziel};
-}
 function festBand(){
   const g = document.querySelector('#pfad .festgruss'), id = festHeute();
   if(!g || !FESTE[id]) return;
   const z = festZeitHeute(id);
   let chips = '';
   if(z){
-    const rest = z.bis - heuteNr() + 1, fz = festZielStand(id, z), voll = fz.gelernt >= fz.ziel;
-    const tage = tp('zeit.tage', rest);
-    /* Ajdin 12.12.: "27 Tage" und "Festziel" mit Haken verstand man nicht.
-       Jetzt steht es ausgeschrieben da: "noch 27 Tage" und darunter ein
-       Balken "Festziel: 2 von 7 Lerntagen". */
-    chips = '<span class="fnoch">' + esc(t('karte.fest_noch', {zeit: tage})) + '</span>' +
-      '<span class="fziel' + (voll ? ' geschafft' : '') + '"><span class="fziel-text">' + (voll ? symbol('stern') : '') + esc(t('karte.festziel_sagt', {n: fz.gelernt, max: fz.ziel})) + '</span>' +
-      '<i aria-hidden="true"><u style="width:' + Math.round(fz.gelernt / fz.ziel * 100) + '%"></u></i></span>';
+    const rest = z.bis - heuteNr() + 1;
+    /* Nur noch "noch 27 Tage". Das Festziel ist weg (Ajdin 13.12.: "was
+       soll diese festziele bedeuten mach die weg macht kein sinn"). */
+    chips = '<span class="fnoch">' + esc(t('karte.fest_noch', {zeit: tp('zeit.tage', rest)})) + '</span>';
   }
+  /* Die Tage stehen unter dem Gruss, rechts steht Zmaj (Ajdin 13.12.:
+     "zmaj soll in den widget rein von stretni praznici") */
+  const text = g.querySelector(':scope > div');
   let c = g.querySelector('.fchips');
-  if(!c){ c = document.createElement('span'); c.className = 'fchips'; g.appendChild(c); }
+  if(!c){ c = document.createElement('span'); c.className = 'fchips'; }
+  if(text && c.parentElement !== text) text.appendChild(c);
   if(c.dataset.html !== chips){ c.innerHTML = chips; c.dataset.html = chips; }
+  if(!g.querySelector('.fzmaj')) g.insertAdjacentHTML('beforeend', '<span class="fzmaj" aria-hidden="true"></span>');
+  if(document.body.classList.contains('karta') && typeof karteOffen !== 'undefined' && !karteOffen) dracheAufSektion();
 }
 let festSeiteFuer = null;
 function festSeite(){
@@ -801,7 +794,6 @@ $('karteBand').addEventListener('click', () => { const b = $('karteBand'); if(b.
   const b = document.querySelector('#pfad .serieblock'); if(!b) return;
   b.addEventListener('click', () => { if(document.body.classList.contains('karta')) flammeAuf(); });
 })();
-$('heuteKnopf').addEventListener('click', heuteAuf);
 $('kopfFlamme').addEventListener('click', flammeAuf);
 /* Auf der Karte schwebt die Schutz-Meldung ueber Weitermachen: ein Tipp schliesst sie */
 $('schutzMeldung').addEventListener('click', e => { if(document.body.classList.contains('karta')) e.currentTarget.hidden = true; });

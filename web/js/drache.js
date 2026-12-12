@@ -407,6 +407,9 @@ function festSchmuck(){
   const id = festHeute();
   if(id === festSchmuckFuer) return;
   festSchmuckFuer = id;
+  /* Zmaj steht im Fest im Festband (13.12.2026, js/karte.js). Vor dem
+     Abreissen in Sicherheit bringen, sonst geht er mit weg. */
+  if(typeof dracheHeim === 'function') dracheHeim();
   document.querySelectorAll('#pfad .festteil').forEach(e => e.remove());
   const stil = $('festStil');
   const f = FESTE[id];

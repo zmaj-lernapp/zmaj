@@ -249,9 +249,11 @@ def test_flamme_herz_heute(browser, basis, heute_stand, dunkel):
         seite.js("() => { homeMode = 'words'; showHome(); }")
         assert not seite.page.is_visible("#heuteKnopf")
         seite.js("() => karteSchliessen()")
-        assert seite.js("() => document.querySelectorAll('#heuteKnopf i').length") == 3
-        seite.page.click("#heuteKnopf")
-        assert seite.js("() => document.querySelectorAll('.kblatt .qring').length") == 3
+        # Seit 13.12.2026 offen: drei Zeilen mit Balken, kein Blatt mehr
+        # (Ajdin: "mach die Ziele auf das man die wieder direkt sieht")
+        assert seite.js("() => document.querySelectorAll('#heuteKnopf li').length") == 3
+        assert seite.js("() => document.querySelectorAll('#heuteKnopf .kz-balken').length") == 3
+        assert seite.js("() => !!document.querySelector('#heuteKnopf .kz-kopf img[src=\"symbole/ziele.webp\"]')")
         assert seite.fehler == []
     finally:
         ctx.close()

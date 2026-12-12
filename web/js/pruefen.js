@@ -446,7 +446,7 @@ function symbolTexte(vars){
    die Bilder fest, damit der Browser sie nicht wieder verwirft. */
 const SYMBOLE = ['lernpfad', 'geschichten', 'wiederholen', 'muenze', 'herz', 'laden',
                  'einstellungen', 'profil', 'lautsprecher', 'schloss', 'herzgold',
-                 'ziel', 'stern', 'herzblau', 'funken', 'brief', 'konfetti', 'play'];
+                 'ziel', 'ziele', 'stern', 'herzblau', 'funken', 'brief', 'konfetti', 'play'];
 const symbolVorrat = SYMBOLE.map(n => {
   const i = new Image(); i.src = 'symbole/' + n + '.webp';
   if(i.decode) i.decode().catch(() => {});
