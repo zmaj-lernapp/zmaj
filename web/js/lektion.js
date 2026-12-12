@@ -300,6 +300,24 @@ function artenReihum(types){
   let ti = Math.floor(Math.random()*types.length);
   return w => { for(let k=0;k<types.length;k++){ const t=types[(ti+k)%types.length]; if(t==='type' && !typable(w)) continue; ti=(ti+k+1)%types.length; return t; } return 'mc'; };
 }
+/* Ein neues Wort hat in der Lektion seine Einfuehrung und genau eine
+   Aufgabe, die zaehlt. War das Hoeren oder Sprechen und wurde sie
+   uebersprungen - oder nahm sprechAufgabenRaus() sie heraus -, blieb das
+   Wort ungewusst und kam in jeder Lektion wieder als "Neues Wort". Ajdin
+   am 12.12.2026 aus Level 15 Smalltalk: "25 von 26 Woertern sitzen",
+   obwohl er alles richtig beantwortete, und "Šta radiš?" war in jeder
+   Lektion neu. Der Level-Test (TEST_FREI_AB = 100) ging so nie auf.
+   Jetzt bekommt so ein Wort eine Ersatzaufgabe zum selben Wort: Auswahl
+   oder Schreiben, reihum wie in buildLesson(), hinten angehaengt wie die
+   Wiederholung nach einer falschen Antwort (sie bekommt also ihren Punkt
+   in der Leiste). Sie hat keinen Ueberspringen-Knopf. Das Ueberspringen
+   selbst zaehlt weiter wie bisher (Lx.skipped, "ohne Fehler"). Nur fuer
+   neue Woerter der Lektion (task.neu): Runden und faellige Woerter
+   bleiben, wie sie waren. */
+function ersatzAufgabe(task){
+  return {...task, typ: artenReihum(['mc', 'mcrev', 'type'])(task.w), ersatz: true};
+}
+const ersatzNoetig = task => !!(task && task.neu && task.w && !task.ersatz && !known.has(task.w.id));
 function buildLesson(){
   const c = cur();
   /* Ajdin am 26.10.2026: "bei der zahlen sektion am besten die zahlen in
@@ -427,7 +445,10 @@ function showLessonTask(){
   $('lBody').dataset.i = Lx.i;
   renderTask(task, $('lBody'), res=>{
     if(res.intro){ Lx.results[Lx.i]='intro'; }
-    else if(res.skipped){ Lx.results[Lx.i]='skip'; Lx.skipped++; if(res.nachFehler) Lx.skipNachFehler = (Lx.skipNachFehler || 0) + 1; }
+    else if(res.skipped){
+      Lx.results[Lx.i]='skip'; Lx.skipped++; if(res.nachFehler) Lx.skipNachFehler = (Lx.skipNachFehler || 0) + 1;
+      if(ersatzNoetig(task)) Lx.queue.push(ersatzAufgabe(task));   // siehe ersatzAufgabe (12.12.2026)
+    }
     else {
       Lx.results[Lx.i]=res.ok; zmajReact(res.ok); uhrTakt(true); zaehle('auf');
       topfMerken(task, res.ok);
@@ -887,12 +908,18 @@ const ohneUebersprungen = () => Lx.skipped - (Lx.skipNachFehler || 0) === 0;
    Ueberspringen-Zaehler. Die Aufgabe, an der es gerade gescheitert ist, bleibt
    stehen; ihr Ueberspringen kostet nichts (gescheitert, Lx.skipNachFehler).
    Nur hier, nicht bei abgelehntem Mikrofon: dort bleibt es, wie es war.
-   Sprechaufgaben gibt es nur in Lektionen (buildLesson()). */
+   Sprechaufgaben gibt es nur in Lektionen (buildLesson()).
+   Ausnahme seit dem 12.12.2026: die Sprechaufgabe eines neuen Worts war
+   seine einzige, ohne sie blieb es ungewusst. An ihrer Stelle steht jetzt
+   die Ersatzaufgabe (ersatzAufgabe()), die Zahl der Punkte bleibt. */
 function sprechAufgabenRaus(){
   if(!Lx || !Array.isArray(Lx.queue)) return;
   let raus = 0;
   for(let i = Lx.queue.length - 1; i > Lx.i; i--){
-    if(Lx.queue[i] && Lx.queue[i].typ === 'speak'){ Lx.queue.splice(i, 1); raus++; }
+    const a = Lx.queue[i];
+    if(!a || a.typ !== 'speak') continue;
+    if(ersatzNoetig(a)) Lx.queue[i] = ersatzAufgabe(a);
+    else { Lx.queue.splice(i, 1); raus++; }
   }
   if(raus && sichtbar('lesson')) lessonBar();
 }

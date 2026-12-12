@@ -527,6 +527,7 @@ function wortzeilen(c){
       zeilen.push({de: w.de, bs: w.bs, ton: w.ton, kann});
       return;
     }
+    const vorher = zeilen.length;
     (String(w.bs).match(/[\p{L}\p{M}'’-]+/gu) || []).forEach(teil => {
       const f = wortform(teil);
       if(!f || gesehen.has(f) || schon.has(f)) return;
@@ -543,6 +544,14 @@ function wortzeilen(c){
       const imSatz = w.satzwort_ton && Object.prototype.hasOwnProperty.call(w.satzwort_ton, klein);
       zeilen.push({de: bed, bs: teil, ton: imSatz ? w.satzwort_ton[klein] : DICT_TON[klein], kann});
     });
+    /* Ein Satz, dessen Woerter alle schon eine Zeile haben oder anderswo
+       Vokabeln sind, bekam keine eigene. War er noch nicht gewusst, fehlte
+       er in der Liste ganz: im Level Smalltalk stand "25 von 26 Woertern
+       sitzen" ueber 23 Zeilen mit Haken, und das fehlende "Šta radiš?" war
+       nirgends zu sehen (Ajdin, 12.12.2026). Ohne eigene Zeile sind 1799
+       Eintraege in 273 Leveln. Jetzt steht so ein Satz ganz da, mit "?",
+       bis er gewusst ist. Danach wie bisher ohne eigene Zeile. */
+    if(zeilen.length === vorher && !kann) zeilen.push({de: w.de, bs: w.bs, ton: w.ton, kann});
   });
   return zeilen;
 }

@@ -222,8 +222,9 @@ def test_neue_woerter_kommen_in_der_lektion(seite, heute_stand):
     }""", NEUE_WOERTER)
     assert vorher and set(vorher) <= set(NEUE_WOERTER), vorher
     seite.durchspielen("lBody", "Lx")
-    # Gewusst ist ein neues Wort nach seiner richtig beantworteten Aufgabe -
-    # eine uebersprungene Sprechaufgabe zaehlt nicht (DURCHSPIELEN ueberspringt sie).
+    # Gewusst ist ein neues Wort nach seiner richtig beantworteten Aufgabe.
+    # Seit 12.12.2026 auch, wenn DURCHSPIELEN seine Sprechaufgabe ueberspringt:
+    # dafuer kommt eine Ersatzaufgabe (test_neues_wort_ersatz.py).
     erg = seite.js("""() => ({ende: !!document.getElementById('lMore'), richtig: Lx.right,
         gewertet: Lx.results.filter(r => r !== 'intro' && r !== 'skip').length, known: [...known],
         beantwortet: Lx.queue.filter((q, i) => q.w && q.typ !== 'intro' && Lx.results[i] === true).map(q => q.w.id)})""")
@@ -233,4 +234,5 @@ def test_neue_woerter_kommen_in_der_lektion(seite, heute_stand):
     assert neu_beantwortet, erg["beantwortet"]
     for wid in neu_beantwortet:
         assert wid in erg["known"], wid
+    assert [w for w in vorher if w not in erg["known"]] == [], erg["known"]
     assert seite.fehler == []
