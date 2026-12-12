@@ -905,3 +905,19 @@
   :is(#lBody, #tBody):has(> .result-big) > .row.schmal{margin-top:6px; animation:ergKachel .4s 1.25s backwards}
   :is(#lBody, #tBody):has(> .result-big) > .row.schmal .btn{background:none; box-shadow:none; border:0; min-height:44px; font:800 15px var(--k-titel); color:var(--k-text2)}
   @media (prefers-reduced-motion:reduce){ :is(#lBody, #tBody) :is(.celebrate .zmaj, .result-big, .stats .stat, .feedback, .row){animation:none !important} }
+  /* ---- Anmeldung kompakt (Ajdin 12.12.: "man soll direkt wie frueher alles
+     sehen koennen ohne zu scrollen ... der drache geht nach oben mit wenn
+     man scrollen muss"): Bild und Drache stehen jetzt oben im Fluss der
+     Seite und rollen mit; die runde Blattkante zeichnet die Buehne selbst.
+     Das Bild ist niedriger, Titel und Sprachen enger. ---- */
+  body.vorAnmeldung{--anm-h:clamp(150px, 26vh, 240px)}
+  body.vorAnmeldung:has(#anmWahl[hidden]){--anm-h:clamp(110px, 19vh, 170px)}
+  body.vorAnmeldung #profileView, body.vorAnmeldung:has(#anmWahl[hidden]) #profileView{margin:0 -16px; padding:0 22px 10px; background:var(--k-grund); border-radius:0; box-shadow:none}
+  body.vorAnmeldung .anmbuehne, body.vorAnmeldung:has(#anmWahl[hidden]) .anmbuehne{position:relative; z-index:0; display:block; height:var(--anm-h); margin:0 -22px 14px; overflow:visible}
+  body.vorAnmeldung .anmbuehne::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:30px; z-index:1;
+    background:var(--k-grund); border-radius:30px 30px 0 0; box-shadow:0 -8px 16px rgb(0 0 0 / .10)}
+  body.vorAnmeldung .anmzmaj, body.vorAnmeldung:has(#anmWahl[hidden]) .anmzmaj{z-index:2; width:116px; margin-left:-58px; bottom:2px}
+  body.vorAnmeldung:has(#anmWahl[hidden]) .anmzmaj{width:86px; margin-left:-43px}
+  body.vorAnmeldung #profileView .seitentitel{font-size:30px}
+  body.vorAnmeldung #profileView .hero{margin-bottom:12px}
+  body.vorAnmeldung #profileView .hero .bubble{font-size:14px; line-height:1.4}
