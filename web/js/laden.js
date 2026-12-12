@@ -34,7 +34,7 @@ function renderLaden(){
   const tupfer = w => FARBEN[w.id]
     ? '<span class="farbtupfer" style="background:#'+FARBEN[w.id][0]+'"></span>' : '';
   const zeile = (w, knopf, extra) =>
-    '<div class="ware'+(extra ? ' '+extra : '')+'"><div><div class="wt">'+tupfer(w)+t(w.titel)+'</div>'+
+    '<div class="ware'+(extra ? ' '+extra : '')+'" data-w="'+w.id+'"><div><div class="wt">'+tupfer(w)+t(w.titel)+'</div>'+
     '<div class="wd">'+t(w.sub)+'</div></div>'+knopf+'</div>';
   /* Jeder Knopf nennt seinen Artikel (17.10.2026): "Tragen, Mütze" statt nur
      "Tragen". Wer mit Screenreader von Knopf zu Knopf geht, hoerte sonst
@@ -95,7 +95,7 @@ function renderLaden(){
        wenn Google sie diesem Nutzer anbietet, und mit dem Preis danach wie
        dort. Gefunden bei der Pruefung am 07.10.2026. */
     const gratis = gratisText(aboGratisPlan);
-    return '<div class="ware"><div><div class="wt">' + esc(t('voll.wahl_titel')) + '</div>'
+    return '<div class="ware" data-w="voll"><div><div class="wt">' + esc(t('voll.wahl_titel')) + '</div>'
          + '<div class="wd">' + esc(t('lektion.vollversion')) + '</div>'
          + (gratis ? '<div class="wd" style="font-weight:800; color:var(--ink)">' + esc(gratis) + '</div>' : '')
          + '</div>'

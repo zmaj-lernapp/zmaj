@@ -759,3 +759,149 @@
   body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym{width:24px; height:24px; --sg:24px}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{background:var(--k-erhaben); transform:translateY(2px)}
   body[data-fest] header::after{display:none !important}
+  /* ---- Wiederholen neu (Ajdin 12.12.: "heute faellig und markiert ... sehen
+     billig aus ... vielleicht so mit 3 bildern"): jede Karte hat oben einen
+     Bildkopf in eigener gedeckter Farbe mit dem grossen gemalten Symbol,
+     die Zahl sitzt als Plakette auf der Kante. ---- */
+  body.karta #topfHome .section{padding:0 18px 18px; overflow:hidden; border-radius:22px}
+  body.karta #topfHome .section::before{content:""; display:block; height:118px; margin:0 -18px 16px;
+    background:var(--kopfbild) center 52% / 92px no-repeat, radial-gradient(circle at 50% 58%, hsl(0 0% 100% / .32), hsl(0 0% 100% / 0) 46%), var(--kopffarbe);
+    box-shadow:inset 0 -1px 0 hsl(0 0% 0% / .06)}
+  body.karta #topfHome #karteiBox{--kopfbild:url(../symbole/wiederholen.webp); --kopffarbe:linear-gradient(135deg, hsl(199 38% 46%), hsl(204 44% 32%))}
+  body.karta #topfHome #topfBox{--kopfbild:url(../symbole/funken.webp); --kopffarbe:linear-gradient(135deg, hsl(22 52% 62%), hsl(14 46% 46%))}
+  body.karta #topfHome #sternBox{--kopfbild:url(../symbole/stern.webp); --kopffarbe:linear-gradient(135deg, hsl(42 62% 60%), hsl(32 54% 46%))}
+  body.karta #topfHome #karteiBox::before{height:138px; background-size:110px auto, auto, auto}
+  body.karta #topfHome :is(#karteiBox, #topfBox) h2::before{content:none}
+  body.karta #topfHome #sternBox h2 .sternsym{display:none}
+  body.karta #topfHome h2{margin:0 76px 6px 0; font:800 21px/1.15 var(--k-titel)}
+  body.karta #topfHome .topfzahl{top:auto; right:16px; margin-top:0; position:absolute; top:94px; width:auto; min-width:52px; height:48px; padding:0 14px;
+    border-radius:99px; background:var(--k-karte); color:var(--k-text); font:800 24px var(--k-titel);
+    box-shadow:0 0 0 4px var(--k-karte), 0 4px 10px hsl(230 30% 10% / .18)}
+  body.karta #topfHome #karteiBox .topfzahl{top:114px; background:var(--k-gelb); color:hsl(30 40% 18%); box-shadow:0 0 0 4px var(--k-karte), 0 4px 10px hsl(40 60% 30% / .25)}
+  body.karta #topfHome .topfleer{display:flex; align-items:center; gap:10px; background:none; padding:0; margin-top:12px; font:700 14px/1.45 var(--font-ui)}
+  body.karta #topfHome .topfleer::before{content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--k-petrol-hell, hsl(199 30% 80%))}
+  body.karta #topfHome .btn.know{height:52px; border-radius:16px; box-shadow:0 4px 0 hsl(204 48% 22%); font:800 18px var(--k-titel)}
+  body.karta #topfHome .btn.know:active{transform:translateY(3px); box-shadow:0 1px 0 hsl(204 48% 22%)}
+  body.karta #topfHome #karteiBox .btn.know{background:var(--k-gelb); color:hsl(30 40% 18%); box-shadow:0 4px 0 hsl(40 70% 38%)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.karta #topfHome .section::before{filter:brightness(.82) saturate(.9)} }
+  :root[data-theme="dark"] body.karta #topfHome .section::before{filter:brightness(.82) saturate(.9)}
+  /* ---- Laden neu (Ajdin 12.12.: "der einkaufsladen ist immernoch billig"):
+     jede Ware eine eigene Karte mit Tiefe, grosses gemaltes Symbol links,
+     der Preis als dicker Knopf mit Unterkante. Die Vollversion als
+     dunkle Petrol-Karte oben, die einzige mit Farbe. ---- */
+  body:not(.vorAnmeldung) #shopView > .section{background:none; box-shadow:none; border:0; padding:0}
+  body:not(.vorAnmeldung) #shopView h2{font:800 26px var(--k-titel); margin:4px 2px 12px; color:var(--k-text)}
+  body:not(.vorAnmeldung) #ladenWaren{display:grid; gap:12px}
+  body:not(.vorAnmeldung) #ladenWaren .ware{border:0; margin:0; padding:14px 14px 14px 12px; border-radius:20px; background:var(--k-karte);
+    box-shadow:0 4px 0 hsl(230 20% 50% / .14), 0 8px 18px hsl(230 30% 10% / .10); gap:12px; justify-content:flex-start}
+  body:not(.vorAnmeldung) #ladenWaren .ware > div:first-child{flex:1 1 auto}
+  body:not(.vorAnmeldung) #ladenWaren .ware::before{content:""; flex:none; align-self:center; width:58px; height:58px; border-radius:16px;
+    background:var(--wbild, none) center / 42px no-repeat, var(--k-petrol-hell, hsl(199 30% 90%))}
+  body:not(.vorAnmeldung) #ladenWaren .ware[data-w="herz"]{--wbild:url(../symbole/herz.webp)}
+  body:not(.vorAnmeldung) #ladenWaren .ware[data-w="schutz"]{--wbild:url(../symbole/serienschutz.webp)}
+  body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"]{--wbild:url(../symbole/herzgold.webp)}
+  body:not(.vorAnmeldung) #ladenWaren .ware:not([data-w="herz"]):not([data-w="schutz"]):not([data-w="voll"])::before{--wbild:url(../symbole/laden.webp); background-size:34px}
+  body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege::before{align-self:flex-start}
+  body:not(.vorAnmeldung) #ladenWaren .ware .wt{font:800 17px/1.2 var(--k-titel); color:var(--k-text); display:flex; align-items:center; gap:6px}
+  body:not(.vorAnmeldung) #ladenWaren .ware .wd{font:600 13px/1.4 var(--font-ui); color:var(--k-text2); margin-top:2px}
+  body:not(.vorAnmeldung) #ladenWaren .btn.kauf{min-height:44px; min-width:84px; border-radius:14px; border:0; font:800 16px var(--k-titel);
+    background:var(--k-gelb); color:hsl(30 40% 18%); box-shadow:0 4px 0 hsl(40 70% 38%)}
+  body:not(.vorAnmeldung) #ladenWaren .btn.kauf:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 hsl(40 70% 38%)}
+  body:not(.vorAnmeldung) #ladenWaren .btn.kauf.ghost{background:var(--k-erhaben); color:var(--k-text2); box-shadow:0 3px 0 hsl(230 15% 50% / .22)}
+  body:not(.vorAnmeldung) #ladenWaren .btn.kauf[data-tragen].know{background:var(--k-petrol); color:#fff; box-shadow:0 4px 0 hsl(204 48% 20%)}
+  body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"]{background:linear-gradient(140deg, hsl(199 40% 34%), hsl(205 50% 22%)); color:#fff;
+    box-shadow:0 4px 0 hsl(205 55% 14%), 0 10px 22px hsl(205 50% 10% / .25)}
+  body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"]::before{background-color:hsl(0 0% 100% / .14)}
+  body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wt, body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wd{color:#fff !important}
+  body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wd{opacity:.85}
+  body:not(.vorAnmeldung) #ladenWahl .sprachkopf{border-radius:14px; border:0; box-shadow:0 3px 0 hsl(230 20% 50% / .14); background:var(--k-karte); font:800 16px var(--k-titel)}
+  /* Die Flamme bleibt ausserhalb der Startseite weg (test_kopfleiste); die
+     Pillenregel oben ist staerker als die alte display:none-Regel. */
+  body:not(.vorAnmeldung):not(.karta) header .kopfflamme{display:none}
+  body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege{display:grid; grid-template-columns:58px 1fr; align-items:center; column-gap:12px; row-gap:12px}
+  body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege::before{align-self:center}
+  body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege{grid-column:1 / -1; margin:0; display:grid; grid-template-columns:1fr 1.4fr; gap:10px; width:100%}
+  /* ---- Lektion: das Bild oben ist derselbe Ausschnitt wie auf der
+     Levelseite (Ajdin 12.12.: "dann aendern sich die bilder hinten und sind
+     manchmal so komisch verschoben"). Ein eigenes Bildband statt einer
+     Hintergrundgroesse, die sich mit der Hoehe der Aufgabe verschob. ---- */
+  #levelView .card:has(> .kastenkopf){background:var(--k-karte); isolation:isolate; position:relative}
+  #levelView .card:has(> .kastenkopf)::before{content:""; position:absolute; z-index:-1; left:0; right:0; top:0; height:190px; border-radius:22px 22px 0 0;
+    background:var(--kb, none) var(--lage, 50% 55%) / cover no-repeat; pointer-events:none;
+    -webkit-mask-image:linear-gradient(#000 45%, transparent); mask-image:linear-gradient(#000 45%, transparent)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #levelView .card:has(> .kastenkopf)::before{filter:brightness(.7)} }
+  :root[data-theme="dark"] #levelView .card:has(> .kastenkopf)::before{filter:brightness(.7)}
+  #levelView .card:has(> .kastenkopf):has(.result-big)::before{height:250px}
+
+  /* ---- Rueckmeldung nach der Antwort (Ajdin 12.12.: "die richtig sequenz
+     ... sieht immernoch wie frueher aus also billig"): ein Bogen, der von
+     unten hereinfaehrt, gruen bei richtig, rot bei falsch, warm bei fast.
+     Das Lobwort gross, darunter die Loesung, unten ein breiter Knopf. ---- */
+  :is(#lBody, #tBody, #eBody) .antwortfeld{position:fixed; z-index:60; left:0; right:0; bottom:0; max-width:560px; margin:0 auto;
+    padding:20px 18px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius:26px 26px 0 0;
+    background:var(--rm-grund); box-shadow:0 -8px 28px hsl(150 30% 10% / .18);
+    animation:rmHoch .3s cubic-bezier(.2,.9,.25,1.05); text-align:left;
+    --rm-grund:hsl(140 52% 90%); --rm-text:hsl(146 58% 24%); --rm-knopf:hsl(146 52% 36%); --rm-kante:hsl(148 58% 24%)}
+  :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 80% 93%); --rm-text:hsl(2 62% 38%); --rm-knopf:hsl(3 66% 50%); --rm-kante:hsl(2 62% 34%); box-shadow:0 -8px 28px hsl(4 40% 20% / .18)}
+  :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(40 90% 90%); --rm-text:hsl(32 70% 28%); --rm-knopf:hsl(36 82% 46%); --rm-kante:hsl(32 72% 32%)}
+  @keyframes rmHoch{from{transform:translateY(100%)} to{transform:none}}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback{margin:0; padding:0 0 0 46px; min-height:36px; position:relative; display:flex; align-items:center;
+    font:800 24px/1.15 var(--k-titel); color:var(--rm-text); text-align:left}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback::before{content:""; position:absolute; left:0; top:50%; width:36px; height:36px; margin-top:-18px; border-radius:50%;
+    background:var(--rm-knopf) center / 20px no-repeat; box-shadow:0 3px 0 var(--rm-kante);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    animation:rmPlopp .42s .12s cubic-bezier(.3,1.6,.5,1) backwards}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.no::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.almost::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 6v8M12 18.5v.5'/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback:not(.no):not(.almost){font-size:26px}
+  @keyframes rmPlopp{from{transform:scale(.3); opacity:0}}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung{margin:12px 0 0; padding:0; background:none; border:0; box-shadow:none; text-align:left; color:var(--rm-text)}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung :is(.lbs, .lde, .lauch){color:var(--rm-text)}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lbs{font-size:19px}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lde{opacity:.8}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .weiterbox{margin:16px 0 0}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .weiterbox .btn{width:100%; height:54px; border:0; border-radius:16px; animation:none;
+    background:var(--rm-knopf); color:#fff; font:800 19px var(--k-titel); box-shadow:0 4px 0 var(--rm-kante); outline-offset:3px}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .weiterbox .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--rm-kante)}
+  :is(#lBody, #tBody, #eBody):has(> .antwortfeld){padding-bottom:230px}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 30% 16%); --rm-text:hsl(140 55% 72%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 30% 17%); --rm-text:hsl(4 80% 76%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 30% 16%); --rm-text:hsl(40 85% 70%)}
+  }
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 30% 16%); --rm-text:hsl(140 55% 72%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 30% 17%); --rm-text:hsl(4 80% 76%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 30% 16%); --rm-text:hsl(40 85% 70%)}
+  @media (prefers-reduced-motion:reduce){ :is(#lBody, #tBody, #eBody) .antwortfeld, :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback::before{animation:none} }
+
+  /* ---- Geschafft (Ajdin 12.12.: "das geschafft layout ... neu machen"):
+     ein Schirm wie ein Spielende. Drache springt hinein, das Ergebnis als
+     gelbe Plakette, vier Kacheln poppen nacheinander auf, dann die Knoepfe:
+     "Noch eine Lektion" breit oben, "Zurueck zum Level" darunter, der Weg
+     zum Lernpfad als leiser Textknopf. ---- */
+  :is(#lBody, #tBody):has(> .result-big){text-align:center}
+  :is(#lBody, #tBody) > .ergebnis-titel{font:800 28px/1.15 var(--k-titel); color:var(--k-text); margin:4px 0 0; text-shadow:0 2px 0 hsl(0 0% 100% / .7)}
+  :is(#lBody, #tBody) > .celebrate .zmaj{animation:ergSprung .9s cubic-bezier(.3,1.5,.5,1) backwards}
+  @keyframes ergSprung{0%{transform:translateY(60px) scale(.6); opacity:0} 55%{transform:translateY(-14px) scale(1.04); opacity:1} 100%{transform:none}}
+  :is(#lBody, #tBody) > .result-big{display:inline-flex; align-items:center; justify-content:center; margin:6px auto 16px; padding:6px 26px; border-radius:99px;
+    background:var(--k-gelb); color:hsl(30 40% 18%); font:800 34px/1.1 var(--k-titel); letter-spacing:.5px;
+    box-shadow:0 0 0 5px var(--k-karte), 0 5px 0 5px hsl(40 70% 38% / .5); animation:rmPlopp .45s .45s cubic-bezier(.3,1.6,.5,1) backwards}
+  :is(#lBody, #tBody) > .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px}
+  :is(#lBody, #tBody) > .stats .stat{margin:0; padding:12px 8px 10px; border:0; border-radius:18px; background:var(--k-erhaben);
+    font:700 12.5px/1.25 var(--font-ui); color:var(--k-text2); box-shadow:0 3px 0 hsl(230 15% 50% / .14);
+    animation:ergKachel .4s cubic-bezier(.3,1.5,.5,1) backwards}
+  :is(#lBody, #tBody) > .stats .stat:nth-child(1){animation-delay:.7s}
+  :is(#lBody, #tBody) > .stats .stat:nth-child(2){animation-delay:.82s}
+  :is(#lBody, #tBody) > .stats .stat:nth-child(3){animation-delay:.94s}
+  :is(#lBody, #tBody) > .stats .stat:nth-child(4){animation-delay:1.06s}
+  @keyframes ergKachel{from{transform:translateY(16px) scale(.85); opacity:0}}
+  :is(#lBody, #tBody) > .stats .stat b{display:flex; align-items:center; justify-content:center; gap:4px; font:800 24px/1.1 var(--k-titel); color:var(--k-text); margin-bottom:3px}
+  :is(#lBody, #tBody) > .stats .stat b .sym, :is(#lBody, #tBody) > .stats .stat b img{width:24px; height:24px}
+  :is(#lBody, #tBody):has(> .result-big) > .feedback{margin:6px 0; font:800 14px/1.4 var(--font-ui); animation:ergKachel .4s 1.15s backwards}
+  :is(#lBody, #tBody):has(> .result-big) > .row:not(.schmal){display:flex; flex-direction:column-reverse; gap:10px; margin-top:16px; animation:ergKachel .4s 1.2s backwards}
+  :is(#lBody, #tBody):has(> .result-big) > .row .btn{width:100%; margin:0; min-height:54px; border-radius:16px; font:800 18px var(--k-titel); border:0}
+  :is(#lBody, #tBody):has(> .result-big) > .row .btn.know{background:var(--k-petrol); color:#fff; box-shadow:0 4px 0 hsl(204 48% 20%)}
+  :is(#lBody, #tBody):has(> .result-big) > .row .btn.ghost{background:var(--k-erhaben); color:var(--k-text); box-shadow:0 3px 0 hsl(230 15% 50% / .2)}
+  :is(#lBody, #tBody):has(> .result-big) > .row.schmal{margin-top:6px; animation:ergKachel .4s 1.25s backwards}
+  :is(#lBody, #tBody):has(> .result-big) > .row.schmal .btn{background:none; box-shadow:none; border:0; min-height:44px; font:800 15px var(--k-titel); color:var(--k-text2)}
+  @media (prefers-reduced-motion:reduce){ :is(#lBody, #tBody) :is(.celebrate .zmaj, .result-big, .stats .stat, .feedback, .row){animation:none !important} }
