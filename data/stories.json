@@ -1507,6 +1507,15 @@
        "keine"
       ],
       "richtig": "fünf Mark"
+     },
+     {
+      "frage": "Wann ist die Bescheinigung fertig?",
+      "optionen": [
+       "nach zehn Minuten",
+       "nach einer Stunde",
+       "am nächsten Tag"
+      ],
+      "richtig": "nach zehn Minuten"
      }
     ],
     "en": [
@@ -1536,6 +1545,15 @@
        "none"
       ],
       "richtig": "five marks"
+     },
+     {
+      "frage": "When is the certificate ready?",
+      "optionen": [
+       "after ten minutes",
+       "after an hour",
+       "the next day"
+      ],
+      "richtig": "after ten minutes"
      }
     ],
     "tr": [
@@ -1565,6 +1583,15 @@
        "hiçbiri"
       ],
       "richtig": "beş mark"
+     },
+     {
+      "frage": "Belge ne zaman hazır oluyor?",
+      "optionen": [
+       "on dakika sonra",
+       "bir saat sonra",
+       "ertesi gün"
+      ],
+      "richtig": "on dakika sonra"
      }
     ],
     "sv": [
@@ -1594,6 +1621,15 @@
        "inga"
       ],
       "richtig": "fem mark"
+     },
+     {
+      "frage": "När är intyget klart?",
+      "optionen": [
+       "efter tio minuter",
+       "efter en timme",
+       "dagen därpå"
+      ],
+      "richtig": "efter tio minuter"
      }
     ],
     "nl": [
@@ -1623,6 +1659,15 @@
        "geen"
       ],
       "richtig": "vijf mark"
+     },
+     {
+      "frage": "Wanneer is het bewijs klaar?",
+      "optionen": [
+       "na tien minuten",
+       "na een uur",
+       "de volgende dag"
+      ],
+      "richtig": "na tien minuten"
      }
     ],
     "nb": [
@@ -1652,6 +1697,15 @@
        "ingen"
       ],
       "richtig": "fem mark"
+     },
+     {
+      "frage": "Når er attesten ferdig?",
+      "optionen": [
+       "etter ti minutter",
+       "etter en time",
+       "dagen etter"
+      ],
+      "richtig": "etter ti minutter"
      }
     ],
     "da": [
@@ -1681,6 +1735,15 @@
        "ingen"
       ],
       "richtig": "fem mark"
+     },
+     {
+      "frage": "Hvornår er attesten færdig?",
+      "optionen": [
+       "efter ti minutter",
+       "efter en time",
+       "næste dag"
+      ],
+      "richtig": "efter ti minutter"
      }
     ],
     "fr": [
@@ -1710,6 +1773,15 @@
        "aucuns frais"
       ],
       "richtig": "cinq marks"
+     },
+     {
+      "frage": "Quand l'attestation est-elle prête ?",
+      "optionen": [
+       "au bout de dix minutes",
+       "au bout d'une heure",
+       "le lendemain"
+      ],
+      "richtig": "au bout de dix minutes"
      }
     ]
    },
@@ -1778,6 +1850,15 @@
        "niemand"
       ],
       "richtig": "Amina und Ajdin zusammen"
+     },
+     {
+      "frage": "Worüber hat sie mit der Oma geredet?",
+      "optionen": [
+       "über die Familie",
+       "über die Arbeit",
+       "über das Wetter"
+      ],
+      "richtig": "über die Familie"
      }
     ],
     "en": [
@@ -1807,6 +1888,15 @@
        "nobody"
       ],
       "richtig": "Amina and Ajdin together"
+     },
+     {
+      "frage": "What did she talk about with grandma?",
+      "optionen": [
+       "about the family",
+       "about work",
+       "about the weather"
+      ],
+      "richtig": "about the family"
      }
     ],
     "tr": [
@@ -1836,6 +1926,15 @@
        "hiç kimse"
       ],
       "richtig": "Amina ve Ajdin birlikte"
+     },
+     {
+      "frage": "Ninesiyle ne hakkında konuştu?",
+      "optionen": [
+       "aile hakkında",
+       "iş hakkında",
+       "hava hakkında"
+      ],
+      "richtig": "aile hakkında"
      }
     ],
     "sv": [
@@ -1865,6 +1964,15 @@
        "ingen"
       ],
       "richtig": "Amina och Ajdin tillsammans"
+     },
+     {
+      "frage": "Vad pratade hon om med mormor?",
+      "optionen": [
+       "om familjen",
+       "om jobbet",
+       "om vädret"
+      ],
+      "richtig": "om familjen"
      }
     ],
     "nl": [
@@ -1894,6 +2002,15 @@
        "niemand"
       ],
       "richtig": "Amina en Ajdin samen"
+     },
+     {
+      "frage": "Waarover heeft ze met oma gepraat?",
+      "optionen": [
+       "over de familie",
+       "over het werk",
+       "over het weer"
+      ],
+      "richtig": "over de familie"
      }
     ],
     "nb": [
@@ -1923,6 +2040,15 @@
        "ingen"
       ],
       "richtig": "Amina og Ajdin sammen"
+     },
+     {
+      "frage": "Hva snakket hun med bestemor om?",
+      "optionen": [
+       "om familien",
+       "om jobben",
+       "om været"
+      ],
+      "richtig": "om familien"
      }
     ],
     "da": [
@@ -1952,6 +2078,15 @@
        "ingen"
       ],
       "richtig": "Amina og Ajdin sammen"
+     },
+     {
+      "frage": "Hvad talte hun med bedstemor om?",
+      "optionen": [
+       "om familien",
+       "om arbejdet",
+       "om vejret"
+      ],
+      "richtig": "om familien"
      }
     ],
     "fr": [
@@ -1981,6 +2116,15 @@
        "personne (négation)"
       ],
       "richtig": "Amina et Ajdin ensemble"
+     },
+     {
+      "frage": "De quoi a-t-elle parlé avec grand-mère ?",
+      "optionen": [
+       "de la famille",
+       "du travail",
+       "de la météo"
+      ],
+      "richtig": "de la famille"
      }
     ]
    },
@@ -2049,6 +2193,15 @@
        "für Ajdin"
       ],
       "richtig": "für die Oma"
+     },
+     {
+      "frage": "Was machen sie nach dem Mittagessen?",
+      "optionen": [
+       "sie spazieren über die Brücke",
+       "sie sitzen auf dem Balkon",
+       "sie trinken Kaffee"
+      ],
+      "richtig": "sie spazieren über die Brücke"
      }
     ],
     "en": [
@@ -2078,6 +2231,15 @@
        "for Ajdin"
       ],
       "richtig": "for grandma"
+     },
+     {
+      "frage": "What do they do after lunch?",
+      "optionen": [
+       "they stroll across the bridge",
+       "they sit on the balcony",
+       "they drink coffee"
+      ],
+      "richtig": "they stroll across the bridge"
      }
     ],
     "tr": [
@@ -2107,6 +2269,15 @@
        "Ajdin için"
       ],
       "richtig": "ninesi için"
+     },
+     {
+      "frage": "Öğle yemeğinden sonra ne yapıyorlar?",
+      "optionen": [
+       "köprüde geziniyorlar",
+       "balkonda oturuyorlar",
+       "kahve içiyorlar"
+      ],
+      "richtig": "köprüde geziniyorlar"
      }
     ],
     "sv": [
@@ -2136,6 +2307,15 @@
        "till Ajdin"
       ],
       "richtig": "till mormor"
+     },
+     {
+      "frage": "Vad gör de efter lunchen?",
+      "optionen": [
+       "de promenerar över bron",
+       "de sitter på balkongen",
+       "de dricker kaffe"
+      ],
+      "richtig": "de promenerar över bron"
      }
     ],
     "nl": [
@@ -2165,6 +2345,15 @@
        "voor Ajdin"
       ],
       "richtig": "voor oma"
+     },
+     {
+      "frage": "Wat doen ze na de lunch?",
+      "optionen": [
+       "ze wandelen over de brug",
+       "ze zitten op het balkon",
+       "ze drinken koffie"
+      ],
+      "richtig": "ze wandelen over de brug"
      }
     ],
     "nb": [
@@ -2194,6 +2383,15 @@
        "til Ajdin"
       ],
       "richtig": "til bestemor"
+     },
+     {
+      "frage": "Hva gjør de etter lunsjen?",
+      "optionen": [
+       "de går en tur over brua",
+       "de sitter på balkongen",
+       "de drikker kaffe"
+      ],
+      "richtig": "de går en tur over brua"
      }
     ],
     "da": [
@@ -2223,6 +2421,15 @@
        "til Ajdin"
       ],
       "richtig": "til bedstemor"
+     },
+     {
+      "frage": "Hvad laver de efter frokosten?",
+      "optionen": [
+       "de går en tur over broen",
+       "de sidder på altanen",
+       "de drikker kaffe"
+      ],
+      "richtig": "de går en tur over broen"
      }
     ],
     "fr": [
@@ -2252,6 +2459,15 @@
        "pour Ajdin"
       ],
       "richtig": "pour grand-mère"
+     },
+     {
+      "frage": "Que font-ils après le déjeuner ?",
+      "optionen": [
+       "ils se promènent sur le pont",
+       "ils sont assis sur le balcon",
+       "ils boivent du café"
+      ],
+      "richtig": "ils se promènent sur le pont"
      }
     ]
    },
@@ -2336,6 +2552,15 @@
        "bei der Bank"
       ],
       "richtig": "beim Notar"
+     },
+     {
+      "frage": "Was fragt Ajdin den Makler?",
+      "optionen": [
+       "ob das Haus im Grundbuch eingetragen ist",
+       "ob das Haus eine große Küche hat",
+       "ob das Haus kürzlich renoviert wurde"
+      ],
+      "richtig": "ob das Haus im Grundbuch eingetragen ist"
      }
     ],
     "en": [
@@ -2365,6 +2590,15 @@
        "at the bank"
       ],
       "richtig": "at the notary"
+     },
+     {
+      "frage": "What does Ajdin ask the agent?",
+      "optionen": [
+       "whether the house is entered in the land register",
+       "whether the house has a big kitchen",
+       "whether the house was recently renovated"
+      ],
+      "richtig": "whether the house is entered in the land register"
      }
     ],
     "tr": [
@@ -2394,6 +2628,15 @@
        "bankada"
       ],
       "richtig": "noterde"
+     },
+     {
+      "frage": "Ajdin emlakçıya ne soruyor?",
+      "optionen": [
+       "evin tapu siciline kayıtlı olup olmadığını",
+       "evin büyük bir mutfağı olup olmadığını",
+       "evin yakın zamanda yenilenip yenilenmediğini"
+      ],
+      "richtig": "evin tapu siciline kayıtlı olup olmadığını"
      }
     ],
     "sv": [
@@ -2423,6 +2666,15 @@
        "på banken"
       ],
       "richtig": "hos notarius publicus"
+     },
+     {
+      "frage": "Vad frågar Ajdin mäklaren?",
+      "optionen": [
+       "om huset är inskrivet i fastighetsregistret",
+       "om huset har ett stort kök",
+       "om huset har renoverats nyligen"
+      ],
+      "richtig": "om huset är inskrivet i fastighetsregistret"
      }
     ],
     "nl": [
@@ -2452,6 +2704,15 @@
        "bij de bank"
       ],
       "richtig": "bij de notaris"
+     },
+     {
+      "frage": "Wat vraagt Ajdin aan de makelaar?",
+      "optionen": [
+       "of het huis in het kadaster staat",
+       "of het huis een grote keuken heeft",
+       "of het huis onlangs is gerenoveerd"
+      ],
+      "richtig": "of het huis in het kadaster staat"
      }
     ],
     "nb": [
@@ -2481,6 +2742,15 @@
        "i banken"
       ],
       "richtig": "hos notarius publicus"
+     },
+     {
+      "frage": "Hva spør Ajdin megleren om?",
+      "optionen": [
+       "om huset er tinglyst i grunnboka",
+       "om huset har et stort kjøkken",
+       "om huset er pusset opp nylig"
+      ],
+      "richtig": "om huset er tinglyst i grunnboka"
      }
     ],
     "da": [
@@ -2510,6 +2780,15 @@
        "i banken"
       ],
       "richtig": "hos notaren"
+     },
+     {
+      "frage": "Hvad spørger Ajdin mægleren om?",
+      "optionen": [
+       "om huset er tinglyst i tingbogen",
+       "om huset har et stort køkken",
+       "om huset er blevet renoveret for nylig"
+      ],
+      "richtig": "om huset er tinglyst i tingbogen"
      }
     ],
     "fr": [
@@ -2539,6 +2818,15 @@
        "à la banque"
       ],
       "richtig": "chez le notaire"
+     },
+     {
+      "frage": "Que demande Ajdin à l'agent immobilier ?",
+      "optionen": [
+       "si la maison est inscrite au registre foncier",
+       "si la maison a une grande cuisine",
+       "si la maison a été rénovée récemment"
+      ],
+      "richtig": "si la maison est inscrite au registre foncier"
      }
     ]
    },
@@ -2631,6 +2919,15 @@
        "im Hotel"
       ],
       "richtig": "beim Onkel"
+     },
+     {
+      "frage": "Wohin fahren sie nach den drei Tagen in Sarajevo?",
+      "optionen": [
+       "ans Meer",
+       "nach Zagreb",
+       "in die Berge"
+      ],
+      "richtig": "ans Meer"
      }
     ],
     "en": [
@@ -2660,6 +2957,15 @@
        "in a hotel"
       ],
       "richtig": "at her uncle's"
+     },
+     {
+      "frage": "Where do they go after the three days in Sarajevo?",
+      "optionen": [
+       "to the sea",
+       "to Zagreb",
+       "to the mountains"
+      ],
+      "richtig": "to the sea"
      }
     ],
     "tr": [
@@ -2689,6 +2995,15 @@
        "otelde"
       ],
       "richtig": "amcasında"
+     },
+     {
+      "frage": "Saraybosna'daki üç günden sonra nereye gidiyorlar?",
+      "optionen": [
+       "denize",
+       "Zagreb'e",
+       "dağlara"
+      ],
+      "richtig": "denize"
      }
     ],
     "sv": [
@@ -2718,6 +3033,15 @@
        "på hotell"
       ],
       "richtig": "hos farbrorn"
+     },
+     {
+      "frage": "Vart åker de efter de tre dagarna i Sarajevo?",
+      "optionen": [
+       "till havet",
+       "till Zagreb",
+       "till bergen"
+      ],
+      "richtig": "till havet"
      }
     ],
     "nl": [
@@ -2747,6 +3071,15 @@
        "in een hotel"
       ],
       "richtig": "bij de oom"
+     },
+     {
+      "frage": "Waar gaan ze na de drie dagen in Sarajevo heen?",
+      "optionen": [
+       "naar zee",
+       "naar Zagreb",
+       "naar de bergen"
+      ],
+      "richtig": "naar zee"
      }
     ],
     "nb": [
@@ -2776,6 +3109,15 @@
        "på hotell"
       ],
       "richtig": "hos onkelen"
+     },
+     {
+      "frage": "Hvor drar de etter de tre dagene i Sarajevo?",
+      "optionen": [
+       "til havet",
+       "til Zagreb",
+       "til fjells"
+      ],
+      "richtig": "til havet"
      }
     ],
     "da": [
@@ -2805,6 +3147,15 @@
        "på hotel"
       ],
       "richtig": "hos onklen"
+     },
+     {
+      "frage": "Hvor tager de hen efter de tre dage i Sarajevo?",
+      "optionen": [
+       "til havet",
+       "til Zagreb",
+       "til bjergene"
+      ],
+      "richtig": "til havet"
      }
     ],
     "fr": [
@@ -2834,6 +3185,15 @@
        "à l'hôtel"
       ],
       "richtig": "chez l'oncle"
+     },
+     {
+      "frage": "Où vont-ils après les trois jours à Sarajevo ?",
+      "optionen": [
+       "à la mer",
+       "à Zagreb",
+       "à la montagne"
+      ],
+      "richtig": "à la mer"
      }
     ]
    },
@@ -2902,6 +3262,15 @@
        "im Winter"
       ],
       "richtig": "im August"
+     },
+     {
+      "frage": "Was sagt Ajdin?",
+      "optionen": [
+       "dass sie es lernen wird",
+       "dass sie kündigen soll",
+       "dass die Kollegen unfreundlich sind"
+      ],
+      "richtig": "dass sie es lernen wird"
      }
     ],
     "en": [
@@ -2931,6 +3300,15 @@
        "in winter"
       ],
       "richtig": "in August"
+     },
+     {
+      "frage": "What does Ajdin say?",
+      "optionen": [
+       "that she will learn it",
+       "that she should quit",
+       "that her colleagues are unfriendly"
+      ],
+      "richtig": "that she will learn it"
      }
     ],
     "tr": [
@@ -2960,6 +3338,15 @@
        "kışın"
       ],
       "richtig": "ağustosta"
+     },
+     {
+      "frage": "Ajdin ne diyor?",
+      "optionen": [
+       "bunu öğreneceğini",
+       "işten ayrılması gerektiğini",
+       "iş arkadaşlarının soğuk olduğunu"
+      ],
+      "richtig": "bunu öğreneceğini"
      }
     ],
     "sv": [
@@ -2989,6 +3376,15 @@
        "på vintern"
       ],
       "richtig": "i augusti"
+     },
+     {
+      "frage": "Vad säger Ajdin?",
+      "optionen": [
+       "att hon kommer att lära sig",
+       "att hon borde säga upp sig",
+       "att kollegerna är otrevliga"
+      ],
+      "richtig": "att hon kommer att lära sig"
      }
     ],
     "nl": [
@@ -3018,6 +3414,15 @@
        "in de winter"
       ],
       "richtig": "in augustus"
+     },
+     {
+      "frage": "Wat zegt Ajdin?",
+      "optionen": [
+       "dat ze het wel zal leren",
+       "dat ze ontslag moet nemen",
+       "dat de collega's onvriendelijk zijn"
+      ],
+      "richtig": "dat ze het wel zal leren"
      }
     ],
     "nb": [
@@ -3047,6 +3452,15 @@
        "om vinteren"
       ],
       "richtig": "i august"
+     },
+     {
+      "frage": "Hva sier Ajdin?",
+      "optionen": [
+       "at hun kommer til å lære det",
+       "at hun bør si opp",
+       "at kollegene er uvennlige"
+      ],
+      "richtig": "at hun kommer til å lære det"
      }
     ],
     "da": [
@@ -3076,6 +3490,15 @@
        "om vinteren"
       ],
       "richtig": "i august"
+     },
+     {
+      "frage": "Hvad siger Ajdin?",
+      "optionen": [
+       "at hun nok skal lære det",
+       "at hun skal sige op",
+       "at kollegerne er uvenlige"
+      ],
+      "richtig": "at hun nok skal lære det"
      }
     ],
     "fr": [
@@ -3105,6 +3528,15 @@
        "en hiver"
       ],
       "richtig": "en août"
+     },
+     {
+      "frage": "Que dit Ajdin ?",
+      "optionen": [
+       "qu'elle va l'apprendre",
+       "qu'elle devrait démissionner",
+       "que les collègues sont désagréables"
+      ],
+      "richtig": "qu'elle va l'apprendre"
      }
     ]
    },
@@ -3189,6 +3621,33 @@
        "bei der Oma geschlafen"
       ],
       "richtig": "die Enten gefüttert"
+     },
+     {
+      "frage": "Wie warm soll es am Sonntag werden?",
+      "optionen": [
+       "bis 22 Grad",
+       "bis 15 Grad",
+       "bis 30 Grad"
+      ],
+      "richtig": "bis 22 Grad"
+     },
+     {
+      "frage": "Wer schlägt vor, am Sonntag zu fahren?",
+      "optionen": [
+       "Papa Senad",
+       "Mama Azra",
+       "der kleine Dino"
+      ],
+      "richtig": "Papa Senad"
+     },
+     {
+      "frage": "Was bedeutet „Ova prognoza je bila tačna“?",
+      "optionen": [
+       "Diese Vorhersage hat gestimmt.",
+       "Diese Vorhersage war falsch.",
+       "Diese Vorhersage kam zu spät."
+      ],
+      "richtig": "Diese Vorhersage hat gestimmt."
      }
     ],
     "en": [
@@ -3218,6 +3677,33 @@
        "slept at Grandma's"
       ],
       "richtig": "fed the ducks"
+     },
+     {
+      "frage": "How warm is it supposed to get on Sunday?",
+      "optionen": [
+       "up to 22 degrees",
+       "up to 15 degrees",
+       "up to 30 degrees"
+      ],
+      "richtig": "up to 22 degrees"
+     },
+     {
+      "frage": "Who suggests going on Sunday?",
+      "optionen": [
+       "Senad, the dad",
+       "Azra, the mom",
+       "little Dino"
+      ],
+      "richtig": "Senad, the dad"
+     },
+     {
+      "frage": "What does “Ova prognoza je bila tačna” mean?",
+      "optionen": [
+       "This forecast was right.",
+       "This forecast was wrong.",
+       "This forecast came too late."
+      ],
+      "richtig": "This forecast was right."
      }
     ],
     "tr": [
@@ -3247,6 +3733,33 @@
        "ninesinde uyudu"
       ],
       "richtig": "ördekleri besledi"
+     },
+     {
+      "frage": "Pazar günü hava kaç dereceye kadar ısınacak?",
+      "optionen": [
+       "22 dereceye kadar",
+       "15 dereceye kadar",
+       "30 dereceye kadar"
+      ],
+      "richtig": "22 dereceye kadar"
+     },
+     {
+      "frage": "Pazar günü gitmeyi kim öneriyor?",
+      "optionen": [
+       "babası Senad",
+       "annesi Azra",
+       "küçük Dino"
+      ],
+      "richtig": "babası Senad"
+     },
+     {
+      "frage": "“Ova prognoza je bila tačna” ne demek?",
+      "optionen": [
+       "Bu tahmin doğru çıktı.",
+       "Bu tahmin yanlış çıktı.",
+       "Bu tahmin çok geç geldi."
+      ],
+      "richtig": "Bu tahmin doğru çıktı."
      }
     ],
     "sv": [
@@ -3276,6 +3789,33 @@
        "sov hos mormor"
       ],
       "richtig": "matade änderna"
+     },
+     {
+      "frage": "Hur varmt ska det bli på söndag?",
+      "optionen": [
+       "upp till 22 grader",
+       "upp till 15 grader",
+       "upp till 30 grader"
+      ],
+      "richtig": "upp till 22 grader"
+     },
+     {
+      "frage": "Vem föreslår att de åker på söndag?",
+      "optionen": [
+       "pappa Senad",
+       "mamma Azra",
+       "lille Dino"
+      ],
+      "richtig": "pappa Senad"
+     },
+     {
+      "frage": "Vad betyder ”Ova prognoza je bila tačna”?",
+      "optionen": [
+       "Den här prognosen stämde.",
+       "Den här prognosen var fel.",
+       "Den här prognosen kom för sent."
+      ],
+      "richtig": "Den här prognosen stämde."
      }
     ],
     "nl": [
@@ -3305,6 +3845,33 @@
        "bij oma geslapen"
       ],
       "richtig": "de eenden gevoerd"
+     },
+     {
+      "frage": "Hoe warm wordt het zondag?",
+      "optionen": [
+       "tot 22 graden",
+       "tot 15 graden",
+       "tot 30 graden"
+      ],
+      "richtig": "tot 22 graden"
+     },
+     {
+      "frage": "Wie stelt voor om zondag te gaan?",
+      "optionen": [
+       "papa Senad",
+       "mama Azra",
+       "de kleine Dino"
+      ],
+      "richtig": "papa Senad"
+     },
+     {
+      "frage": "Wat betekent ‘Ova prognoza je bila tačna’?",
+      "optionen": [
+       "Deze voorspelling klopte.",
+       "Deze voorspelling was fout.",
+       "Deze voorspelling kwam te laat."
+      ],
+      "richtig": "Deze voorspelling klopte."
      }
     ],
     "nb": [
@@ -3334,6 +3901,33 @@
        "sov hos bestemor"
       ],
       "richtig": "matet endene"
+     },
+     {
+      "frage": "Hvor varmt skal det bli på søndag?",
+      "optionen": [
+       "opptil 22 grader",
+       "opptil 15 grader",
+       "opptil 30 grader"
+      ],
+      "richtig": "opptil 22 grader"
+     },
+     {
+      "frage": "Hvem foreslår å dra på søndag?",
+      "optionen": [
+       "pappa Senad",
+       "mamma Azra",
+       "lille Dino"
+      ],
+      "richtig": "pappa Senad"
+     },
+     {
+      "frage": "Hva betyr «Ova prognoza je bila tačna»?",
+      "optionen": [
+       "Denne værmeldingen stemte.",
+       "Denne værmeldingen var feil.",
+       "Denne værmeldingen kom for sent."
+      ],
+      "richtig": "Denne værmeldingen stemte."
      }
     ],
     "da": [
@@ -3363,6 +3957,33 @@
        "sov hos bedstemor"
       ],
       "richtig": "fodrede ænderne"
+     },
+     {
+      "frage": "Hvor varmt skal det blive på søndag?",
+      "optionen": [
+       "op til 22 grader",
+       "op til 15 grader",
+       "op til 30 grader"
+      ],
+      "richtig": "op til 22 grader"
+     },
+     {
+      "frage": "Hvem foreslår at tage af sted på søndag?",
+      "optionen": [
+       "far Senad",
+       "mor Azra",
+       "lille Dino"
+      ],
+      "richtig": "far Senad"
+     },
+     {
+      "frage": "Hvad betyder »Ova prognoza je bila tačna«?",
+      "optionen": [
+       "Denne vejrudsigt passede.",
+       "Denne vejrudsigt var forkert.",
+       "Denne vejrudsigt kom for sent."
+      ],
+      "richtig": "Denne vejrudsigt passede."
      }
     ],
     "fr": [
@@ -3392,6 +4013,33 @@
        "il a dormi chez grand-mère"
       ],
       "richtig": "il a nourri les canards"
+     },
+     {
+      "frage": "Quelle température est prévue pour dimanche ?",
+      "optionen": [
+       "jusqu'à 22 degrés",
+       "jusqu'à 15 degrés",
+       "jusqu'à 30 degrés"
+      ],
+      "richtig": "jusqu'à 22 degrés"
+     },
+     {
+      "frage": "Qui propose de partir dimanche ?",
+      "optionen": [
+       "papa Senad",
+       "maman Azra",
+       "le petit Dino"
+      ],
+      "richtig": "papa Senad"
+     },
+     {
+      "frage": "Que veut dire « Ova prognoza je bila tačna » ?",
+      "optionen": [
+       "Cette prévision était juste.",
+       "Cette prévision était fausse.",
+       "Cette prévision est arrivée trop tard."
+      ],
+      "richtig": "Cette prévision était juste."
      }
     ]
    },
@@ -3484,6 +4132,33 @@
        "weil sie ihnen Pita verkaufen will"
       ],
       "richtig": "damit sie anrufen, wenn sie etwas brauchen"
+     },
+     {
+      "frage": "Wie findet Lejla die Landschaft an der Neretva?",
+      "optionen": [
+       "schöner als auf den Bildern",
+       "genau wie auf den Bildern",
+       "nicht so schön wie auf den Bildern"
+      ],
+      "richtig": "schöner als auf den Bildern"
+     },
+     {
+      "frage": "Was bedeutet „nemojte se stidjeti“?",
+      "optionen": [
+       "seid nicht schüchtern",
+       "seid nicht so laut",
+       "seid nicht traurig"
+      ],
+      "richtig": "seid nicht schüchtern"
+     },
+     {
+      "frage": "Wann kommt der Zug in Mostar an?",
+      "optionen": [
+       "kurz nach neun",
+       "kurz nach acht",
+       "kurz nach zehn"
+      ],
+      "richtig": "kurz nach neun"
      }
     ],
     "en": [
@@ -3513,6 +4188,33 @@
        "because she wants to sell them pita"
       ],
       "richtig": "so they can call if they need anything"
+     },
+     {
+      "frage": "What does Lejla think of the scenery along the Neretva?",
+      "optionen": [
+       "more beautiful than in the pictures",
+       "just like in the pictures",
+       "not as beautiful as in the pictures"
+      ],
+      "richtig": "more beautiful than in the pictures"
+     },
+     {
+      "frage": "What does “nemojte se stidjeti” mean?",
+      "optionen": [
+       "don't be shy",
+       "don't be so loud",
+       "don't be sad"
+      ],
+      "richtig": "don't be shy"
+     },
+     {
+      "frage": "When does the train arrive in Mostar?",
+      "optionen": [
+       "a little after nine",
+       "a little after eight",
+       "a little after ten"
+      ],
+      "richtig": "a little after nine"
      }
     ],
     "tr": [
@@ -3542,6 +4244,33 @@
        "onlara pita satmak istediği için"
       ],
       "richtig": "bir şeye ihtiyaçları olursa arasınlar diye"
+     },
+     {
+      "frage": "Lejla Neretva boyundaki manzara hakkında ne düşünüyor?",
+      "optionen": [
+       "fotoğraflardakinden daha güzel",
+       "tıpkı fotoğraflardaki gibi",
+       "fotoğraflardaki kadar güzel değil"
+      ],
+      "richtig": "fotoğraflardakinden daha güzel"
+     },
+     {
+      "frage": "“nemojte se stidjeti” ne demek?",
+      "optionen": [
+       "utanmayın",
+       "bu kadar gürültü yapmayın",
+       "üzülmeyin"
+      ],
+      "richtig": "utanmayın"
+     },
+     {
+      "frage": "Tren Mostar'a ne zaman varıyor?",
+      "optionen": [
+       "dokuzu biraz geçe",
+       "sekizi biraz geçe",
+       "onu biraz geçe"
+      ],
+      "richtig": "dokuzu biraz geçe"
      }
     ],
     "sv": [
@@ -3571,6 +4300,33 @@
        "för att hon vill sälja pita till dem"
       ],
       "richtig": "så att de kan ringa om de behöver något"
+     },
+     {
+      "frage": "Vad tycker Lejla om landskapet längs Neretva?",
+      "optionen": [
+       "vackrare än på bilderna",
+       "precis som på bilderna",
+       "inte lika vackert som på bilderna"
+      ],
+      "richtig": "vackrare än på bilderna"
+     },
+     {
+      "frage": "Vad betyder ”nemojte se stidjeti”?",
+      "optionen": [
+       "var inte blyga",
+       "var inte så högljudda",
+       "var inte ledsna"
+      ],
+      "richtig": "var inte blyga"
+     },
+     {
+      "frage": "När kommer tåget fram till Mostar?",
+      "optionen": [
+       "strax efter nio",
+       "strax efter åtta",
+       "strax efter tio"
+      ],
+      "richtig": "strax efter nio"
      }
     ],
     "nl": [
@@ -3600,6 +4356,33 @@
        "omdat ze hun pita wil verkopen"
       ],
       "richtig": "zodat ze kunnen bellen als ze iets nodig hebben"
+     },
+     {
+      "frage": "Wat vindt Lejla van het landschap langs de Neretva?",
+      "optionen": [
+       "mooier dan op de foto's",
+       "precies zoals op de foto's",
+       "minder mooi dan op de foto's"
+      ],
+      "richtig": "mooier dan op de foto's"
+     },
+     {
+      "frage": "Wat betekent ‘nemojte se stidjeti’?",
+      "optionen": [
+       "wees niet verlegen",
+       "wees niet zo luidruchtig",
+       "wees niet verdrietig"
+      ],
+      "richtig": "wees niet verlegen"
+     },
+     {
+      "frage": "Wanneer komt de trein aan in Mostar?",
+      "optionen": [
+       "even na negenen",
+       "even na achten",
+       "even na tienen"
+      ],
+      "richtig": "even na negenen"
      }
     ],
     "nb": [
@@ -3629,6 +4412,33 @@
        "fordi hun vil selge dem pita"
       ],
       "richtig": "så de kan ringe hvis de trenger noe"
+     },
+     {
+      "frage": "Hva synes Lejla om landskapet langs Neretva?",
+      "optionen": [
+       "vakrere enn på bildene",
+       "akkurat som på bildene",
+       "ikke like vakkert som på bildene"
+      ],
+      "richtig": "vakrere enn på bildene"
+     },
+     {
+      "frage": "Hva betyr «nemojte se stidjeti»?",
+      "optionen": [
+       "ikke vær sjenerte",
+       "ikke vær så høylytte",
+       "ikke vær triste"
+      ],
+      "richtig": "ikke vær sjenerte"
+     },
+     {
+      "frage": "Når kommer toget fram til Mostar?",
+      "optionen": [
+       "litt over ni",
+       "litt over åtte",
+       "litt over ti"
+      ],
+      "richtig": "litt over ni"
      }
     ],
     "da": [
@@ -3658,6 +4468,33 @@
        "fordi hun vil sælge dem pita"
       ],
       "richtig": "så de kan ringe, hvis de får brug for noget"
+     },
+     {
+      "frage": "Hvad synes Lejla om landskabet langs Neretva?",
+      "optionen": [
+       "smukkere end på billederne",
+       "præcis som på billederne",
+       "ikke så smukt som på billederne"
+      ],
+      "richtig": "smukkere end på billederne"
+     },
+     {
+      "frage": "Hvad betyder »nemojte se stidjeti«?",
+      "optionen": [
+       "vær ikke generte",
+       "vær ikke så højlydte",
+       "vær ikke kede af det"
+      ],
+      "richtig": "vær ikke generte"
+     },
+     {
+      "frage": "Hvornår ankommer toget til Mostar?",
+      "optionen": [
+       "lidt over ni",
+       "lidt over otte",
+       "lidt over ti"
+      ],
+      "richtig": "lidt over ni"
      }
     ],
     "fr": [
@@ -3687,6 +4524,33 @@
        "parce qu'elle veut leur vendre de la pita"
       ],
       "richtig": "pour qu'ils l'appellent s'ils ont besoin de quelque chose"
+     },
+     {
+      "frage": "Que pense Lejla du paysage le long de la Neretva ?",
+      "optionen": [
+       "plus beau que sur les photos",
+       "exactement comme sur les photos",
+       "moins beau que sur les photos"
+      ],
+      "richtig": "plus beau que sur les photos"
+     },
+     {
+      "frage": "Que veut dire « nemojte se stidjeti » ?",
+      "optionen": [
+       "ne soyez pas timides",
+       "ne soyez pas si bruyants",
+       "ne soyez pas tristes"
+      ],
+      "richtig": "ne soyez pas timides"
+     },
+     {
+      "frage": "Quand le train arrive-t-il à Mostar ?",
+      "optionen": [
+       "un peu après neuf heures",
+       "un peu après huit heures",
+       "un peu après dix heures"
+      ],
+      "richtig": "un peu après neuf heures"
      }
     ]
    },
@@ -3771,6 +4635,33 @@
        "die Baščaršija"
       ],
       "richtig": "den Trebević"
+     },
+     {
+      "frage": "Um wie viel Uhr rief Selma an?",
+      "optionen": [
+       "um halb sechs",
+       "um halb sieben",
+       "um fünf"
+      ],
+      "richtig": "um halb sechs"
+     },
+     {
+      "frage": "Wie hoch sind die Nebenkosten im Winter?",
+      "optionen": [
+       "etwa 100 Mark",
+       "etwa 50 Mark",
+       "etwa 500 Mark"
+      ],
+      "richtig": "etwa 100 Mark"
+     },
+     {
+      "frage": "Wie fühlte sich Selma in der ersten Nacht?",
+      "optionen": [
+       "überglücklich",
+       "traurig",
+       "unzufrieden"
+      ],
+      "richtig": "überglücklich"
      }
     ],
     "en": [
@@ -3800,6 +4691,33 @@
        "Baščaršija"
       ],
       "richtig": "Trebević"
+     },
+     {
+      "frage": "What time did Selma call?",
+      "optionen": [
+       "at half past five",
+       "at half past six",
+       "at five"
+      ],
+      "richtig": "at half past five"
+     },
+     {
+      "frage": "How much are the utilities in winter?",
+      "optionen": [
+       "about 100 marks",
+       "about 50 marks",
+       "about 500 marks"
+      ],
+      "richtig": "about 100 marks"
+     },
+     {
+      "frage": "How did Selma feel on the first night?",
+      "optionen": [
+       "overjoyed",
+       "sad",
+       "dissatisfied"
+      ],
+      "richtig": "overjoyed"
      }
     ],
     "tr": [
@@ -3829,6 +4747,33 @@
        "Başçarşı"
       ],
       "richtig": "Trebević"
+     },
+     {
+      "frage": "Selma saat kaçta aradı?",
+      "optionen": [
+       "beş buçukta",
+       "altı buçukta",
+       "beşte"
+      ],
+      "richtig": "beş buçukta"
+     },
+     {
+      "frage": "Kışın faturalar ne kadar?",
+      "optionen": [
+       "yaklaşık 100 mark",
+       "yaklaşık 50 mark",
+       "yaklaşık 500 mark"
+      ],
+      "richtig": "yaklaşık 100 mark"
+     },
+     {
+      "frage": "Selma ilk gece kendini nasıl hissetti?",
+      "optionen": [
+       "çok mutlu",
+       "üzgün",
+       "memnun değil"
+      ],
+      "richtig": "çok mutlu"
      }
     ],
     "sv": [
@@ -3858,6 +4803,33 @@
        "Baščaršija"
       ],
       "richtig": "Trebević"
+     },
+     {
+      "frage": "Hur dags ringde Selma?",
+      "optionen": [
+       "klockan halv sex",
+       "klockan halv sju",
+       "klockan fem"
+      ],
+      "richtig": "klockan halv sex"
+     },
+     {
+      "frage": "Hur mycket är driftkostnaderna på vintern?",
+      "optionen": [
+       "ungefär 100 mark",
+       "ungefär 50 mark",
+       "ungefär 500 mark"
+      ],
+      "richtig": "ungefär 100 mark"
+     },
+     {
+      "frage": "Hur kände sig Selma den första natten?",
+      "optionen": [
+       "överlycklig",
+       "ledsen",
+       "missnöjd"
+      ],
+      "richtig": "överlycklig"
      }
     ],
     "nl": [
@@ -3887,6 +4859,33 @@
        "de Baščaršija"
       ],
       "richtig": "de Trebević"
+     },
+     {
+      "frage": "Hoe laat belde Selma?",
+      "optionen": [
+       "om half zes",
+       "om half zeven",
+       "om vijf uur"
+      ],
+      "richtig": "om half zes"
+     },
+     {
+      "frage": "Hoeveel zijn de servicekosten in de winter?",
+      "optionen": [
+       "ongeveer 100 mark",
+       "ongeveer 50 mark",
+       "ongeveer 500 mark"
+      ],
+      "richtig": "ongeveer 100 mark"
+     },
+     {
+      "frage": "Hoe voelde Selma zich de eerste nacht?",
+      "optionen": [
+       "dolgelukkig",
+       "verdrietig",
+       "ontevreden"
+      ],
+      "richtig": "dolgelukkig"
      }
     ],
     "nb": [
@@ -3916,6 +4915,33 @@
        "Baščaršija"
       ],
       "richtig": "Trebević"
+     },
+     {
+      "frage": "Når ringte Selma?",
+      "optionen": [
+       "klokka halv seks",
+       "klokka halv sju",
+       "klokka fem"
+      ],
+      "richtig": "klokka halv seks"
+     },
+     {
+      "frage": "Hvor mye er felleskostnadene om vinteren?",
+      "optionen": [
+       "omtrent 100 mark",
+       "omtrent 50 mark",
+       "omtrent 500 mark"
+      ],
+      "richtig": "omtrent 100 mark"
+     },
+     {
+      "frage": "Hvordan følte Selma seg den første natten?",
+      "optionen": [
+       "overlykkelig",
+       "lei seg",
+       "misfornøyd"
+      ],
+      "richtig": "overlykkelig"
      }
     ],
     "da": [
@@ -3945,6 +4971,33 @@
        "Baščaršija"
       ],
       "richtig": "Trebević"
+     },
+     {
+      "frage": "Hvornår ringede Selma?",
+      "optionen": [
+       "klokken halv seks",
+       "klokken halv syv",
+       "klokken fem"
+      ],
+      "richtig": "klokken halv seks"
+     },
+     {
+      "frage": "Hvor meget koster forbruget om vinteren?",
+      "optionen": [
+       "omkring 100 mark",
+       "omkring 50 mark",
+       "omkring 500 mark"
+      ],
+      "richtig": "omkring 100 mark"
+     },
+     {
+      "frage": "Hvordan havde Selma det den første nat?",
+      "optionen": [
+       "overlykkelig",
+       "ked af det",
+       "utilfreds"
+      ],
+      "richtig": "overlykkelig"
      }
     ],
     "fr": [
@@ -3974,6 +5027,33 @@
        "la Baščaršija"
       ],
       "richtig": "le Trebević"
+     },
+     {
+      "frage": "À quelle heure Selma a-t-elle appelé ?",
+      "optionen": [
+       "à cinq heures et demie",
+       "à six heures et demie",
+       "à cinq heures"
+      ],
+      "richtig": "à cinq heures et demie"
+     },
+     {
+      "frage": "À combien s'élèvent les charges en hiver ?",
+      "optionen": [
+       "environ 100 marks",
+       "environ 50 marks",
+       "environ 500 marks"
+      ],
+      "richtig": "environ 100 marks"
+     },
+     {
+      "frage": "Comment Selma se sentait-elle la première nuit ?",
+      "optionen": [
+       "ravie",
+       "triste",
+       "mécontente"
+      ],
+      "richtig": "ravie"
      }
     ]
    },
@@ -4058,6 +5138,33 @@
        "sie schlief länger"
       ],
       "richtig": "Oma machte Pita"
+     },
+     {
+      "frage": "Wie fühlte sich das Mädchen, als es die Arbeit im Garten gelernt hatte?",
+      "optionen": [
+       "sehr stolz",
+       "sehr enttäuscht",
+       "sehr traurig"
+      ],
+      "richtig": "sehr stolz"
+     },
+     {
+      "frage": "Warum saßen sie nachmittags unter dem Walnussbaum?",
+      "optionen": [
+       "weil es heiß war",
+       "weil es regnete",
+       "weil Oma müde war"
+      ],
+      "richtig": "weil es heiß war"
+     },
+     {
+      "frage": "Wie fühlt sich die Erzählerin heute, wenn sie Oma umarmt?",
+      "optionen": [
+       "wie ein Kind",
+       "wie eine Fremde",
+       "wie eine alte Frau"
+      ],
+      "richtig": "wie ein Kind"
      }
     ],
     "en": [
@@ -4087,6 +5194,33 @@
        "she slept longer"
       ],
       "richtig": "Grandma made pita"
+     },
+     {
+      "frage": "How did the girl feel when she had learned the garden work?",
+      "optionen": [
+       "very proud",
+       "very disappointed",
+       "very sad"
+      ],
+      "richtig": "very proud"
+     },
+     {
+      "frage": "Why did they sit under the walnut tree in the afternoon?",
+      "optionen": [
+       "because it was hot",
+       "because it was raining",
+       "because Grandma was tired"
+      ],
+      "richtig": "because it was hot"
+     },
+     {
+      "frage": "How does the narrator feel today when she hugs Grandma?",
+      "optionen": [
+       "like a child",
+       "like a stranger",
+       "like an old woman"
+      ],
+      "richtig": "like a child"
      }
     ],
     "tr": [
@@ -4116,6 +5250,33 @@
        "daha uzun uyurdu"
       ],
       "richtig": "ninesi pita yapardı"
+     },
+     {
+      "frage": "Kız bahçe işlerini öğrenince kendini nasıl hissetti?",
+      "optionen": [
+       "çok gururlu",
+       "çok hayal kırıklığına uğramış",
+       "çok üzgün"
+      ],
+      "richtig": "çok gururlu"
+     },
+     {
+      "frage": "Öğleden sonra neden ceviz ağacının altında otururlardı?",
+      "optionen": [
+       "hava sıcak olduğu için",
+       "yağmur yağdığı için",
+       "ninesi yorgun olduğu için"
+      ],
+      "richtig": "hava sıcak olduğu için"
+     },
+     {
+      "frage": "Anlatıcı bugün ninesine sarıldığında kendini nasıl hissediyor?",
+      "optionen": [
+       "çocuk gibi",
+       "yabancı gibi",
+       "yaşlı bir kadın gibi"
+      ],
+      "richtig": "çocuk gibi"
      }
     ],
     "sv": [
@@ -4145,6 +5306,33 @@
        "hon sov längre"
       ],
       "richtig": "mormor gjorde pita"
+     },
+     {
+      "frage": "Hur kände sig flickan när hon hade lärt sig trädgårdsarbetet?",
+      "optionen": [
+       "väldigt stolt",
+       "väldigt besviken",
+       "väldigt ledsen"
+      ],
+      "richtig": "väldigt stolt"
+     },
+     {
+      "frage": "Varför satt de under valnötsträdet på eftermiddagen?",
+      "optionen": [
+       "för att det var varmt",
+       "för att det regnade",
+       "för att mormor var trött"
+      ],
+      "richtig": "för att det var varmt"
+     },
+     {
+      "frage": "Hur känner sig berättaren i dag när hon kramar mormor?",
+      "optionen": [
+       "som ett barn",
+       "som en främling",
+       "som en gammal kvinna"
+      ],
+      "richtig": "som ett barn"
      }
     ],
     "nl": [
@@ -4174,6 +5362,33 @@
        "ze sliep langer uit"
       ],
       "richtig": "oma maakte pita"
+     },
+     {
+      "frage": "Hoe voelde het meisje zich toen ze het tuinwerk had geleerd?",
+      "optionen": [
+       "heel trots",
+       "heel teleurgesteld",
+       "heel verdrietig"
+      ],
+      "richtig": "heel trots"
+     },
+     {
+      "frage": "Waarom zaten ze 's middags onder de walnotenboom?",
+      "optionen": [
+       "omdat het heet was",
+       "omdat het regende",
+       "omdat oma moe was"
+      ],
+      "richtig": "omdat het heet was"
+     },
+     {
+      "frage": "Hoe voelt de vertelster zich nu als ze oma omhelst?",
+      "optionen": [
+       "als een kind",
+       "als een vreemde",
+       "als een oude vrouw"
+      ],
+      "richtig": "als een kind"
      }
     ],
     "nb": [
@@ -4203,6 +5418,33 @@
        "hun sov lenger"
       ],
       "richtig": "bestemor lagde pita"
+     },
+     {
+      "frage": "Hvordan følte jenta seg da hun hadde lært hagearbeidet?",
+      "optionen": [
+       "veldig stolt",
+       "veldig skuffet",
+       "veldig lei seg"
+      ],
+      "richtig": "veldig stolt"
+     },
+     {
+      "frage": "Hvorfor satt de under valnøttreet om ettermiddagen?",
+      "optionen": [
+       "fordi det var varmt",
+       "fordi det regnet",
+       "fordi bestemor var sliten"
+      ],
+      "richtig": "fordi det var varmt"
+     },
+     {
+      "frage": "Hvordan føler fortelleren seg i dag når hun klemmer bestemor?",
+      "optionen": [
+       "som et barn",
+       "som en fremmed",
+       "som en gammel dame"
+      ],
+      "richtig": "som et barn"
      }
     ],
     "da": [
@@ -4232,6 +5474,33 @@
        "hun sov længere"
       ],
       "richtig": "bedstemor lavede pita"
+     },
+     {
+      "frage": "Hvordan havde pigen det, da hun havde lært havearbejdet?",
+      "optionen": [
+       "meget stolt",
+       "meget skuffet",
+       "meget ked af det"
+      ],
+      "richtig": "meget stolt"
+     },
+     {
+      "frage": "Hvorfor sad de under valnøddetræet om eftermiddagen?",
+      "optionen": [
+       "fordi det var varmt",
+       "fordi det regnede",
+       "fordi bedstemor var træt"
+      ],
+      "richtig": "fordi det var varmt"
+     },
+     {
+      "frage": "Hvordan føler fortælleren sig i dag, når hun krammer bedstemor?",
+      "optionen": [
+       "som et barn",
+       "som en fremmed",
+       "som en gammel kone"
+      ],
+      "richtig": "som et barn"
      }
     ],
     "fr": [
@@ -4261,6 +5530,33 @@
        "elle dormait plus longtemps"
       ],
       "richtig": "grand-mère faisait de la pita"
+     },
+     {
+      "frage": "Comment la fillette se sentait-elle après avoir appris les travaux du jardin ?",
+      "optionen": [
+       "très fière",
+       "très déçue",
+       "très triste"
+      ],
+      "richtig": "très fière"
+     },
+     {
+      "frage": "Pourquoi s'asseyaient-elles sous le noyer l'après-midi ?",
+      "optionen": [
+       "parce qu'il faisait chaud",
+       "parce qu'il pleuvait",
+       "parce que grand-mère était fatiguée"
+      ],
+      "richtig": "parce qu'il faisait chaud"
+     },
+     {
+      "frage": "Comment la narratrice se sent-elle aujourd'hui quand elle serre grand-mère dans ses bras ?",
+      "optionen": [
+       "comme une enfant",
+       "comme une étrangère",
+       "comme une vieille femme"
+      ],
+      "richtig": "comme une enfant"
      }
     ]
    },
@@ -4345,6 +5641,33 @@
        "dass die Torte gut ist"
       ],
       "richtig": "dass sie jetzt eine neue Familie sind"
+     },
+     {
+      "frage": "Was taten alle, nachdem das Brautpaar allein getanzt hatte?",
+      "optionen": [
+       "sie fassten sich an den Händen",
+       "sie blieben an den Tischen sitzen",
+       "sie klatschten in die Hände"
+      ],
+      "richtig": "sie fassten sich an den Händen"
+     },
+     {
+      "frage": "Warum konnte die Erzählerin nicht mehr tanzen?",
+      "optionen": [
+       "sie hatte zu viel gegessen",
+       "ihr taten die Füße weh",
+       "die Band hörte auf zu spielen"
+      ],
+      "richtig": "sie hatte zu viel gegessen"
+     },
+     {
+      "frage": "Bis wann wurde getanzt und gesungen?",
+      "optionen": [
+       "bis drei Uhr morgens",
+       "bis Mitternacht",
+       "bis ein Uhr nachts"
+      ],
+      "richtig": "bis drei Uhr morgens"
      }
     ],
     "en": [
@@ -4374,6 +5697,33 @@
        "that the cake is good"
       ],
       "richtig": "that they are now a new family"
+     },
+     {
+      "frage": "What did everyone do after the bride and groom had danced alone?",
+      "optionen": [
+       "they took each other's hands",
+       "they stayed seated at the tables",
+       "they clapped their hands"
+      ],
+      "richtig": "they took each other's hands"
+     },
+     {
+      "frage": "Why couldn't the narrator dance anymore?",
+      "optionen": [
+       "she had eaten too much",
+       "her feet hurt",
+       "the band stopped playing"
+      ],
+      "richtig": "she had eaten too much"
+     },
+     {
+      "frage": "Until what time did they dance and sing?",
+      "optionen": [
+       "until three in the morning",
+       "until midnight",
+       "until one in the morning"
+      ],
+      "richtig": "until three in the morning"
      }
     ],
     "tr": [
@@ -4403,6 +5753,33 @@
        "pastanın güzel olduğunu"
       ],
       "richtig": "artık yeni bir aile olduklarını"
+     },
+     {
+      "frage": "Gelin ve damat yalnız dans ettikten sonra herkes ne yaptı?",
+      "optionen": [
+       "el ele tutuştular",
+       "yerlerinden kalkmadılar",
+       "el çırptılar"
+      ],
+      "richtig": "el ele tutuştular"
+     },
+     {
+      "frage": "Anlatıcı neden artık dans edemedi?",
+      "optionen": [
+       "çok fazla yemişti",
+       "ayakları ağrıyordu",
+       "grup çalmayı bıraktı"
+      ],
+      "richtig": "çok fazla yemişti"
+     },
+     {
+      "frage": "Saat kaça kadar dans edip şarkı söylediler?",
+      "optionen": [
+       "sabahın üçüne kadar",
+       "gece yarısına kadar",
+       "gece saat bire kadar"
+      ],
+      "richtig": "sabahın üçüne kadar"
      }
     ],
     "sv": [
@@ -4432,6 +5809,33 @@
        "att tårtan är god"
       ],
       "richtig": "att de nu är en ny familj"
+     },
+     {
+      "frage": "Vad gjorde alla efter att brudparet hade dansat ensamma?",
+      "optionen": [
+       "de tog varandra i händerna",
+       "de blev sittande vid borden",
+       "de klappade i händerna"
+      ],
+      "richtig": "de tog varandra i händerna"
+     },
+     {
+      "frage": "Varför kunde berättaren inte dansa längre?",
+      "optionen": [
+       "hon hade ätit för mycket",
+       "hon hade ont i fötterna",
+       "bandet slutade spela"
+      ],
+      "richtig": "hon hade ätit för mycket"
+     },
+     {
+      "frage": "Hur länge dansade och sjöng de?",
+      "optionen": [
+       "till tre på morgonen",
+       "till midnatt",
+       "till ett på natten"
+      ],
+      "richtig": "till tre på morgonen"
      }
     ],
     "nl": [
@@ -4461,6 +5865,33 @@
        "dat de taart lekker is"
       ],
       "richtig": "dat ze nu een nieuw gezin zijn"
+     },
+     {
+      "frage": "Wat deed iedereen nadat de bruid en bruidegom alleen hadden gedanst?",
+      "optionen": [
+       "ze pakten elkaars handen",
+       "ze bleven aan tafel zitten",
+       "ze klapten in hun handen"
+      ],
+      "richtig": "ze pakten elkaars handen"
+     },
+     {
+      "frage": "Waarom kon de verteller niet meer dansen?",
+      "optionen": [
+       "ze had te veel gegeten",
+       "haar voeten deden pijn",
+       "de band stopte met spelen"
+      ],
+      "richtig": "ze had te veel gegeten"
+     },
+     {
+      "frage": "Tot hoe laat werd er gedanst en gezongen?",
+      "optionen": [
+       "tot drie uur 's nachts",
+       "tot middernacht",
+       "tot één uur 's nachts"
+      ],
+      "richtig": "tot drie uur 's nachts"
      }
     ],
     "nb": [
@@ -4490,6 +5921,33 @@
        "at kaken er god"
       ],
       "richtig": "at de nå er en ny familie"
+     },
+     {
+      "frage": "Hva gjorde alle etter at brudeparet hadde danset alene?",
+      "optionen": [
+       "de tok hverandre i hendene",
+       "de ble sittende ved bordene",
+       "de klappet i hendene"
+      ],
+      "richtig": "de tok hverandre i hendene"
+     },
+     {
+      "frage": "Hvorfor klarte ikke fortelleren å danse mer?",
+      "optionen": [
+       "hun hadde spist for mye",
+       "hun hadde vondt i føttene",
+       "bandet sluttet å spille"
+      ],
+      "richtig": "hun hadde spist for mye"
+     },
+     {
+      "frage": "Hvor lenge danset og sang de?",
+      "optionen": [
+       "til klokka tre om natten",
+       "til midnatt",
+       "til klokka ett om natten"
+      ],
+      "richtig": "til klokka tre om natten"
      }
     ],
     "da": [
@@ -4519,6 +5977,33 @@
        "at kagen er god"
       ],
       "richtig": "at de nu er en ny familie"
+     },
+     {
+      "frage": "Hvad gjorde alle, efter at brudeparret havde danset alene?",
+      "optionen": [
+       "de tog hinanden i hånden",
+       "de blev siddende ved bordene",
+       "de klappede i hænderne"
+      ],
+      "richtig": "de tog hinanden i hånden"
+     },
+     {
+      "frage": "Hvorfor kunne fortælleren ikke danse mere?",
+      "optionen": [
+       "hun havde spist for meget",
+       "hun havde ondt i fødderne",
+       "bandet holdt op med at spille"
+      ],
+      "richtig": "hun havde spist for meget"
+     },
+     {
+      "frage": "Hvor længe dansede og sang de?",
+      "optionen": [
+       "til klokken tre om natten",
+       "til midnat",
+       "til klokken et om natten"
+      ],
+      "richtig": "til klokken tre om natten"
      }
     ],
     "fr": [
@@ -4548,6 +6033,33 @@
        "que le gâteau est bon"
       ],
       "richtig": "qu'ils sont maintenant une nouvelle famille"
+     },
+     {
+      "frage": "Qu'a fait tout le monde après que les mariés ont dansé seuls ?",
+      "optionen": [
+       "ils se sont pris par la main",
+       "ils sont restés assis à table",
+       "ils ont applaudi"
+      ],
+      "richtig": "ils se sont pris par la main"
+     },
+     {
+      "frage": "Pourquoi la narratrice ne pouvait-elle plus danser ?",
+      "optionen": [
+       "elle avait trop mangé",
+       "elle avait mal aux pieds",
+       "le groupe a arrêté de jouer"
+      ],
+      "richtig": "elle avait trop mangé"
+     },
+     {
+      "frage": "Jusqu'à quelle heure a-t-on dansé et chanté ?",
+      "optionen": [
+       "jusqu'à trois heures du matin",
+       "jusqu'à minuit",
+       "jusqu'à une heure du matin"
+      ],
+      "richtig": "jusqu'à trois heures du matin"
      }
     ]
    },
@@ -4616,6 +6128,33 @@
        "Burek"
       ],
       "richtig": "Forelle"
+     },
+     {
+      "frage": "Was sollen alle tun, wenn Mirza „naprijed“ sagt?",
+      "optionen": [
+       "zusammen paddeln",
+       "sofort aufhören",
+       "ruhig bleiben"
+      ],
+      "richtig": "zusammen paddeln"
+     },
+     {
+      "frage": "Was sahen sie sich in der ersten Stunde an?",
+      "optionen": [
+       "Vögel und Bäume am Ufer",
+       "Fische im klaren Wasser",
+       "Häuser und Brücken am Ufer"
+      ],
+      "richtig": "Vögel und Bäume am Ufer"
+     },
+     {
+      "frage": "Was sagte Emir, nass bis auf die Haut?",
+      "optionen": [
+       "dass er jetzt wirklich wach ist",
+       "dass ihm furchtbar kalt ist",
+       "dass er sofort nach Hause will"
+      ],
+      "richtig": "dass er jetzt wirklich wach ist"
      }
     ],
     "en": [
@@ -4645,6 +6184,33 @@
        "burek"
       ],
       "richtig": "trout"
+     },
+     {
+      "frage": "What should everyone do when Mirza says “naprijed”?",
+      "optionen": [
+       "paddle together",
+       "stop right away",
+       "stay calm"
+      ],
+      "richtig": "paddle together"
+     },
+     {
+      "frage": "What did they watch during the first hour?",
+      "optionen": [
+       "birds and trees on the bank",
+       "fish in the clear water",
+       "houses and bridges on the bank"
+      ],
+      "richtig": "birds and trees on the bank"
+     },
+     {
+      "frage": "What did Emir say, soaked to the skin?",
+      "optionen": [
+       "that he's really awake now",
+       "that he's terribly cold",
+       "that he wants to go home right away"
+      ],
+      "richtig": "that he's really awake now"
      }
     ],
     "tr": [
@@ -4674,6 +6240,33 @@
        "burek"
       ],
       "richtig": "alabalık"
+     },
+     {
+      "frage": "Mirza “naprijed” dediğinde herkes ne yapmalı?",
+      "optionen": [
+       "birlikte kürek çekmek",
+       "hemen durmak",
+       "sakin kalmak"
+      ],
+      "richtig": "birlikte kürek çekmek"
+     },
+     {
+      "frage": "İlk saatte neleri seyrettiler?",
+      "optionen": [
+       "kıyıdaki kuşları ve ağaçları",
+       "berrak sudaki balıkları",
+       "kıyıdaki evleri ve köprüleri"
+      ],
+      "richtig": "kıyıdaki kuşları ve ağaçları"
+     },
+     {
+      "frage": "İliklerine kadar ıslanan Emir ne dedi?",
+      "optionen": [
+       "şimdi gerçekten uyandığını",
+       "çok üşüdüğünü",
+       "hemen eve gitmek istediğini"
+      ],
+      "richtig": "şimdi gerçekten uyandığını"
      }
     ],
     "sv": [
@@ -4703,6 +6296,33 @@
        "burek"
       ],
       "richtig": "öring"
+     },
+     {
+      "frage": "Vad ska alla göra när Mirza säger ”naprijed”?",
+      "optionen": [
+       "paddla tillsammans",
+       "sluta direkt",
+       "hålla sig lugn"
+      ],
+      "richtig": "paddla tillsammans"
+     },
+     {
+      "frage": "Vad tittade de på under den första timmen?",
+      "optionen": [
+       "fåglar och träd på stranden",
+       "fiskar i det klara vattnet",
+       "hus och broar på stranden"
+      ],
+      "richtig": "fåglar och träd på stranden"
+     },
+     {
+      "frage": "Vad sa Emir, genomblöt?",
+      "optionen": [
+       "att han nu är riktigt vaken",
+       "att han fryser hemskt",
+       "att han vill åka hem direkt"
+      ],
+      "richtig": "att han nu är riktigt vaken"
      }
     ],
     "nl": [
@@ -4732,6 +6352,33 @@
        "burek"
       ],
       "richtig": "forel"
+     },
+     {
+      "frage": "Wat moet iedereen doen als Mirza ‘naprijed’ zegt?",
+      "optionen": [
+       "samen peddelen",
+       "meteen stoppen",
+       "rustig blijven"
+      ],
+      "richtig": "samen peddelen"
+     },
+     {
+      "frage": "Waar keken ze naar in het eerste uur?",
+      "optionen": [
+       "vogels en bomen op de oever",
+       "vissen in het heldere water",
+       "huizen en bruggen op de oever"
+      ],
+      "richtig": "vogels en bomen op de oever"
+     },
+     {
+      "frage": "Wat zei Emir, doornat?",
+      "optionen": [
+       "dat hij nu echt wakker is",
+       "dat hij het vreselijk koud heeft",
+       "dat hij meteen naar huis wil"
+      ],
+      "richtig": "dat hij nu echt wakker is"
      }
     ],
     "nb": [
@@ -4761,6 +6408,33 @@
        "burek"
       ],
       "richtig": "ørret"
+     },
+     {
+      "frage": "Hva skal alle gjøre når Mirza sier «naprijed»?",
+      "optionen": [
+       "padle sammen",
+       "slutte med en gang",
+       "holde seg rolig"
+      ],
+      "richtig": "padle sammen"
+     },
+     {
+      "frage": "Hva så de på den første timen?",
+      "optionen": [
+       "fugler og trær langs elvebredden",
+       "fisk i det klare vannet",
+       "hus og bruer langs elvebredden"
+      ],
+      "richtig": "fugler og trær langs elvebredden"
+     },
+     {
+      "frage": "Hva sa Emir, våt til skinnet?",
+      "optionen": [
+       "at han nå er skikkelig våken",
+       "at han fryser forferdelig",
+       "at han vil hjem med en gang"
+      ],
+      "richtig": "at han nå er skikkelig våken"
      }
     ],
     "da": [
@@ -4790,6 +6464,33 @@
        "burek"
       ],
       "richtig": "ørred"
+     },
+     {
+      "frage": "Hvad skal alle gøre, når Mirza siger »naprijed«?",
+      "optionen": [
+       "padle sammen",
+       "stoppe med det samme",
+       "bevare roen"
+      ],
+      "richtig": "padle sammen"
+     },
+     {
+      "frage": "Hvad kiggede de på i den første time?",
+      "optionen": [
+       "fugle og træer på bredden",
+       "fisk i det klare vand",
+       "huse og broer på bredden"
+      ],
+      "richtig": "fugle og træer på bredden"
+     },
+     {
+      "frage": "Hvad sagde Emir, våd til skindet?",
+      "optionen": [
+       "at han nu er virkelig vågen",
+       "at han fryser forfærdeligt",
+       "at han vil hjem med det samme"
+      ],
+      "richtig": "at han nu er virkelig vågen"
      }
     ],
     "fr": [
@@ -4819,6 +6520,33 @@
        "burek"
       ],
       "richtig": "truite"
+     },
+     {
+      "frage": "Que doit faire tout le monde quand Mirza dit « naprijed » ?",
+      "optionen": [
+       "pagayer ensemble",
+       "arrêter tout de suite",
+       "rester calme"
+      ],
+      "richtig": "pagayer ensemble"
+     },
+     {
+      "frage": "Que regardaient-ils pendant la première heure ?",
+      "optionen": [
+       "des oiseaux et des arbres sur la rive",
+       "des poissons dans l'eau claire",
+       "des maisons et des ponts sur la rive"
+      ],
+      "richtig": "des oiseaux et des arbres sur la rive"
+     },
+     {
+      "frage": "Qu'a dit Emir, trempé jusqu'aux os ?",
+      "optionen": [
+       "qu'il est maintenant vraiment réveillé",
+       "qu'il a terriblement froid",
+       "qu'il veut rentrer tout de suite"
+      ],
+      "richtig": "qu'il est maintenant vraiment réveillé"
      }
     ]
    },
@@ -4927,6 +6655,33 @@
        "zwei Kinokarten"
       ],
       "richtig": "zwei Konzertkarten"
+     },
+     {
+      "frage": "Wie lange bereitet Lamija die Überraschung schon vor?",
+      "optionen": [
+       "seit einem Monat",
+       "seit einer Woche",
+       "seit zwei Wochen"
+      ],
+      "richtig": "seit einem Monat"
+     },
+     {
+      "frage": "Warum war Haris am Mittwoch ein bisschen traurig?",
+      "optionen": [
+       "er dachte, alle hätten seinen Geburtstag vergessen",
+       "er dachte, Lamija hätte kein Geschenk für ihn",
+       "er dachte, seine Freunde hätten keine Zeit für ihn"
+      ],
+      "richtig": "er dachte, alle hätten seinen Geburtstag vergessen"
+     },
+     {
+      "frage": "Was erzählte Haris noch lange allen?",
+      "optionen": [
+       "dass er nichts gewusst hatte",
+       "dass er alles geahnt hatte",
+       "dass die Torte zu groß war"
+      ],
+      "richtig": "dass er nichts gewusst hatte"
      }
     ],
     "en": [
@@ -4956,6 +6711,33 @@
        "two movie tickets"
       ],
       "richtig": "two concert tickets"
+     },
+     {
+      "frage": "How long has Lamija been preparing the surprise?",
+      "optionen": [
+       "for a month",
+       "for a week",
+       "for two weeks"
+      ],
+      "richtig": "for a month"
+     },
+     {
+      "frage": "Why was Haris a little sad on Wednesday?",
+      "optionen": [
+       "he thought everyone had forgotten his birthday",
+       "he thought Lamija had no present for him",
+       "he thought his friends had no time for him"
+      ],
+      "richtig": "he thought everyone had forgotten his birthday"
+     },
+     {
+      "frage": "What did Haris keep telling everyone for a long time?",
+      "optionen": [
+       "that he hadn't known a thing",
+       "that he had suspected everything",
+       "that the cake was too big"
+      ],
+      "richtig": "that he hadn't known a thing"
      }
     ],
     "tr": [
@@ -4985,6 +6767,33 @@
        "iki sinema bileti"
       ],
       "richtig": "iki konser bileti"
+     },
+     {
+      "frage": "Lamija sürprizi ne zamandır hazırlıyor?",
+      "optionen": [
+       "bir aydır",
+       "bir haftadır",
+       "iki haftadır"
+      ],
+      "richtig": "bir aydır"
+     },
+     {
+      "frage": "Haris çarşamba günü neden biraz üzüldü?",
+      "optionen": [
+       "herkesin doğum gününü unuttuğunu düşündü",
+       "Lamija'nın ona hediye almadığını düşündü",
+       "arkadaşlarının ona vakit ayıramayacağını düşündü"
+      ],
+      "richtig": "herkesin doğum gününü unuttuğunu düşündü"
+     },
+     {
+      "frage": "Haris uzun süre herkese ne anlattı?",
+      "optionen": [
+       "hiçbir şeyden haberi olmadığını",
+       "her şeyi sezdiğini",
+       "pastanın çok büyük olduğunu"
+      ],
+      "richtig": "hiçbir şeyden haberi olmadığını"
      }
     ],
     "sv": [
@@ -5014,6 +6823,33 @@
        "två biobiljetter"
       ],
       "richtig": "två konsertbiljetter"
+     },
+     {
+      "frage": "Hur länge har Lamija förberett överraskningen?",
+      "optionen": [
+       "i en månad",
+       "i en vecka",
+       "i två veckor"
+      ],
+      "richtig": "i en månad"
+     },
+     {
+      "frage": "Varför blev Haris lite ledsen på onsdagen?",
+      "optionen": [
+       "han trodde att alla hade glömt hans födelsedag",
+       "han trodde att Lamija inte hade någon present till honom",
+       "han trodde att hans vänner inte hade tid för honom"
+      ],
+      "richtig": "han trodde att alla hade glömt hans födelsedag"
+     },
+     {
+      "frage": "Vad berättade Haris länge för alla?",
+      "optionen": [
+       "att han inte hade vetat någonting",
+       "att han hade anat allt",
+       "att tårtan var för stor"
+      ],
+      "richtig": "att han inte hade vetat någonting"
      }
     ],
     "nl": [
@@ -5043,6 +6879,33 @@
        "twee bioscoopkaartjes"
       ],
       "richtig": "twee concertkaartjes"
+     },
+     {
+      "frage": "Hoe lang bereidt Lamija de verrassing al voor?",
+      "optionen": [
+       "al een maand",
+       "al een week",
+       "al twee weken"
+      ],
+      "richtig": "al een maand"
+     },
+     {
+      "frage": "Waarom was Haris op woensdag een beetje verdrietig?",
+      "optionen": [
+       "hij dacht dat iedereen zijn verjaardag vergeten was",
+       "hij dacht dat Lamija geen cadeau voor hem had",
+       "hij dacht dat zijn vrienden geen tijd voor hem hadden"
+      ],
+      "richtig": "hij dacht dat iedereen zijn verjaardag vergeten was"
+     },
+     {
+      "frage": "Wat vertelde Haris nog lang aan iedereen?",
+      "optionen": [
+       "dat hij van niets had geweten",
+       "dat hij alles al had vermoed",
+       "dat de taart te groot was"
+      ],
+      "richtig": "dat hij van niets had geweten"
      }
     ],
     "nb": [
@@ -5072,6 +6935,33 @@
        "to kinobilletter"
       ],
       "richtig": "to konsertbilletter"
+     },
+     {
+      "frage": "Hvor lenge har Lamija forberedt overraskelsen?",
+      "optionen": [
+       "i en måned",
+       "i en uke",
+       "i to uker"
+      ],
+      "richtig": "i en måned"
+     },
+     {
+      "frage": "Hvorfor ble Haris litt lei seg på onsdag?",
+      "optionen": [
+       "han trodde at alle hadde glemt bursdagen hans",
+       "han trodde at Lamija ikke hadde noen gave til ham",
+       "han trodde at vennene hans ikke hadde tid til ham"
+      ],
+      "richtig": "han trodde at alle hadde glemt bursdagen hans"
+     },
+     {
+      "frage": "Hva fortalte Haris alle lenge etterpå?",
+      "optionen": [
+       "at han ikke hadde visst noe",
+       "at han hadde ant alt",
+       "at kaken var for stor"
+      ],
+      "richtig": "at han ikke hadde visst noe"
      }
     ],
     "da": [
@@ -5101,6 +6991,33 @@
        "to biografbilletter"
       ],
       "richtig": "to koncertbilletter"
+     },
+     {
+      "frage": "Hvor længe har Lamija forberedt overraskelsen?",
+      "optionen": [
+       "i en måned",
+       "i en uge",
+       "i to uger"
+      ],
+      "richtig": "i en måned"
+     },
+     {
+      "frage": "Hvorfor blev Haris lidt ked af det om onsdagen?",
+      "optionen": [
+       "han troede, at alle havde glemt hans fødselsdag",
+       "han troede, at Lamija ikke havde nogen gave til ham",
+       "han troede, at hans venner ikke havde tid til ham"
+      ],
+      "richtig": "han troede, at alle havde glemt hans fødselsdag"
+     },
+     {
+      "frage": "Hvad fortalte Haris alle længe efter?",
+      "optionen": [
+       "at han ikke havde anet noget",
+       "at han havde anet det hele",
+       "at kagen var for stor"
+      ],
+      "richtig": "at han ikke havde anet noget"
      }
     ],
     "fr": [
@@ -5130,6 +7047,33 @@
        "deux billets de cinéma"
       ],
       "richtig": "deux billets de concert"
+     },
+     {
+      "frage": "Depuis combien de temps Lamija prépare-t-elle la surprise ?",
+      "optionen": [
+       "depuis un mois",
+       "depuis une semaine",
+       "depuis deux semaines"
+      ],
+      "richtig": "depuis un mois"
+     },
+     {
+      "frage": "Pourquoi Haris était-il un peu triste mercredi ?",
+      "optionen": [
+       "il pensait que tout le monde avait oublié son anniversaire",
+       "il pensait que Lamija n'avait pas de cadeau pour lui",
+       "il pensait que ses amis n'avaient pas de temps pour lui"
+      ],
+      "richtig": "il pensait que tout le monde avait oublié son anniversaire"
+     },
+     {
+      "frage": "Qu'est-ce que Haris a raconté longtemps à tout le monde ?",
+      "optionen": [
+       "qu'il ne s'était douté de rien",
+       "qu'il s'était douté de tout",
+       "que le gâteau était trop grand"
+      ],
+      "richtig": "qu'il ne s'était douté de rien"
      }
     ]
    },
@@ -5230,6 +7174,33 @@
        "zwei Wochen"
       ],
       "richtig": "fünf Tage"
+     },
+     {
+      "frage": "Was machte der ältere Mann im Wartezimmer ständig?",
+      "optionen": [
+       "er hustete",
+       "er nieste",
+       "er telefonierte"
+      ],
+      "richtig": "er hustete"
+     },
+     {
+      "frage": "Was bedeutet „Kad je došao na red“?",
+      "optionen": [
+       "als er an der Reihe war",
+       "als er in der Schlange stand",
+       "als er ins Zimmer kam"
+      ],
+      "richtig": "als er an der Reihe war"
+     },
+     {
+      "frage": "Wer sagte „Čaj s medom i u krevet!“?",
+      "optionen": [
+       "seine Mama",
+       "die Ärztin",
+       "der Apotheker"
+      ],
+      "richtig": "seine Mama"
      }
     ],
     "en": [
@@ -5259,6 +7230,33 @@
        "two weeks"
       ],
       "richtig": "five days"
+     },
+     {
+      "frage": "What did the older man in the waiting room do all the time?",
+      "optionen": [
+       "he coughed",
+       "he sneezed",
+       "he talked on the phone"
+      ],
+      "richtig": "he coughed"
+     },
+     {
+      "frage": "What does “Kad je došao na red” mean?",
+      "optionen": [
+       "when it was his turn",
+       "when he was standing in line",
+       "when he came into the room"
+      ],
+      "richtig": "when it was his turn"
+     },
+     {
+      "frage": "Who said “Čaj s medom i u krevet!”?",
+      "optionen": [
+       "his mom",
+       "the doctor",
+       "the pharmacist"
+      ],
+      "richtig": "his mom"
      }
     ],
     "tr": [
@@ -5288,6 +7286,33 @@
        "iki hafta"
       ],
       "richtig": "beş gün"
+     },
+     {
+      "frage": "Bekleme odasındaki yaşlıca adam sürekli ne yapıyordu?",
+      "optionen": [
+       "öksürüyordu",
+       "hapşırıyordu",
+       "telefonla konuşuyordu"
+      ],
+      "richtig": "öksürüyordu"
+     },
+     {
+      "frage": "“Kad je došao na red” ne demek?",
+      "optionen": [
+       "sırası geldiğinde",
+       "sırada beklerken",
+       "odaya girdiğinde"
+      ],
+      "richtig": "sırası geldiğinde"
+     },
+     {
+      "frage": "“Čaj s medom i u krevet!” diye kim söyledi?",
+      "optionen": [
+       "annesi",
+       "doktor",
+       "eczacı"
+      ],
+      "richtig": "annesi"
      }
     ],
     "sv": [
@@ -5317,6 +7342,33 @@
        "två veckor"
       ],
       "richtig": "fem dagar"
+     },
+     {
+      "frage": "Vad gjorde den äldre mannen i väntrummet hela tiden?",
+      "optionen": [
+       "han hostade",
+       "han nös",
+       "han pratade i telefon"
+      ],
+      "richtig": "han hostade"
+     },
+     {
+      "frage": "Vad betyder ”Kad je došao na red”?",
+      "optionen": [
+       "när det blev hans tur",
+       "när han stod i kö",
+       "när han kom in i rummet"
+      ],
+      "richtig": "när det blev hans tur"
+     },
+     {
+      "frage": "Vem sa ”Čaj s medom i u krevet!”?",
+      "optionen": [
+       "hans mamma",
+       "läkaren",
+       "apotekaren"
+      ],
+      "richtig": "hans mamma"
      }
     ],
     "nl": [
@@ -5346,6 +7398,33 @@
        "twee weken"
       ],
       "richtig": "vijf dagen"
+     },
+     {
+      "frage": "Wat deed de oudere man in de wachtkamer steeds?",
+      "optionen": [
+       "hij hoestte",
+       "hij niesde",
+       "hij zat te bellen"
+      ],
+      "richtig": "hij hoestte"
+     },
+     {
+      "frage": "Wat betekent ‘Kad je došao na red’?",
+      "optionen": [
+       "toen hij aan de beurt was",
+       "toen hij in de rij stond",
+       "toen hij de kamer binnenkwam"
+      ],
+      "richtig": "toen hij aan de beurt was"
+     },
+     {
+      "frage": "Wie zei ‘Čaj s medom i u krevet!’?",
+      "optionen": [
+       "zijn moeder",
+       "de dokter",
+       "de apotheker"
+      ],
+      "richtig": "zijn moeder"
      }
     ],
     "nb": [
@@ -5375,6 +7454,33 @@
        "to uker"
       ],
       "richtig": "fem dager"
+     },
+     {
+      "frage": "Hva gjorde den eldre mannen på venterommet hele tiden?",
+      "optionen": [
+       "han hostet",
+       "han nøs",
+       "han snakket i telefonen"
+      ],
+      "richtig": "han hostet"
+     },
+     {
+      "frage": "Hva betyr «Kad je došao na red»?",
+      "optionen": [
+       "da det ble hans tur",
+       "da han sto i kø",
+       "da han kom inn i rommet"
+      ],
+      "richtig": "da det ble hans tur"
+     },
+     {
+      "frage": "Hvem sa «Čaj s medom i u krevet!»?",
+      "optionen": [
+       "moren hans",
+       "legen",
+       "apotekeren"
+      ],
+      "richtig": "moren hans"
      }
     ],
     "da": [
@@ -5404,6 +7510,33 @@
        "to uger"
       ],
       "richtig": "fem dage"
+     },
+     {
+      "frage": "Hvad gjorde den ældre mand i venteværelset hele tiden?",
+      "optionen": [
+       "han hostede",
+       "han nøs",
+       "han talte i telefon"
+      ],
+      "richtig": "han hostede"
+     },
+     {
+      "frage": "Hvad betyder »Kad je došao na red«?",
+      "optionen": [
+       "da det blev hans tur",
+       "da han stod i kø",
+       "da han kom ind i rummet"
+      ],
+      "richtig": "da det blev hans tur"
+     },
+     {
+      "frage": "Hvem sagde »Čaj s medom i u krevet!«?",
+      "optionen": [
+       "hans mor",
+       "lægen",
+       "apotekeren"
+      ],
+      "richtig": "hans mor"
      }
     ],
     "fr": [
@@ -5433,6 +7566,33 @@
        "deux semaines"
       ],
       "richtig": "cinq jours"
+     },
+     {
+      "frage": "Que faisait sans arrêt l'homme âgé dans la salle d'attente ?",
+      "optionen": [
+       "il toussait",
+       "il éternuait",
+       "il téléphonait"
+      ],
+      "richtig": "il toussait"
+     },
+     {
+      "frage": "Que veut dire « Kad je došao na red » ?",
+      "optionen": [
+       "quand ce fut son tour",
+       "quand il faisait la queue",
+       "quand il est entré dans la pièce"
+      ],
+      "richtig": "quand ce fut son tour"
+     },
+     {
+      "frage": "Qui a dit « Čaj s medom i u krevet! » ?",
+      "optionen": [
+       "sa maman",
+       "la médecin",
+       "le pharmacien"
+      ],
+      "richtig": "sa maman"
      }
     ]
    },
@@ -5517,6 +7677,33 @@
        "den ganzen Tag"
       ],
       "richtig": "drei Stunden"
+     },
+     {
+      "frage": "Was wollte die Chefin Haris zuerst zeigen?",
+      "optionen": [
+       "sein Büro",
+       "die Werkstatt",
+       "die Firmenregeln"
+      ],
+      "richtig": "sein Büro"
+     },
+     {
+      "frage": "Wer sagte „Svi smo nekad bili novi“?",
+      "optionen": [
+       "Nedžad",
+       "Frau Mujić",
+       "Haris"
+      ],
+      "richtig": "Nedžad"
+     },
+     {
+      "frage": "Was sagte Haris abends zu seiner Mama?",
+      "optionen": [
+       "dass er müde ist, es ihm hier aber gefallen wird",
+       "dass er müde ist und eine andere Stelle sucht",
+       "dass die Chefin mit ihm nicht zufrieden war"
+      ],
+      "richtig": "dass er müde ist, es ihm hier aber gefallen wird"
      }
     ],
     "en": [
@@ -5546,6 +7733,33 @@
        "the whole day"
       ],
       "richtig": "three hours"
+     },
+     {
+      "frage": "What did the boss want to show Haris first?",
+      "optionen": [
+       "his office",
+       "the workshop",
+       "the company rules"
+      ],
+      "richtig": "his office"
+     },
+     {
+      "frage": "Who said “Svi smo nekad bili novi”?",
+      "optionen": [
+       "Nedžad",
+       "Mrs. Mujić",
+       "Haris"
+      ],
+      "richtig": "Nedžad"
+     },
+     {
+      "frage": "What did Haris tell his mom in the evening?",
+      "optionen": [
+       "that he's tired, but he's going to like it here",
+       "that he's tired and looking for another job",
+       "that his boss wasn't happy with him"
+      ],
+      "richtig": "that he's tired, but he's going to like it here"
      }
     ],
     "tr": [
@@ -5575,6 +7789,33 @@
        "bütün gün"
       ],
       "richtig": "üç saat"
+     },
+     {
+      "frage": "Şefi Haris'e önce ne göstermek istedi?",
+      "optionen": [
+       "ofisini",
+       "atölyeyi",
+       "şirket kurallarını"
+      ],
+      "richtig": "ofisini"
+     },
+     {
+      "frage": "“Svi smo nekad bili novi” diye kim söyledi?",
+      "optionen": [
+       "Nedžad",
+       "Bayan Mujić",
+       "Haris"
+      ],
+      "richtig": "Nedžad"
+     },
+     {
+      "frage": "Haris akşam annesine ne dedi?",
+      "optionen": [
+       "yorgun olduğunu ama burayı seveceğini",
+       "yorgun olduğunu ve başka bir iş aradığını",
+       "şefinin ondan memnun olmadığını"
+      ],
+      "richtig": "yorgun olduğunu ama burayı seveceğini"
      }
     ],
     "sv": [
@@ -5604,6 +7845,33 @@
        "hela dagen"
       ],
       "richtig": "tre timmar"
+     },
+     {
+      "frage": "Vad ville chefen visa Haris först?",
+      "optionen": [
+       "hans kontor",
+       "verkstaden",
+       "företagets regler"
+      ],
+      "richtig": "hans kontor"
+     },
+     {
+      "frage": "Vem sa ”Svi smo nekad bili novi”?",
+      "optionen": [
+       "Nedžad",
+       "fru Mujić",
+       "Haris"
+      ],
+      "richtig": "Nedžad"
+     },
+     {
+      "frage": "Vad sa Haris till sin mamma på kvällen?",
+      "optionen": [
+       "att han är trött men kommer att trivas här",
+       "att han är trött och letar efter ett annat jobb",
+       "att chefen inte var nöjd med honom"
+      ],
+      "richtig": "att han är trött men kommer att trivas här"
      }
     ],
     "nl": [
@@ -5633,6 +7901,33 @@
        "de hele dag"
       ],
       "richtig": "drie uur"
+     },
+     {
+      "frage": "Wat wilde de bazin Haris eerst laten zien?",
+      "optionen": [
+       "zijn kantoor",
+       "de werkplaats",
+       "de bedrijfsregels"
+      ],
+      "richtig": "zijn kantoor"
+     },
+     {
+      "frage": "Wie zei ‘Svi smo nekad bili novi’?",
+      "optionen": [
+       "Nedžad",
+       "mevrouw Mujić",
+       "Haris"
+      ],
+      "richtig": "Nedžad"
+     },
+     {
+      "frage": "Wat zei Haris 's avonds tegen zijn moeder?",
+      "optionen": [
+       "dat hij moe is, maar het hier fijn gaat vinden",
+       "dat hij moe is en een andere baan zoekt",
+       "dat de bazin niet tevreden over hem was"
+      ],
+      "richtig": "dat hij moe is, maar het hier fijn gaat vinden"
      }
     ],
     "nb": [
@@ -5662,6 +7957,33 @@
        "hele dagen"
       ],
       "richtig": "tre timer"
+     },
+     {
+      "frage": "Hva ville sjefen vise Haris først?",
+      "optionen": [
+       "kontoret hans",
+       "verkstedet",
+       "firmaets regler"
+      ],
+      "richtig": "kontoret hans"
+     },
+     {
+      "frage": "Hvem sa «Svi smo nekad bili novi»?",
+      "optionen": [
+       "Nedžad",
+       "fru Mujić",
+       "Haris"
+      ],
+      "richtig": "Nedžad"
+     },
+     {
+      "frage": "Hva sa Haris til moren sin om kvelden?",
+      "optionen": [
+       "at han er trøtt, men kommer til å trives her",
+       "at han er trøtt og ser etter en annen jobb",
+       "at sjefen ikke var fornøyd med ham"
+      ],
+      "richtig": "at han er trøtt, men kommer til å trives her"
      }
     ],
     "da": [
@@ -5691,6 +8013,33 @@
        "hele dagen"
       ],
       "richtig": "tre timer"
+     },
+     {
+      "frage": "Hvad ville chefen vise Haris først?",
+      "optionen": [
+       "hans kontor",
+       "værkstedet",
+       "firmaets regler"
+      ],
+      "richtig": "hans kontor"
+     },
+     {
+      "frage": "Hvem sagde »Svi smo nekad bili novi«?",
+      "optionen": [
+       "Nedžad",
+       "fru Mujić",
+       "Haris"
+      ],
+      "richtig": "Nedžad"
+     },
+     {
+      "frage": "Hvad sagde Haris til sin mor om aftenen?",
+      "optionen": [
+       "at han er træt, men kommer til at trives her",
+       "at han er træt og leder efter et andet job",
+       "at chefen ikke var tilfreds med ham"
+      ],
+      "richtig": "at han er træt, men kommer til at trives her"
      }
     ],
     "fr": [
@@ -5720,6 +8069,33 @@
        "toute la journée"
       ],
       "richtig": "trois heures"
+     },
+     {
+      "frage": "Qu'est-ce que la cheffe voulait d'abord montrer à Haris ?",
+      "optionen": [
+       "son bureau",
+       "l'atelier",
+       "le règlement de l'entreprise"
+      ],
+      "richtig": "son bureau"
+     },
+     {
+      "frage": "Qui a dit « Svi smo nekad bili novi » ?",
+      "optionen": [
+       "Nedžad",
+       "Mme Mujić",
+       "Haris"
+      ],
+      "richtig": "Nedžad"
+     },
+     {
+      "frage": "Qu'a dit Haris à sa mère le soir ?",
+      "optionen": [
+       "qu'il est fatigué, mais qu'il va se plaire ici",
+       "qu'il est fatigué et cherche un autre travail",
+       "que sa cheffe n'était pas contente de lui"
+      ],
+      "richtig": "qu'il est fatigué, mais qu'il va se plaire ici"
      }
     ]
    },
@@ -5788,6 +8164,33 @@
        "heiße Schokolade"
       ],
       "richtig": "Tee mit Honig"
+     },
+     {
+      "frage": "Wie kalt war es am ersten Morgen draußen?",
+      "optionen": [
+       "minus acht Grad",
+       "minus fünf Grad",
+       "minus achtzehn Grad"
+      ],
+      "richtig": "minus acht Grad"
+     },
+     {
+      "frage": "Was sagte die Skilehrerin immer wieder?",
+      "optionen": [
+       "die Knie leicht beugen und nach vorne schauen",
+       "die Skier parallel halten und die Arme ausstrecken",
+       "die Stöcke gut festhalten und tief atmen"
+      ],
+      "richtig": "die Knie leicht beugen und nach vorne schauen"
+     },
+     {
+      "frage": "Was sagte Ajdin am dritten Tag?",
+      "optionen": [
+       "nächsten Winter wartet er unten auf Amina",
+       "nächsten Winter bleibt er lieber im Hotel",
+       "nächsten Winter geht er wieder in die Skischule"
+      ],
+      "richtig": "nächsten Winter wartet er unten auf Amina"
      }
     ],
     "en": [
@@ -5817,6 +8220,33 @@
        "hot chocolate"
       ],
       "richtig": "tea with honey"
+     },
+     {
+      "frage": "How cold was it outside on the first morning?",
+      "optionen": [
+       "minus eight degrees",
+       "minus five degrees",
+       "minus eighteen degrees"
+      ],
+      "richtig": "minus eight degrees"
+     },
+     {
+      "frage": "What did the ski instructor keep saying?",
+      "optionen": [
+       "bend your knees a little and look ahead",
+       "keep your skis parallel and stretch out your arms",
+       "hold your poles tight and breathe deeply"
+      ],
+      "richtig": "bend your knees a little and look ahead"
+     },
+     {
+      "frage": "What did Ajdin say on the third day?",
+      "optionen": [
+       "next winter he'll wait for Amina at the bottom",
+       "next winter he'd rather stay at the hotel",
+       "next winter he'll go to ski school again"
+      ],
+      "richtig": "next winter he'll wait for Amina at the bottom"
      }
     ],
     "tr": [
@@ -5846,6 +8276,33 @@
        "sıcak çikolata"
       ],
       "richtig": "ballı çay"
+     },
+     {
+      "frage": "İlk sabah dışarıda hava ne kadar soğuktu?",
+      "optionen": [
+       "eksi sekiz derece",
+       "eksi beş derece",
+       "eksi on sekiz derece"
+      ],
+      "richtig": "eksi sekiz derece"
+     },
+     {
+      "frage": "Kayak eğitmeni durmadan ne diyordu?",
+      "optionen": [
+       "dizlerinizi biraz bükün ve ileri bakın",
+       "kayakları paralel tutun ve kollarınızı açın",
+       "batonları sıkı tutun ve derin nefes alın"
+      ],
+      "richtig": "dizlerinizi biraz bükün ve ileri bakın"
+     },
+     {
+      "frage": "Ajdin üçüncü gün ne dedi?",
+      "optionen": [
+       "gelecek kış Amina'yı aşağıda bekleyecek",
+       "gelecek kış otelde kalmayı tercih edecek",
+       "gelecek kış yine kayak okuluna gidecek"
+      ],
+      "richtig": "gelecek kış Amina'yı aşağıda bekleyecek"
      }
     ],
     "sv": [
@@ -5875,6 +8332,33 @@
        "varm choklad"
       ],
       "richtig": "te med honung"
+     },
+     {
+      "frage": "Hur kallt var det ute den första morgonen?",
+      "optionen": [
+       "åtta minusgrader",
+       "fem minusgrader",
+       "arton minusgrader"
+      ],
+      "richtig": "åtta minusgrader"
+     },
+     {
+      "frage": "Vad sa skidinstruktören hela tiden?",
+      "optionen": [
+       "böj knäna lite och titta framåt",
+       "håll skidorna parallella och sträck ut armarna",
+       "håll stadigt i stavarna och andas djupt"
+      ],
+      "richtig": "böj knäna lite och titta framåt"
+     },
+     {
+      "frage": "Vad sa Ajdin den tredje dagen?",
+      "optionen": [
+       "nästa vinter väntar han på Amina där nere",
+       "nästa vinter stannar han hellre på hotellet",
+       "nästa vinter går han i skidskolan igen"
+      ],
+      "richtig": "nästa vinter väntar han på Amina där nere"
      }
     ],
     "nl": [
@@ -5904,6 +8388,33 @@
        "warme chocolademelk"
       ],
       "richtig": "thee met honing"
+     },
+     {
+      "frage": "Hoe koud was het buiten op de eerste ochtend?",
+      "optionen": [
+       "min acht graden",
+       "min vijf graden",
+       "min achttien graden"
+      ],
+      "richtig": "min acht graden"
+     },
+     {
+      "frage": "Wat zei de skilerares steeds?",
+      "optionen": [
+       "buig je knieën een beetje en kijk vooruit",
+       "houd je ski's parallel en strek je armen",
+       "houd je stokken goed vast en adem diep"
+      ],
+      "richtig": "buig je knieën een beetje en kijk vooruit"
+     },
+     {
+      "frage": "Wat zei Ajdin op de derde dag?",
+      "optionen": [
+       "volgende winter wacht hij beneden op Amina",
+       "volgende winter blijft hij liever in het hotel",
+       "volgende winter gaat hij weer naar de skischool"
+      ],
+      "richtig": "volgende winter wacht hij beneden op Amina"
      }
     ],
     "nb": [
@@ -5933,6 +8444,33 @@
        "varm sjokolade"
       ],
       "richtig": "te med honning"
+     },
+     {
+      "frage": "Hvor kaldt var det ute den første morgenen?",
+      "optionen": [
+       "minus åtte grader",
+       "minus fem grader",
+       "minus atten grader"
+      ],
+      "richtig": "minus åtte grader"
+     },
+     {
+      "frage": "Hva sa skiinstruktøren hele tiden?",
+      "optionen": [
+       "bøy knærne litt og se fremover",
+       "hold skiene parallelle og strekk ut armene",
+       "hold godt i stavene og pust dypt"
+      ],
+      "richtig": "bøy knærne litt og se fremover"
+     },
+     {
+      "frage": "Hva sa Ajdin den tredje dagen?",
+      "optionen": [
+       "neste vinter venter han på Amina der nede",
+       "neste vinter blir han heller på hotellet",
+       "neste vinter går han på skiskole igjen"
+      ],
+      "richtig": "neste vinter venter han på Amina der nede"
      }
     ],
     "da": [
@@ -5962,6 +8500,33 @@
        "varm kakao"
       ],
       "richtig": "te med honning"
+     },
+     {
+      "frage": "Hvor koldt var det udenfor den første morgen?",
+      "optionen": [
+       "minus otte grader",
+       "minus fem grader",
+       "minus atten grader"
+      ],
+      "richtig": "minus otte grader"
+     },
+     {
+      "frage": "Hvad sagde skiinstruktøren igen og igen?",
+      "optionen": [
+       "bøj knæene lidt og se frem",
+       "hold skiene parallelle og stræk armene ud",
+       "hold godt fast i stavene og træk vejret dybt"
+      ],
+      "richtig": "bøj knæene lidt og se frem"
+     },
+     {
+      "frage": "Hvad sagde Ajdin den tredje dag?",
+      "optionen": [
+       "næste vinter venter han på Amina dernede",
+       "næste vinter bliver han hellere på hotellet",
+       "næste vinter går han på skiskole igen"
+      ],
+      "richtig": "næste vinter venter han på Amina dernede"
      }
     ],
     "fr": [
@@ -5991,6 +8556,33 @@
        "chocolat chaud"
       ],
       "richtig": "thé au miel"
+     },
+     {
+      "frage": "Quelle température faisait-il dehors le premier matin ?",
+      "optionen": [
+       "moins huit degrés",
+       "moins cinq degrés",
+       "moins dix-huit degrés"
+      ],
+      "richtig": "moins huit degrés"
+     },
+     {
+      "frage": "Que répétait la monitrice de ski ?",
+      "optionen": [
+       "pliez un peu les genoux et regardez devant vous",
+       "gardez les skis parallèles et tendez les bras",
+       "tenez bien les bâtons et respirez profondément"
+      ],
+      "richtig": "pliez un peu les genoux et regardez devant vous"
+     },
+     {
+      "frage": "Qu'a dit Ajdin le troisième jour ?",
+      "optionen": [
+       "l'hiver prochain, il attendra Amina en bas",
+       "l'hiver prochain, il restera plutôt à l'hôtel",
+       "l'hiver prochain, il retournera à l'école de ski"
+      ],
+      "richtig": "l'hiver prochain, il attendra Amina en bas"
      }
     ]
    },
@@ -6083,6 +8675,33 @@
        "am nächsten Mittag"
       ],
       "richtig": "nach Mitternacht"
+     },
+     {
+      "frage": "Warum hat der Vater die Karten gekauft?",
+      "optionen": [
+       "zu Kenans Geburtstag",
+       "für Kenans gute Noten",
+       "zum Ende des Schuljahres"
+      ],
+      "richtig": "zu Kenans Geburtstag"
+     },
+     {
+      "frage": "Was sagte der Vater, als Kenan traurig war?",
+      "optionen": [
+       "ein Spiel dauert neunzig Minuten",
+       "Island ist heute einfach besser",
+       "der Ball ist rund"
+      ],
+      "richtig": "ein Spiel dauert neunzig Minuten"
+     },
+     {
+      "frage": "Wann schoss Bosnien sein zweites Tor?",
+      "optionen": [
+       "fünf Minuten vor dem Ende",
+       "in der sechzigsten Minute",
+       "in der dreißigsten Minute"
+      ],
+      "richtig": "fünf Minuten vor dem Ende"
      }
     ],
     "en": [
@@ -6112,6 +8731,33 @@
        "the next day at noon"
       ],
       "richtig": "after midnight"
+     },
+     {
+      "frage": "Why did Dad buy the tickets?",
+      "optionen": [
+       "for Kenan's birthday",
+       "for Kenan's good grades",
+       "for the end of the school year"
+      ],
+      "richtig": "for Kenan's birthday"
+     },
+     {
+      "frage": "What did Dad say when Kenan was sad?",
+      "optionen": [
+       "a match lasts ninety minutes",
+       "Iceland is simply better today",
+       "the ball is round"
+      ],
+      "richtig": "a match lasts ninety minutes"
+     },
+     {
+      "frage": "When did Bosnia score its second goal?",
+      "optionen": [
+       "five minutes before the end",
+       "in the sixtieth minute",
+       "in the thirtieth minute"
+      ],
+      "richtig": "five minutes before the end"
      }
     ],
     "tr": [
@@ -6141,6 +8787,33 @@
        "ertesi gün öğlen"
       ],
       "richtig": "gece yarısından sonra"
+     },
+     {
+      "frage": "Babası biletleri neden aldı?",
+      "optionen": [
+       "Kenan'ın doğum günü için",
+       "Kenan'ın iyi notları için",
+       "ders yılının sonu için"
+      ],
+      "richtig": "Kenan'ın doğum günü için"
+     },
+     {
+      "frage": "Kenan üzülünce babası ne dedi?",
+      "optionen": [
+       "maç doksan dakika sürer",
+       "İzlanda bugün resmen daha iyi",
+       "top yuvarlaktır"
+      ],
+      "richtig": "maç doksan dakika sürer"
+     },
+     {
+      "frage": "Bosna ikinci golünü ne zaman attı?",
+      "optionen": [
+       "maçın bitimine beş dakika kala",
+       "altmışıncı dakikada",
+       "otuzuncu dakikada"
+      ],
+      "richtig": "maçın bitimine beş dakika kala"
      }
     ],
     "sv": [
@@ -6170,6 +8843,33 @@
        "nästa dag vid lunch"
       ],
       "richtig": "efter midnatt"
+     },
+     {
+      "frage": "Varför köpte pappa biljetterna?",
+      "optionen": [
+       "till Kenans födelsedag",
+       "för Kenans bra betyg",
+       "till skolavslutningen"
+      ],
+      "richtig": "till Kenans födelsedag"
+     },
+     {
+      "frage": "Vad sa pappa när Kenan blev ledsen?",
+      "optionen": [
+       "en match varar i nittio minuter",
+       "Island är helt enkelt bättre i dag",
+       "bollen är rund"
+      ],
+      "richtig": "en match varar i nittio minuter"
+     },
+     {
+      "frage": "När gjorde Bosnien sitt andra mål?",
+      "optionen": [
+       "fem minuter före slutet",
+       "i sextionde minuten",
+       "i trettionde minuten"
+      ],
+      "richtig": "fem minuter före slutet"
      }
     ],
     "nl": [
@@ -6199,6 +8899,33 @@
        "de volgende middag"
       ],
       "richtig": "na middernacht"
+     },
+     {
+      "frage": "Waarom kocht papa de kaartjes?",
+      "optionen": [
+       "voor Kenans verjaardag",
+       "voor Kenans goede cijfers",
+       "voor het einde van het schooljaar"
+      ],
+      "richtig": "voor Kenans verjaardag"
+     },
+     {
+      "frage": "Wat zei papa toen Kenan verdrietig was?",
+      "optionen": [
+       "een wedstrijd duurt negentig minuten",
+       "IJsland is vandaag gewoon beter",
+       "de bal is rond"
+      ],
+      "richtig": "een wedstrijd duurt negentig minuten"
+     },
+     {
+      "frage": "Wanneer scoorde Bosnië zijn tweede doelpunt?",
+      "optionen": [
+       "vijf minuten voor het einde",
+       "in de zestigste minuut",
+       "in de dertigste minuut"
+      ],
+      "richtig": "vijf minuten voor het einde"
      }
     ],
     "nb": [
@@ -6228,6 +8955,33 @@
        "neste dag ved lunsjtid"
       ],
       "richtig": "etter midnatt"
+     },
+     {
+      "frage": "Hvorfor kjøpte pappa billettene?",
+      "optionen": [
+       "til Kenans bursdag",
+       "for Kenans gode karakterer",
+       "til skoleavslutningen"
+      ],
+      "richtig": "til Kenans bursdag"
+     },
+     {
+      "frage": "Hva sa pappa da Kenan ble lei seg?",
+      "optionen": [
+       "en kamp varer i nitti minutter",
+       "Island er rett og slett bedre i dag",
+       "ballen er rund"
+      ],
+      "richtig": "en kamp varer i nitti minutter"
+     },
+     {
+      "frage": "Når scoret Bosnia sitt andre mål?",
+      "optionen": [
+       "fem minutter før slutt",
+       "i det sekstiende minutt",
+       "i det trettiende minutt"
+      ],
+      "richtig": "fem minutter før slutt"
      }
     ],
     "da": [
@@ -6257,6 +9011,33 @@
        "næste dag ved middagstid"
       ],
       "richtig": "efter midnat"
+     },
+     {
+      "frage": "Hvorfor købte far billetterne?",
+      "optionen": [
+       "til Kenans fødselsdag",
+       "for Kenans gode karakterer",
+       "til skoleårets afslutning"
+      ],
+      "richtig": "til Kenans fødselsdag"
+     },
+     {
+      "frage": "Hvad sagde far, da Kenan blev ked af det?",
+      "optionen": [
+       "en kamp varer halvfems minutter",
+       "Island er simpelthen bedre i dag",
+       "bolden er rund"
+      ],
+      "richtig": "en kamp varer halvfems minutter"
+     },
+     {
+      "frage": "Hvornår scorede Bosnien sit andet mål?",
+      "optionen": [
+       "fem minutter før slutningen",
+       "i det tresindstyvende minut",
+       "i det tredivte minut"
+      ],
+      "richtig": "fem minutter før slutningen"
      }
     ],
     "fr": [
@@ -6286,6 +9067,33 @@
        "le lendemain midi"
       ],
       "richtig": "après minuit"
+     },
+     {
+      "frage": "Pourquoi papa a-t-il acheté les billets ?",
+      "optionen": [
+       "pour l'anniversaire de Kenan",
+       "pour les bonnes notes de Kenan",
+       "pour la fin de l'année scolaire"
+      ],
+      "richtig": "pour l'anniversaire de Kenan"
+     },
+     {
+      "frage": "Qu'a dit papa quand Kenan était triste ?",
+      "optionen": [
+       "un match dure quatre-vingt-dix minutes",
+       "l'Islande est tout simplement meilleure aujourd'hui",
+       "le ballon est rond"
+      ],
+      "richtig": "un match dure quatre-vingt-dix minutes"
+     },
+     {
+      "frage": "Quand la Bosnie a-t-elle marqué son deuxième but ?",
+      "optionen": [
+       "cinq minutes avant la fin",
+       "à la soixantième minute",
+       "à la trentième minute"
+      ],
+      "richtig": "cinq minutes avant la fin"
      }
     ]
    },
@@ -6370,6 +9178,33 @@
        "der Strom fällt jede Woche aus"
       ],
       "richtig": "die Nachbarn treffen sich öfter"
+     },
+     {
+      "frage": "Was hat Hasan am Telefon erfahren?",
+      "optionen": [
+       "es gibt einen Defekt im ganzen Viertel",
+       "nur ihr Haus hat keinen Strom",
+       "der Strom kommt erst morgen zurück"
+      ],
+      "richtig": "es gibt einen Defekt im ganzen Viertel"
+     },
+     {
+      "frage": "Wer brachte eine Gitarre mit?",
+      "optionen": [
+       "das junge Ehepaar",
+       "die Nachbarin Zehra",
+       "Merima und Kenan"
+      ],
+      "richtig": "das junge Ehepaar"
+     },
+     {
+      "frage": "Wie lange wohnt Merima schon in diesem Haus?",
+      "optionen": [
+       "seit fünf Jahren",
+       "seit einem Jahr",
+       "seit zehn Jahren"
+      ],
+      "richtig": "seit fünf Jahren"
      }
     ],
     "en": [
@@ -6399,6 +9234,33 @@
        "the power goes out every week"
       ],
       "richtig": "the neighbors meet more often"
+     },
+     {
+      "frage": "What did Hasan find out on the phone?",
+      "optionen": [
+       "there's a fault in the whole neighborhood",
+       "only their building has no power",
+       "the power won't be back until tomorrow"
+      ],
+      "richtig": "there's a fault in the whole neighborhood"
+     },
+     {
+      "frage": "Who brought a guitar?",
+      "optionen": [
+       "the young married couple",
+       "Zehra, the neighbor",
+       "Merima and Kenan"
+      ],
+      "richtig": "the young married couple"
+     },
+     {
+      "frage": "How long has Merima lived in this building?",
+      "optionen": [
+       "for five years",
+       "for one year",
+       "for ten years"
+      ],
+      "richtig": "for five years"
      }
     ],
     "tr": [
@@ -6428,6 +9290,33 @@
        "elektrik her hafta kesiliyor"
       ],
       "richtig": "komşular daha sık buluşuyor"
+     },
+     {
+      "frage": "Hasan telefonda ne öğrendi?",
+      "optionen": [
+       "bütün mahallede arıza var",
+       "sadece onların binasında elektrik yok",
+       "elektrik ancak yarın gelecek"
+      ],
+      "richtig": "bütün mahallede arıza var"
+     },
+     {
+      "frage": "Kim gitar getirdi?",
+      "optionen": [
+       "genç çift",
+       "komşu Zehra",
+       "Merima ve Kenan"
+      ],
+      "richtig": "genç çift"
+     },
+     {
+      "frage": "Merima ne zamandır bu binada oturuyor?",
+      "optionen": [
+       "beş yıldır",
+       "bir yıldır",
+       "on yıldır"
+      ],
+      "richtig": "beş yıldır"
      }
     ],
     "sv": [
@@ -6457,6 +9346,33 @@
        "strömmen går varje vecka"
       ],
       "richtig": "grannarna träffas oftare"
+     },
+     {
+      "frage": "Vad fick Hasan veta i telefon?",
+      "optionen": [
+       "det är ett fel i hela området",
+       "bara deras hus är utan ström",
+       "strömmen kommer inte tillbaka förrän i morgon"
+      ],
+      "richtig": "det är ett fel i hela området"
+     },
+     {
+      "frage": "Vem tog med en gitarr?",
+      "optionen": [
+       "det unga paret",
+       "grannen Zehra",
+       "Merima och Kenan"
+      ],
+      "richtig": "det unga paret"
+     },
+     {
+      "frage": "Hur länge har Merima bott i det här huset?",
+      "optionen": [
+       "i fem år",
+       "i ett år",
+       "i tio år"
+      ],
+      "richtig": "i fem år"
      }
     ],
     "nl": [
@@ -6486,6 +9402,33 @@
        "de stroom valt elke week uit"
       ],
       "richtig": "de buren zien elkaar vaker"
+     },
+     {
+      "frage": "Wat hoorde Hasan aan de telefoon?",
+      "optionen": [
+       "er is een storing in de hele wijk",
+       "alleen hun gebouw heeft geen stroom",
+       "de stroom komt pas morgen terug"
+      ],
+      "richtig": "er is een storing in de hele wijk"
+     },
+     {
+      "frage": "Wie nam een gitaar mee?",
+      "optionen": [
+       "het jonge echtpaar",
+       "buurvrouw Zehra",
+       "Merima en Kenan"
+      ],
+      "richtig": "het jonge echtpaar"
+     },
+     {
+      "frage": "Hoe lang woont Merima al in dit gebouw?",
+      "optionen": [
+       "al vijf jaar",
+       "al een jaar",
+       "al tien jaar"
+      ],
+      "richtig": "al vijf jaar"
      }
     ],
     "nb": [
@@ -6515,6 +9458,33 @@
        "strømmen går hver uke"
       ],
       "richtig": "naboene treffes oftere"
+     },
+     {
+      "frage": "Hva fikk Hasan vite på telefonen?",
+      "optionen": [
+       "det er en feil i hele området",
+       "bare bygården deres er uten strøm",
+       "strømmen kommer ikke tilbake før i morgen"
+      ],
+      "richtig": "det er en feil i hele området"
+     },
+     {
+      "frage": "Hvem tok med en gitar?",
+      "optionen": [
+       "det unge ekteparet",
+       "naboen Zehra",
+       "Merima og Kenan"
+      ],
+      "richtig": "det unge ekteparet"
+     },
+     {
+      "frage": "Hvor lenge har Merima bodd i denne gården?",
+      "optionen": [
+       "i fem år",
+       "i ett år",
+       "i ti år"
+      ],
+      "richtig": "i fem år"
      }
     ],
     "da": [
@@ -6544,6 +9514,33 @@
        "strømmen går hver uge"
       ],
       "richtig": "naboerne ses oftere"
+     },
+     {
+      "frage": "Hvad fik Hasan at vide i telefonen?",
+      "optionen": [
+       "der er en fejl i hele kvarteret",
+       "kun deres opgang er uden strøm",
+       "strømmen kommer først tilbage i morgen"
+      ],
+      "richtig": "der er en fejl i hele kvarteret"
+     },
+     {
+      "frage": "Hvem havde en guitar med?",
+      "optionen": [
+       "det unge ægtepar",
+       "naboen Zehra",
+       "Merima og Kenan"
+      ],
+      "richtig": "det unge ægtepar"
+     },
+     {
+      "frage": "Hvor længe har Merima boet i den her ejendom?",
+      "optionen": [
+       "i fem år",
+       "i et år",
+       "i ti år"
+      ],
+      "richtig": "i fem år"
      }
     ],
     "fr": [
@@ -6573,6 +9570,33 @@
        "le courant est coupé chaque semaine"
       ],
       "richtig": "les voisins se voient plus souvent"
+     },
+     {
+      "frage": "Qu'a appris Hasan au téléphone ?",
+      "optionen": [
+       "il y a une panne dans tout le quartier",
+       "seul leur immeuble n'a plus de courant",
+       "le courant ne reviendra que demain"
+      ],
+      "richtig": "il y a une panne dans tout le quartier"
+     },
+     {
+      "frage": "Qui a apporté une guitare ?",
+      "optionen": [
+       "le jeune couple",
+       "la voisine Zehra",
+       "Merima et Kenan"
+      ],
+      "richtig": "le jeune couple"
+     },
+     {
+      "frage": "Depuis combien de temps Merima habite-t-elle dans cet immeuble ?",
+      "optionen": [
+       "depuis cinq ans",
+       "depuis un an",
+       "depuis dix ans"
+      ],
+      "richtig": "depuis cinq ans"
      }
     ]
    },
@@ -6673,6 +9697,33 @@
        "der Hund frisst sie"
       ],
       "richtig": "sie verbrennen"
+     },
+     {
+      "frage": "Warum lernt Zmaj Bosnisch?",
+      "optionen": [
+       "er fährt diesen Sommer zur Oma nach Mostar",
+       "er zieht diesen Sommer nach Mostar um",
+       "er hat bald eine Prüfung in Bosnisch"
+      ],
+      "richtig": "er fährt diesen Sommer zur Oma nach Mostar"
+     },
+     {
+      "frage": "Was verbessert die Oma in Zmajs Nachricht?",
+      "optionen": [
+       "„u Mostar“",
+       "„mnogo sarme“",
+       "„Ja sam“"
+      ],
+      "richtig": "„u Mostar“"
+     },
+     {
+      "frage": "Warum lernt Zmaj trotzdem weiter?",
+      "optionen": [
+       "die Oma ist geduldig und ihre Sarma ist die beste",
+       "er findet Bosnisch eigentlich gar nicht schwer",
+       "die Mama will unbedingt, dass er weiterlernt"
+      ],
+      "richtig": "die Oma ist geduldig und ihre Sarma ist die beste"
      }
     ],
     "en": [
@@ -6702,6 +9753,33 @@
        "the dog eats them"
       ],
       "richtig": "they burn"
+     },
+     {
+      "frage": "Why is Zmaj learning Bosnian?",
+      "optionen": [
+       "he's going to his grandma's in Mostar this summer",
+       "he's moving to Mostar this summer",
+       "he has a Bosnian exam soon"
+      ],
+      "richtig": "he's going to his grandma's in Mostar this summer"
+     },
+     {
+      "frage": "What does Grandma correct in Zmaj's message?",
+      "optionen": [
+       "“u Mostar”",
+       "“mnogo sarme”",
+       "“Ja sam”"
+      ],
+      "richtig": "“u Mostar”"
+     },
+     {
+      "frage": "Why does Zmaj keep learning anyway?",
+      "optionen": [
+       "Grandma is patient and her sarma is the best",
+       "he actually doesn't find Bosnian hard at all",
+       "his mom really wants him to keep learning"
+      ],
+      "richtig": "Grandma is patient and her sarma is the best"
      }
     ],
     "tr": [
@@ -6731,6 +9809,33 @@
        "köpek onları yiyor"
       ],
       "richtig": "yanıyorlar"
+     },
+     {
+      "frage": "Zmaj neden Boşnakça öğreniyor?",
+      "optionen": [
+       "bu yaz Mostar'a, ninesinin yanına gidiyor",
+       "bu yaz Mostar'a taşınıyor",
+       "yakında Boşnakça sınavı var"
+      ],
+      "richtig": "bu yaz Mostar'a, ninesinin yanına gidiyor"
+     },
+     {
+      "frage": "Ninesi Zmaj'ın mesajında neyi düzeltiyor?",
+      "optionen": [
+       "“u Mostar”",
+       "“mnogo sarme”",
+       "“Ja sam”"
+      ],
+      "richtig": "“u Mostar”"
+     },
+     {
+      "frage": "Zmaj neden yine de öğrenmeye devam ediyor?",
+      "optionen": [
+       "ninesi sabırlı ve sarması en iyisi",
+       "aslında Boşnakçayı hiç zor bulmuyor",
+       "annesi öğrenmeye devam etmesini çok istiyor"
+      ],
+      "richtig": "ninesi sabırlı ve sarması en iyisi"
      }
     ],
     "sv": [
@@ -6760,6 +9865,33 @@
        "hunden äter upp dem"
       ],
       "richtig": "de blir brända"
+     },
+     {
+      "frage": "Varför lär sig Zmaj bosniska?",
+      "optionen": [
+       "han ska till mormor i Mostar i sommar",
+       "han flyttar till Mostar i sommar",
+       "han har snart ett prov i bosniska"
+      ],
+      "richtig": "han ska till mormor i Mostar i sommar"
+     },
+     {
+      "frage": "Vad rättar mormor i Zmajs meddelande?",
+      "optionen": [
+       "”u Mostar”",
+       "”mnogo sarme”",
+       "”Ja sam”"
+      ],
+      "richtig": "”u Mostar”"
+     },
+     {
+      "frage": "Varför fortsätter Zmaj ändå att lära sig?",
+      "optionen": [
+       "mormor har tålamod och hennes sarma är bäst",
+       "han tycker egentligen inte alls att bosniska är svårt",
+       "mamma vill absolut att han fortsätter lära sig"
+      ],
+      "richtig": "mormor har tålamod och hennes sarma är bäst"
      }
     ],
     "nl": [
@@ -6789,6 +9921,33 @@
        "de hond eet ze op"
       ],
       "richtig": "ze verbranden"
+     },
+     {
+      "frage": "Waarom leert Zmaj Bosnisch?",
+      "optionen": [
+       "hij gaat deze zomer naar oma in Mostar",
+       "hij verhuist deze zomer naar Mostar",
+       "hij heeft binnenkort een toets Bosnisch"
+      ],
+      "richtig": "hij gaat deze zomer naar oma in Mostar"
+     },
+     {
+      "frage": "Wat verbetert oma in het bericht van Zmaj?",
+      "optionen": [
+       "‘u Mostar’",
+       "‘mnogo sarme’",
+       "‘Ja sam’"
+      ],
+      "richtig": "‘u Mostar’"
+     },
+     {
+      "frage": "Waarom leert Zmaj toch verder?",
+      "optionen": [
+       "oma is geduldig en haar sarma is de beste",
+       "hij vindt Bosnisch eigenlijk helemaal niet moeilijk",
+       "mama wil per se dat hij verder leert"
+      ],
+      "richtig": "oma is geduldig en haar sarma is de beste"
      }
     ],
     "nb": [
@@ -6818,6 +9977,33 @@
        "hunden spiser dem"
       ],
       "richtig": "de blir brent"
+     },
+     {
+      "frage": "Hvorfor lærer Zmaj bosnisk?",
+      "optionen": [
+       "han skal til bestemor i Mostar i sommer",
+       "han flytter til Mostar i sommer",
+       "han har snart en prøve i bosnisk"
+      ],
+      "richtig": "han skal til bestemor i Mostar i sommer"
+     },
+     {
+      "frage": "Hva retter bestemor i meldingen fra Zmaj?",
+      "optionen": [
+       "«u Mostar»",
+       "«mnogo sarme»",
+       "«Ja sam»"
+      ],
+      "richtig": "«u Mostar»"
+     },
+     {
+      "frage": "Hvorfor fortsetter Zmaj likevel å lære?",
+      "optionen": [
+       "bestemor er tålmodig og sarmaen hennes er best",
+       "han synes egentlig slett ikke at bosnisk er vanskelig",
+       "mamma vil absolutt at han skal fortsette å lære"
+      ],
+      "richtig": "bestemor er tålmodig og sarmaen hennes er best"
      }
     ],
     "da": [
@@ -6847,6 +10033,33 @@
        "hunden æder dem"
       ],
       "richtig": "de brænder"
+     },
+     {
+      "frage": "Hvorfor lærer Zmaj bosnisk?",
+      "optionen": [
+       "han skal til bedstemor i Mostar i sommer",
+       "han flytter til Mostar i sommer",
+       "han skal snart til prøve i bosnisk"
+      ],
+      "richtig": "han skal til bedstemor i Mostar i sommer"
+     },
+     {
+      "frage": "Hvad retter bedstemor i Zmajs besked?",
+      "optionen": [
+       "»u Mostar«",
+       "»mnogo sarme«",
+       "»Ja sam«"
+      ],
+      "richtig": "»u Mostar«"
+     },
+     {
+      "frage": "Hvorfor bliver Zmaj alligevel ved med at lære?",
+      "optionen": [
+       "bedstemor er tålmodig, og hendes sarma er den bedste",
+       "han synes egentlig slet ikke, at bosnisk er svært",
+       "hans mor vil absolut have, at han lærer videre"
+      ],
+      "richtig": "bedstemor er tålmodig, og hendes sarma er den bedste"
      }
     ],
     "fr": [
@@ -6876,6 +10089,33 @@
        "le chien les mange"
       ],
       "richtig": "ils brûlent"
+     },
+     {
+      "frage": "Pourquoi Zmaj apprend-il le bosnien ?",
+      "optionen": [
+       "il va chez sa grand-mère à Mostar cet été",
+       "il déménage à Mostar cet été",
+       "il a bientôt un examen de bosnien"
+      ],
+      "richtig": "il va chez sa grand-mère à Mostar cet été"
+     },
+     {
+      "frage": "Que corrige mamie dans le message de Zmaj ?",
+      "optionen": [
+       "« u Mostar »",
+       "« mnogo sarme »",
+       "« Ja sam »"
+      ],
+      "richtig": "« u Mostar »"
+     },
+     {
+      "frage": "Pourquoi Zmaj continue-t-il quand même à apprendre ?",
+      "optionen": [
+       "mamie est patiente et sa sarma est la meilleure",
+       "en fait, il ne trouve pas du tout le bosnien difficile",
+       "sa maman tient absolument à ce qu'il continue"
+      ],
+      "richtig": "mamie est patiente et sa sarma est la meilleure"
      }
     ]
    },
@@ -6968,6 +10208,33 @@
        "sie ist genau wie Omas Pita"
       ],
       "richtig": "sie ist anders, aber ausgezeichnet"
+     },
+     {
+      "frage": "Warum will Lejla lernen, wie man Pita macht?",
+      "optionen": [
+       "in Wien kann niemand richtige Pita machen",
+       "sie will in Wien Pita verkaufen",
+       "die Oma hat sie darum gebeten"
+      ],
+      "richtig": "in Wien kann niemand richtige Pita machen"
+     },
+     {
+      "frage": "Wie lange musste der Teig ruhen?",
+      "optionen": [
+       "eine halbe Stunde",
+       "fast eine Stunde",
+       "zwei Stunden"
+      ],
+      "richtig": "eine halbe Stunde"
+     },
+     {
+      "frage": "Was passierte, als Lejla versuchte, den Teig auszurollen?",
+      "optionen": [
+       "der Teig riss sofort",
+       "der Teig klebte am Tisch",
+       "der Teig wurde dünn wie Papier"
+      ],
+      "richtig": "der Teig riss sofort"
      }
     ],
     "en": [
@@ -6997,6 +10264,33 @@
        "it's exactly like Grandma's pita"
       ],
       "richtig": "it's different, but excellent"
+     },
+     {
+      "frage": "Why does Lejla want to learn how to make pita?",
+      "optionen": [
+       "nobody in Vienna can make real pita",
+       "she wants to sell pita in Vienna",
+       "Grandma asked her to"
+      ],
+      "richtig": "nobody in Vienna can make real pita"
+     },
+     {
+      "frage": "How long did the dough have to rest?",
+      "optionen": [
+       "half an hour",
+       "almost an hour",
+       "two hours"
+      ],
+      "richtig": "half an hour"
+     },
+     {
+      "frage": "What happened when Lejla tried to roll out the dough?",
+      "optionen": [
+       "the dough tore at once",
+       "the dough stuck to the table",
+       "the dough became as thin as paper"
+      ],
+      "richtig": "the dough tore at once"
      }
     ],
     "tr": [
@@ -7026,6 +10320,33 @@
        "tıpkı ninenin pitası gibi"
       ],
       "richtig": "farklı ama harika"
+     },
+     {
+      "frage": "Lejla neden pita yapmayı öğrenmek istiyor?",
+      "optionen": [
+       "Viyana'da kimse gerçek pita yapamıyor",
+       "Viyana'da pita satmak istiyor",
+       "ninesi bunu ondan istedi"
+      ],
+      "richtig": "Viyana'da kimse gerçek pita yapamıyor"
+     },
+     {
+      "frage": "Hamurun ne kadar dinlenmesi gerekiyordu?",
+      "optionen": [
+       "yarım saat",
+       "neredeyse bir saat",
+       "iki saat"
+      ],
+      "richtig": "yarım saat"
+     },
+     {
+      "frage": "Lejla hamuru açmaya çalışınca ne oldu?",
+      "optionen": [
+       "hamur hemen yırtıldı",
+       "hamur masaya yapıştı",
+       "hamur kâğıt gibi inceldi"
+      ],
+      "richtig": "hamur hemen yırtıldı"
      }
     ],
     "sv": [
@@ -7055,6 +10376,33 @@
        "den är precis som mormors pita"
       ],
       "richtig": "den är annorlunda men utmärkt"
+     },
+     {
+      "frage": "Varför vill Lejla lära sig att göra pita?",
+      "optionen": [
+       "i Wien kan ingen göra riktig pita",
+       "hon vill sälja pita i Wien",
+       "mormor bad henne om det"
+      ],
+      "richtig": "i Wien kan ingen göra riktig pita"
+     },
+     {
+      "frage": "Hur länge fick degen vila?",
+      "optionen": [
+       "en halvtimme",
+       "nästan en timme",
+       "två timmar"
+      ],
+      "richtig": "en halvtimme"
+     },
+     {
+      "frage": "Vad hände när Lejla försökte kavla ut degen?",
+      "optionen": [
+       "degen gick genast sönder",
+       "degen fastnade på bordet",
+       "degen blev tunn som papper"
+      ],
+      "richtig": "degen gick genast sönder"
      }
     ],
     "nl": [
@@ -7084,6 +10432,33 @@
        "hij is precies zoals die van oma"
       ],
       "richtig": "hij is anders, maar uitstekend"
+     },
+     {
+      "frage": "Waarom wil Lejla leren hoe je pita maakt?",
+      "optionen": [
+       "in Wenen kan niemand echte pita maken",
+       "ze wil in Wenen pita verkopen",
+       "oma heeft haar erom gevraagd"
+      ],
+      "richtig": "in Wenen kan niemand echte pita maken"
+     },
+     {
+      "frage": "Hoe lang moest het deeg rusten?",
+      "optionen": [
+       "een halfuur",
+       "bijna een uur",
+       "twee uur"
+      ],
+      "richtig": "een halfuur"
+     },
+     {
+      "frage": "Wat gebeurde er toen Lejla het deeg probeerde uit te rollen?",
+      "optionen": [
+       "het deeg scheurde meteen",
+       "het deeg plakte aan de tafel",
+       "het deeg werd zo dun als papier"
+      ],
+      "richtig": "het deeg scheurde meteen"
      }
     ],
     "nb": [
@@ -7113,6 +10488,33 @@
        "den er akkurat som bestemors pita"
       ],
       "richtig": "den er annerledes, men utmerket"
+     },
+     {
+      "frage": "Hvorfor vil Lejla lære å lage pita?",
+      "optionen": [
+       "i Wien er det ingen som kan lage ordentlig pita",
+       "hun vil selge pita i Wien",
+       "bestemor ba henne om det"
+      ],
+      "richtig": "i Wien er det ingen som kan lage ordentlig pita"
+     },
+     {
+      "frage": "Hvor lenge måtte deigen hvile?",
+      "optionen": [
+       "en halvtime",
+       "nesten en time",
+       "to timer"
+      ],
+      "richtig": "en halvtime"
+     },
+     {
+      "frage": "Hva skjedde da Lejla prøvde å kjevle ut deigen?",
+      "optionen": [
+       "deigen revnet med en gang",
+       "deigen klistret seg til bordet",
+       "deigen ble tynn som papir"
+      ],
+      "richtig": "deigen revnet med en gang"
      }
     ],
     "da": [
@@ -7142,6 +10544,33 @@
        "den er præcis som bedstemors pita"
       ],
       "richtig": "den er anderledes, men fremragende"
+     },
+     {
+      "frage": "Hvorfor vil Lejla lære at lave pita?",
+      "optionen": [
+       "i Wien er der ingen, der kan lave rigtig pita",
+       "hun vil sælge pita i Wien",
+       "bedstemor bad hende om det"
+      ],
+      "richtig": "i Wien er der ingen, der kan lave rigtig pita"
+     },
+     {
+      "frage": "Hvor længe skulle dejen hvile?",
+      "optionen": [
+       "en halv time",
+       "næsten en time",
+       "to timer"
+      ],
+      "richtig": "en halv time"
+     },
+     {
+      "frage": "Hvad skete der, da Lejla prøvede at rulle dejen ud?",
+      "optionen": [
+       "dejen revnede med det samme",
+       "dejen klistrede fast til bordet",
+       "dejen blev tynd som papir"
+      ],
+      "richtig": "dejen revnede med det samme"
      }
     ],
     "fr": [
@@ -7171,6 +10600,33 @@
        "elle est exactement comme celle de grand-mère"
       ],
       "richtig": "elle est différente, mais excellente"
+     },
+     {
+      "frage": "Pourquoi Lejla veut-elle apprendre à faire la pita ?",
+      "optionen": [
+       "à Vienne, personne ne sait faire une vraie pita",
+       "elle veut vendre de la pita à Vienne",
+       "grand-mère le lui a demandé"
+      ],
+      "richtig": "à Vienne, personne ne sait faire une vraie pita"
+     },
+     {
+      "frage": "Combien de temps la pâte devait-elle reposer ?",
+      "optionen": [
+       "une demi-heure",
+       "presque une heure",
+       "deux heures"
+      ],
+      "richtig": "une demi-heure"
+     },
+     {
+      "frage": "Que s'est-il passé quand Lejla a essayé d'étaler la pâte ?",
+      "optionen": [
+       "la pâte s'est tout de suite déchirée",
+       "la pâte a collé à la table",
+       "la pâte est devenue fine comme du papier"
+      ],
+      "richtig": "la pâte s'est tout de suite déchirée"
      }
     ]
    },
@@ -7263,6 +10719,33 @@
        "Kaffee macht müde."
       ],
       "richtig": "Für Kaffee ist immer Zeit."
+     },
+     {
+      "frage": "Warum stellt Tante Safija das Kännchen kurz zurück aufs Feuer?",
+      "optionen": [
+       "damit der Schaum aufsteigt",
+       "damit der Zucker schmilzt",
+       "damit der Kaffee stärker wird"
+      ],
+      "richtig": "damit der Schaum aufsteigt"
+     },
+     {
+      "frage": "Was nehmen sie am Tisch als Erstes?",
+      "optionen": [
+       "ein Stück Lokum",
+       "einen Schluck Wasser",
+       "einen Löffel Zucker"
+      ],
+      "richtig": "ein Stück Lokum"
+     },
+     {
+      "frage": "Was sagt die Erzählerin über die Geschichten beim Kaffee?",
+      "optionen": [
+       "sie versteht nicht alles, hört aber gern zu",
+       "sie versteht alles, hört aber nicht gern zu",
+       "sie versteht nichts und hört nicht mehr zu"
+      ],
+      "richtig": "sie versteht nicht alles, hört aber gern zu"
      }
     ],
     "en": [
@@ -7292,6 +10775,33 @@
        "Coffee makes you tired."
       ],
       "richtig": "There is always time for coffee."
+     },
+     {
+      "frage": "Why does Aunt Safija put the džezva back on the heat for a moment?",
+      "optionen": [
+       "so that the foam rises",
+       "so that the sugar melts",
+       "so that the coffee gets stronger"
+      ],
+      "richtig": "so that the foam rises"
+     },
+     {
+      "frage": "What do they take first at the table?",
+      "optionen": [
+       "a piece of Turkish delight",
+       "a sip of water",
+       "a spoonful of sugar"
+      ],
+      "richtig": "a piece of Turkish delight"
+     },
+     {
+      "frage": "What does the narrator say about the stories over coffee?",
+      "optionen": [
+       "she doesn't understand everything, but likes to listen",
+       "she understands everything, but doesn't like to listen",
+       "she understands nothing and stops listening"
+      ],
+      "richtig": "she doesn't understand everything, but likes to listen"
      }
     ],
     "tr": [
@@ -7321,6 +10831,33 @@
        "Kahve insanı yorar."
       ],
       "richtig": "Kahveye her zaman vakit vardır."
+     },
+     {
+      "frage": "Safija teyze cezveyi neden kısa bir süre ateşe geri koyuyor?",
+      "optionen": [
+       "köpüğü kabarsın diye",
+       "şeker erisin diye",
+       "kahve koyulaşsın diye"
+      ],
+      "richtig": "köpüğü kabarsın diye"
+     },
+     {
+      "frage": "Masada ilk önce ne alıyorlar?",
+      "optionen": [
+       "bir parça lokum",
+       "bir yudum su",
+       "bir kaşık şeker"
+      ],
+      "richtig": "bir parça lokum"
+     },
+     {
+      "frage": "Anlatıcı kahve başındaki hikâyeler hakkında ne diyor?",
+      "optionen": [
+       "her şeyi anlamıyor ama dinlemeyi seviyor",
+       "her şeyi anlıyor ama dinlemeyi sevmiyor",
+       "hiçbir şey anlamıyor ve artık dinlemiyor"
+      ],
+      "richtig": "her şeyi anlamıyor ama dinlemeyi seviyor"
      }
     ],
     "sv": [
@@ -7350,6 +10887,33 @@
        "Kaffe gör en trött."
       ],
       "richtig": "Det finns alltid tid för kaffe."
+     },
+     {
+      "frage": "Varför ställer tant Safija tillbaka džezvan på värmen en kort stund?",
+      "optionen": [
+       "så att skummet stiger",
+       "så att sockret smälter",
+       "så att kaffet blir starkare"
+      ],
+      "richtig": "så att skummet stiger"
+     },
+     {
+      "frage": "Vad tar de först vid bordet?",
+      "optionen": [
+       "en bit turkisk konfekt",
+       "en klunk vatten",
+       "en sked socker"
+      ],
+      "richtig": "en bit turkisk konfekt"
+     },
+     {
+      "frage": "Vad säger berättaren om berättelserna vid kaffet?",
+      "optionen": [
+       "hon förstår inte allt men tycker om att lyssna",
+       "hon förstår allt men tycker inte om att lyssna",
+       "hon förstår ingenting och slutar lyssna"
+      ],
+      "richtig": "hon förstår inte allt men tycker om att lyssna"
      }
     ],
     "nl": [
@@ -7379,6 +10943,33 @@
        "Koffie maakt moe."
       ],
       "richtig": "Er is altijd tijd voor koffie."
+     },
+     {
+      "frage": "Waarom zet tante Safija de džezva nog even terug op het vuur?",
+      "optionen": [
+       "zodat het schuim opkomt",
+       "zodat de suiker smelt",
+       "zodat de koffie sterker wordt"
+      ],
+      "richtig": "zodat het schuim opkomt"
+     },
+     {
+      "frage": "Wat nemen ze aan tafel als eerste?",
+      "optionen": [
+       "een stukje Turks fruit",
+       "een slokje water",
+       "een lepel suiker"
+      ],
+      "richtig": "een stukje Turks fruit"
+     },
+     {
+      "frage": "Wat zegt de verteller over de verhalen bij de koffie?",
+      "optionen": [
+       "ze begrijpt niet alles, maar luistert graag",
+       "ze begrijpt alles, maar luistert niet graag",
+       "ze begrijpt niets en luistert niet meer"
+      ],
+      "richtig": "ze begrijpt niet alles, maar luistert graag"
      }
     ],
     "nb": [
@@ -7408,6 +10999,33 @@
        "Kaffe gjør deg trøtt."
       ],
       "richtig": "Det er alltid tid til kaffe."
+     },
+     {
+      "frage": "Hvorfor setter tante Safija džezvaen kort tilbake på varmen?",
+      "optionen": [
+       "så skummet stiger",
+       "så sukkeret smelter",
+       "så kaffen blir sterkere"
+      ],
+      "richtig": "så skummet stiger"
+     },
+     {
+      "frage": "Hva tar de først ved bordet?",
+      "optionen": [
+       "et stykke tyrkisk konfekt",
+       "en slurk vann",
+       "en skje sukker"
+      ],
+      "richtig": "et stykke tyrkisk konfekt"
+     },
+     {
+      "frage": "Hva sier fortelleren om historiene over kaffen?",
+      "optionen": [
+       "hun forstår ikke alt, men liker å høre på",
+       "hun forstår alt, men liker ikke å høre på",
+       "hun forstår ingenting og slutter å høre etter"
+      ],
+      "richtig": "hun forstår ikke alt, men liker å høre på"
      }
     ],
     "da": [
@@ -7437,6 +11055,33 @@
        "Kaffe gør en træt."
       ],
       "richtig": "Der er altid tid til kaffe."
+     },
+     {
+      "frage": "Hvorfor sætter tante Safija džezvaen kort tilbage på varmen?",
+      "optionen": [
+       "så skummet stiger op",
+       "så sukkeret smelter",
+       "så kaffen bliver stærkere"
+      ],
+      "richtig": "så skummet stiger op"
+     },
+     {
+      "frage": "Hvad tager de først ved bordet?",
+      "optionen": [
+       "et stykke tyrkisk konfekt",
+       "en tår vand",
+       "en skefuld sukker"
+      ],
+      "richtig": "et stykke tyrkisk konfekt"
+     },
+     {
+      "frage": "Hvad siger fortælleren om historierne over kaffen?",
+      "optionen": [
+       "hun forstår ikke alt, men kan godt lide at lytte",
+       "hun forstår alt, men kan ikke lide at lytte",
+       "hun forstår ingenting og holder op med at lytte"
+      ],
+      "richtig": "hun forstår ikke alt, men kan godt lide at lytte"
      }
     ],
     "fr": [
@@ -7466,6 +11111,33 @@
        "Le café fatigue."
       ],
       "richtig": "Il y a toujours le temps pour un café."
+     },
+     {
+      "frage": "Pourquoi tante Safija remet-elle la džezva sur le feu un instant ?",
+      "optionen": [
+       "pour que la mousse monte",
+       "pour que le sucre fonde",
+       "pour que le café soit plus fort"
+      ],
+      "richtig": "pour que la mousse monte"
+     },
+     {
+      "frage": "Que prennent-elles en premier à table ?",
+      "optionen": [
+       "un morceau de loukoum",
+       "une gorgée d'eau",
+       "une cuillerée de sucre"
+      ],
+      "richtig": "un morceau de loukoum"
+     },
+     {
+      "frage": "Que dit la narratrice des histoires autour du café ?",
+      "optionen": [
+       "elle ne comprend pas tout, mais aime écouter",
+       "elle comprend tout, mais n'aime pas écouter",
+       "elle ne comprend rien et n'écoute plus"
+      ],
+      "richtig": "elle ne comprend pas tout, mais aime écouter"
      }
     ]
    },
@@ -7550,6 +11222,33 @@
        "mit der Straßenbahn"
       ],
       "richtig": "mit der Seilbahn"
+     },
+     {
+      "frage": "Warum war Tarik ein bisschen nervös?",
+      "optionen": [
+       "sein Bosnisch ist nicht perfekt",
+       "Haris kam zu spät zum Flughafen",
+       "er hatte sein Gepäck verloren"
+      ],
+      "richtig": "sein Bosnisch ist nicht perfekt"
+     },
+     {
+      "frage": "Was machten sie direkt nach dem Mittagessen?",
+      "optionen": [
+       "sie spazierten zur Vijećnica",
+       "sie fuhren auf den Trebević",
+       "sie gingen auf die Baščaršija"
+      ],
+      "richtig": "sie spazierten zur Vijećnica"
+     },
+     {
+      "frage": "Was versprach Tarik seinen Eltern?",
+      "optionen": [
+       "nächstes Jahr für länger wiederzukommen",
+       "ihnen alle seine Fotos zu schicken",
+       "jeden Tag auf Bosnisch anzurufen"
+      ],
+      "richtig": "nächstes Jahr für länger wiederzukommen"
      }
     ],
     "en": [
@@ -7579,6 +11278,33 @@
        "by tram"
       ],
       "richtig": "by cable car"
+     },
+     {
+      "frage": "Why was Tarik a little nervous?",
+      "optionen": [
+       "his Bosnian isn't perfect",
+       "Haris was late to the airport",
+       "he had lost his luggage"
+      ],
+      "richtig": "his Bosnian isn't perfect"
+     },
+     {
+      "frage": "What did they do right after lunch?",
+      "optionen": [
+       "they walked to the Vijećnica",
+       "they went up Trebević",
+       "they went to Baščaršija"
+      ],
+      "richtig": "they walked to the Vijećnica"
+     },
+     {
+      "frage": "What did Tarik promise his parents?",
+      "optionen": [
+       "to come back next year for longer",
+       "to send them all his photos",
+       "to call every day in Bosnian"
+      ],
+      "richtig": "to come back next year for longer"
      }
     ],
     "tr": [
@@ -7608,6 +11334,33 @@
        "tramvayla"
       ],
       "richtig": "teleferikle"
+     },
+     {
+      "frage": "Tarik neden biraz gergindi?",
+      "optionen": [
+       "Boşnakçası mükemmel değil",
+       "Haris havalimanına geç geldi",
+       "bagajını kaybetmişti"
+      ],
+      "richtig": "Boşnakçası mükemmel değil"
+     },
+     {
+      "frage": "Öğle yemeğinden hemen sonra ne yaptılar?",
+      "optionen": [
+       "Vijećnica'ya kadar yürüdüler",
+       "Trebević'e çıktılar",
+       "Başçarşı'ya gittiler"
+      ],
+      "richtig": "Vijećnica'ya kadar yürüdüler"
+     },
+     {
+      "frage": "Tarik anne babasına ne söz verdi?",
+      "optionen": [
+       "seneye daha uzun süreliğine yine geleceğini",
+       "onlara bütün fotoğraflarını göndereceğini",
+       "her gün Boşnakça arayacağını"
+      ],
+      "richtig": "seneye daha uzun süreliğine yine geleceğini"
      }
     ],
     "sv": [
@@ -7637,6 +11390,33 @@
        "med spårvagnen"
       ],
       "richtig": "med linbanan"
+     },
+     {
+      "frage": "Varför var Tarik lite nervös?",
+      "optionen": [
+       "hans bosniska är inte perfekt",
+       "Haris kom för sent till flygplatsen",
+       "han hade tappat bort sitt bagage"
+      ],
+      "richtig": "hans bosniska är inte perfekt"
+     },
+     {
+      "frage": "Vad gjorde de direkt efter lunchen?",
+      "optionen": [
+       "de promenerade till Vijećnica",
+       "de åkte upp på Trebević",
+       "de gick till Baščaršija"
+      ],
+      "richtig": "de promenerade till Vijećnica"
+     },
+     {
+      "frage": "Vad lovade Tarik sina föräldrar?",
+      "optionen": [
+       "att komma tillbaka nästa år för längre tid",
+       "att skicka alla sina bilder till dem",
+       "att ringa varje dag på bosniska"
+      ],
+      "richtig": "att komma tillbaka nästa år för längre tid"
      }
     ],
     "nl": [
@@ -7666,6 +11446,33 @@
        "met de tram"
       ],
       "richtig": "met de kabelbaan"
+     },
+     {
+      "frage": "Waarom was Tarik een beetje zenuwachtig?",
+      "optionen": [
+       "zijn Bosnisch is niet perfect",
+       "Haris was te laat op het vliegveld",
+       "hij was zijn bagage kwijt"
+      ],
+      "richtig": "zijn Bosnisch is niet perfect"
+     },
+     {
+      "frage": "Wat deden ze direct na de lunch?",
+      "optionen": [
+       "ze wandelden naar de Vijećnica",
+       "ze gingen de Trebević op",
+       "ze gingen naar de Baščaršija"
+      ],
+      "richtig": "ze wandelden naar de Vijećnica"
+     },
+     {
+      "frage": "Wat beloofde Tarik zijn ouders?",
+      "optionen": [
+       "volgend jaar voor langer terug te komen",
+       "hun al zijn foto's te sturen",
+       "elke dag in het Bosnisch te bellen"
+      ],
+      "richtig": "volgend jaar voor langer terug te komen"
      }
     ],
     "nb": [
@@ -7695,6 +11502,33 @@
        "med trikken"
       ],
       "richtig": "med taubanen"
+     },
+     {
+      "frage": "Hvorfor var Tarik litt nervøs?",
+      "optionen": [
+       "bosnisken hans er ikke perfekt",
+       "Haris kom for sent til flyplassen",
+       "han hadde mistet bagasjen sin"
+      ],
+      "richtig": "bosnisken hans er ikke perfekt"
+     },
+     {
+      "frage": "Hva gjorde de rett etter lunsj?",
+      "optionen": [
+       "de spaserte til Vijećnica",
+       "de dro opp på Trebević",
+       "de gikk til Baščaršija"
+      ],
+      "richtig": "de spaserte til Vijećnica"
+     },
+     {
+      "frage": "Hva lovet Tarik foreldrene sine?",
+      "optionen": [
+       "å komme tilbake neste år for lenger",
+       "å sende dem alle bildene sine",
+       "å ringe hver dag på bosnisk"
+      ],
+      "richtig": "å komme tilbake neste år for lenger"
      }
     ],
     "da": [
@@ -7724,6 +11558,33 @@
        "med sporvognen"
       ],
       "richtig": "med svævebanen"
+     },
+     {
+      "frage": "Hvorfor var Tarik lidt nervøs?",
+      "optionen": [
+       "hans bosniske er ikke perfekt",
+       "Haris kom for sent til lufthavnen",
+       "han havde mistet sin bagage"
+      ],
+      "richtig": "hans bosniske er ikke perfekt"
+     },
+     {
+      "frage": "Hvad gjorde de lige efter frokosten?",
+      "optionen": [
+       "de gik en tur til Vijećnica",
+       "de tog op på Trebević",
+       "de gik til Baščaršija"
+      ],
+      "richtig": "de gik en tur til Vijećnica"
+     },
+     {
+      "frage": "Hvad lovede Tarik sine forældre?",
+      "optionen": [
+       "at komme igen næste år for længere tid",
+       "at sende dem alle sine billeder",
+       "at ringe hver dag på bosnisk"
+      ],
+      "richtig": "at komme igen næste år for længere tid"
      }
     ],
     "fr": [
@@ -7753,6 +11614,33 @@
        "en tram"
       ],
       "richtig": "en téléphérique"
+     },
+     {
+      "frage": "Pourquoi Tarik était-il un peu nerveux ?",
+      "optionen": [
+       "son bosnien n'est pas parfait",
+       "Haris était en retard à l'aéroport",
+       "il avait perdu ses bagages"
+      ],
+      "richtig": "son bosnien n'est pas parfait"
+     },
+     {
+      "frage": "Qu'ont-ils fait juste après le déjeuner ?",
+      "optionen": [
+       "ils se sont promenés jusqu'à la Vijećnica",
+       "ils sont montés sur le Trebević",
+       "ils sont allés sur la Baščaršija"
+      ],
+      "richtig": "ils se sont promenés jusqu'à la Vijećnica"
+     },
+     {
+      "frage": "Qu'a promis Tarik à ses parents ?",
+      "optionen": [
+       "de revenir l'an prochain pour plus longtemps",
+       "de leur envoyer toutes ses photos",
+       "d'appeler tous les jours en bosnien"
+      ],
+      "richtig": "de revenir l'an prochain pour plus longtemps"
      }
     ]
    },
@@ -7837,6 +11725,33 @@
        "ein neues Handy"
       ],
       "richtig": "dass sie wieder auf einen Kaffee kommt"
+     },
+     {
+      "frage": "Warum war Amina nervös?",
+      "optionen": [
+       "ihre Nummern und Bilder waren im Handy",
+       "sie brauchte das Handy für die Arbeit",
+       "das Handy war neu und sehr teuer"
+      ],
+      "richtig": "ihre Nummern und Bilder waren im Handy"
+     },
+     {
+      "frage": "An welche Nummer schrieb Amina die Nachricht?",
+      "optionen": [
+       "an ihre eigene Nummer",
+       "an Ajdins Nummer",
+       "an die Nummer ihrer Mama"
+      ],
+      "richtig": "an ihre eigene Nummer"
+     },
+     {
+      "frage": "Was bedeutet „Amina je odahnula“?",
+      "optionen": [
+       "Amina war erleichtert",
+       "Amina war enttäuscht",
+       "Amina war wütend"
+      ],
+      "richtig": "Amina war erleichtert"
      }
     ],
     "en": [
@@ -7866,6 +11781,33 @@
        "a new phone"
       ],
       "richtig": "for her to come back for a coffee"
+     },
+     {
+      "frage": "Why was Amina nervous?",
+      "optionen": [
+       "her numbers and photos were on the phone",
+       "she needed the phone for work",
+       "the phone was new and very expensive"
+      ],
+      "richtig": "her numbers and photos were on the phone"
+     },
+     {
+      "frage": "Which number did Amina send the message to?",
+      "optionen": [
+       "to her own number",
+       "to Ajdin's number",
+       "to her mom's number"
+      ],
+      "richtig": "to her own number"
+     },
+     {
+      "frage": "What does “Amina je odahnula” mean?",
+      "optionen": [
+       "Amina was relieved",
+       "Amina was disappointed",
+       "Amina was angry"
+      ],
+      "richtig": "Amina was relieved"
      }
     ],
     "tr": [
@@ -7895,6 +11837,33 @@
        "yeni bir telefon"
       ],
       "richtig": "onun yine kahve içmeye gelmesini"
+     },
+     {
+      "frage": "Amina neden gergindi?",
+      "optionen": [
+       "numaraları ve fotoğrafları telefondaydı",
+       "telefona iş için ihtiyacı vardı",
+       "telefon yeni ve çok pahalıydı"
+      ],
+      "richtig": "numaraları ve fotoğrafları telefondaydı"
+     },
+     {
+      "frage": "Amina mesajı hangi numaraya yazdı?",
+      "optionen": [
+       "kendi numarasına",
+       "Ajdin'in numarasına",
+       "annesinin numarasına"
+      ],
+      "richtig": "kendi numarasına"
+     },
+     {
+      "frage": "“Amina je odahnula” ne demek?",
+      "optionen": [
+       "Amina rahatladı",
+       "Amina hayal kırıklığına uğradı",
+       "Amina kızdı"
+      ],
+      "richtig": "Amina rahatladı"
      }
     ],
     "sv": [
@@ -7924,6 +11893,33 @@
        "en ny mobil"
       ],
       "richtig": "att hon kommer tillbaka på en kaffe"
+     },
+     {
+      "frage": "Varför var Amina nervös?",
+      "optionen": [
+       "hennes nummer och bilder fanns i mobilen",
+       "hon behövde mobilen till jobbet",
+       "mobilen var ny och väldigt dyr"
+      ],
+      "richtig": "hennes nummer och bilder fanns i mobilen"
+     },
+     {
+      "frage": "Till vilket nummer skrev Amina meddelandet?",
+      "optionen": [
+       "till sitt eget nummer",
+       "till Ajdins nummer",
+       "till sin mammas nummer"
+      ],
+      "richtig": "till sitt eget nummer"
+     },
+     {
+      "frage": "Vad betyder ”Amina je odahnula”?",
+      "optionen": [
+       "Amina var lättad",
+       "Amina var besviken",
+       "Amina var arg"
+      ],
+      "richtig": "Amina var lättad"
      }
     ],
     "nl": [
@@ -7953,6 +11949,33 @@
        "een nieuwe telefoon"
       ],
       "richtig": "dat ze nog eens koffie komt drinken"
+     },
+     {
+      "frage": "Waarom was Amina zenuwachtig?",
+      "optionen": [
+       "haar nummers en foto's stonden op de telefoon",
+       "ze had de telefoon nodig voor haar werk",
+       "de telefoon was nieuw en heel duur"
+      ],
+      "richtig": "haar nummers en foto's stonden op de telefoon"
+     },
+     {
+      "frage": "Naar welk nummer stuurde Amina het bericht?",
+      "optionen": [
+       "naar haar eigen nummer",
+       "naar het nummer van Ajdin",
+       "naar het nummer van haar moeder"
+      ],
+      "richtig": "naar haar eigen nummer"
+     },
+     {
+      "frage": "Wat betekent ‘Amina je odahnula’?",
+      "optionen": [
+       "Amina was opgelucht",
+       "Amina was teleurgesteld",
+       "Amina was boos"
+      ],
+      "richtig": "Amina was opgelucht"
      }
     ],
     "nb": [
@@ -7982,6 +12005,33 @@
        "en ny mobil"
       ],
       "richtig": "at hun kommer tilbake på en kaffe"
+     },
+     {
+      "frage": "Hvorfor var Amina nervøs?",
+      "optionen": [
+       "numrene og bildene hennes var på mobilen",
+       "hun trengte mobilen til jobben",
+       "mobilen var ny og veldig dyr"
+      ],
+      "richtig": "numrene og bildene hennes var på mobilen"
+     },
+     {
+      "frage": "Hvilket nummer skrev Amina meldingen til?",
+      "optionen": [
+       "til sitt eget nummer",
+       "til Ajdins nummer",
+       "til nummeret til moren sin"
+      ],
+      "richtig": "til sitt eget nummer"
+     },
+     {
+      "frage": "Hva betyr «Amina je odahnula»?",
+      "optionen": [
+       "Amina var lettet",
+       "Amina var skuffet",
+       "Amina var sint"
+      ],
+      "richtig": "Amina var lettet"
      }
     ],
     "da": [
@@ -8011,6 +12061,33 @@
        "en ny mobil"
       ],
       "richtig": "at hun kommer igen til en kop kaffe"
+     },
+     {
+      "frage": "Hvorfor var Amina nervøs?",
+      "optionen": [
+       "hendes numre og billeder var på telefonen",
+       "hun skulle bruge telefonen til arbejdet",
+       "telefonen var ny og meget dyr"
+      ],
+      "richtig": "hendes numre og billeder var på telefonen"
+     },
+     {
+      "frage": "Hvilket nummer skrev Amina beskeden til?",
+      "optionen": [
+       "til sit eget nummer",
+       "til Ajdins nummer",
+       "til sin mors nummer"
+      ],
+      "richtig": "til sit eget nummer"
+     },
+     {
+      "frage": "Hvad betyder »Amina je odahnula«?",
+      "optionen": [
+       "Amina var lettet",
+       "Amina var skuffet",
+       "Amina var vred"
+      ],
+      "richtig": "Amina var lettet"
      }
     ],
     "fr": [
@@ -8040,6 +12117,33 @@
        "un nouveau portable"
       ],
       "richtig": "qu'elle revienne prendre un café"
+     },
+     {
+      "frage": "Pourquoi Amina était-elle nerveuse ?",
+      "optionen": [
+       "ses numéros et ses photos étaient dans le téléphone",
+       "elle avait besoin du téléphone pour le travail",
+       "le téléphone était neuf et très cher"
+      ],
+      "richtig": "ses numéros et ses photos étaient dans le téléphone"
+     },
+     {
+      "frage": "À quel numéro Amina a-t-elle écrit le message ?",
+      "optionen": [
+       "à son propre numéro",
+       "au numéro d'Ajdin",
+       "au numéro de sa mère"
+      ],
+      "richtig": "à son propre numéro"
+     },
+     {
+      "frage": "Que veut dire « Amina je odahnula » ?",
+      "optionen": [
+       "Amina était soulagée",
+       "Amina était déçue",
+       "Amina était en colère"
+      ],
+      "richtig": "Amina était soulagée"
      }
     ]
    },
@@ -8172,6 +12276,33 @@
        "den Schlüssel vom alten Haus"
       ],
       "richtig": "einen Pflaumenbaum im Eimer"
+     },
+     {
+      "frage": "Warum ziehen Rasim und Fadila um?",
+      "optionen": [
+       "der Oma fällt die Treppe schwer",
+       "das Haus ist ihnen zu kalt",
+       "die Nachbarn sind ihnen zu laut"
+      ],
+      "richtig": "der Oma fällt die Treppe schwer"
+     },
+     {
+      "frage": "Was machte Edin, als die Oma alles mitnehmen wollte?",
+      "optionen": [
+       "er schrieb auf, was mitkommt",
+       "er holte einen zweiten Kleinbus",
+       "er packte einfach alles ein"
+      ],
+      "richtig": "er schrieb auf, was mitkommt"
+     },
+     {
+      "frage": "Was sagte der Opa am ersten Abend auf dem Balkon?",
+      "optionen": [
+       "Endlich ein Garten, der nicht zu groß ist.",
+       "Keine Sorge, wir werden uns daran gewöhnen.",
+       "Die Wohnung hat zwei Zimmer, nicht zehn!"
+      ],
+      "richtig": "Endlich ein Garten, der nicht zu groß ist."
      }
     ],
     "en": [
@@ -8201,6 +12332,33 @@
        "the key to the old house"
       ],
       "richtig": "a plum tree in a bucket"
+     },
+     {
+      "frage": "Why are Rasim and Fadila moving?",
+      "optionen": [
+       "Grandma finds the stairs hard",
+       "the house is too cold for them",
+       "the neighbors are too loud for them"
+      ],
+      "richtig": "Grandma finds the stairs hard"
+     },
+     {
+      "frage": "What did Edin do when Grandma wanted to take everything?",
+      "optionen": [
+       "he wrote down what was coming along",
+       "he went to fetch a second van",
+       "he simply packed up everything"
+      ],
+      "richtig": "he wrote down what was coming along"
+     },
+     {
+      "frage": "What did Grandpa say on the balcony on the first evening?",
+      "optionen": [
+       "Finally a garden that isn't too big.",
+       "Don't worry, we'll get used to it.",
+       "The apartment has two rooms, not ten!"
+      ],
+      "richtig": "Finally a garden that isn't too big."
      }
     ],
     "tr": [
@@ -8230,6 +12388,33 @@
        "eski evin anahtarını"
       ],
       "richtig": "kovada bir erik ağacı"
+     },
+     {
+      "frage": "Rasim ile Fadila neden taşınıyor?",
+      "optionen": [
+       "nine merdiven çıkmakta zorlanıyor",
+       "ev onlara çok soğuk geliyor",
+       "komşular onlara çok gürültülü geliyor"
+      ],
+      "richtig": "nine merdiven çıkmakta zorlanıyor"
+     },
+     {
+      "frage": "Nine her şeyi götürmek isteyince Edin ne yaptı?",
+      "optionen": [
+       "neyin gideceğini yazdı",
+       "ikinci bir minibüs getirdi",
+       "her şeyi paketleyiverdi"
+      ],
+      "richtig": "neyin gideceğini yazdı"
+     },
+     {
+      "frage": "Dede ilk akşam balkonda ne dedi?",
+      "optionen": [
+       "Sonunda çok büyük olmayan bir bahçe.",
+       "Merak etme, buraya da alışacağız.",
+       "Dairede iki oda var, on değil!"
+      ],
+      "richtig": "Sonunda çok büyük olmayan bir bahçe."
      }
     ],
     "sv": [
@@ -8259,6 +12444,33 @@
        "nyckeln till det gamla huset"
       ],
       "richtig": "ett plommonträd i en hink"
+     },
+     {
+      "frage": "Varför flyttar Rasim och Fadila?",
+      "optionen": [
+       "mormor har svårt med trapporna",
+       "huset är för kallt för dem",
+       "grannarna är för högljudda för dem"
+      ],
+      "richtig": "mormor har svårt med trapporna"
+     },
+     {
+      "frage": "Vad gjorde Edin när mormor ville ta med sig allt?",
+      "optionen": [
+       "han skrev upp vad som skulle med",
+       "han skaffade en skåpbil till",
+       "han packade helt enkelt ner allt"
+      ],
+      "richtig": "han skrev upp vad som skulle med"
+     },
+     {
+      "frage": "Vad sa morfar på balkongen första kvällen?",
+      "optionen": [
+       "Äntligen en trädgård som inte är för stor.",
+       "Oroa dig inte, vi kommer att vänja oss.",
+       "Lägenheten har bara två rum, inte tio!"
+      ],
+      "richtig": "Äntligen en trädgård som inte är för stor."
      }
     ],
     "nl": [
@@ -8288,6 +12500,33 @@
        "de sleutel van het oude huis"
       ],
       "richtig": "een pruimenboom in een emmer"
+     },
+     {
+      "frage": "Waarom verhuizen Rasim en Fadila?",
+      "optionen": [
+       "oma komt moeilijk de trap op",
+       "het huis is te koud voor hen",
+       "de buren zijn te luidruchtig voor hen"
+      ],
+      "richtig": "oma komt moeilijk de trap op"
+     },
+     {
+      "frage": "Wat deed Edin toen oma alles wilde meenemen?",
+      "optionen": [
+       "hij schreef op wat meeging",
+       "hij regelde een tweede busje",
+       "hij pakte gewoon alles in"
+      ],
+      "richtig": "hij schreef op wat meeging"
+     },
+     {
+      "frage": "Wat zei opa de eerste avond op het balkon?",
+      "optionen": [
+       "Eindelijk een tuin die niet te groot is.",
+       "Maak je geen zorgen, we zullen eraan wennen.",
+       "Het appartement heeft twee kamers, geen tien!"
+      ],
+      "richtig": "Eindelijk een tuin die niet te groot is."
      }
     ],
     "nb": [
@@ -8317,6 +12556,33 @@
        "nøkkelen til det gamle huset"
       ],
       "richtig": "et plommetre i en bøtte"
+     },
+     {
+      "frage": "Hvorfor flytter Rasim og Fadila?",
+      "optionen": [
+       "bestemor sliter med trappene",
+       "huset er for kaldt for dem",
+       "naboene er for bråkete for dem"
+      ],
+      "richtig": "bestemor sliter med trappene"
+     },
+     {
+      "frage": "Hva gjorde Edin da bestemor ville ta med seg alt?",
+      "optionen": [
+       "han skrev opp hva som skulle med",
+       "han skaffet en varebil til",
+       "han pakket rett og slett ned alt"
+      ],
+      "richtig": "han skrev opp hva som skulle med"
+     },
+     {
+      "frage": "Hva sa bestefar på balkongen den første kvelden?",
+      "optionen": [
+       "Endelig en hage som ikke er for stor.",
+       "Ikke vær redd, vi skal nok venne oss til det.",
+       "Leiligheten har to rom, ikke ti!"
+      ],
+      "richtig": "Endelig en hage som ikke er for stor."
      }
     ],
     "da": [
@@ -8346,6 +12612,33 @@
        "nøglen til det gamle hus"
       ],
       "richtig": "et blommetræ i en spand"
+     },
+     {
+      "frage": "Hvorfor flytter Rasim og Fadila?",
+      "optionen": [
+       "bedstemor har svært ved trapperne",
+       "huset er alt for koldt til dem",
+       "naboerne larmer alt for meget"
+      ],
+      "richtig": "bedstemor har svært ved trapperne"
+     },
+     {
+      "frage": "Hvad gjorde Edin, da bedstemor ville have det hele med?",
+      "optionen": [
+       "han skrev op, hvad der skulle med",
+       "han skaffede en varebil til",
+       "han pakkede bare det hele ned"
+      ],
+      "richtig": "han skrev op, hvad der skulle med"
+     },
+     {
+      "frage": "Hvad sagde bedstefar på altanen den første aften?",
+      "optionen": [
+       "Endelig en have, der ikke er for stor.",
+       "Bare rolig, vi skal nok vænne os til det.",
+       "Lejligheden har to værelser, ikke ti!"
+      ],
+      "richtig": "Endelig en have, der ikke er for stor."
      }
     ],
     "fr": [
@@ -8375,6 +12668,33 @@
        "la clé de la vieille maison"
       ],
       "richtig": "un prunier dans un seau"
+     },
+     {
+      "frage": "Pourquoi Rasim et Fadila déménagent-ils ?",
+      "optionen": [
+       "grand-mère a du mal à monter les escaliers",
+       "la maison est trop froide pour eux",
+       "les voisins sont trop bruyants pour eux"
+      ],
+      "richtig": "grand-mère a du mal à monter les escaliers"
+     },
+     {
+      "frage": "Qu'a fait Edin quand grand-mère voulait tout emporter ?",
+      "optionen": [
+       "il a noté ce qui partait",
+       "il est allé chercher une deuxième camionnette",
+       "il a simplement tout emballé"
+      ],
+      "richtig": "il a noté ce qui partait"
+     },
+     {
+      "frage": "Qu'a dit grand-père sur le balcon le premier soir ?",
+      "optionen": [
+       "Enfin un jardin qui n'est pas trop grand.",
+       "Ne t'inquiète pas, on va s'y habituer.",
+       "L'appartement a deux pièces, pas dix !"
+      ],
+      "richtig": "Enfin un jardin qui n'est pas trop grand."
      }
     ]
    },
@@ -8483,6 +12803,33 @@
        "in Deutschland"
       ],
       "richtig": "bei einer Bank"
+     },
+     {
+      "frage": "Womit beginnt die Arbeit an einem Kupferkännchen?",
+      "optionen": [
+       "man schneidet das Kupfer",
+       "man hämmert das Kupfer",
+       "man verziert das Kännchen"
+      ],
+      "richtig": "man schneidet das Kupfer"
+     },
+     {
+      "frage": "Warum wollen junge Leute diese Arbeit heute nicht?",
+      "optionen": [
+       "sie ist schwer, und man verdient nicht viel",
+       "sie ist gefährlich, und man arbeitet nachts",
+       "sie ist langweilig, und niemand kauft Kupfer"
+      ],
+      "richtig": "sie ist schwer, und man verdient nicht viel"
+     },
+     {
+      "frage": "Was rät der Meister Lejla zum Schluss?",
+      "optionen": [
+       "Kaffee aus dem Kännchen zu trinken",
+       "das Kännchen nur ins Regal zu stellen",
+       "das Kännchen jeden Tag zu polieren"
+      ],
+      "richtig": "Kaffee aus dem Kännchen zu trinken"
      }
     ],
     "en": [
@@ -8512,6 +12859,33 @@
        "in Germany"
       ],
       "richtig": "at a bank"
+     },
+     {
+      "frage": "What is the first step in making a coffee pot?",
+      "optionen": [
+       "the copper is cut",
+       "the copper is hammered",
+       "the pot is decorated"
+      ],
+      "richtig": "the copper is cut"
+     },
+     {
+      "frage": "Why don't young people want this job today?",
+      "optionen": [
+       "it's hard, and you don't earn much",
+       "it's dangerous, and you work at night",
+       "it's boring, and nobody buys copper"
+      ],
+      "richtig": "it's hard, and you don't earn much"
+     },
+     {
+      "frage": "What does the master advise Lejla at the end?",
+      "optionen": [
+       "to drink coffee from the pot",
+       "to just keep the pot on a shelf",
+       "to polish the pot every day"
+      ],
+      "richtig": "to drink coffee from the pot"
      }
     ],
     "tr": [
@@ -8541,6 +12915,33 @@
        "Almanya'da"
       ],
       "richtig": "bir bankada"
+     },
+     {
+      "frage": "Bir cezve yapılırken ilk ne yapılır?",
+      "optionen": [
+       "bakır kesilir",
+       "bakır çekiçle dövülür",
+       "cezve süslenir"
+      ],
+      "richtig": "bakır kesilir"
+     },
+     {
+      "frage": "Gençler bugün bu işi neden istemiyor?",
+      "optionen": [
+       "zor bir iş ve çok para kazanılmıyor",
+       "tehlikeli bir iş ve geceleri çalışılıyor",
+       "sıkıcı bir iş ve kimse bakır almıyor"
+      ],
+      "richtig": "zor bir iş ve çok para kazanılmıyor"
+     },
+     {
+      "frage": "Usta sonunda Lejla'ya ne tavsiye ediyor?",
+      "optionen": [
+       "cezveden kahve içmesini",
+       "cezveyi sadece rafta tutmasını",
+       "cezveyi her gün parlatmasını"
+      ],
+      "richtig": "cezveden kahve içmesini"
      }
     ],
     "sv": [
@@ -8570,6 +12971,33 @@
        "i Tyskland"
       ],
       "richtig": "på en bank"
+     },
+     {
+      "frage": "Vad är första steget när man gör en kopparkanna?",
+      "optionen": [
+       "man skär kopparn",
+       "man hamrar kopparn",
+       "man dekorerar kannan"
+      ],
+      "richtig": "man skär kopparn"
+     },
+     {
+      "frage": "Varför vill unga inte ha det här jobbet i dag?",
+      "optionen": [
+       "det är tungt, och man tjänar inte mycket",
+       "det är farligt, och man jobbar på natten",
+       "det är tråkigt, och ingen köper koppar"
+      ],
+      "richtig": "det är tungt, och man tjänar inte mycket"
+     },
+     {
+      "frage": "Vad råder mästaren Lejla att göra till sist?",
+      "optionen": [
+       "att dricka kaffe ur kannan",
+       "att bara ställa kannan på en hylla",
+       "att putsa kannan varje dag"
+      ],
+      "richtig": "att dricka kaffe ur kannan"
      }
     ],
     "nl": [
@@ -8599,6 +13027,33 @@
        "in Duitsland"
       ],
       "richtig": "bij een bank"
+     },
+     {
+      "frage": "Waarmee begint het werk aan een koperen kannetje?",
+      "optionen": [
+       "het koper wordt gesneden",
+       "het koper wordt gehamerd",
+       "het kannetje wordt versierd"
+      ],
+      "richtig": "het koper wordt gesneden"
+     },
+     {
+      "frage": "Waarom willen jongeren dit werk tegenwoordig niet?",
+      "optionen": [
+       "het is zwaar, en je verdient niet veel",
+       "het is gevaarlijk, en je werkt 's nachts",
+       "het is saai, en niemand koopt koper"
+      ],
+      "richtig": "het is zwaar, en je verdient niet veel"
+     },
+     {
+      "frage": "Wat raadt de meester Lejla aan het eind aan?",
+      "optionen": [
+       "koffie uit het kannetje te drinken",
+       "het kannetje alleen op een plank te zetten",
+       "het kannetje elke dag te poetsen"
+      ],
+      "richtig": "koffie uit het kannetje te drinken"
      }
     ],
     "nb": [
@@ -8628,6 +13083,33 @@
        "i Tyskland"
       ],
       "richtig": "i en bank"
+     },
+     {
+      "frage": "Hva er det første steget når man lager en kobberkanne?",
+      "optionen": [
+       "man skjærer kobberet",
+       "man hamrer kobberet",
+       "man dekorerer kannen"
+      ],
+      "richtig": "man skjærer kobberet"
+     },
+     {
+      "frage": "Hvorfor vil ikke de unge ha denne jobben i dag?",
+      "optionen": [
+       "den er tung, og man tjener ikke mye",
+       "den er farlig, og man jobber om natten",
+       "den er kjedelig, og ingen kjøper kobber"
+      ],
+      "richtig": "den er tung, og man tjener ikke mye"
+     },
+     {
+      "frage": "Hva råder mesteren Lejla til å gjøre til slutt?",
+      "optionen": [
+       "å drikke kaffe av kannen",
+       "å bare sette kannen på en hylle",
+       "å pusse kannen hver dag"
+      ],
+      "richtig": "å drikke kaffe av kannen"
      }
     ],
     "da": [
@@ -8657,6 +13139,33 @@
        "i Tyskland"
       ],
       "richtig": "i en bank"
+     },
+     {
+      "frage": "Hvad er det første trin, når man laver en kobberkande?",
+      "optionen": [
+       "man skærer kobberet",
+       "man hamrer kobberet",
+       "man dekorerer kanden"
+      ],
+      "richtig": "man skærer kobberet"
+     },
+     {
+      "frage": "Hvorfor vil de unge ikke have det her arbejde i dag?",
+      "optionen": [
+       "det er hårdt, og man tjener ikke meget",
+       "det er farligt, og man arbejder om natten",
+       "det er kedeligt, og ingen køber kobber"
+      ],
+      "richtig": "det er hårdt, og man tjener ikke meget"
+     },
+     {
+      "frage": "Hvad råder mesteren Lejla til at gøre til sidst?",
+      "optionen": [
+       "at drikke kaffe af kanden",
+       "kun at stille kanden på en hylde",
+       "at pudse kanden hver dag"
+      ],
+      "richtig": "at drikke kaffe af kanden"
      }
     ],
     "fr": [
@@ -8686,6 +13195,33 @@
        "en Allemagne"
       ],
       "richtig": "dans une banque"
+     },
+     {
+      "frage": "Par quoi commence la fabrication d'une cafetière en cuivre ?",
+      "optionen": [
+       "on coupe le cuivre",
+       "on martèle le cuivre",
+       "on décore la cafetière"
+      ],
+      "richtig": "on coupe le cuivre"
+     },
+     {
+      "frage": "Pourquoi les jeunes ne veulent-ils plus de ce métier aujourd'hui ?",
+      "optionen": [
+       "il est dur, et on ne gagne pas beaucoup",
+       "il est dangereux, et on travaille la nuit",
+       "il est ennuyeux, et personne n'achète de cuivre"
+      ],
+      "richtig": "il est dur, et on ne gagne pas beaucoup"
+     },
+     {
+      "frage": "Que conseille le maître à Lejla à la fin ?",
+      "optionen": [
+       "de boire le café de la cafetière",
+       "de laisser la cafetière seulement sur une étagère",
+       "de polir la cafetière tous les jours"
+      ],
+      "richtig": "de boire le café de la cafetière"
      }
     ]
    },
@@ -8754,6 +13290,33 @@
        "Schokolade zu kaufen"
       ],
       "richtig": "ihn am Flughafen abzuholen"
+     },
+     {
+      "frage": "Was schreibt Emir über die letzten Monate?",
+      "optionen": [
+       "sie haben viel gearbeitet",
+       "sie waren lange krank",
+       "sie sind viel gereist"
+      ],
+      "richtig": "sie haben viel gearbeitet"
+     },
+     {
+      "frage": "Was hat der Tante letztes Mal sehr gut geschmeckt?",
+      "optionen": [
+       "die Schokolade mit Haselnüssen",
+       "die Schokolade mit Mandeln",
+       "die Kekse mit Haselnüssen"
+      ],
+      "richtig": "die Schokolade mit Haselnüssen"
+     },
+     {
+      "frage": "Was bedeutet „nemoj se smijati“?",
+      "optionen": [
+       "lach nicht",
+       "sei nicht böse",
+       "vergiss es nicht"
+      ],
+      "richtig": "lach nicht"
      }
     ],
     "en": [
@@ -8783,6 +13346,33 @@
        "to buy chocolate"
       ],
       "richtig": "to pick him up at the airport"
+     },
+     {
+      "frage": "What does Emir write about the last few months?",
+      "optionen": [
+       "they worked a lot",
+       "they were ill for a long time",
+       "they traveled a lot"
+      ],
+      "richtig": "they worked a lot"
+     },
+     {
+      "frage": "What did Auntie really like last time?",
+      "optionen": [
+       "the chocolate with hazelnuts",
+       "the chocolate with almonds",
+       "the cookies with hazelnuts"
+      ],
+      "richtig": "the chocolate with hazelnuts"
+     },
+     {
+      "frage": "What does “nemoj se smijati” mean?",
+      "optionen": [
+       "don't laugh",
+       "don't be angry",
+       "don't forget it"
+      ],
+      "richtig": "don't laugh"
      }
     ],
     "tr": [
@@ -8812,6 +13402,33 @@
        "çikolata almasını"
       ],
       "richtig": "onu havalimanında karşılamasını"
+     },
+     {
+      "frage": "Emir son aylar hakkında ne yazıyor?",
+      "optionen": [
+       "çok çalıştılar",
+       "uzun süre hastaydılar",
+       "çok seyahat ettiler"
+      ],
+      "richtig": "çok çalıştılar"
+     },
+     {
+      "frage": "Teyze geçen sefer neyi çok beğenmişti?",
+      "optionen": [
+       "fındıklı çikolatayı",
+       "bademli çikolatayı",
+       "fındıklı kurabiyeleri"
+      ],
+      "richtig": "fındıklı çikolatayı"
+     },
+     {
+      "frage": "“nemoj se smijati” ne demek?",
+      "optionen": [
+       "gülme",
+       "kızma",
+       "unutma"
+      ],
+      "richtig": "gülme"
      }
     ],
     "sv": [
@@ -8841,6 +13458,33 @@
        "att köpa choklad"
       ],
       "richtig": "att hämta honom på flygplatsen"
+     },
+     {
+      "frage": "Vad skriver Emir om de senaste månaderna?",
+      "optionen": [
+       "de har jobbat mycket",
+       "de har varit sjuka länge",
+       "de har rest mycket"
+      ],
+      "richtig": "de har jobbat mycket"
+     },
+     {
+      "frage": "Vad tyckte Adnans mamma mycket om förra gången?",
+      "optionen": [
+       "chokladen med hasselnötter",
+       "chokladen med mandlar",
+       "kakorna med hasselnötter"
+      ],
+      "richtig": "chokladen med hasselnötter"
+     },
+     {
+      "frage": "Vad betyder ”nemoj se smijati”?",
+      "optionen": [
+       "skratta inte",
+       "bli inte arg",
+       "glöm det inte"
+      ],
+      "richtig": "skratta inte"
      }
     ],
     "nl": [
@@ -8870,6 +13514,33 @@
        "chocola te kopen"
       ],
       "richtig": "hem op te halen van het vliegveld"
+     },
+     {
+      "frage": "Wat schrijft Emir over de afgelopen maanden?",
+      "optionen": [
+       "ze hebben veel gewerkt",
+       "ze zijn lang ziek geweest",
+       "ze hebben veel gereisd"
+      ],
+      "richtig": "ze hebben veel gewerkt"
+     },
+     {
+      "frage": "Wat vond tante de vorige keer erg lekker?",
+      "optionen": [
+       "de chocolade met hazelnoten",
+       "de chocolade met amandelen",
+       "de koekjes met hazelnoten"
+      ],
+      "richtig": "de chocolade met hazelnoten"
+     },
+     {
+      "frage": "Wat betekent ‘nemoj se smijati’?",
+      "optionen": [
+       "niet lachen",
+       "niet boos worden",
+       "niet vergeten"
+      ],
+      "richtig": "niet lachen"
      }
     ],
     "nb": [
@@ -8899,6 +13570,33 @@
        "å kjøpe sjokolade"
       ],
       "richtig": "å hente ham på flyplassen"
+     },
+     {
+      "frage": "Hva skriver Emir om de siste månedene?",
+      "optionen": [
+       "de har jobbet mye",
+       "de har vært syke lenge",
+       "de har reist mye"
+      ],
+      "richtig": "de har jobbet mye"
+     },
+     {
+      "frage": "Hva likte tante veldig godt sist?",
+      "optionen": [
+       "sjokoladen med hasselnøtter",
+       "sjokoladen med mandler",
+       "kjeksene med hasselnøtter"
+      ],
+      "richtig": "sjokoladen med hasselnøtter"
+     },
+     {
+      "frage": "Hva betyr «nemoj se smijati»?",
+      "optionen": [
+       "ikke le",
+       "ikke bli sint",
+       "ikke glem det"
+      ],
+      "richtig": "ikke le"
      }
     ],
     "da": [
@@ -8928,6 +13626,33 @@
        "at købe chokolade"
       ],
       "richtig": "at hente ham i lufthavnen"
+     },
+     {
+      "frage": "Hvad skriver Emir om de sidste måneder?",
+      "optionen": [
+       "de har arbejdet meget",
+       "de har været syge længe",
+       "de har rejst meget"
+      ],
+      "richtig": "de har arbejdet meget"
+     },
+     {
+      "frage": "Hvad var tante meget glad for sidst?",
+      "optionen": [
+       "chokoladen med hasselnødder",
+       "chokoladen med mandler",
+       "småkagerne med hasselnødder"
+      ],
+      "richtig": "chokoladen med hasselnødder"
+     },
+     {
+      "frage": "Hvad betyder »nemoj se smijati«?",
+      "optionen": [
+       "lad være med at grine",
+       "lad være med at blive sur",
+       "lad være med at glemme det"
+      ],
+      "richtig": "lad være med at grine"
      }
     ],
     "fr": [
@@ -8957,6 +13682,33 @@
        "d'acheter du chocolat"
       ],
       "richtig": "de venir le chercher à l'aéroport"
+     },
+     {
+      "frage": "Qu'écrit Emir sur ces derniers mois ?",
+      "optionen": [
+       "ils ont beaucoup travaillé",
+       "ils ont été longtemps malades",
+       "ils ont beaucoup voyagé"
+      ],
+      "richtig": "ils ont beaucoup travaillé"
+     },
+     {
+      "frage": "Qu'est-ce que tata a beaucoup aimé la dernière fois ?",
+      "optionen": [
+       "le chocolat aux noisettes",
+       "le chocolat aux amandes",
+       "les biscuits aux noisettes"
+      ],
+      "richtig": "le chocolat aux noisettes"
+     },
+     {
+      "frage": "Que veut dire « nemoj se smijati » ?",
+      "optionen": [
+       "ne te moque pas",
+       "ne te fâche pas",
+       "ne l'oublie pas"
+      ],
+      "richtig": "ne te moque pas"
      }
     ]
    },
@@ -9041,6 +13793,33 @@
        "jede Woche"
       ],
       "richtig": "am Fünften des Monats"
+     },
+     {
+      "frage": "Welche Sprachen spricht Amina?",
+      "optionen": [
+       "Deutsch, Englisch und ein bisschen Bosnisch",
+       "Bosnisch, Englisch und ein bisschen Deutsch",
+       "Deutsch, Bosnisch und ein bisschen Englisch"
+      ],
+      "richtig": "Deutsch, Englisch und ein bisschen Bosnisch"
+     },
+     {
+      "frage": "Wann kann Amina anfangen?",
+      "optionen": [
+       "nächsten Monat",
+       "nächste Woche",
+       "in drei Monaten"
+      ],
+      "richtig": "nächsten Monat"
+     },
+     {
+      "frage": "Was sagt Amina am Ende?",
+      "optionen": [
+       "dass sie auf die Antwort warten wird",
+       "dass sie die Stelle nicht will",
+       "dass ihr das Gehalt zu niedrig ist"
+      ],
+      "richtig": "dass sie auf die Antwort warten wird"
      }
     ],
     "en": [
@@ -9070,6 +13849,33 @@
        "every week"
       ],
       "richtig": "on the fifth of the month"
+     },
+     {
+      "frage": "Which languages does Amina speak?",
+      "optionen": [
+       "German, English and a little Bosnian",
+       "Bosnian, English and a little German",
+       "German, Bosnian and a little English"
+      ],
+      "richtig": "German, English and a little Bosnian"
+     },
+     {
+      "frage": "When can Amina start?",
+      "optionen": [
+       "next month",
+       "next week",
+       "in three months"
+      ],
+      "richtig": "next month"
+     },
+     {
+      "frage": "What does Amina say at the end?",
+      "optionen": [
+       "that she will wait for the answer",
+       "that she doesn't want the job",
+       "that the salary is too low for her"
+      ],
+      "richtig": "that she will wait for the answer"
      }
     ],
     "tr": [
@@ -9099,6 +13905,33 @@
        "her hafta"
       ],
       "richtig": "ayın beşinde"
+     },
+     {
+      "frage": "Amina hangi dilleri konuşuyor?",
+      "optionen": [
+       "Almanca, İngilizce ve biraz Boşnakça",
+       "Boşnakça, İngilizce ve biraz Almanca",
+       "Almanca, Boşnakça ve biraz İngilizce"
+      ],
+      "richtig": "Almanca, İngilizce ve biraz Boşnakça"
+     },
+     {
+      "frage": "Amina ne zaman başlayabilir?",
+      "optionen": [
+       "gelecek ay",
+       "gelecek hafta",
+       "üç ay sonra"
+      ],
+      "richtig": "gelecek ay"
+     },
+     {
+      "frage": "Amina sonunda ne diyor?",
+      "optionen": [
+       "cevabı bekleyeceğini",
+       "işi istemediğini",
+       "maaşı düşük bulduğunu"
+      ],
+      "richtig": "cevabı bekleyeceğini"
      }
     ],
     "sv": [
@@ -9128,6 +13961,33 @@
        "varje vecka"
       ],
       "richtig": "den femte i månaden"
+     },
+     {
+      "frage": "Vilka språk talar Amina?",
+      "optionen": [
+       "tyska, engelska och lite bosniska",
+       "bosniska, engelska och lite tyska",
+       "tyska, bosniska och lite engelska"
+      ],
+      "richtig": "tyska, engelska och lite bosniska"
+     },
+     {
+      "frage": "När kan Amina börja?",
+      "optionen": [
+       "nästa månad",
+       "nästa vecka",
+       "om tre månader"
+      ],
+      "richtig": "nästa månad"
+     },
+     {
+      "frage": "Vad säger Amina till sist?",
+      "optionen": [
+       "att hon ska vänta på svar",
+       "att hon inte vill ha jobbet",
+       "att lönen är för låg för henne"
+      ],
+      "richtig": "att hon ska vänta på svar"
      }
     ],
     "nl": [
@@ -9157,6 +14017,33 @@
        "elke week"
       ],
       "richtig": "op de vijfde van de maand"
+     },
+     {
+      "frage": "Welke talen spreekt Amina?",
+      "optionen": [
+       "Duits, Engels en een beetje Bosnisch",
+       "Bosnisch, Engels en een beetje Duits",
+       "Duits, Bosnisch en een beetje Engels"
+      ],
+      "richtig": "Duits, Engels en een beetje Bosnisch"
+     },
+     {
+      "frage": "Wanneer kan Amina beginnen?",
+      "optionen": [
+       "volgende maand",
+       "volgende week",
+       "over drie maanden"
+      ],
+      "richtig": "volgende maand"
+     },
+     {
+      "frage": "Wat zegt Amina aan het eind?",
+      "optionen": [
+       "dat ze op het antwoord zal wachten",
+       "dat ze de baan niet wil",
+       "dat het salaris haar te laag is"
+      ],
+      "richtig": "dat ze op het antwoord zal wachten"
      }
     ],
     "nb": [
@@ -9186,6 +14073,33 @@
        "hver uke"
       ],
       "richtig": "den femte i måneden"
+     },
+     {
+      "frage": "Hvilke språk snakker Amina?",
+      "optionen": [
+       "tysk, engelsk og litt bosnisk",
+       "bosnisk, engelsk og litt tysk",
+       "tysk, bosnisk og litt engelsk"
+      ],
+      "richtig": "tysk, engelsk og litt bosnisk"
+     },
+     {
+      "frage": "Når kan Amina begynne?",
+      "optionen": [
+       "neste måned",
+       "neste uke",
+       "om tre måneder"
+      ],
+      "richtig": "neste måned"
+     },
+     {
+      "frage": "Hva sier Amina til slutt?",
+      "optionen": [
+       "at hun vil vente på svar",
+       "at hun ikke vil ha jobben",
+       "at lønna er for lav for henne"
+      ],
+      "richtig": "at hun vil vente på svar"
      }
     ],
     "da": [
@@ -9215,6 +14129,33 @@
        "hver uge"
       ],
       "richtig": "den femte i måneden"
+     },
+     {
+      "frage": "Hvilke sprog taler Amina?",
+      "optionen": [
+       "tysk, engelsk og lidt bosnisk",
+       "bosnisk, engelsk og lidt tysk",
+       "tysk, bosnisk og lidt engelsk"
+      ],
+      "richtig": "tysk, engelsk og lidt bosnisk"
+     },
+     {
+      "frage": "Hvornår kan Amina begynde?",
+      "optionen": [
+       "i næste måned",
+       "i næste uge",
+       "om tre måneder"
+      ],
+      "richtig": "i næste måned"
+     },
+     {
+      "frage": "Hvad siger Amina til sidst?",
+      "optionen": [
+       "at hun vil vente på svar",
+       "at hun ikke vil have jobbet",
+       "at lønnen er for lav for hende"
+      ],
+      "richtig": "at hun vil vente på svar"
      }
     ],
     "fr": [
@@ -9244,6 +14185,33 @@
        "chaque semaine"
       ],
       "richtig": "le cinq du mois"
+     },
+     {
+      "frage": "Quelles langues Amina parle-t-elle ?",
+      "optionen": [
+       "allemand, anglais et un peu bosnien",
+       "bosnien, anglais et un peu allemand",
+       "allemand, bosnien et un peu anglais"
+      ],
+      "richtig": "allemand, anglais et un peu bosnien"
+     },
+     {
+      "frage": "Quand Amina peut-elle commencer ?",
+      "optionen": [
+       "le mois prochain",
+       "la semaine prochaine",
+       "dans trois mois"
+      ],
+      "richtig": "le mois prochain"
+     },
+     {
+      "frage": "Que dit Amina à la fin ?",
+      "optionen": [
+       "qu'elle attendra la réponse",
+       "qu'elle ne veut pas le poste",
+       "que le salaire est trop bas pour elle"
+      ],
+      "richtig": "qu'elle attendra la réponse"
      }
     ]
    },

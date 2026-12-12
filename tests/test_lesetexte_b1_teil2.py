@@ -50,11 +50,13 @@ def test_stufe_b1_und_150_bis_200_woerter(grunddaten):
         assert 150 <= n <= 200, (i, n)
 
 
-def test_drei_fragen_mit_drei_antworten(grunddaten):
+def test_sechs_fragen_mit_drei_antworten(grunddaten):
+    # Seit 13.12.2026 sechs Fragen je B1-Geschichte (Ajdin: "je schwerer die
+    # Geschichten werden desto mehr fragen sollen kommen und schwerer")
     g = _geschichten(grunddaten)
     for i in IDS:
         fragen = g[i]["fragen"]
-        assert len(fragen) == 3, i
+        assert len(fragen) == 6, i
         for f in fragen:
             assert len(f["optionen"]) == 3 and len(set(f["optionen"])) == 3, (i, f["frage"])
             assert f["richtig"] in f["optionen"], (i, f["frage"])

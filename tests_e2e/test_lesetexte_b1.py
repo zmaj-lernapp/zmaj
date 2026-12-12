@@ -71,7 +71,7 @@ def test_alle_fragen_richtig_schaltet_die_naechste_frei(seite, heute_stand):
     seite.starten(stand=heute_stand())
     fragen = seite.js("""() => { const i = STORIES.findIndex(s => s.id === 'b1_ljeto');
       openStory(i); stilleBitte(); return STORIES[i].fragen.map(f => f.richtig); }""")
-    assert len(fragen) == 3
+    assert len(fragen) == 6   # seit 13.12.2026 sechs Fragen je B1-Geschichte
     opts = seite.page.locator("#rQ #rOpts .opt")
     for k, richtig in enumerate(fragen):
         opts.filter(has_text=_genau(richtig)).first.click()

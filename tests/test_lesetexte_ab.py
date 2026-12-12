@@ -319,8 +319,9 @@ def test_t15_die_fragen_folgen_dem_neuen_witz(alle_daten):
     sagt "verbrennen" wie T14. Die richtige Antwort steht vorn und ist in
     keiner Sprache die einzige lange."""
     de = _geschichten(alle_daten["de"])["b1_zmaj"]
-    assert [(f["frage"], f["optionen"]) for f in de["fragen"]] == ZMAJ_FRAGEN
-    assert [f["richtig"] for f in de["fragen"]] == [o[0] for _, o in ZMAJ_FRAGEN]
+    # die ersten drei; seit 13.12.2026 folgen drei weitere (test_lesetexte_b1_teil2)
+    assert [(f["frage"], f["optionen"]) for f in de["fragen"][:3]] == ZMAJ_FRAGEN
+    assert [f["richtig"] for f in de["fragen"][:3]] == [o[0] for _, o in ZMAJ_FRAGEN]
     for code in SPRACHEN:
         g = _geschichten(alle_daten[code])["b1_zmaj"]
         for f, f_de in zip(g["fragen"], de["fragen"]):

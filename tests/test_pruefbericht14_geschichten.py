@@ -595,8 +595,9 @@ def test_f10_uebersetzung_und_fragen(alle_daten):
     ueb = de["uebersetzung"]
     assert "Aber der Garten ist ihnen zu groß, und Oma fällt das Treppensteigen schwer." in ueb
     assert "„Endlich ein Garten, der nicht zu groß ist“, sagte er." in ueb
-    assert [(f["frage"], f["optionen"]) for f in de["fragen"]] == DEDO_FRAGEN
-    assert [f["richtig"] for f in de["fragen"]] == [o[0] for _, o in DEDO_FRAGEN]
+    # die ersten drei; seit 13.12.2026 folgen drei weitere (test_lesetexte_b1_teil2)
+    assert [(f["frage"], f["optionen"]) for f in de["fragen"][:3]] == DEDO_FRAGEN
+    assert [f["richtig"] for f in de["fragen"][:3]] == [o[0] for _, o in DEDO_FRAGEN]
     for code in SPRACHEN:
         g = _geschichten(alle_daten[code])["b1_selidba"]
         assert g["titel"] == "Dedo i nana se sele", code

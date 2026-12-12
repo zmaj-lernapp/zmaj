@@ -27,6 +27,10 @@ Aufbau:
       "uebersetzung": die deutsche Übersetzung,
       "vokabeln":     zusätzliche Wörter nur für diese Geschichte (optional),
       "fragen":       [{"frage": "...", "optionen": [...], "richtig": "..."}]
+                      A1 drei, A2 vier, B1 sechs Fragen: je schwerer die
+                      Geschichte, desto mehr und schwerere Fragen (Ajdin am
+                      13.12.2026). Die neuen fragen auch Zahlen, Reihenfolge und
+                      Gruende ab, die man nur aus dem Text weiss.
   }
 
 Tipp zum Schreiben neuer Geschichten: kurze Sätze, Wörter aus den Levels davor,
@@ -460,6 +464,7 @@ GESCHICHTEN = [
             {"frage": "Wo ist das Hotel?", "optionen": ["im Zentrum, neben dem Fluss", "auf dem Berg", "am Bahnhof"], "richtig": "im Zentrum, neben dem Fluss"},
             {"frage": "Was essen sie auf der Baščaršija?", "optionen": ["Ćevapi", "Pita", "Suppe"], "richtig": "Ćevapi"},
             {"frage": "Für wen ist das Geschenk?", "optionen": ["für die Oma", "für den Bruder", "für Ajdin"], "richtig": "für die Oma"},
+            {"frage": "Was machen sie nach dem Mittagessen?", "optionen": ["sie spazieren über die Brücke", "sie sitzen auf dem Balkon", "sie trinken Kaffee"], "richtig": "sie spazieren über die Brücke"},
         ],
     },
     {
@@ -474,6 +479,7 @@ GESCHICHTEN = [
             {"frage": "Wo war sie nach dem Markt?", "optionen": ["bei der Oma", "bei der Arbeit", "zu Hause"], "richtig": "bei der Oma"},
             {"frage": "Was hat die Oma gezeigt?", "optionen": ["alte Bilder", "den Garten", "ein Buch"], "richtig": "alte Bilder"},
             {"frage": "Wer hat abends gekocht?", "optionen": ["Amina und Ajdin zusammen", "nur die Oma", "niemand"], "richtig": "Amina und Ajdin zusammen"},
+            {"frage": "Worüber hat sie mit der Oma geredet?", "optionen": ["über die Familie", "über die Arbeit", "über das Wetter"], "richtig": "über die Familie"},
         ],
     },
     {
@@ -489,6 +495,7 @@ GESCHICHTEN = [
             {"frage": "Womit reisen sie?", "optionen": ["mit dem Auto", "mit dem Flugzeug", "mit dem Bus"], "richtig": "mit dem Auto"},
             {"frage": "Wie lange dauert die Fahrt?", "optionen": ["etwa 12 Stunden", "etwa 3 Stunden", "2 Tage"], "richtig": "etwa 12 Stunden"},
             {"frage": "Bei wem bleiben sie in Sarajevo?", "optionen": ["beim Onkel", "bei der Oma", "im Hotel"], "richtig": "beim Onkel"},
+            {"frage": "Wohin fahren sie nach den drei Tagen in Sarajevo?", "optionen": ["ans Meer", "nach Zagreb", "in die Berge"], "richtig": "ans Meer"},
         ],
     },
     {
@@ -511,6 +518,7 @@ GESCHICHTEN = [
             {"frage": "Was hat Amina letzte Woche begonnen?", "optionen": ["eine neue Arbeit", "einen Sprachkurs", "eine Reise"], "richtig": "eine neue Arbeit"},
             {"frage": "Warum versteht sie nicht alles?", "optionen": ["die Kollegen sprechen schnell", "sie ist müde", "sie hört nicht zu"], "richtig": "die Kollegen sprechen schnell"},
             {"frage": "Wann wollen sie zur Oma kommen?", "optionen": ["im August", "nächste Woche", "im Winter"], "richtig": "im August"},
+            {"frage": "Was sagt Ajdin?", "optionen": ["dass sie es lernen wird", "dass sie kündigen soll", "dass die Kollegen unfreundlich sind"], "richtig": "dass sie es lernen wird"},
         ],
     },
     {
@@ -525,6 +533,7 @@ GESCHICHTEN = [
             {"frage": "Was braucht Amina?", "optionen": ["eine Wohnsitzbescheinigung", "einen Reisepass", "einen Führerschein"], "richtig": "eine Wohnsitzbescheinigung"},
             {"frage": "Welche Dokumente braucht sie?", "optionen": ["Personalausweis und Formular", "Reisepass und Foto", "nur Geld"], "richtig": "Personalausweis und Formular"},
             {"frage": "Wie hoch ist die Gebühr?", "optionen": ["fünf Mark", "zehn Mark", "keine"], "richtig": "fünf Mark"},
+            {"frage": "Wann ist die Bescheinigung fertig?", "optionen": ["nach zehn Minuten", "nach einer Stunde", "am nächsten Tag"], "richtig": "nach zehn Minuten"},
         ],
     },
     {
@@ -540,6 +549,7 @@ GESCHICHTEN = [
             {"frage": "Wo steht das Haus?", "optionen": ["auf dem Dorf", "in der Stadt", "am Meer"], "richtig": "auf dem Dorf"},
             {"frage": "Wie viel kostet es?", "optionen": ["80.000 Mark", "8.000 Mark", "800.000 Mark"], "richtig": "80.000 Mark"},
             {"frage": "Wo unterschreiben sie den Vertrag?", "optionen": ["beim Notar", "auf dem Gemeindeamt", "bei der Bank"], "richtig": "beim Notar"},
+            {"frage": "Was fragt Ajdin den Makler?", "optionen": ["ob das Haus im Grundbuch eingetragen ist", "ob das Haus eine große Küche hat", "ob das Haus kürzlich renoviert wurde"], "richtig": "ob das Haus im Grundbuch eingetragen ist"},
         ],
     },
     {
@@ -560,6 +570,9 @@ GESCHICHTEN = [
             {"frage": "Wie viele Jahre Erfahrung hat Amina?", "optionen": ["drei", "fünf", "zehn"], "richtig": "drei"},
             {"frage": "Wie lange dauert die Probezeit?", "optionen": ["drei Monate", "einen Monat", "ein Jahr"], "richtig": "drei Monate"},
             {"frage": "Wann wird das Gehalt gezahlt?", "optionen": ["am Fünften des Monats", "am Monatsende", "jede Woche"], "richtig": "am Fünften des Monats"},
+            {"frage": "Welche Sprachen spricht Amina?", "optionen": ["Deutsch, Englisch und ein bisschen Bosnisch", "Bosnisch, Englisch und ein bisschen Deutsch", "Deutsch, Bosnisch und ein bisschen Englisch"], "richtig": "Deutsch, Englisch und ein bisschen Bosnisch"},
+            {"frage": "Wann kann Amina anfangen?", "optionen": ["nächsten Monat", "nächste Woche", "in drei Monaten"], "richtig": "nächsten Monat"},
+            {"frage": "Was sagt Amina am Ende?", "optionen": ["dass sie auf die Antwort warten wird", "dass sie die Stelle nicht will", "dass ihr das Gehalt zu niedrig ist"], "richtig": "dass sie auf die Antwort warten wird"},
         ],
     },
     # ---- B1 (13.11.2026): Lesetexte mit 160 bis 200 Wörtern -------------------
@@ -585,6 +598,9 @@ GESCHICHTEN = [
             {"frage": "Was stand vor Omas Haus?", "optionen": ["ein alter Walnussbaum", "ein Kirschbaum", "ein Brunnen"], "richtig": "ein alter Walnussbaum"},
             {"frage": "Was trank das Mädchen am Morgen?", "optionen": ["warme Milch", "Kaffee", "Tee"], "richtig": "warme Milch"},
             {"frage": "Warum mochte sie den Samstag am liebsten?", "optionen": ["Oma machte Pita", "die Nachbarinnen kamen", "sie schlief länger"], "richtig": "Oma machte Pita"},
+            {"frage": "Wie fühlte sich das Mädchen, als es die Arbeit im Garten gelernt hatte?", "optionen": ["sehr stolz", "sehr enttäuscht", "sehr traurig"], "richtig": "sehr stolz"},
+            {"frage": "Warum saßen sie nachmittags unter dem Walnussbaum?", "optionen": ["weil es heiß war", "weil es regnete", "weil Oma müde war"], "richtig": "weil es heiß war"},
+            {"frage": "Wie fühlt sich die Erzählerin heute, wenn sie Oma umarmt?", "optionen": ["wie ein Kind", "wie eine Fremde", "wie eine alte Frau"], "richtig": "wie ein Kind"},
         ],
     },
     {
@@ -608,6 +624,9 @@ GESCHICHTEN = [
             {"frage": "Wo ist Tarik geboren?", "optionen": ["in Deutschland", "in Sarajevo", "in Österreich"], "richtig": "in Deutschland"},
             {"frage": "Was hat Tarik auf der Baščaršija gegessen?", "optionen": ["Ćevapi mit Zwiebeln", "Burek", "Pita mit Käse"], "richtig": "Ćevapi mit Zwiebeln"},
             {"frage": "Womit sind sie auf den Trebević gefahren?", "optionen": ["mit der Seilbahn", "mit dem Auto", "mit der Straßenbahn"], "richtig": "mit der Seilbahn"},
+            {"frage": "Warum war Tarik ein bisschen nervös?", "optionen": ["sein Bosnisch ist nicht perfekt", "Haris kam zu spät zum Flughafen", "er hatte sein Gepäck verloren"], "richtig": "sein Bosnisch ist nicht perfekt"},
+            {"frage": "Was machten sie direkt nach dem Mittagessen?", "optionen": ["sie spazierten zur Vijećnica", "sie fuhren auf den Trebević", "sie gingen auf die Baščaršija"], "richtig": "sie spazierten zur Vijećnica"},
+            {"frage": "Was versprach Tarik seinen Eltern?", "optionen": ["nächstes Jahr für länger wiederzukommen", "ihnen alle seine Fotos zu schicken", "jeden Tag auf Bosnisch anzurufen"], "richtig": "nächstes Jahr für länger wiederzukommen"},
         ],
     },
     {
@@ -635,6 +654,9 @@ GESCHICHTEN = [
             {"frage": "Wie wird das Wetter am Samstag?", "optionen": ["bewölkt, mit Regen und Gewitter", "sonnig und warm", "kalt, mit Schnee"], "richtig": "bewölkt, mit Regen und Gewitter"},
             {"frage": "Wohin geht die Familie am Samstag?", "optionen": ["zur Oma", "zum Vrelo Bosne", "ins Kino"], "richtig": "zur Oma"},
             {"frage": "Was hat Dino am Sonntag gemacht?", "optionen": ["die Enten gefüttert", "ferngesehen", "bei der Oma geschlafen"], "richtig": "die Enten gefüttert"},
+            {"frage": "Wie warm soll es am Sonntag werden?", "optionen": ["bis 22 Grad", "bis 15 Grad", "bis 30 Grad"], "richtig": "bis 22 Grad"},
+            {"frage": "Wer schlägt vor, am Sonntag zu fahren?", "optionen": ["Papa Senad", "Mama Azra", "der kleine Dino"], "richtig": "Papa Senad"},
+            {"frage": "Was bedeutet „Ova prognoza je bila tačna“?", "optionen": ["Diese Vorhersage hat gestimmt.", "Diese Vorhersage war falsch.", "Diese Vorhersage kam zu spät."], "richtig": "Diese Vorhersage hat gestimmt."},
         ],
     },
     {
@@ -657,6 +679,9 @@ GESCHICHTEN = [
             {"frage": "Wie lange dauert die Fahrt?", "optionen": ["etwa zwei Stunden", "etwa vier Stunden", "eine halbe Stunde"], "richtig": "etwa zwei Stunden"},
             {"frage": "Was muss man in Mostar unbedingt sehen?", "optionen": ["die Alte Brücke", "die Baščaršija", "den Bahnhof"], "richtig": "die Alte Brücke"},
             {"frage": "Warum gibt die Frau ihnen ihre Nummer?", "optionen": ["damit sie anrufen, wenn sie etwas brauchen", "weil sie ihre Fahrkarten verloren haben", "weil sie ihnen Pita verkaufen will"], "richtig": "damit sie anrufen, wenn sie etwas brauchen"},
+            {"frage": "Wie findet Lejla die Landschaft an der Neretva?", "optionen": ["schöner als auf den Bildern", "genau wie auf den Bildern", "nicht so schön wie auf den Bildern"], "richtig": "schöner als auf den Bildern"},
+            {"frage": "Was bedeutet „nemojte se stidjeti“?", "optionen": ["seid nicht schüchtern", "seid nicht so laut", "seid nicht traurig"], "richtig": "seid nicht schüchtern"},
+            {"frage": "Wann kommt der Zug in Mostar an?", "optionen": ["kurz nach neun", "kurz nach acht", "kurz nach zehn"], "richtig": "kurz nach neun"},
         ],
     },
     {
@@ -675,6 +700,9 @@ GESCHICHTEN = [
             {"frage": "Wo machen sie Rafting?", "optionen": ["auf der Una", "auf der Neretva", "auf der Drina"], "richtig": "auf der Una"},
             {"frage": "Was passiert am Wasserfall?", "optionen": ["Emir fällt ins Wasser", "das Boot geht kaputt", "Mirza fällt ins Wasser"], "richtig": "Emir fällt ins Wasser"},
             {"frage": "Was essen sie nach dem Rafting?", "optionen": ["Forelle", "Ćevapi mit Zwiebeln", "Burek"], "richtig": "Forelle"},
+            {"frage": "Was sollen alle tun, wenn Mirza „naprijed“ sagt?", "optionen": ["zusammen paddeln", "sofort aufhören", "ruhig bleiben"], "richtig": "zusammen paddeln"},
+            {"frage": "Was sahen sie sich in der ersten Stunde an?", "optionen": ["Vögel und Bäume am Ufer", "Fische im klaren Wasser", "Häuser und Brücken am Ufer"], "richtig": "Vögel und Bäume am Ufer"},
+            {"frage": "Was sagte Emir, nass bis auf die Haut?", "optionen": ["dass er jetzt wirklich wach ist", "dass ihm furchtbar kalt ist", "dass er sofort nach Hause will"], "richtig": "dass er jetzt wirklich wach ist"},
         ],
     },
     {
@@ -695,6 +723,9 @@ GESCHICHTEN = [
             {"frage": "Wer kann schon gut Ski fahren?", "optionen": ["Amina", "Ajdin", "beide"], "richtig": "Amina"},
             {"frage": "Wie oft ist Ajdin bis Mittag hingefallen?", "optionen": ["fünfmal", "zweimal", "kein einziges Mal"], "richtig": "fünfmal"},
             {"frage": "Was haben sie abends getrunken?", "optionen": ["Tee mit Honig", "Kaffee", "heiße Schokolade"], "richtig": "Tee mit Honig"},
+            {"frage": "Wie kalt war es am ersten Morgen draußen?", "optionen": ["minus acht Grad", "minus fünf Grad", "minus achtzehn Grad"], "richtig": "minus acht Grad"},
+            {"frage": "Was sagte die Skilehrerin immer wieder?", "optionen": ["die Knie leicht beugen und nach vorne schauen", "die Skier parallel halten und die Arme ausstrecken", "die Stöcke gut festhalten und tief atmen"], "richtig": "die Knie leicht beugen und nach vorne schauen"},
+            {"frage": "Was sagte Ajdin am dritten Tag?", "optionen": ["nächsten Winter wartet er unten auf Amina", "nächsten Winter bleibt er lieber im Hotel", "nächsten Winter geht er wieder in die Skischule"], "richtig": "nächsten Winter wartet er unten auf Amina"},
         ],
     },
     {
@@ -722,6 +753,9 @@ GESCHICHTEN = [
             {"frage": "Wo studiert Lejla?", "optionen": ["in Wien", "in Sarajevo", "in Berlin"], "richtig": "in Wien"},
             {"frage": "Was kommt in die Füllung?", "optionen": ["Kartoffeln, Zwiebeln, Salz und Pfeffer", "Fleisch und Zwiebeln", "Käse und Spinat"], "richtig": "Kartoffeln, Zwiebeln, Salz und Pfeffer"},
             {"frage": "Was sagt der Opa über die Pita?", "optionen": ["sie ist anders, aber ausgezeichnet", "sie ist zu salzig", "sie ist genau wie Omas Pita"], "richtig": "sie ist anders, aber ausgezeichnet"},
+            {"frage": "Warum will Lejla lernen, wie man Pita macht?", "optionen": ["in Wien kann niemand richtige Pita machen", "sie will in Wien Pita verkaufen", "die Oma hat sie darum gebeten"], "richtig": "in Wien kann niemand richtige Pita machen"},
+            {"frage": "Wie lange musste der Teig ruhen?", "optionen": ["eine halbe Stunde", "fast eine Stunde", "zwei Stunden"], "richtig": "eine halbe Stunde"},
+            {"frage": "Was passierte, als Lejla versuchte, den Teig auszurollen?", "optionen": ["der Teig riss sofort", "der Teig klebte am Tisch", "der Teig wurde dünn wie Papier"], "richtig": "der Teig riss sofort"},
         ],
     },
     {
@@ -745,6 +779,9 @@ GESCHICHTEN = [
             {"frage": "Warum war es im Haus dunkel?", "optionen": ["der Strom war ausgefallen", "es war Nacht", "alle schliefen"], "richtig": "der Strom war ausgefallen"},
             {"frage": "Warum konnte Hasan Tee kochen?", "optionen": ["er hatte einen Gasherd", "er hatte viele Kerzen", "er hatte einen Generator"], "richtig": "er hatte einen Gasherd"},
             {"frage": "Was ist seit diesem Abend anders?", "optionen": ["die Nachbarn treffen sich öfter", "Merima ist umgezogen", "der Strom fällt jede Woche aus"], "richtig": "die Nachbarn treffen sich öfter"},
+            {"frage": "Was hat Hasan am Telefon erfahren?", "optionen": ["es gibt einen Defekt im ganzen Viertel", "nur ihr Haus hat keinen Strom", "der Strom kommt erst morgen zurück"], "richtig": "es gibt einen Defekt im ganzen Viertel"},
+            {"frage": "Wer brachte eine Gitarre mit?", "optionen": ["das junge Ehepaar", "die Nachbarin Zehra", "Merima und Kenan"], "richtig": "das junge Ehepaar"},
+            {"frage": "Wie lange wohnt Merima schon in diesem Haus?", "optionen": ["seit fünf Jahren", "seit einem Jahr", "seit zehn Jahren"], "richtig": "seit fünf Jahren"},
         ],
     },
     {
@@ -768,6 +805,9 @@ GESCHICHTEN = [
             {"frage": "Woher kommt Sara?", "optionen": ["aus Tuzla", "aus Sarajevo", "aus Mostar"], "richtig": "aus Tuzla"},
             {"frage": "Wer hat länger getanzt als die Erzählerin?", "optionen": ["die Oma", "Adnans Chef", "die Mama"], "richtig": "die Oma"},
             {"frage": "Was sagte Adnan am Ende seiner Rede?", "optionen": ["dass sie jetzt eine neue Familie sind", "dass er müde ist", "dass die Torte gut ist"], "richtig": "dass sie jetzt eine neue Familie sind"},
+            {"frage": "Was taten alle, nachdem das Brautpaar allein getanzt hatte?", "optionen": ["sie fassten sich an den Händen", "sie blieben an den Tischen sitzen", "sie klatschten in die Hände"], "richtig": "sie fassten sich an den Händen"},
+            {"frage": "Warum konnte die Erzählerin nicht mehr tanzen?", "optionen": ["sie hatte zu viel gegessen", "ihr taten die Füße weh", "die Band hörte auf zu spielen"], "richtig": "sie hatte zu viel gegessen"},
+            {"frage": "Bis wann wurde getanzt und gesungen?", "optionen": ["bis drei Uhr morgens", "bis Mitternacht", "bis ein Uhr nachts"], "richtig": "bis drei Uhr morgens"},
         ],
     },
     {
@@ -792,6 +832,9 @@ GESCHICHTEN = [
             {"frage": "In welcher Stadt arbeitet Haris?", "optionen": ["in Zenica", "in Sarajevo", "in Tuzla"], "richtig": "in Zenica"},
             {"frage": "Warum blieb Haris in der Pause am Tisch?", "optionen": ["er wusste nicht, dass man zusammen Kaffee trinkt", "er trinkt keinen Kaffee", "er hatte zu viel Arbeit"], "richtig": "er wusste nicht, dass man zusammen Kaffee trinkt"},
             {"frage": "Wie lange brauchte er für die erste Aufgabe?", "optionen": ["drei Stunden", "eine Stunde", "den ganzen Tag"], "richtig": "drei Stunden"},
+            {"frage": "Was wollte die Chefin Haris zuerst zeigen?", "optionen": ["sein Büro", "die Werkstatt", "die Firmenregeln"], "richtig": "sein Büro"},
+            {"frage": "Wer sagte „Svi smo nekad bili novi“?", "optionen": ["Nedžad", "Frau Mujić", "Haris"], "richtig": "Nedžad"},
+            {"frage": "Was sagte Haris abends zu seiner Mama?", "optionen": ["dass er müde ist, es ihm hier aber gefallen wird", "dass er müde ist und eine andere Stelle sucht", "dass die Chefin mit ihm nicht zufrieden war"], "richtig": "dass er müde ist, es ihm hier aber gefallen wird"},
         ],
     },
     {
@@ -829,6 +872,9 @@ GESCHICHTEN = [
             {"frage": "Wie hoch ist die Miete?", "optionen": ["500 Mark im Monat", "100 Mark im Monat", "1.000 Mark im Monat"], "richtig": "500 Mark im Monat"},
             {"frage": "Warum fragt Selma, ob das Haus ruhig ist?", "optionen": ["sie arbeitet zwei Tage pro Woche von zu Hause", "sie hat ein Baby", "sie schläft tagsüber"], "richtig": "sie arbeitet zwei Tage pro Woche von zu Hause"},
             {"frage": "Was sieht man vom Balkon aus?", "optionen": ["den Trebević", "die Miljacka", "die Baščaršija"], "richtig": "den Trebević"},
+            {"frage": "Um wie viel Uhr rief Selma an?", "optionen": ["um halb sechs", "um halb sieben", "um fünf"], "richtig": "um halb sechs"},
+            {"frage": "Wie hoch sind die Nebenkosten im Winter?", "optionen": ["etwa 100 Mark", "etwa 50 Mark", "etwa 500 Mark"], "richtig": "etwa 100 Mark"},
+            {"frage": "Wie fühlte sich Selma in der ersten Nacht?", "optionen": ["überglücklich", "traurig", "unzufrieden"], "richtig": "überglücklich"},
         ],
     },
 ]
@@ -1033,6 +1079,9 @@ GESCHICHTEN += [
             {"frage": "Was hat Amar?", "optionen": ["eine Halsentzündung", "eine Ohrenentzündung", "Bauchschmerzen"], "richtig": "eine Halsentzündung"},
             {"frage": "Wie oft soll er die Tablette nehmen?", "optionen": ["dreimal täglich", "zweimal täglich", "nur am Abend"], "richtig": "dreimal täglich"},
             {"frage": "Wie lange ist Amar krankgeschrieben?", "optionen": ["fünf Tage", "drei Tage", "zwei Wochen"], "richtig": "fünf Tage"},
+            {"frage": "Was machte der ältere Mann im Wartezimmer ständig?", "optionen": ["er hustete", "er nieste", "er telefonierte"], "richtig": "er hustete"},
+            {"frage": "Was bedeutet „Kad je došao na red“?", "optionen": ["als er an der Reihe war", "als er in der Schlange stand", "als er ins Zimmer kam"], "richtig": "als er an der Reihe war"},
+            {"frage": "Wer sagte „Čaj s medom i u krevet!“?", "optionen": ["seine Mama", "die Ärztin", "der Apotheker"], "richtig": "seine Mama"},
         ],
     },
     {
@@ -1070,6 +1119,9 @@ GESCHICHTEN += [
             {"frage": "Wohin ziehen Rasim und Fadila?", "optionen": ["in eine kleine Wohnung in Travnik", "in ein großes Haus in Sarajevo", "in ein anderes Dorf am Vlašić"], "richtig": "in eine kleine Wohnung in Travnik"},
             {"frage": "Welche zwei Dinge wollte der Opa mitnehmen?", "optionen": ["den alten Sessel und das Radio", "den Schrank und den Holzherd", "den großen Tisch und das Bett"], "richtig": "den alten Sessel und das Radio"},
             {"frage": "Was fand Edin im vollen Kleinbus?", "optionen": ["einen Pflaumenbaum im Eimer", "einen Eimer mit Pflaumenmus", "den Schlüssel vom alten Haus"], "richtig": "einen Pflaumenbaum im Eimer"},
+            {"frage": "Warum ziehen Rasim und Fadila um?", "optionen": ["der Oma fällt die Treppe schwer", "das Haus ist ihnen zu kalt", "die Nachbarn sind ihnen zu laut"], "richtig": "der Oma fällt die Treppe schwer"},
+            {"frage": "Was machte Edin, als die Oma alles mitnehmen wollte?", "optionen": ["er schrieb auf, was mitkommt", "er holte einen zweiten Kleinbus", "er packte einfach alles ein"], "richtig": "er schrieb auf, was mitkommt"},
+            {"frage": "Was sagte der Opa am ersten Abend auf dem Balkon?", "optionen": ["Endlich ein Garten, der nicht zu groß ist.", "Keine Sorge, wir werden uns daran gewöhnen.", "Die Wohnung hat zwei Zimmer, nicht zehn!"], "richtig": "Endlich ein Garten, der nicht zu groß ist."},
         ],
     },
     {
@@ -1096,6 +1148,9 @@ GESCHICHTEN += [
             {"frage": "Wo hat Amina das Handy verloren?", "optionen": ["in einem Café", "in der Straßenbahn", "zu Hause"], "richtig": "in einem Café"},
             {"frage": "Wer hat das Handy gefunden?", "optionen": ["ein Kellner", "Ajdin", "eine Nachbarin"], "richtig": "ein Kellner"},
             {"frage": "Was wollte der Kellner statt Geld?", "optionen": ["dass sie wieder auf einen Kaffee kommt", "zehn Mark", "ein neues Handy"], "richtig": "dass sie wieder auf einen Kaffee kommt"},
+            {"frage": "Warum war Amina nervös?", "optionen": ["ihre Nummern und Bilder waren im Handy", "sie brauchte das Handy für die Arbeit", "das Handy war neu und sehr teuer"], "richtig": "ihre Nummern und Bilder waren im Handy"},
+            {"frage": "An welche Nummer schrieb Amina die Nachricht?", "optionen": ["an ihre eigene Nummer", "an Ajdins Nummer", "an die Nummer ihrer Mama"], "richtig": "an ihre eigene Nummer"},
+            {"frage": "Was bedeutet „Amina je odahnula“?", "optionen": ["Amina war erleichtert", "Amina war enttäuscht", "Amina war wütend"], "richtig": "Amina war erleichtert"},
         ],
     },
     {
@@ -1117,6 +1172,9 @@ GESCHICHTEN += [
             {"frage": "Wie alt wird Haris?", "optionen": ["dreißig", "zwanzig", "vierzig"], "richtig": "dreißig"},
             {"frage": "Wohin wollten Haris und Lamija angeblich gehen?", "optionen": ["zum Abendessen bei seinen Eltern", "zum Abendessen ins Restaurant", "zu einem Konzert"], "richtig": "zum Abendessen bei seinen Eltern"},
             {"frage": "Was schenkte Lamija ihm?", "optionen": ["zwei Konzertkarten", "eine Torte", "zwei Kinokarten"], "richtig": "zwei Konzertkarten"},
+            {"frage": "Wie lange bereitet Lamija die Überraschung schon vor?", "optionen": ["seit einem Monat", "seit einer Woche", "seit zwei Wochen"], "richtig": "seit einem Monat"},
+            {"frage": "Warum war Haris am Mittwoch ein bisschen traurig?", "optionen": ["er dachte, alle hätten seinen Geburtstag vergessen", "er dachte, Lamija hätte kein Geschenk für ihn", "er dachte, seine Freunde hätten keine Zeit für ihn"], "richtig": "er dachte, alle hätten seinen Geburtstag vergessen"},
+            {"frage": "Was erzählte Haris noch lange allen?", "optionen": ["dass er nichts gewusst hatte", "dass er alles geahnt hatte", "dass die Torte zu groß war"], "richtig": "dass er nichts gewusst hatte"},
         ],
     },
     {
@@ -1138,6 +1196,9 @@ GESCHICHTEN += [
             {"frage": "Gegen wen spielt Bosnien?", "optionen": ["gegen Island", "gegen Italien", "gegen Deutschland"], "richtig": "gegen Island"},
             {"frage": "Wer schoss das erste Tor?", "optionen": ["die isländische Mannschaft", "die bosnische Mannschaft", "keine der beiden Mannschaften"], "richtig": "die isländische Mannschaft"},
             {"frage": "Wann kamen sie nach Hause?", "optionen": ["nach Mitternacht", "um zehn Uhr", "am nächsten Mittag"], "richtig": "nach Mitternacht"},
+            {"frage": "Warum hat der Vater die Karten gekauft?", "optionen": ["zu Kenans Geburtstag", "für Kenans gute Noten", "zum Ende des Schuljahres"], "richtig": "zu Kenans Geburtstag"},
+            {"frage": "Was sagte der Vater, als Kenan traurig war?", "optionen": ["ein Spiel dauert neunzig Minuten", "Island ist heute einfach besser", "der Ball ist rund"], "richtig": "ein Spiel dauert neunzig Minuten"},
+            {"frage": "Wann schoss Bosnien sein zweites Tor?", "optionen": ["fünf Minuten vor dem Ende", "in der sechzigsten Minute", "in der dreißigsten Minute"], "richtig": "fünf Minuten vor dem Ende"},
         ],
     },
     {
@@ -1159,6 +1220,9 @@ GESCHICHTEN += [
             {"frage": "Woraus machen die Handwerker im Kazandžiluk ihre Sachen?", "optionen": ["aus Kupfer", "aus Holz", "aus Glas"], "richtig": "aus Kupfer"},
             {"frage": "Wie lange braucht der Meister für ein Kupferkännchen?", "optionen": ["fast einen ganzen Tag", "nur eine halbe Stunde", "fast eine ganze Woche"], "richtig": "fast einen ganzen Tag"},
             {"frage": "Wo arbeitet der Sohn des Meisters?", "optionen": ["bei einer Bank", "im Laden des Vaters", "in Deutschland"], "richtig": "bei einer Bank"},
+            {"frage": "Womit beginnt die Arbeit an einem Kupferkännchen?", "optionen": ["man schneidet das Kupfer", "man hämmert das Kupfer", "man verziert das Kännchen"], "richtig": "man schneidet das Kupfer"},
+            {"frage": "Warum wollen junge Leute diese Arbeit heute nicht?", "optionen": ["sie ist schwer, und man verdient nicht viel", "sie ist gefährlich, und man arbeitet nachts", "sie ist langweilig, und niemand kauft Kupfer"], "richtig": "sie ist schwer, und man verdient nicht viel"},
+            {"frage": "Was rät der Meister Lejla zum Schluss?", "optionen": ["Kaffee aus dem Kännchen zu trinken", "das Kännchen nur ins Regal zu stellen", "das Kännchen jeden Tag zu polieren"], "richtig": "Kaffee aus dem Kännchen zu trinken"},
         ],
     },
     {
@@ -1180,6 +1244,9 @@ GESCHICHTEN += [
             {"frage": "Wann lädt Tante Safija zum Kaffee ein?", "optionen": ["jeden Sonntag um zehn", "jeden Abend", "jeden Montag um acht"], "richtig": "jeden Sonntag um zehn"},
             {"frage": "Was darf beim Kaffeekochen nicht passieren?", "optionen": ["der Kaffee darf nicht überkochen", "das Wasser darf nicht kochen", "es darf kein Zucker fehlen"], "richtig": "der Kaffee darf nicht überkochen"},
             {"frage": "Was sagt Tante Safija über den Kaffee?", "optionen": ["Für Kaffee ist immer Zeit.", "Kaffee trinkt man schnell.", "Kaffee macht müde."], "richtig": "Für Kaffee ist immer Zeit."},
+            {"frage": "Warum stellt Tante Safija das Kännchen kurz zurück aufs Feuer?", "optionen": ["damit der Schaum aufsteigt", "damit der Zucker schmilzt", "damit der Kaffee stärker wird"], "richtig": "damit der Schaum aufsteigt"},
+            {"frage": "Was nehmen sie am Tisch als Erstes?", "optionen": ["ein Stück Lokum", "einen Schluck Wasser", "einen Löffel Zucker"], "richtig": "ein Stück Lokum"},
+            {"frage": "Was sagt die Erzählerin über die Geschichten beim Kaffee?", "optionen": ["sie versteht nicht alles, hört aber gern zu", "sie versteht alles, hört aber nicht gern zu", "sie versteht nichts und hört nicht mehr zu"], "richtig": "sie versteht nicht alles, hört aber gern zu"},
         ],
     },
     {
@@ -1206,6 +1273,9 @@ GESCHICHTEN += [
             {"frage": "Wann landet Emir in Sarajevo?", "optionen": ["am zehnten August", "am vierten August", "Ende Juli"], "richtig": "am zehnten August"},
             {"frage": "Wo verbringt er die zweite Woche?", "optionen": ["bei der Oma in Goražde", "bei Adnan in Sarajevo", "in einem Hotel in Mostar"], "richtig": "bei der Oma in Goražde"},
             {"frage": "Worum bittet Emir Adnan?", "optionen": ["ihn am Flughafen abzuholen", "ein Hotel zu buchen", "Schokolade zu kaufen"], "richtig": "ihn am Flughafen abzuholen"},
+            {"frage": "Was schreibt Emir über die letzten Monate?", "optionen": ["sie haben viel gearbeitet", "sie waren lange krank", "sie sind viel gereist"], "richtig": "sie haben viel gearbeitet"},
+            {"frage": "Was hat der Tante letztes Mal sehr gut geschmeckt?", "optionen": ["die Schokolade mit Haselnüssen", "die Schokolade mit Mandeln", "die Kekse mit Haselnüssen"], "richtig": "die Schokolade mit Haselnüssen"},
+            {"frage": "Was bedeutet „nemoj se smijati“?", "optionen": ["lach nicht", "sei nicht böse", "vergiss es nicht"], "richtig": "lach nicht"},
         ],
     },
     {
@@ -1229,6 +1299,9 @@ GESCHICHTEN += [
             {"frage": "Welchen Fehler macht Zmaj, als er ankommt?", "optionen": ["er sagt am Abend „Dobro jutro“", "er vergisst den Namen der Oma", "er kommt zu spät"], "richtig": "er sagt am Abend „Dobro jutro“"},
             {"frage": "Warum bekommt Zmaj trotzdem noch mehr Sarma?", "optionen": ["bei der Oma sagt man nicht nein", "die Oma hat ihn nicht gehört", "er hat um mehr Sarma gebeten"], "richtig": "bei der Oma sagt man nicht nein"},
             {"frage": "Was passiert mit den Ćevapi?", "optionen": ["sie verbrennen", "sie werden kalt", "der Hund frisst sie"], "richtig": "sie verbrennen"},
+            {"frage": "Warum lernt Zmaj Bosnisch?", "optionen": ["er fährt diesen Sommer zur Oma nach Mostar", "er zieht diesen Sommer nach Mostar um", "er hat bald eine Prüfung in Bosnisch"], "richtig": "er fährt diesen Sommer zur Oma nach Mostar"},
+            {"frage": "Was verbessert die Oma in Zmajs Nachricht?", "optionen": ["„u Mostar“", "„mnogo sarme“", "„Ja sam“"], "richtig": "„u Mostar“"},
+            {"frage": "Warum lernt Zmaj trotzdem weiter?", "optionen": ["die Oma ist geduldig und ihre Sarma ist die beste", "er findet Bosnisch eigentlich gar nicht schwer", "die Mama will unbedingt, dass er weiterlernt"], "richtig": "die Oma ist geduldig und ihre Sarma ist die beste"},
         ],
     },
 ]
