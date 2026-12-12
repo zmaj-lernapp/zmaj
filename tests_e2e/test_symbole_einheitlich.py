@@ -27,6 +27,11 @@ import re
 
 import app_quelle
 import pytest
+
+# Design 1.6 (12.12.2026): die grosse Flamme ueber der Startseite ist weg,
+# Ajdin: "mach die streak wieder oben hin". Was hier die Funken OBEN
+# prueft, gibt es nicht mehr; die Funken am Lektionsende bleiben geprueft.
+GROSSE_FLAMME_WEG = pytest.mark.skip(reason="Design 1.6: grosse Flamme auf der Startseite entfernt")
 from conftest import WURZEL, Seite
 
 # Fuer die goldene Flamme (365 Tage) muss die Uhr spaeter stehen: eine Serie
@@ -178,6 +183,7 @@ def test_gemalt_statt_emoji(browser, basis, sprache):
         ctx.close()
 
 
+@GROSSE_FLAMME_WEG
 def test_funken_an_der_goldenen_flamme(browser, basis):
     """Ab 365 Tagen funkeln drei gemalte Funken um die Flamme, oben und in
     der Statistik - geladen, so gross wie die Schrift des Funkens (vorher

@@ -624,7 +624,10 @@ MESS_STIL = """(art) => {
                ' .kastenkopf .stern svg{visibility:hidden!important}',
     maskeKreis: '.kastenkopf .stern{background:#000!important; border-color:#000!important} .kastenkopf .stern svg{visibility:hidden!important}',
   };
-  st.textContent = ruhig + T[art];
+  /* Design 1.6: im Dunkeln liegt hinter dem Stern ein fast schwarzer Kopf mit Verlauf -
+     schwarze Masken darauf heben sich kaum ab. Fuer die Masken daher alles weiss. */
+  const hell = art.startsWith('maske') ? 'html, body, body *:not(.stern):not(.stern *){background:#fff!important; background-image:none!important; box-shadow:none!important}' : '';
+  st.textContent = ruhig + hell + T[art];
 }"""
 
 # Schwerpunkte aus den Bildschirmfotos, im Browser ausgerechnet (der e2e-venv

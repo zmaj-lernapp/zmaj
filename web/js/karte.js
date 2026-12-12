@@ -174,11 +174,30 @@ function karteZeichnen(){
   /* Ganz oben: was noch kommt (C1) */
   const bald = STUFEN.filter(st => stufeStand(st).art === 'bald');
   const ende = bald.length ? '<div class="kende"><b>' + esc(t('reiter.bald_titel', {stufe: bald[0]})) + '</b></div>' : '';
+  /* Der Drache steht auf der Karte: vor dem Neuzeichnen in Sicherheit bringen */
+  const drache = $('zmajHome'), heim = document.querySelector('#pfad .obenreihe');
+  if(drache && heim && feld.contains(drache)) heim.appendChild(drache);
   /* Der Weg laeuft von unten nach oben: das erste Level ganz unten */
   feld.innerHTML = ende + html.reverse().join('');
+  weltDracheSetzen();
   feld.querySelectorAll('.station').forEach(b => b.addEventListener('click', () => stationAntippen(b)));
   feld.querySelectorAll('.kschild').forEach(b => b.addEventListener('click', () => schildAntippen(b)));
   weltBandZeichnen();
+}
+/* Zmaj steht wie eine Spielfigur neben der Station, die dran ist - mit
+   Haut und Kostuem aus dem Laden. Ohne ihn auf der Startseite saehe man
+   gekauftes Gold und Kostueme nirgends mehr (12.12.2026). */
+function weltDracheSetzen(){
+  const drache = $('zmajHome'), feld = $('karteFeld');
+  /* Sonst die hoechste erreichte Station - auch wenn schon alles fertig ist */
+  const hoechste = sel => [...feld.querySelectorAll(sel)].sort((a, b) => b.dataset.i - a.dataset.i)[0];
+  const st = feld && (feld.querySelector('.station.jetzt') || hoechste('.station.offen') || hoechste('.station.fertig'));
+  if(!drache || !st) return;
+  const x = parseFloat(st.style.left), y = parseFloat(st.style.top);
+  drache.classList.add('aufkarte');
+  drache.style.left = (x < 50 ? x + 17 : x - 17) + '%';
+  drache.style.top = y + '%';
+  st.parentElement.appendChild(drache);
 }
 /* Das Schild am Anfang jeder Sektion: am Anfang eines Reiters gross mit
    dem Reiter, sonst nur Name und Stand. Ein noch zugesperrter Reiter

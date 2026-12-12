@@ -136,6 +136,10 @@ def test_keine_ernsten_verstoesse(seite_basis, browser, sprache, schema):
         for name, code in ANSICHTEN:
             js(code + " return 1")
             assert seite.evaluate("document.documentElement.lang") == sprache
+            # Eine kurze Meldung, die gerade ein- oder ausblendet, ist halb
+            # durchsichtig und haette fuer axe zu wenig Kontrast (12.12.2026)
+            seite.wait_for_function("""() => [...document.querySelectorAll('.kurznote, .meldenote')]
+                .every(e => ['0', '1'].includes(getComputedStyle(e).opacity))""", timeout=10000)
             verstoesse = seite.evaluate("""async () => (await axe.run(document, {resultTypes:['violations']}))
                 .violations.filter(v => v.impact === 'serious' || v.impact === 'critical')
                 .map(v => v.id + ' (' + v.impact + '): ' + v.nodes.map(n => n.target.join(' ')).join(', '))""")

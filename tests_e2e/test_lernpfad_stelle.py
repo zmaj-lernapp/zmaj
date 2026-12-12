@@ -33,6 +33,10 @@ STELLE = """() => { const b = document.getElementById('sektionsBlatt');
   return b.hidden ? null : b.querySelector('.kblatt-liste').scrollTop; }"""
 
 
+JETZT_IM_BILD = """() => { const s = document.querySelector('#karteFeld .station.jetzt');
+  const r = s.getBoundingClientRect(), m = (r.top + r.bottom) / 2; return m >= 169 && m <= innerHeight - 189; }"""
+
+
 def _level_antippen(seite, von_unten=3):
     """Tippt ein Level weit unten an und gibt die Scrollstelle davor zurueck."""
     knoten = seite.page.locator("#sections .section:not(.zu) .node")
@@ -95,9 +99,12 @@ def test_von_anderswo_oeffnet_der_lernpfad_oben(lernpfad):
     lernpfad.js("() => sektionenZu()")
     lernpfad.page.click("#modeStories")
     assert lernpfad.js("() => scrollY") == 0
+    # Seit der Weltkarte (12.12.2026) oeffnet der Lernpfad nicht mehr oben,
+    # sondern bei der aktuellen Station
     lernpfad.page.click("#modeWords")
-    assert lernpfad.js("() => [sichtbar('pfad'), scrollY]") == [True, 0]
-    # Der Merker gilt nur einmal: Lernpfad neu oeffnen geht nach oben
+    assert lernpfad.js("() => sichtbar('pfad')") is True
+    assert lernpfad.js(JETZT_IM_BILD), lernpfad.js(JETZT_IM_BILD + ".toString()")
+    # Der Merker gilt nur einmal: Lernpfad neu oeffnen geht zur Station
     lernpfad.js("() => { homeMode = 'words'; showHome(); }")
-    assert lernpfad.js("() => scrollY") == 0
+    assert lernpfad.js(JETZT_IM_BILD)
     assert lernpfad.fehler == []

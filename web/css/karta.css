@@ -99,11 +99,11 @@
     display:flex; align-items:center; gap:10px; width:100%; margin:0 0 8px; padding:10px 14px; border:0; border-radius:16px;
     background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten); text-align:left; cursor:pointer; font-family:var(--k-titel)}
   .kband > *{min-width:0}
-  .kband .kstufe{flex:none; font:800 15px var(--k-titel); background:hsl(0 0% 100% / .22); border-radius:10px; padding:4px 8px; white-space:nowrap}
+  .kband .kstufe{flex:none; font:800 15px var(--k-titel); background:hsl(200 45% 12% / .32); border-radius:10px; padding:4px 8px; white-space:nowrap}
   .kband .kstufe i{font-style:normal; font-size:11px; opacity:.85}
   .kband .kname{flex:1; font:800 17px var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .kband .kname.lang{font-size:15px}
-  .kband .kzahl{flex:none; font:800 15px var(--k-titel); background:hsl(0 0% 100% / .22); border-radius:10px; padding:4px 10px; white-space:nowrap}
+  .kband .kzahl{flex:none; font:800 15px var(--k-titel); background:hsl(200 45% 12% / .32); border-radius:10px; padding:4px 10px; white-space:nowrap}
 
   /* ---- "Heute": drei Punkte fuer die drei Tagesaufgaben ---- */
   .kheute-knopf{display:none}
@@ -671,3 +671,10 @@
   body.kartaKarte .kbandzeile .kband{gap:8px; padding-left:8px; padding-right:10px}
   body.kartaKarte .kbandzeile .kband .kname{font-size:15px}
   body.kartaKarte .kbandzeile .kband .kname.lang{font-size:13px}
+  /* Grosse Systemschrift: das Schild bricht um, statt ueber den Rand zu ragen */
+  .kschild{flex-wrap:wrap; justify-content:center; row-gap:6px}
+  .kschild-sprung{white-space:normal; text-align:center; max-width:100%}
+  .kschild:has(.kschild-sprung){border-radius:24px}
+  /* Zmaj als Spielfigur neben der aktuellen Station (12.12.2026) */
+  #karteFeld #zmajHome.aufkarte{position:absolute; z-index:3; width:84px; height:84px; margin:0; flex:none;
+    transform:translate(-50%, -62%); pointer-events:none; filter:drop-shadow(0 4px 4px hsl(0 0% 0% / .25))}

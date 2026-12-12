@@ -248,7 +248,8 @@ def test_reiter_antippen_springt_nicht(browser, basis, heute_stand, breite, hoeh
         # Die Startseite neu: oben, ohne leeren Bildschirm unter C1
         seite.page.click("#reiterLeiste button[data-stufe='C1']")
         seite.js("() => showHome()")
-        assert seite.js("() => [scrollY, document.getElementById('wordsHome').style.minHeight]") == [0, ""]
+        # Seit der Weltkarte (12.12.2026) oeffnet sie bei der aktuellen Station, nicht oben
+        assert seite.js("() => document.getElementById('wordsHome').style.minHeight") == ""
         assert seite.js("() => document.documentElement.scrollWidth") <= breite
         assert seite.fehler == []
     finally:
