@@ -197,7 +197,10 @@ def _im_bild(lage, *teile):
     for t in teile:
         b = lage[t]
         assert b, (t, lage)
-        assert b["l"] >= lage["karte"]["l"] - 0.5 and b["r"] <= lage["karte"]["r"] + 0.5, (t, lage)
+        # Design 1.6 Stufe 5: die Rueckmeldung ist ein Bogen ueber die ganze
+        # Breite unten, nicht mehr in der Karte - also im Fenster bleiben
+        links, rechts = (0, lage["fenster"]) if t in ("fb", "gewaehlt", "loesung") else (lage["karte"]["l"], lage["karte"]["r"])
+        assert b["l"] >= links - 0.5 and b["r"] <= rechts + 0.5, (t, lage)
     w = lage["weiter"]
     assert w and w["o"] >= 0 and w["u"] <= lage["hoch"] + 0.5, lage      # Weiter im Bild
 

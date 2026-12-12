@@ -512,7 +512,9 @@ def test_flugbahn_in_der_statistik(browser, basis):
             m = seite.js(FLUGBAHN, [STAT, ZEITEN, 25])
             m["breite"] = 360
             _flugbahn_pruefen(m, False)
-            assert seite.js("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+            assert seite.js("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"), (faktor, seite.js("""() => [...document.querySelectorAll('#levelView *')]
+                .filter(e => e.offsetParent && e.getBoundingClientRect().right > document.documentElement.clientWidth + .5)
+                .slice(0, 6).map(e => [e.tagName, e.className, Math.round(e.getBoundingClientRect().right)])"""))
         assert seite.fehler == []
     finally:
         ctx.close()

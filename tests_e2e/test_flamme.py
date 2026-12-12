@@ -74,7 +74,7 @@ BILD = {"an": "flamme/flamme.webp", "glut": "flamme/glut.webp", "aus": "flamme/a
 # Seit Design 1.6 (11.12.2026) steht die Zahl kleiner in der Serienkarte:
 # Schrift 25/.7391 px, damit der Rahmen genau 25 px hoch ist.
 OBEN = 25
-STATISTIK = 18
+STATISTIK = 24   # Design 1.6: Zahlen der Statistik 24 px (vorher Nunito 18 px)
 SEITEN = 403 / 512
 # Die sichtbare Flamme reicht im Rahmen von Zeile 2 bis 190 (von 192)
 FLAMME_ANTEIL = 188 / 192
@@ -883,6 +883,8 @@ def test_statistik_flamme_und_zahl_auf_einer_hoehe(browser, basis, heute_stand):
         _vorspann_weg(seite)
         seite.js("() => { openLevel(0); startLesson(); }")
         seite.durchspielen("lBody", "Lx")
+        # Design 1.6: die Kacheln der Statistik ploppen nacheinander auf
+        seite.js("() => document.getAnimations().forEach(a => { try{ a.finish(); }catch(e){} })")
         seite.js("""() => { const f = document.querySelector('#lBody .stat .flamme');
             f.id = 'messFlamme'; f.closest('b').id = 'messZahl'; window.scrollTo(0, 0); }""")
         groesse = 1.0

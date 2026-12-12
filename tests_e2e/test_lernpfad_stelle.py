@@ -99,12 +99,12 @@ def test_von_anderswo_oeffnet_der_lernpfad_oben(lernpfad):
     lernpfad.js("() => sektionenZu()")
     lernpfad.page.click("#modeStories")
     assert lernpfad.js("() => scrollY") == 0
-    # Seit der Weltkarte (12.12.2026) oeffnet der Lernpfad nicht mehr oben,
-    # sondern bei der aktuellen Station
+    # Design 1.6 Stufe 5 (13.12.2026): der Lernpfad oeffnet wieder oben, mit
+    # den Sektionen als Bildkarten; die Weltkarte geht erst mit einem Tipp
+    # auf eine Karte auf, dann bei deren aktueller Station
     lernpfad.page.click("#modeWords")
-    assert lernpfad.js("() => sichtbar('pfad')") is True
-    assert lernpfad.js(JETZT_IM_BILD), lernpfad.js(JETZT_IM_BILD + ".toString()")
-    # Der Merker gilt nur einmal: Lernpfad neu oeffnen geht zur Station
-    lernpfad.js("() => { homeMode = 'words'; showHome(); }")
+    assert lernpfad.js("() => [sichtbar('pfad'), scrollY, document.body.classList.contains('kartaKarte')]") == [True, 0, False]
+    lernpfad.page.click("#sektionKarten .node.current")
+    lernpfad.page.wait_for_function("() => document.querySelector('#karteFeld .station.jetzt')")
     assert lernpfad.js(JETZT_IM_BILD)
     assert lernpfad.fehler == []

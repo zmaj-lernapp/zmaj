@@ -89,16 +89,24 @@ function wegPunkt(weg, f, seite){
   const ziel = f * d[d.length - 1];
   let k = 1; while(k < d.length - 1 && d[k] < ziel) k++;
   const a = weg[k - 1], b = weg[k], t0 = d[k] - d[k - 1] ? (ziel - d[k - 1]) / (d[k] - d[k - 1]) : 0;
-  return [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0];
+  return [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0, k];
 }
 /* m Stationen auf einem Weg zwischen 16 % und 88 % seiner Laenge. Gleiche
    Abstaende auf dem Weg reichten nicht: in Kehren lagen zwei Kreise fast
    aufeinander. Darum der groesste Abstand in Luftlinie, bei dem alle m
    noch passen (halbiert gesucht). */
 function weltPlaetze(weg, m, seite){
-  if(m === 1) return [wegPunkt(weg, 0.5, seite)];
-  const N = 300, pts = [];
-  for(let k = 0; k <= N; k++) pts.push(wegPunkt(weg, 0.16 + 0.72 * k / N, seite));
+  /* Nur wo wirklich Sand ist: an Fluessen, Bruecken und Burgen unterbricht
+     das Bild den Weg, dort lagen Kreise auf dem Wasser (weg.aus, gemessen
+     mit weg_messen.py, 13.12.2026) */
+  const aus = weg.aus || new Set();
+  const frei = p => !aus.has(p[2]) && !aus.has(p[2] - 1);
+  const N = 300, alle = [];
+  for(let k = 0; k <= N; k++) alle.push(wegPunkt(weg, 0.16 + 0.72 * k / N, seite));
+  const gut = alle.filter(frei);
+  if(m === 1){ const mitte = wegPunkt(weg, 0.5, seite);
+    return [frei(mitte) || !gut.length ? mitte : gut.reduce((a, c) => Math.abs(c[1] - mitte[1]) < Math.abs(a[1] - mitte[1]) ? c : a)]; }
+  const pts = gut.length >= m * 3 ? gut : alle;
   const weit = (a, c) => Math.hypot(a[0] - c[0], (a[1] - c[1]) * seite);
   const legen = D => { const aus = [pts[0]];
     for(const p of pts){ if(weit(p, aus[aus.length - 1]) >= D){ aus.push(p); if(aus.length === m) break; } }
@@ -125,9 +133,12 @@ function weltDunkel(){
 }
 function weltVariante(){ return weltWinter() ? 'winter' : (weltDunkel() ? 'nacht' : 'tag'); }
 function weltWeg(name, st, variante){
-  if(variante === 'winter' && st.wegWinter) return st.wegWinter;
-  if(variante === 'nacht' && st.wegNacht && (WELT.nacht || []).indexOf(name) >= 0) return st.wegNacht;
-  return st.weg;
+  let feld = 'weg';
+  if(variante === 'winter' && st.wegWinter) feld = 'wegWinter';
+  else if(variante === 'nacht' && st.wegNacht && (WELT.nacht || []).indexOf(name) >= 0) feld = 'wegNacht';
+  const weg = st[feld];
+  if(!weg.aus) weg.aus = new Set(st[feld + 'Aus'] || []);
+  return weg;
 }
 function weltBilder(name){
   const winter = weltWinter();
@@ -204,15 +215,33 @@ function karteZeichnen(){
    gekauftes Gold und Kostueme nirgends mehr (12.12.2026). */
 function weltDracheSetzen(){
   const drache = $('zmajHome'), feld = $('karteFeld');
+  /* Startseite mit den Bildkarten (13.12.2026): Zmaj steht auf dem Bild der
+     Sektion, die dran ist - sonst saehe man ihn erst auf der Karte */
+  if(!karteOffen){ dracheAufSektion(); return; }
   /* Sonst die hoechste erreichte Station - auch wenn schon alles fertig ist */
   const hoechste = sel => [...feld.querySelectorAll(sel)].sort((a, b) => b.dataset.i - a.dataset.i)[0];
   const st = feld && (feld.querySelector('.station.jetzt') || hoechste('.station.offen') || hoechste('.station.fertig'));
   if(!drache || !st) return;
   const x = parseFloat(st.style.left), y = parseFloat(st.style.top);
-  drache.classList.add('aufkarte');
+  drache.classList.remove('aufbild'); drache.classList.add('aufkarte');
   drache.style.left = (x < 50 ? x + 17 : x - 17) + '%';
   drache.style.top = y + '%';
   st.parentElement.appendChild(drache);
+}
+function dracheAufSektion(){
+  const drache = $('zmajHome'), box = $('sektionKarten');
+  if(!drache || !box) return;
+  const karte = box.querySelector('.node.current') || [...box.querySelectorAll('.node.offen')].pop() ||
+                [...box.querySelectorAll('.node.done')].pop() || box.querySelector('.node');
+  if(!karte){ dracheHeim(); return; }
+  drache.classList.remove('aufkarte'); drache.classList.add('aufbild');
+  drache.style.left = ''; drache.style.top = '';
+  if(drache.parentElement !== karte) karte.appendChild(drache);
+}
+/* Vor dem Neuzeichnen von Karte oder Bildkarten in Sicherheit bringen */
+function dracheHeim(){
+  const drache = $('zmajHome'), heim = document.querySelector('#pfad .obenreihe');
+  if(drache && heim && drache.parentElement !== heim){ drache.classList.remove('aufkarte', 'aufbild'); heim.appendChild(drache); }
 }
 /* Das Schild am Anfang jeder Sektion: am Anfang eines Reiters gross mit
    dem Reiter, sonst nur Name und Stand. Ein noch zugesperrter Reiter
@@ -524,6 +553,7 @@ function sektionKartenZeichnen(){
   const next = firstOpen();
   const zaNext = CATEGORIES.length + zaLevel().findIndex(c => !passed.has(c.id));
   const hier = weltSektionen().filter(x => x.st === stufe);
+  if(box.contains($('zmajHome'))) dracheHeim();
   box.innerHTML = hier.map((x, si) => {
     const levels = x.levels, fertig = levels.filter(l => passed.has(l.c.id)).length;
     const jetztL = levels.find(l => !passed.has(l.c.id) && l.i === (l.i < CATEGORIES.length ? next : zaNext));
@@ -545,6 +575,7 @@ function sektionKartenZeichnen(){
   }).join('');
   box.querySelectorAll('.node').forEach(b => b.addEventListener('click', () => sektionKarteAntippen(b)));
   box.querySelectorAll('img.gbild').forEach(im => im.addEventListener('error', () => im.remove()));
+  if(!karteOffen) dracheAufSektion();
 }
 function sektionKarteAntippen(b){
   if(b.classList.contains('locked')){
@@ -561,7 +592,7 @@ function sektionKarteAntippen(b){
 function karteOeffnen(sid){
   karteOffen = true;
   offeneSektion = sid;
-  karteZeichnen(); karteModus();
+  karteZeichnen(); karteModus(); weltDracheSetzen();
   const feld = $('karteFeld'); if(!feld) return;
   const stuecke = [...feld.querySelectorAll('.kstueck')].filter(s => s.dataset.sid === sid);
   const ziel = stuecke.map(s => s.querySelector('.station.jetzt') || [...s.querySelectorAll('.station.offen')].pop()).find(Boolean) ||
@@ -582,6 +613,7 @@ function karteOeffnen(sid){
 function karteSchliessen(){
   if(!karteOffen) return false;
   karteOffen = false;
+  dracheAufSektion();
   if(!document.body.classList.contains('kartaKarte')) return false;
   karteModus();
   sektionKartenZeichnen();
@@ -706,7 +738,7 @@ $('karteBand').addEventListener('click', () => { const b = $('karteBand'); if(b.
 $('heuteKnopf').addEventListener('click', heuteAuf);
 $('kopfFlamme').addEventListener('click', flammeAuf);
 /* Auf der Karte schwebt die Schutz-Meldung ueber Weitermachen: ein Tipp schliesst sie */
-$('schutzMeldung').addEventListener('click', e => { if(document.body.classList.contains('kartaKarte')) e.currentTarget.hidden = true; });
+$('schutzMeldung').addEventListener('click', e => { if(document.body.classList.contains('karta')) e.currentTarget.hidden = true; });
 $('sektionsZu').addEventListener('click', sektionenZu);
 $('sektionsBlatt').addEventListener('click', e => { if(e.target === $('sektionsBlatt')) sektionenZu(); });
 weltHolen();   // gleich beim Laden, damit die Karte beim ersten Zeichnen schon da ist

@@ -312,7 +312,8 @@ LAGE = """(id) => { const b = document.getElementById(id), sec = b.closest('sect
         c = R(card), cs = getComputedStyle(card);
   const innen = c.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
   const body = sec.querySelector('#lBody, #tBody');
-  const teile = [...body.querySelectorAll('*')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+  // Design 1.6 Stufe 5: die Rueckmeldung ist ein Bogen, der unten ueber allem liegt (fixed) - kein Teil der Aufgabe
+  const teile = [...body.querySelectorAll('*')].filter(e => !e.closest('.antwortfeld') && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
     .map(e => [e, R(e)]).filter(([e, r]) => r.width > 0 && r.height > 0);
   const t = {left: s.left - 4, top: s.top - 4, right: s.right + 4, bottom: s.bottom + 4};
   const schneidet = r => !(t.right <= r.left || t.left >= r.right || t.bottom <= r.top || t.top >= r.bottom);
@@ -325,7 +326,7 @@ LAGE = """(id) => { const b = document.getElementById(id), sec = b.closest('sect
           ueberDrache: d.top - t.bottom, ueberAufgabe: Math.min(...teile.map(([e, r]) => r.top)) - t.bottom,
           schneidet: {herz: schneidet(herz), bar: schneidet(bar), drache: schneidet(d),
                       aufgabe: teile.filter(([e, r]) => schneidet(r)).map(([e]) => e.tagName + '.' + e.className)},
-          oben: mitte === b || b.contains(mitte)}; }"""
+          oben: mitte === b || b.contains(mitte) || !!(mitte && mitte.closest('.antwortfeld'))}; }"""
 
 
 def _lage_ok(m, wo):
@@ -614,7 +615,8 @@ TREFFER = """(id) => { const b = document.getElementById(id), r = b.getBoundingC
 MESS_STIL = """(art) => {
   let st = document.getElementById('messStil');
   if(!st){ st = document.createElement('style'); st.id = 'messStil'; document.head.appendChild(st); }
-  const ruhig = '.kastenkopf .stern, .kastenkopf .stern *{transition:none!important; animation:none!important}';
+  // Design 1.6: hinter dem Kastenkopf liegt das Bild des Levels - fuer die Messung der Form weg
+  const ruhig = '.kastenkopf .stern, .kastenkopf .stern *{transition:none!important; animation:none!important} #levelView .card::before{display:none!important}';
   const T = {
     echt: '',
     ohneStern: '.kastenkopf .stern svg{visibility:hidden!important}',

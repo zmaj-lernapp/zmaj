@@ -60,6 +60,10 @@ def _karte_da(seite):
     seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
     seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
     seite.js("() => { homeMode = 'words'; showHome(); }")
+    # Design 1.6 Stufe 5: die Startseite zeigt die Sektionen als Bildkarten,
+    # ein Tipp auf eine offene Karte oeffnet die Weltkarte dort
+    seite.page.wait_for_function("() => document.querySelector('#sektionKarten .node:not(.locked)')", timeout=10000)
+    seite.page.click("#sektionKarten .node:not(.locked)")
     seite.page.wait_for_function("() => document.querySelectorAll('#karteFeld .station').length > 0", timeout=10000)
     try:
         _bilder_da(seite)

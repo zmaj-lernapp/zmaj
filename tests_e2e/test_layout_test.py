@@ -132,6 +132,8 @@ async ([ort, typ, seed, feld]) => {
   const ende = Date.now() + 6000;
   while(!q('.weiterbox')){ if(Date.now() > ende) throw new Error('kein Weiter bei ' + ort + '/' + typ); await warte(20); }
   await warte(150);
+  // Design 1.6: die Rueckmeldung faehrt von unten herein - erst messen, wenn sie steht
+  document.getAnimations().forEach(a => { try{ a.finish(); }catch(e){} });
   const nach = {antwort: y(ersteAntwort()), weiter: y(q('.weiterbox .btn'))};
   const sec = body.closest('section');
   const drache = sec.querySelector('.zmaj.mini');

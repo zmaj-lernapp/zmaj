@@ -409,8 +409,12 @@ def test_kasten_ganz_oben_im_selben_aufbau(browser, basis, heute_stand, breite):
         for a, b in zip(k["bau"], s["bau"]):
             if a[1] == "desc":
                 a, b = a[:2] + a[3:], b[:2] + b[3:]
+            # Design 1.6 Stufe 5: jede Karte hat ihre eigene Bildfarbe, auch die Zahl
+            if a[1] == "topfzahl":
+                a, b = a[:5] + a[6:], b[:5] + b[6:]
             assert a == b, (a, b)
-        assert k["h"] - k["bau"][1][2] == s["h"] - s["bau"][1][2], (k["h"], s["h"])
+        # Design 1.6 Stufe 5: "Heute faellig" hat das groessere Bild oben (138 statt 118 px)
+        assert k["h"] - k["bau"][1][2] == s["h"] - s["bau"][1][2] + 20, (k["h"], s["h"])
         # Weitermachen bleibt, wie es war: nur der Topf, nie die Kartei
         assert seite.js("() => document.getElementById('weiterKnopf').textContent.trim()") == "Weitermachen · Wiederholen"
         seite.js("() => { topf = {}; homeMode = 'topf'; showHome(); }")

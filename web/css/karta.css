@@ -678,6 +678,10 @@
   /* Zmaj als Spielfigur neben der aktuellen Station (12.12.2026) */
   #karteFeld #zmajHome.aufkarte{position:absolute; z-index:3; width:84px; height:84px; margin:0; flex:none;
     transform:translate(-50%, -62%); pointer-events:none; filter:drop-shadow(0 4px 4px hsl(0 0% 0% / .25))}
+  /* Auf der Startseite steht er oben rechts auf dem Bild der Sektion, die dran ist (13.12.2026) */
+  #sektionKarten .node{position:relative}
+  #sektionKarten #zmajHome.aufbild{position:absolute; z-index:2; top:6px; right:8px; width:96px; height:96px; margin:0; flex:none;
+    pointer-events:none; filter:drop-shadow(0 4px 5px hsl(0 0% 0% / .3))}
   /* Der letzte Schneehaufen ueber der unteren Leiste ist auch weg (12.12. nachts) */
   .festseite .verweht{display:none}
   /* Geschichte: die Knoepfe bleiben auf einer Zeile, auch wenn Stopp dazukommt
@@ -743,13 +747,13 @@
      Zahl. Rechts runde Knoepfe. ---- */
   body:not(.vorAnmeldung) header{background:none; box-shadow:none; padding:4px 0; gap:6px}
   body:not(.vorAnmeldung) header .livesbar{padding:0}
-  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar, .kopfflamme){display:inline-flex; align-items:center; gap:5px; height:34px; margin:0;
-    padding:0 12px 0 5px; border:0; border-radius:99px; position:relative;
+  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar, .kopfflamme){display:inline-flex; align-items:center; gap:3px; height:38px; margin:0;
+    padding:0 9px 0 3px; border:0; border-radius:99px; position:relative;
     background:linear-gradient(180deg, hsl(199 40% 35%), hsl(202 48% 24%));
     box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), inset 0 0 0 1.5px hsl(0 0% 100% / .10), 0 3px 0 hsl(204 55% 13% / .55), 0 6px 12px hsl(204 50% 10% / .2);
     color:#fff; font:800 16px var(--k-titel); cursor:pointer}
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) b, body:not(.vorAnmeldung) .kopfflamme{color:#fff; text-shadow:0 1.5px 0 hsl(204 60% 12% / .65)}
-  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym{--sg:1.5em}
+  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym{--sg:min(1.5em, 30px)}
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym[src]{filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
   body:not(.vorAnmeldung) .kopfflamme .kfl{width:24px; height:24px; filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
   body:not(.vorAnmeldung) .kopfflamme.aus{background:linear-gradient(180deg, hsl(210 10% 52%), hsl(210 12% 40%)); color:#fff}
@@ -757,7 +761,7 @@
   body:not(.vorAnmeldung) .hbtns{gap:6px}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol{width:38px; height:38px; padding:0; display:inline-grid; place-items:center; border-radius:50%;
     background:var(--k-karte); box-shadow:0 3px 0 hsl(230 20% 50% / .18), 0 5px 12px hsl(230 30% 10% / .14)}
-  body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym{--sg:1.5em}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym{--sg:min(1.5em, 30px)}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{background:var(--k-erhaben); transform:translateY(2px)}
   body[data-fest] header::after{display:none !important}
   /* ---- Wiederholen neu (Ajdin 12.12.: "heute faellig und markiert ... sehen
@@ -846,7 +850,7 @@
   :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 80% 93%); --rm-text:hsl(2 62% 38%); --rm-knopf:hsl(3 66% 50%); --rm-kante:hsl(2 62% 34%); box-shadow:0 -8px 28px hsl(4 40% 20% / .18)}
   :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(40 90% 90%); --rm-text:hsl(32 70% 28%); --rm-knopf:hsl(36 82% 46%); --rm-kante:hsl(32 72% 32%)}
   @keyframes rmHoch{from{transform:translateY(100%)} to{transform:none}}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback{margin:0; padding:0 0 0 46px; min-height:36px; position:relative; display:flex; align-items:center;
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback{margin:0; padding:4px 0 4px 46px; min-height:36px; position:relative; display:block;
     font:800 24px/1.15 var(--k-titel); color:var(--rm-text); text-align:left}
   :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback::before{content:""; position:absolute; left:0; top:50%; width:36px; height:36px; margin-top:-18px; border-radius:50%;
     background:var(--rm-knopf) center / 20px no-repeat; box-shadow:0 3px 0 var(--rm-kante);
@@ -865,6 +869,13 @@
     background:var(--rm-knopf); color:#fff; font:800 19px var(--k-titel); box-shadow:0 4px 0 var(--rm-kante); outline-offset:3px}
   :is(#lBody, #tBody, #eBody) .antwortfeld > .weiterbox .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--rm-kante)}
   :is(#lBody, #tBody, #eBody):has(> .antwortfeld){padding-bottom:230px}
+  /* Tablet hochkant: der Kasten fuellt den Schirm, die Antworten sollen nach
+     dem Tippen stehen bleiben. Dort sitzt der Bogen an Pruefens Stelle im
+     Kasten statt am unteren Rand. */
+  html.hoch{--antwort:220px}
+  html.hoch :is(#lBody, #tBody, #eBody) .antwortfeld{position:static; max-width:none; margin-top:12px; border-radius:18px; padding:0;
+    box-shadow:0 0 0 14px var(--rm-grund); animation:rmAuf .25s ease-out}
+  @keyframes rmAuf{from{transform:translateY(14px); opacity:0}}
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 30% 16%); --rm-text:hsl(140 55% 72%)}
     :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 30% 17%); --rm-text:hsl(4 80% 76%)}
@@ -882,6 +893,9 @@
      zum Lernpfad als leiser Textknopf. ---- */
   :is(#lBody, #tBody):has(> .result-big){text-align:center}
   :is(#lBody, #tBody) > .ergebnis-titel{font:800 28px/1.15 var(--k-titel); color:var(--k-text); margin:4px 0 0; text-shadow:0 2px 0 hsl(0 0% 100% / .7)}
+  /* Bei grosser Systemschrift darf das Konfetti in die naechste Zeile, sonst ragt der Titel ueber den Rand */
+  :is(#lBody, #tBody) > .ergebnis-titel .amwort{white-space:normal}
+  :is(#lBody, #tBody) > .ergebnis-titel{overflow-wrap:anywhere}
   :is(#lBody, #tBody) > .celebrate .zmaj{animation:ergSprung .9s cubic-bezier(.3,1.5,.5,1) backwards}
   @keyframes ergSprung{0%{transform:translateY(60px) scale(.6); opacity:0} 55%{transform:translateY(-14px) scale(1.04); opacity:1} 100%{transform:none}}
   :is(#lBody, #tBody) > .result-big{display:inline-flex; align-items:center; justify-content:center; margin:6px auto 16px; padding:6px 26px; border-radius:99px;
@@ -896,8 +910,7 @@
   :is(#lBody, #tBody) > .stats .stat:nth-child(3){animation-delay:.94s}
   :is(#lBody, #tBody) > .stats .stat:nth-child(4){animation-delay:1.06s}
   @keyframes ergKachel{from{transform:translateY(16px) scale(.85); opacity:0}}
-  :is(#lBody, #tBody) > .stats .stat b{display:flex; align-items:center; justify-content:center; gap:4px; font:800 24px/1.1 var(--k-titel); color:var(--k-text); margin-bottom:3px}
-  :is(#lBody, #tBody) > .stats .stat b .sym, :is(#lBody, #tBody) > .stats .stat b img{width:24px; height:24px}
+  :is(#lBody, #tBody) > .stats .stat b{display:block; text-align:center; white-space:nowrap; font:800 24px/1.1 var(--k-titel); color:var(--k-text); margin-bottom:3px}
   :is(#lBody, #tBody):has(> .result-big) > .feedback{margin:6px 0; font:800 14px/1.4 var(--font-ui); animation:ergKachel .4s 1.15s backwards}
   :is(#lBody, #tBody):has(> .result-big) > .row:not(.schmal){display:flex; flex-direction:column-reverse; gap:10px; margin-top:16px; animation:ergKachel .4s 1.2s backwards}
   :is(#lBody, #tBody):has(> .result-big) > .row .btn{width:100%; margin:0; min-height:54px; border-radius:16px; font:800 18px var(--k-titel); border:0}
