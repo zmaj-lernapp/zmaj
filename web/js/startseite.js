@@ -123,6 +123,8 @@ function stufeWaehlen(st){
     showPath();
     sektionsFarbe();
   });
+  /* Weltkarte (12.12.): hinter dem Blatt zum gewaehlten Reiter fahren */
+  if(typeof weltZuStufe === 'function') weltZuStufe(st);
 }
 /* Seit dem 17.11.2026 haben die Geschichten dieselbe Leiste
    (geschStufeWaehlen), darum steht das Festhalten hier fuer beide: feld
@@ -133,8 +135,11 @@ function leisteStehenLassen(leiste, feld, neuZeichnen){
   const vorher = (leiste && leiste.offsetParent) ? oben() : null;
   if(feld){
     feld.style.minHeight = '';
+    /* innen: was im Bereich ueber der Leiste steht (bei den Geschichten
+       seit 1.6 Festgruss und Weitermachen), sonst reichte die Hoehe nicht */
+    const innen = vorher !== null ? (leiste.getBoundingClientRect().top - feld.getBoundingClientRect().top) * rectFaktor() : 0;
     if(vorher !== null && innerHeight > 0 && window.scrollY > 0)
-      feld.style.minHeight = Math.ceil(Math.max(0, innerHeight - vorher) / GROSS) + 'px';
+      feld.style.minHeight = Math.ceil(Math.max(0, innerHeight - vorher + innen) / GROSS) + 'px';
   }
   neuZeichnen();
   if(vorher !== null){

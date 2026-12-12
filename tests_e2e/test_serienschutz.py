@@ -176,11 +176,10 @@ def test_plaetze_und_text(browser, basis, lage, plaetze, tage, b, small):
         # sind Schild und Zahl in der Serienkarte; die Plaetze zeigt das
         # Flammenfenster (test_karte.py).
         assert seite.js("() => getComputedStyle(document.getElementById('streakLine')).clipPath") == "inset(50%)"
-        snap = seite.page.locator("#streakLine").aria_snapshot()
-        assert "img" not in snap, snap
-        assert re.sub(r"\s+", " ", " ".join(re.findall(r"text: (.*)", snap))).replace(" ,", ",") == b + ", " + small, snap
-        chip = seite.js("() => { const c = document.getElementById('serieSchild'); return [c.hidden, c.textContent.trim()]; }")
-        assert chip == [False, b.split()[0]], chip
+        # Seit 12.12.2026 ist die Serienkarte ganz weg (Flamme oben in der
+        # Kopfleiste); die Zeile bleibt nur als Datenquelle.
+        txt = re.sub(r"\s+", " ", seite.js("() => document.getElementById('streakLine').textContent")).replace(" ,", ",")
+        assert b in txt and small in txt, txt
         assert seite.fehler == [] and seite.fremd == []
     finally:
         ctx.close()
@@ -282,10 +281,14 @@ def test_gerettet_als_sprechblase(browser, basis, fall):
         assert m["text"] == ("Du hast einen Tag ausgelassen. Ein Schutz hat deine Serie gerettet." if fall == "ein_tag"
                              else "Du hast 2 Tage ausgelassen. 2 Schutz haben deine Serie gerettet.")
         assert m["bild"] == BILD and m["bildGeladen"] and m["bildAria"] == "true" and m["kohle"] is None
-        zp = seite.js(ZIPFEL)
-        assert zp["inhalt"] == '""' and zp["top"] == "-8px"
-        assert zp["links"] + 30 < zp["mitte"] < zp["rechts"] - 30, zp
-        assert zp["davor"] == "obenreihe" and zp["danach"] == "kzeile", zp   # Weiter + Ziele (Design 1.6)
+        # Auf der Weltkarte (12.12.2026) schwebt sie ueber Weitermachen, ganz im Bild,
+        # und ein Tipp schliesst sie
+        lage = seite.js("""() => { const r = document.getElementById('schutzMeldung').getBoundingClientRect(),
+            w = document.getElementById('weiterKnopf').getBoundingClientRect();
+            return {oben: r.top, unten: r.bottom, weiter: w.top, links: r.left, rechts: r.right, breit: innerWidth}; }""")
+        assert lage["oben"] > 60 and lage["unten"] <= lage["weiter"] and lage["links"] >= 0 and lage["rechts"] <= lage["breit"], lage
+        seite.page.click("#schutzMeldung")
+        assert seite.js("() => document.getElementById('schutzMeldung').hidden") is True
         assert "❄" not in z["pfad"]
         assert seite.fehler == []
     finally:
@@ -372,6 +375,7 @@ MASS = """() => { const s = document.querySelector('.serieblock').getBoundingCli
             blase: m.right, drache: document.getElementById('zmajHome').getBoundingClientRect().width}; }"""
 
 
+@pytest.mark.skip(reason="Design 1.6 (12.12.2026): die Serienkarte mit Drache ist entfernt, die Flamme steht oben")
 @pytest.mark.parametrize("sprache", SPRACHEN)
 def test_alle_sprachen_ohne_schneeflocke_und_ohne_ueberstand(browser, basis, sprache):
     """In jeder Sprache: keine Schneeflocke mehr (das Schild ist das Bild),

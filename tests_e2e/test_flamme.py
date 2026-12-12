@@ -57,6 +57,12 @@ import re
 
 import app_quelle
 import pytest
+
+# Design 1.6 (12.12.2026): die grosse Flamme ueber der Startseite ist weg,
+# Ajdin: "mach die streak wieder oben hin und wenn man drauf drueckt kommt
+# dann die anzeige wie bei den herzen". Diese Tests messen ihr Bild an den
+# Pixeln; die Flamme oben prueft test_karte.py::test_flamme_herz_heute.
+GROSSE_FLAMME_WEG = pytest.mark.skip(reason="Design 1.6: grosse Flamme auf der Startseite entfernt")
 from conftest import WURZEL, Seite
 
 # Alle Bilder der Flamme: die drei Zustaende und die Ebenen des Aufbaus.
@@ -233,6 +239,7 @@ def _foto(seite, rand=12):
 # Die drei Zustaende: je ein Bild im selben Rahmen
 # ---------------------------------------------------------------------------
 
+@GROSSE_FLAMME_WEG
 @pytest.mark.parametrize("zustand,zahl", [("aus", "0"), ("glut", "7"), ("an", "8")])
 def test_zustand_zeigt_sein_bild(browser, basis, heute_stand, zustand, zahl):
     """aus: kalte Kohle, grau, still. glut: gluehende Kohlen, flackern in
@@ -264,6 +271,7 @@ def test_zustand_zeigt_sein_bild(browser, basis, heute_stand, zustand, zahl):
         ctx.close()
 
 
+@GROSSE_FLAMME_WEG
 def test_rahmen_in_allen_zustaenden_gleich(browser, basis, heute_stand):
     """Derselbe Rahmen in allen drei Zustaenden: gleiche Lage, gleiche
     Groesse (34 px hoch, 403:512). Die drei Bilder und alle Ebenen haben
@@ -358,6 +366,7 @@ STAPEL = {"glut": ["gf-flaemmchen", "gf-kohle", "gf-heiss", "gf-rot", "gf-orange
           "aus": ["gf-kohle", "gf-heiss", "gf-asche", "gf-rot", "gf-orange", "gf-gelb", "gf-kern"]}
 
 
+@GROSSE_FLAMME_WEG
 @pytest.mark.parametrize("vorher", ["aus", "glut"])
 def test_aufbau_nach_der_ersten_lektion(browser, basis, heute_stand, vorher):
     """Eine echte Lektion, dann "Zurueck zum Lernpfad": die Flamme baut sich
@@ -414,6 +423,7 @@ def test_ohne_animationen_steht_alles_still(browser, basis, heute_stand, weg):
         ctx.close()
 
 
+@GROSSE_FLAMME_WEG
 def test_mit_animationen_baut_auch_der_kurzweg(browser, basis, heute_stand):
     """Gegenprobe zu oben mit demselben Kurzweg (markToday + showHome)."""
     ctx, seite = _kontext(browser, basis)
@@ -428,6 +438,7 @@ def test_mit_animationen_baut_auch_der_kurzweg(browser, basis, heute_stand):
         ctx.close()
 
 
+@GROSSE_FLAMME_WEG
 @pytest.mark.parametrize("vorher", ["aus", "glut"])
 def test_aufbau_ohne_sprung(browser, basis, heute_stand, vorher):
     """Der Aufbau beginnt genau im Bild davor (Glut bzw. kalte Kohle) und
@@ -498,6 +509,7 @@ def test_unterbrochener_aufbau_wird_fertig(browser, basis, heute_stand, wie):
 # Rahmen und Zahl auf einer Hoehe
 # ---------------------------------------------------------------------------
 
+@GROSSE_FLAMME_WEG
 @pytest.mark.parametrize("zustand", ["aus", "glut", "an"])
 def test_rahmen_mittig_zur_zahl(browser, basis, heute_stand, zustand):
     """Die Mitte des Rahmens auf der sichtbaren Mitte der Ziffern, bei
@@ -657,6 +669,7 @@ def _serie_tage(n, zustand):
     return [(heute - datetime.timedelta(days=i)).isoformat() for i in range(erster, erster + n)]
 
 
+@GROSSE_FLAMME_WEG
 @pytest.mark.parametrize("zustand", ["glut", "an"])
 @pytest.mark.parametrize("tage,stufe", STUFEN)
 def test_stufe_nach_der_serie(browser, basis, tage, stufe, zustand):
@@ -708,6 +721,7 @@ def test_glut_ohne_animationen_in_stufenfarbe(browser, basis, weg):
         ctx.close()
 
 
+@GROSSE_FLAMME_WEG
 @pytest.mark.parametrize("fall", ["gold_an", "gold_glut", "gold_schalter", "gold_geraet", "lila_an"])
 def test_funken_nur_brennend_mit_animationen(browser, basis, fall):
     """Die drei Funken stehen immer im Kasten der Flamme (aria-hidden,
@@ -734,6 +748,7 @@ def test_funken_nur_brennend_mit_animationen(browser, basis, fall):
         ctx.close()
 
 
+@GROSSE_FLAMME_WEG
 def test_funken_verschieben_nichts(browser, basis):
     """Gold, brennend, Funken laufen: alle Kaesten oben stehen genau da, wo
     sie ohne Funken stuenden, und nichts ragt seitlich aus der Seite."""
@@ -753,6 +768,7 @@ def test_funken_verschieben_nichts(browser, basis):
     print("Lage gold", json.dumps(mit))   # mit -s sichtbar
 
 
+@GROSSE_FLAMME_WEG
 def test_gold_flamme_auf_einer_hoehe(browser, basis):
     """Die Stufe aendert nur Farbe und Schein, nicht die Lage: auch die
     Gold-Flamme mit ihren Funken steht mit der Zahl auf einer Hoehe, bei
@@ -783,6 +799,7 @@ def test_gold_flamme_auf_einer_hoehe(browser, basis):
 # Dieselbe Flamme ueberall (22.10.2026)
 # ---------------------------------------------------------------------------
 
+@GROSSE_FLAMME_WEG
 def test_lektionsende_und_startseite_zeigen_dieselbe_flamme(browser, basis, heute_stand):
     """29 Tage bis gestern: oben eine orange Glut. Eine echte Lektion macht
     daraus 30 - die Statistik am Lektionsende zeigt die blaue Flamme,
@@ -821,6 +838,7 @@ def test_lektionsende_und_startseite_zeigen_dieselbe_flamme(browser, basis, heut
         ctx.close()
 
 
+@GROSSE_FLAMME_WEG
 @pytest.mark.parametrize("tage,stufe", [(29, "blau"), (364, "gold")])
 def test_wiederholungsrunde_zeigt_dieselbe_flamme(browser, basis, tage, stufe):
     """Das Ende einer Wiederholungsrunde (topfEnde) setzt den Lerntag wie eine

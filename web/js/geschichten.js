@@ -124,7 +124,8 @@ function showStoryPath(){
     const d=read.has(s.id), o=storyUnlocked(i), isCur=(i===next && !d);
     b.className='node'+(d?' done':'')+(isCur?' current':'')+(o?'':' locked');
     const lvl = byId(s.passt_zu);
-    b.innerHTML = '<div class="circle">'+(d?'✓':(o?G.nr[i]:symbol('schloss')))+'</div>'+
+    /* Design 1.6 (Ajdin 12.12.): jede Geschichte ihr gemaltes Bild */
+    b.innerHTML = geschBild(s.id, 'gbild') + '<div class="circle">'+(d?'✓':(o?G.nr[i]:symbol('schloss')))+'</div>'+
       /* Kein Stufen-Schildchen mehr hinter dem Titel (Ajdin 18.11.2026: "ja weg"):
          die Stufe steht schon im Reiter, unter A1 stand sonst fuenfmal "A1". */
       '<div class="txt"><div class="label"><span class="titel">'+esc(s.titel)+'</span></div><div class="tipp">'+(lvl?t('gesch.passt_zu',{label:esc(lvl.label)}):'')+'</div></div>'+
@@ -139,8 +140,17 @@ function showStoryPath(){
       }
       openStory(i);
     });
+    bildOhneFehler(b);
     box.appendChild(b);
   });
+}
+/* Das Bild einer Geschichte (karten/geschichten/<id>.webp). Fehlt es,
+   etwa bei einer neuen Geschichte vor ihrem Bild, faellt es still weg. */
+function geschBild(id, klasse){
+  return '<img class="' + klasse + '" src="karten/geschichten/' + esc(id) + '.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">';
+}
+function bildOhneFehler(el){
+  el.querySelectorAll('img.gbild, img.gkopf').forEach(im => im.addEventListener('error', () => im.remove()));
 }
 let rIdx = 0;
 function openStory(i){
@@ -200,7 +210,7 @@ function showStory(){
   const s = STORIES[rIdx]; if(!s) return;
   stilleBitte();          // beim Blättern zur nächsten Geschichte
   const lvl = byId(s.passt_zu);
-  let html = '<div class="kicker" style="text-align:center">'+esc(s.stufe||'')+(lvl?t('gesch.kicker_passt',{label:esc(lvl.label)}):'')+(read.has(s.id)?t('gesch.kicker_gelesen'):'')+'</div>';
+  let html = geschBild(s.id, 'gkopf') + '<div class="kicker" style="text-align:center">'+esc(s.stufe||'')+(lvl?t('gesch.kicker_passt',{label:esc(lvl.label)}):'')+(read.has(s.id)?t('gesch.kicker_gelesen'):'')+'</div>';
   const tokens = s.text.split(/([^\p{L}\p{M}'’-]+)/u);
   /* data-n: das wievielte Mal dieses Wort (klein geschrieben) im Text steht,
      ab 1. Daran haengt der eigene Ton je Stelle, s.ton (21.11.2026): in
@@ -224,6 +234,7 @@ function showStory(){
   html += '<div class="trans" id="rTransText" hidden>'+esc(s.uebersetzung||'')+'</div>';
   html += '<div class="fragenblock" id="rQ"></div>';
   $('rBody').innerHTML = html;
+  bildOhneFehler($('rBody'));
   $('rBody').querySelectorAll('.w').forEach(w=>w.addEventListener('click',()=>{
     $('rBody').querySelectorAll('.w.on').forEach(x=>x.classList.remove('on')); w.classList.add('on');
     const wort = w.textContent;

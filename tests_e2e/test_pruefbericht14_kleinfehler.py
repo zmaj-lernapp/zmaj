@@ -96,6 +96,7 @@ S17_FAELLE = [(s, 360, 0, False) for s in SPRACHEN] + [
     ("nl", 320, 12345, False), ("da", 320, 12345, False), ("da", 360, 0, True), ("nl", 360, 0, True)]
 
 
+@pytest.mark.skip(reason="Design 1.6 (12.12.2026): die Serienreihe unter der Kopfleiste ist entfernt, darunter liegt die Karte")
 @pytest.mark.parametrize("sprache,breite,km,gross", S17_FAELLE,
                          ids=["%s-%d%s%s" % (s, b, "-eng" if k else "", "-gross" if g else "") for s, b, k, g in S17_FAELLE])
 def test_s17_hinweis_ohne_leben_verdeckt_die_serie_nicht(browser, basis, heute_stand, sprache, breite, km, gross):

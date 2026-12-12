@@ -121,7 +121,10 @@ def test_leiste_bleibt_stehen(browser, basis, heute_stand, breite, hoehe):
         lage = seite.js("""() => { const r = document.getElementById('geschReiter').getBoundingClientRect();
           return {oben: r.top + scrollY, hoch: r.height}; }""")
         gesprungen = []
-        for ziel in (4, hoehe // 2, hoehe - lage["hoch"] - 4):
+        # Seit Design 1.6 bleibt die Kopfleiste oben stehen: "oben" heisst
+        # knapp unter ihr, dahinter koennte niemand tippen.
+        kopf = seite.js("() => Math.ceil(document.querySelector('header').getBoundingClientRect().bottom)")
+        for ziel in (kopf + 4, hoehe // 2, hoehe - lage["hoch"] - 4):
             for st in ["A1", "B2", "B1", "A2", "C1", "B1"]:
                 seite.js("(y) => window.scrollTo({top: y, behavior: 'instant'})", max(0, lage["oben"] - ziel))
                 vorher = seite.js(LAGE)
