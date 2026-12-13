@@ -307,9 +307,9 @@ def test_fokus_sichtbar_mit_tastatur(seite, heute_stand):
 LAGE = """(id) => { const b = document.getElementById(id), sec = b.closest('section'), card = sec.querySelector('.card');
   const R = e => e.getBoundingClientRect();
   if(!b.hidden){ const v = R(b); if(v.top < 0 || v.bottom > innerHeight) b.scrollIntoView({block: 'center'}); }
-  // Design 1.6, 13.12.2026: die Kopfzeile bleibt beim Rollen oben stehen, der Stern ist also immer
-  // im Bild. Hat die App fuer den Bogen ein Stueck gerollt (bogenPlatz), liegt der Titel unter der
-  // deckenden Kopfzeile - "zum Stern zurueck" heisst darum: nach oben.
+  // Hat die App fuer den Bogen ein Stueck gerollt (bogenPlatz), heisst "zum Stern zurueck": nach
+  // oben (Design 1.6, 14.12.2026: die Kopfzeile rollt wieder mit der Karte; am 13.12.2026 blieb
+  // sie oben stehen und deckte den Titel).
   if(!b.hidden && scrollY > 0) window.scrollTo(0, 0);
   const kopf = sec.querySelector('.kastenkopf'), herzEl = kopf.querySelector('.kastenherz'), barEl = kopf.querySelector('.tbar');
   const s = R(b), d = R(sec.querySelector('.zmaj.mini')), k = R(kopf), herz = R(herzEl), bar = R(barEl),
@@ -356,8 +356,27 @@ def _lage_ok(m, wo):
 
 # Breite x Hoehe: 320 ist die engste Breite (der Balken am kuerzesten),
 # 320 x 900 hatte dabei den grossen Drachen (120 px, erst unter 821 px Hoehe
-# 100 px). Design 1.6, 13.12.2026: am Handy immer 100 px neben der Blase.
+# 100 px). Design 1.6, 14.12.2026 ("Aufbau wie im Store"): Zmaj steht
+# mittig ueber der Blase und waechst mit der Hoehe (--zm in karta.css,
+# 0,34 x Hoehe - 120, zwischen 100 und 220 px; 13.12.2026: immer 100 px).
 FORMATE = [(320, 640), (320, 900), (360, 726), (390, 844), (412, 915)]
+
+
+def _drache_soll(hoehe, art="normal"):
+    # je Aufgabenart wie in karta.css (14.12.2026): Schreiben und Luecke
+    # groesser, Sprechen etwas kleiner, lange Antworten untereinander klein
+    a, b, unten, oben = {"normal": (.34, 120, 100, 220), "tippen": (.44, 130, 140, 290),
+                         "mikro": (.36, 140, 100, 220), "lang": (.26, 110, 90, 160)}[art]
+    return min(oben, max(unten, a * hoehe - b))
+
+
+# Welche Art hat die Aufgabe? Im Level-Test kommt sie zufaellig, und in der
+# Lektion sind die Antworten auf schmalen Handys lang (ueber 14 Zeichen).
+ART = """(id) => { const c = document.getElementById(id).closest('section').querySelector('.card');
+  if(c.querySelector('.type-input, .blank-input')) return 'tippen';
+  if(c.querySelector('.mic')) return 'mikro';
+  if(c.querySelector('.options > .opt.long')) return 'lang';
+  return 'normal'; }"""
 
 
 @pytest.mark.parametrize("breite,hoehe", FORMATE)
@@ -374,7 +393,8 @@ def test_stern_in_der_kopfzeile_rechts_neben_den_punkten(browser, basis, heute_s
         _vorspann_weg(seite)
         m = seite.js(LAGE, knopf)
         _lage_ok(m, (knopf, breite, hoehe))
-        assert m["drache"] == 100, m
+        art = seite.js(ART, knopf)
+        assert abs(m["drache"] - _drache_soll(hoehe, art)) <= 0.5, (art, _drache_soll(hoehe, art), m)
         # Vor der Antwort ganz im Bild, ohne zu scrollen
         assert seite.js("""(id) => { const r = document.getElementById(id).getBoundingClientRect();
                            return scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight; }""", knopf)
@@ -538,11 +558,10 @@ KNOPF_FARBEN = """([nr, an]) => {
   sternZeigen(b, an);
   const z = c => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
   const s = getComputedStyle(b), p = getComputedStyle(b.querySelector('path'));
-  // Design 1.6, 13.12.2026: die Karte hat keinen Grund mehr, der Stern steht
-  // in der Kopfzeile auf dem Grund der Seite (--k-grund) - dagegen messen
-  const probe = document.createElement('div'); probe.style.background = 'var(--k-grund)'; document.body.appendChild(probe);
-  const grundSeite = z(getComputedStyle(probe).backgroundColor); probe.remove();
-  return {grund: z(s.backgroundColor), strich: z(p.stroke), karte: grundSeite}; }"""
+  // Design 1.6, 14.12.2026: die Karte hat wieder ihren Grund (13.12.2026:
+  // keinen, da stand der Stern auf dem Grund der Seite) - dagegen messen
+  const karte = z(getComputedStyle(b.closest('.card')).backgroundColor);
+  return {grund: z(s.backgroundColor), strich: z(p.stroke), karte}; }"""
 
 
 def _kontrast(a, b):
@@ -609,8 +628,11 @@ def test_abbrechen_oben_links(seite, heute_stand, quit):
     name = "Lektion abbrechen" if quit == "lQuit" else seite.js("() => t('test.abbrechen')")
     assert m["imKopf"] and m["erster"] and m["linksVomBalken"] and m["zeichen"], m
     assert (m["w"], m["h"]) == (44, 44) and m["name"] == name and m["text"] == "", m
-    # 10 px der Tippflaeche ragen in den Seitenrand, das Zeichen steht buendig
-    assert -12 <= m["links"] <= 0, m
+    # 10 px der Tippflaeche ragen in den Innenrand der Karte (16 px), das
+    # Zeichen steht buendig mit dem Inhalt (Design 1.6, 14.12.2026: die
+    # Aufgabe steht wieder in einer Karte; am 13.12.2026 ragte die
+    # Tippflaeche in den Seitenrand, -12 bis 0)
+    assert 4 <= m["links"] <= 8, m
     assert m["leisten"] == 0 and m["sterne"] == 1, m
     assert seite.fehler == []
 

@@ -19,24 +19,19 @@
      sich die Lektion, die genau den Bildschirm fuellt, ein Stueck schieben. */
   html.gross body.updDa.nurHerz{padding-bottom:48px}
 
-  /* Lektion, Wiederholen-Runde, Level-Test und Einstufung. Seit Design 1.6
-     (13.12.2026) derselbe Aufbau wie am Handy (karta.css, "Zmaj links, die
-     Sprechblase daneben"): vorher stand der Drache hier mittig ueber einer
-     Blase in voller Breite, der Inhalt war senkrecht gemittelt, und der
-     Titel sprang je Aufgabe auf eine andere Hoehe (Pruefung vom
-     13.12.2026). Jetzt:
-       - die Karte fuellt den Bildschirm (--hoehe statt vh, siehe oben),
-         Titel oben links, die Antworten unten in der Daumenzone
-       - hochkant waechst der Drache mit der Hoehe (--drache, 100 bis 190
-         Punkte), quer bleibt er bei 100 wie auf dem S21
-       - Spalte --spalte breit; Pruefen, Weiter und der Bogen stehen wie am
-         Handy fest unten, in derselben Spalte
-       - unter den Antworten bleibt so viel Platz, dass der Bogen sie nicht
-         verdeckt: nach dem Tippen steht alles still, nichts rollt
-         (test_tablet). */
-  html.gross #lesson, html.gross #test, html.gross #einstufungView{--l-spalte:var(--spalte)}
-  html.hoch{--drache:clamp(100px, calc(var(--hoehe) * .4 - 200px), 190px)}
-  html.hoch #lesson, html.hoch #test, html.hoch #einstufungView{--zm:var(--drache)}
+  /* Lektion, Wiederholen-Runde, Level-Test und Einstufung: derselbe Aufbau
+     wie am Handy (karta.css, "Aufbau wie im Store", 14.12.2026): die Karte
+     mit Kopfzeile, Titel, Zmaj mittig ueber der Blase und den Antworten,
+     darunter der Boden fuer Pruefen, Weiter und den Bogen. Am Tablet
+     rechnet alles mit --hoehe statt vh (siehe oben): --lh ist die Hoehe in
+     Punkten der vergroesserten Seite, Zmaj, Kacheln und Schrift wachsen
+     damit wie auf einem Handy dieser Hoehe. Die Spalte ist --spalte breit;
+     Pruefen, Weiter und der Bogen stehen wie am Handy fest unten in
+     derselben Spalte, nach dem Tippen steht alles still (test_tablet).
+     Bis zum 13.12.2026 stand der Drache hier links neben der Blase, davor
+     mittig ueber einer Blase in voller Breite mit dem Inhalt senkrecht
+     gemittelt (der Titel sprang je Aufgabe). */
+  html.gross #lesson, html.gross #test, html.gross #einstufungView{--l-spalte:var(--spalte); --lh:var(--hoehe)}
   html.gross #lesson .card, html.gross #test .card, html.gross #einstufungView .card{min-height:calc(var(--hoehe) - var(--k-kopf-oben) - 48px)}
   /* iPad (06.11.2026): die Raender von iOS (html[data-plattform="ios"] body)
      gehen davon ab, die Lektion liesse sich dort sonst um Statusleiste und
@@ -44,18 +39,20 @@
   html[data-plattform="ios"].gross #lesson .card, html[data-plattform="ios"].gross #test .card,
   html[data-plattform="ios"].gross #einstufungView .card{
     min-height:calc(var(--hoehe) - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
-  html.gross #lesson .card:has(> #lBody > .blase), html.gross #test .card:has(> #tBody > .blase), html.gross #einstufungView .card:has(> #eBody > .blase),
+  html.gross #lesson .card:has(> #lBody > .blase), html.gross #test .card:has(> #tBody > .blase), html.gross #einstufungView .card:has(> #eBody > .blase){min-height:calc(var(--hoehe) - var(--k-kopf-oben) - var(--l-boden))}
   html.gross #lesson .card:has(> #lBody > .result-big), html.gross #test .card:has(> #tBody > .result-big), html.gross #einstufungView .card:has(> #eBody > .result-big){min-height:calc(var(--hoehe) - var(--k-kopf-oben) - 48px)}
-  html[data-plattform="ios"].gross #lesson .card:has(> #lBody > .blase), html[data-plattform="ios"].gross #test .card:has(> #tBody > .blase), html[data-plattform="ios"].gross #einstufungView .card:has(> #eBody > .blase),
+  html[data-plattform="ios"].gross #lesson .card:has(> #lBody > .blase), html[data-plattform="ios"].gross #test .card:has(> #tBody > .blase), html[data-plattform="ios"].gross #einstufungView .card:has(> #eBody > .blase){
+    min-height:calc(var(--hoehe) - var(--k-kopf-oben) - var(--l-boden) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
   html[data-plattform="ios"].gross #lesson .card:has(> #lBody > .result-big), html[data-plattform="ios"].gross #test .card:has(> #tBody > .result-big), html[data-plattform="ios"].gross #einstufungView .card:has(> #eBody > .result-big){
     min-height:calc(var(--hoehe) - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
-  /* Platz fuer den Bogen unter den Antworten: am Tablet ist er hoeher als
-     am Handy (die Schrift waechst mit), und rollen soll hier nichts */
-  html.gross #lesson .card:has(> #lBody > :is(.options:not(.kachelbank), .mic)), html.gross #test .card:has(> #tBody > :is(.options:not(.kachelbank), .mic)), html.gross #einstufungView .card:has(> #eBody > :is(.options:not(.kachelbank), .mic)){--l-reserve:250px}
-  html.gross #lesson .card:has(> #lBody > .skip):has(> #lBody > :is(.options:not(.kachelbank), .mic)), html.gross #test .card:has(> #tBody > .skip):has(> #tBody > :is(.options:not(.kachelbank), .mic)), html.gross #einstufungView .card:has(> #eBody > .skip):has(> #eBody > :is(.options:not(.kachelbank), .mic)){--l-reserve:192px}
-  /* Quer: wenig Hoehe (7 Zoll: 600 Punkte) - der Drache bleibt klein */
-  html.gross:not(.hoch) #lesson .card:has(> #lBody > :is(.options:not(.kachelbank), .mic)), html.gross:not(.hoch) #test .card:has(> #tBody > :is(.options:not(.kachelbank), .mic)), html.gross:not(.hoch) #einstufungView .card:has(> #eBody > :is(.options:not(.kachelbank), .mic)){--l-reserve:210px}
-  html.gross:not(.hoch) #lesson .card:has(> #lBody > .skip):has(> #lBody > :is(.options:not(.kachelbank), .mic)), html.gross:not(.hoch) #test .card:has(> #tBody > .skip):has(> #tBody > :is(.options:not(.kachelbank), .mic)), html.gross:not(.hoch) #einstufungView .card:has(> #eBody > .skip):has(> #eBody > :is(.options:not(.kachelbank), .mic)){--l-reserve:152px}
+  /* Quer (14.12.2026): wenig Hoehe (7 Zoll: 600 Punkte, 10 Zoll: 740).
+     Zmaj steht hier links neben der Blase statt darueber, drei Antworten
+     nebeneinander - so passt alles ueber den Bogen, und nach dem Tippen
+     rollt nichts (test_tablet). Die Blase zeigt mit dem Zipfel nach links. */
+  html.gross:not(.hoch) #lesson .card:has(> #lBody > .blase) > .zmaj.mini, html.gross:not(.hoch) #test .card:has(> #tBody > .blase) > .zmaj.mini, html.gross:not(.hoch) #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{align-self:flex-start; margin-bottom:calc(-1 * var(--zm))}
+  html.gross:not(.hoch) #lBody > .blase, html.gross:not(.hoch) #tBody > .blase, html.gross:not(.hoch) #eBody > .blase{display:flex; flex-direction:column; justify-content:center; align-self:flex-start; min-height:var(--zm); max-width:calc(100% - var(--zm) - 18px); margin:0 0 0 calc(var(--zm) + 18px)}
+  html.gross:not(.hoch) #lBody > .blase::before, html.gross:not(.hoch) #tBody > .blase::before, html.gross:not(.hoch) #eBody > .blase::before{left:-10px; top:50%; margin:-9px 0 0; border-width:0 0 2px 2px; border-radius:0 0 0 4px}
+  html.gross:not(.hoch) #lBody > .options:has(> .opt:nth-child(3):last-child), html.gross:not(.hoch) #tBody > .options:has(> .opt:nth-child(3):last-child), html.gross:not(.hoch) #eBody > .options:has(> .opt:nth-child(3):last-child){grid-template-columns:repeat(3, 1fr)}
   /* Geschafft-Schirm (13.12.2026): am Handy steht der Inhalt oben und der
      Knopf unten. Am Tablet blieb dazwischen die halbe Seite leer - dort
      steht der Inhalt in der Mitte zwischen Kopf und Knopf. */

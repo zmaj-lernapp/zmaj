@@ -13,9 +13,11 @@ Seitdem (siehe GROSS im Kopf von web/index.html und "Tablets" im Stil):
     App; hochkant fuellt die Spalte 85 bis 90 % der Breite, quer steht sie
     in der Mitte und laesst 740 Punkte Hoehe,
   - Lektion, Level-Test und Einstufung fuellen den Bildschirm; Zmaj
-    steht links neben der Sprechblase wie am Handy (seit Design 1.6,
-    13.12.2026; vorher mittig darueber), die Antworten unten, Pruefen
-    und Weiter ganz unten, und nach der Antwort springt nichts,
+    steht mittig ueber der Sprechblase wie am Handy (Design 1.6,
+    14.12.2026, "Aufbau wie im Store"; am 13.12.2026 links daneben,
+    davor mittig ueber einer Blase in voller Breite), die Antworten
+    unten, Pruefen und Weiter ganz unten, und nach der Antwort springt
+    nichts,
   - am Handy aendert sich nichts.
 
 Geprueft wird hier in den Massen echter Geraete, alle mit Touch wie im
@@ -208,27 +210,34 @@ def test_lektion_fuellt_den_bildschirm(geraet, heute_stand, breite, hoehe, masss
         unten = max(k["u"] for k in v["knoepfe"])
         if unten > hoehe + 0.5:
             fehler("Knopf unter dem Bildrand (%.0f > %d)" % (unten, hoehe))
-        # Der Drache steht links neben der Sprechblase, beide im Kasten (Design 1.6,
-        # 13.12.2026: wie am Handy; vorher mittig darueber), und ist das SVG von Lottie (scharf)
+        # Hochkant steht der Drache mittig ueber der Sprechblase, beide im Kasten
+        # (Design 1.6, 14.12.2026: wie am Handy, "Aufbau wie im Store"; am
+        # 13.12.2026 links daneben). Quer ist wenig Hoehe: dort steht er links
+        # neben der Blase. Und er ist das SVG von Lottie (scharf).
         d, bl, ka = v["drache"], v["blase"], v["karte"]
-        if bl is None or not (ka["l"] - 1 <= d["l"] and d["r"] <= bl["l"] + 1 and bl["r"] <= ka["r"] + 1
-                              and d["o"] < bl["u"] and bl["o"] < d["u"]):
+        mitte = lambda b: (b["l"] + b["r"]) / 2
+        im_kasten = bl is not None and ka["l"] - 1 <= d["l"] and d["r"] <= ka["r"] + 1 \
+            and ka["l"] - 1 <= bl["l"] and bl["r"] <= ka["r"] + 1
+        if hoch and not (im_kasten and abs(mitte(d) - mitte(bl)) <= 2 and d["u"] <= bl["o"] + 1):
+            fehler("Drache nicht mittig ueber der Blase (%s / %s / %s)" % (d, bl, ka))
+        if not hoch and not (im_kasten and d["r"] <= bl["l"] + 1 and d["o"] < bl["u"] and bl["o"] < d["u"]):
             fehler("Drache nicht links neben der Blase (%s / %s / %s)" % (d, bl, ka))
         if v["svg"] is None or abs(v["svg"]["r"] - v["svg"]["l"] - (v["drache"]["r"] - v["drache"]["l"])) > 1:
             fehler("Lottie-SVG nicht so gross wie sein Platz: %s / %s" % (v["svg"], v["drache"]))
         if hoehe >= 740:
-            # Der Kasten reicht bis "Lektion abbrechen" am unteren Rand: Seite genau
-            # so hoch wie der Bildschirm (16 + 48 Rand, 56 fuer die Zeile darunter)
+            # Der Kasten reicht bis zum Boden fuer Pruefen und Weiter (82 Punkte)
+            # bzw. fuer den Bogen (200 Punkte, wo man eine Antwort antippt -
+            # dort verdeckt er sie nicht, nichts rollt), die Seite ist genau so
+            # hoch wie der Bildschirm (karta.css, --l-boden, 14.12.2026)
             if v["seiteH"] > hoehe + 1:
                 fehler("Seite hoeher als der Bildschirm (%d)" % v["seiteH"])
-            if v["karte"]["u"] < hoehe - 120 * massstab - 2:
+            boden = 82 if v["pruef"] else 200
+            if v["karte"]["u"] < hoehe - (boden + 2) * massstab:
                 fehler("Kasten fuellt den Bildschirm nicht (unten bei %.0f)" % v["karte"]["u"])
-        if hoch:
-            # Pruefen/Weiter ganz unten im Kasten (24 Punkte Innenrand, 4 Schatten);
-            # beim Satzbau steht darunter wie am Handy noch "Ueberspringen"
-            unterstes = max(v["pruef"]["u"], v["skip"]["u"] if v["skip"] else 0) if v["pruef"] else None
-            if unterstes and v["karte"]["u"] - unterstes > 30 * massstab:
-                fehler("Pruefen/Weiter nicht unten (%.0f ueber dem Rand)" % (v["karte"]["u"] - unterstes))
+        if hoch and v["pruef"]:
+            # Pruefen/Weiter fest ganz unten in der Spalte, 12 Punkte ueber dem Rand
+            if abs(hoehe - 12 * massstab - v["pruef"]["u"]) > 2:
+                fehler("Pruefen/Weiter nicht unten (%.0f ueber dem Rand)" % (hoehe - v["pruef"]["u"]))
             # Antworten in der unteren Haelfte, Aufgabe darueber
             if v["erste"]["o"] < hoehe * 0.33 and typ not in ("type", "gap"):
                 fehler("Antworten zu weit oben (%.0f)" % v["erste"]["o"])
@@ -312,9 +321,9 @@ def test_handy_bleibt_wie_es_war(geraet, heute_stand, breite, hoehe):
         assert m["maxBreite"] == "540px", m
         assert m["minHoehe"] == "%dpx" % hoehe, m          # 100vh wie bisher
         assert s.js("() => rectFaktor()") == 1
-        # Design 1.6, 13.12.2026: am Handy stehen Zmaj und die Sprechblase
-        # nebeneinander, dafuer ist das Aufgabenfeld display:contents (karta.css,
-        # "Lektion ohne Kasten") - nur in der Lektion, nicht auf der Startseite
+        # Design 1.6: in der Lektion ist das Aufgabenfeld display:contents
+        # (karta.css), damit Zmaj, Blase und Antworten in der Karte verteilt
+        # stehen - nur in der Lektion, nicht auf der Startseite
         lbody = s.js("() => getComputedStyle(document.getElementById('lBody')).display")
         assert lbody == ("contents" if "startLesson" in ansicht else "block"), (ansicht, lbody)
     assert s.fehler == [] and s.fremd == []

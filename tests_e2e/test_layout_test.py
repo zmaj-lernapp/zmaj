@@ -22,9 +22,9 @@ sanfte Scrollen zu Weiter das Ergebnis nicht verschiebt. Jeder Ort bekommt
 eine eigene, frische Seite - wie im Messskript vom 19.10.2026, aus dem
 dieser Test stammt.
 
-Zwei Formate: 412 x 915 (Drache 120 px) und 360 x 726, Ajdins S21 in der
-App (gemessen 01.10.2026). Dort greift max-height:820px und der Drache ist
-100 px gross - auch das muss an allen drei Orten gleich sein.
+Zwei Formate: 412 x 915 und 360 x 726, Ajdins S21 in der App (gemessen
+01.10.2026). Der Drache ist je nach Hoehe verschieden gross (siehe
+FORMATE) - auch das muss an allen drei Orten gleich sein.
 
 Am Abend desselben Tages entschied Ajdin, dass der Level-Test Leben kostet
 wie die Lektion. Seitdem ist das Herz im Test kein unsichtbarer Platzhalter
@@ -40,13 +40,16 @@ from conftest import Seite
 
 # Breite x Hoehe, Pixeldichte, erwartete Groesse des kleinen Drachen.
 FORMATE = [
-    # Design 1.6, 13.12.2026: am Handy steht Zmaj links neben der Sprechblase,
-    # immer 100 px gross (vorher 120 px ueber 820 px Hoehe).
-    pytest.param({"width": 412, "height": 915}, 2.625, 100, id="412x915"),
-    pytest.param({"width": 360, "height": 726}, 3.0, 100, id="360x726"),
+    # Design 1.6, 14.12.2026 ("Aufbau wie im Store"): Zmaj steht mittig ueber
+    # der Sprechblase und waechst mit der Hoehe, --zm in karta.css:
+    # 0,34 x Hoehe - 120, zwischen 100 und 220 px (13.12.2026: immer 100 px
+    # links neben der Blase, davor 120 px ueber 820 px Hoehe).
+    pytest.param({"width": 412, "height": 915}, 2.625, 191, id="412x915"),
+    pytest.param({"width": 360, "height": 726}, 3.0, 127, id="360x726"),
     # Seit 30.10.2026 auch das 10-Zoll-Tablet hochkant (test_tablet.py):
-    # alles mal 1,304, der Drache 190 Punkte, also 248 auf dem Bildschirm.
-    pytest.param({"width": 800, "height": 1280}, 2.0, 248, id="tablet_800x1280"),
+    # alles mal 1,304, die Hoehe 1280 / 1,304 = 981,6 Punkte, der Drache
+    # also 213,7 Punkte, 279 auf dem Bildschirm.
+    pytest.param({"width": 800, "height": 1280}, 2.0, 279, id="tablet_800x1280"),
 ]
 # Im echten Test kommen mc, mcrev, type und gram vor, in der Einstufung
 # mc, mcrev, gap und gram - alle fuenf laufen an allen drei Orten.
