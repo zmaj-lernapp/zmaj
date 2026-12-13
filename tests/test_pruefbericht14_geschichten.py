@@ -131,6 +131,9 @@ ENGLISCH = {
 # geschichten.py, Offen-Liste 7), kein Text ist geändert: in der Folge bis dahin
 # (GESCH_ALTE_FOLGE) ergeben dieselben Texte weiter eea63ba6… von davor.
 TEXTE_SHA256 = "ecdd0513c8a7772a12af6f0f99b59166020759eb1d12a0a5d874c6cd59aa5bec"
+# Die 20 B2-Lesetexte (13.12.2026) dahinter, ohne Komma vor jer und ako (F11),
+# Aufnahmen g33 bis g52. Die Summe oben bleibt, sie zaehlt die B2-Texte nicht mit.
+TEXTE_B2_SHA256 = "0dcaecebb2dc7821109be214568b72220ff45138a4db88e6a92bdf626ff0282f"
 
 
 def _geschichten(daten):
@@ -144,8 +147,10 @@ def _woerter(daten):
 def test_text_der_geschichten_bleibt():
     """Jede Aenderung an Woertern oder Kommas kostet neuen Ton (ton_bauen.py)."""
     import geschichten
-    texte = "\n\x00".join(g["text"] for g in geschichten.GESCHICHTEN)
+    texte = "\n\x00".join(g["text"] for g in geschichten.GESCHICHTEN if g["stufe"] != "B2")
     assert hashlib.sha256(texte.encode("utf-8")).hexdigest() == TEXTE_SHA256
+    b2 = "\n\x00".join(g["text"] for g in geschichten.GESCHICHTEN if g["stufe"] == "B2")
+    assert hashlib.sha256(b2.encode("utf-8")).hexdigest() == TEXTE_B2_SHA256
 
 
 def test_b10_ti_kad_vam(grunddaten):
@@ -317,7 +322,11 @@ def test_s3_napraviti_pitu(alle_daten):
     g = _geschichten(de)["pismo"]
     assert PISMO_NEU in g["text"] and PISMO_ALT not in g["text"]
     assert "Ich hoffe, dass du uns eine Pita machst!" in g["uebersetzung"]
-    assert [s["id"] for s in de["geschichten"] if "skuhati" in s["text"].lower()] == []
+    # Seit dem 13.12.2026 wieder in einer B2-Kritik, dort mit Kaffee: "Sara, koja ne zna
+    # skuhati ni kahvu, a kamoli napraviti pitu" (skuhati kahvu ist richtig).
+    assert [s["id"] for s in de["geschichten"] if "skuhati" in s["text"].lower()] == ["b2_predstava"]
+    assert "skuhati ni kahvu, a kamoli napraviti pitu" in _geschichten(de)["b2_predstava"]["text"]
+    assert [s["id"] for s in de["geschichten"] if "skuhati pitu" in s["text"].lower()] == []
     # Die anderen Sprachen sagten schon "machen"; ihr Schluessel ist der neue deutsche Text.
     for code in SPRACHEN:
         assert _geschichten(alle_daten[code])["pismo"]["uebersetzung"] != g["uebersetzung"], code
@@ -329,7 +338,7 @@ def test_s3_napraviti_pitu(alle_daten):
 def test_s3_woerterbuch(alle_daten):
     for code in ["de"] + SPRACHEN:
         wb = alle_daten[code]["woerterbuch"]
-        assert "skuhati" not in wb, code
+        assert wb.get("skuhati", "x").strip(), code     # seit 13.12.2026 wieder (b2_predstava)
         assert wb["napraviti"].strip(), code
     assert alle_daten["de"]["woerterbuch"]["napraviti"] == "machen / zubereiten"
 
@@ -411,7 +420,9 @@ def test_s7_klein_nur_wo_mehrere_gemeint_sind(grunddaten):
     klein = {g["id"]: [m.group() for m in VI_FORMEN.finditer(g["text"]) if m.group()[0].islower()]
              for g in grunddaten["geschichten"]}
     assert {k: v for k, v in klein.items() if v} == {
-        "b1_voz": ["vam"], "b1_rafting": ["vas"], "b1_mejl": ["vas", "vam", "vam"]}
+        "b1_voz": ["vam"], "b1_rafting": ["vas"], "b1_mejl": ["vas", "vam", "vam"],
+        # B2 (13.12.2026): Zmaj an das ganze Restaurant, Rezept und Anleitung an die Leser
+        "b2_zmaj_reklamacija": ["vas"], "b2_ajvar": ["vam"], "b2_videopoziv": ["vam"]}
 
 
 def test_s7_gross_auch_im_gespraech(grunddaten):
@@ -420,7 +431,12 @@ def test_s7_gross_auch_im_gespraech(grunddaten):
     gross = {g["id"]: _gross_mitten_im_satz(g["text"]) for g in grunddaten["geschichten"]}
     assert {k: v for k, v in gross.items() if v} == {
         "opcina": ["Vam"], "b1_struja": ["Vas"], "b1_posao": ["Vam", "Vašu"], "b1_stan": ["Vam", "Vam"],
-        "b1_telefon": ["Vas"], "b1_doktor": ["Vas", "Vas", "Vam", "Vam"], "b1_zanat": ["Vi", "Vi"]}
+        "b1_telefon": ["Vas"], "b1_doktor": ["Vas", "Vas", "Vam", "Vam"], "b1_zanat": ["Vi", "Vi"],
+        # B2 (13.12.2026): Interviews, Briefe an Amt, Firma, Verwalter und Eltern, Nanas Brief
+        "b2_zmaj_reklamacija": ["Vas", "Vas"], "b2_pcelarka": ["Vaš", "Vi"], "b2_pekara": ["Vaša"],
+        "b2_san": ["Vi"], "b2_lift": ["Vam", "Vas", "Vam", "Vas"], "b2_reklamacija": ["Vašem", "Vašu", "Vaš"],
+        "b2_ekskurzija": ["Vas", "Vas", "Vaše", "Vam"],
+        "b2_osiguranje": ["Vam", "Vaše", "Vam", "Vaše", "Vam", "Vaš", "Vas", "Vaša", "Vam", "Vas"]}
     opcina = _geschichten(grunddaten)["opcina"]
     assert "„Danke für Ihre Hilfe“, sagt Amina." in opcina["uebersetzung"]
 
@@ -636,14 +652,19 @@ def test_f10_woerterbuch(alle_daten):
     for wort in ("rasim", "fadila", "vlašića", "travnik", "prevelika", "penje", "napokon", "tegli",
                  "zimnice", "kantu", "spisku", "šljiva", "šljivu", "zalijevao", "fotelju", "nasmijala"):
         assert wort in wb, wort
+    import ton_bauen
+    B2_WOERTER = {w.lower() for g in de["geschichten"] if g["stufe"] == "B2"
+                  for w in ton_bauen.textwoerter(g["text"])}
     for wort in SELIDBA_ALT_WOERTER:
-        assert wort not in wb, wort
+        # seit dem 13.12.2026 manche wieder, aus den B2-Lesetexten (hajra, kutiji ...)
+        assert wort not in wb or wort in B2_WOERTER, wort
     for code in SPRACHEN:
         gv = _geschichten(alle_daten[code])["b1_selidba"]["vokabeln"]
         assert set(gv) == set(vok), code
         assert all(gv[k].strip() and gv[k] != vok[k] for k in vok), code
         texte = uebersetzungen.INHALT[code]["texte"]
-        assert [t for t in SELIDBA_ALT_TEXTE if t in texte] == [], code
+        # "Hajra (Name)" seit dem 13.12.2026 wieder: die Nachbarin in b2_lift
+        assert [t for t in SELIDBA_ALT_TEXTE if t in texte and t != "Hajra (Name)"] == [], code
     assert alle_daten["en"]["woerterbuch"]["šljiva"] == "plum tree / plum"
     assert _geschichten(alle_daten["en"])["b1_selidba"]["vokabeln"]["radio"] == "radio / worked (m)"
 

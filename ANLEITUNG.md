@@ -640,12 +640,14 @@ lässt: eine kurze Erklärung mit Tabelle, zum Beispiel alle Endungen eines
 Falls. Die dazugehörigen Übungsaufgaben kommen in der Lektion und im
 Level-Test dran, mit Tipp bei Fehlern. Die Lektionen stehen in `grammatik.py`.
 
-## Der Geschichten-Pfad: 32 Geschichten
+## Der Geschichten-Pfad: 52 Geschichten
 
 Die Geschichten stehen in Stufen wie der Lernpfad, mit denselben Reitern
 A1 bis C1 (seit 17.11.2026; vorher nach Thema, „Kinderbuch“ bis
 „Amtssprache“). In jeder Stufe werden sie von vorn nach hinten schwerer.
-B2 und C1 haben noch keine Geschichten und zeigen „bald“. Die Folge steht in
+C1 hat noch keine Geschichten und zeigt „bald“. Die 20 B2-Lesetexte
+(13.12.2026) sind Textsorten der B2-Prüfung: Behördenbrief, Beschwerde,
+Kommentar, Zeitungsmeldung, Interview und Anleitung, je 300 bis 500 Wörter. Die Folge steht in
 `geschichten.py` unter `REIHENFOLGE`:
 
 | Stufe | Nr. | Titel                         | Passt zu Level             |
@@ -682,6 +684,26 @@ B2 und C1 haben noch keine Geschichten und zeigen „bald“. Die Folge steht in
 | B1    | 19  | Stari zanat na Baščaršiji     | Am Arbeitsplatz            |
 | B1    | 20  | Mejl rođaku                   | Reisen und Urlaub          |
 | B1    | 21  | Razgovor za posao             | Arbeitsvertrag & Bewerbung |
+| B2    | 1   | Zmaj piše reklamaciju         | Bosnische Küche            |
+| B2    | 2   | Pčele su me naučile strpljenju | Berufe                     |
+| B2    | 3   | Nanin ajvar                   | Im Haushalt                |
+| B2    | 4   | Kako nani podesiti videopoziv | Zeitung, Fernsehen, Internet |
+| B2    | 5   | Vratio se i otvorio pekaru    | Am Arbeitsplatz            |
+| B2    | 6   | Trotoar nije parking          | Miteinander umgehen        |
+| B2    | 7   | Ko koga gleda?                | In der Schule              |
+| B2    | 8   | Mjesec kad se grad udvostruči | Reisen und Urlaub          |
+| B2    | 9   | San nije luksuz               | Gesund leben               |
+| B2    | 10  | Lift ne radi                  | Wohnung & Hauskauf         |
+| B2    | 11  | Reklamacija                   | Kaufen und zurückgeben     |
+| B2    | 12  | Medvjed šeta selom            | Wenn etwas passiert        |
+| B2    | 13  | Ključ ispod otirača           | Hobbys und Ausgehen        |
+| B2    | 14  | Rješenje općine               | Amt & Behörde              |
+| B2    | 15  | Žalba na rješenje             | Amt & Behörde              |
+| B2    | 16  | Obavijest o ekskurziji        | In der Schule              |
+| B2    | 17  | Uputstvo za lijek             | In der Apotheke            |
+| B2    | 18  | Rijeka se izlila              | Im Notfall                 |
+| B2    | 19  | Odgovor osiguranja            | Arzt & Versicherung        |
+| B2    | 20  | Biblioteka ponovo otvorena    | Lernen und studieren       |
 
 Regeln: Nur die erste Geschichte ist offen. Eine Geschichte gilt als gelesen,
 wenn alle Fragen zum Text richtig beantwortet sind. Dann öffnet sich die

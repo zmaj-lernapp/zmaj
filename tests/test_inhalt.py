@@ -36,7 +36,7 @@ def test_kennzahlen_wie_im_readme(grunddaten):
     assert len(grunddaten["kategorien"]) == 298
     assert woerter == 8191
     assert len(grunddaten["saetze"]) == 300
-    assert len(grunddaten["geschichten"]) == 32       # seit 13.11.2026 (B1-Lesetexte, Pakete 1 bis 4)
+    assert len(grunddaten["geschichten"]) == 52       # seit 13.12.2026 (20 B2-Lesetexte)
     assert len(grunddaten["grammatik"]) == 26
 
 

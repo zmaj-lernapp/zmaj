@@ -42,12 +42,12 @@ def sentences():
 
 
 def stories():
-    """32 graded stories with translations, glossary and questions."""
+    """52 graded stories with translations, glossary and questions."""
     return _lade("stories")["entries"]
 
 
 def glossary():
-    """1,519 reading-glossary entries: bs and translations."""
+    """3,637 reading-glossary entries: bs and translations."""
     return _lade("glossary")["entries"]
 
 

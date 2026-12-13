@@ -35,6 +35,11 @@ NEU = [
             "b1_rodjendan", "b1_doktor", "b1_posao", "b1_jahorina", "b1_utakmica",
             "b1_struja", "b1_zmaj", "b1_pita", "b1_kahva", "b1_dijaspora", "b1_telefon",
             "b1_selidba", "b1_zanat", "b1_mejl", "intervju"]),
+    # B2-Lesetexte (13.12.2026), Aufnahmen g33 bis g52 in dieser Folge
+    ("B2", ["b2_zmaj_reklamacija", "b2_pcelarka", "b2_ajvar", "b2_videopoziv", "b2_pekara",
+            "b2_trotoar", "b2_mobiteli", "b2_dijaspora", "b2_san", "b2_lift", "b2_reklamacija",
+            "b2_medvjed", "b2_predstava", "b2_rjesenje", "b2_zalba", "b2_ekskurzija", "b2_lijek",
+            "b2_poplava", "b2_osiguranje", "b2_biblioteka"]),
 ]
 THEMEN = ("Kinderbuch", "Einfach", "Mittel", "Fortgeschritten", "Amtssprache")
 
@@ -61,7 +66,8 @@ def test_reihenfolge_nennt_jede_geschichte_einmal():
 def test_ids_bleiben():
     """An der id haengt der Lesestand ("read"): keine weg, keine neu, keine umbenannt."""
     import geschichten
-    assert sorted(g["id"] for g in geschichten.GESCHICHTEN) == sorted(ALTE_FOLGE)
+    # Seit dem 13.12.2026 kommen die 20 B2-Lesetexte dazu, die alten bleiben.
+    assert sorted(g["id"] for g in geschichten.GESCHICHTEN) == sorted(ALTE_FOLGE + NEU[3][1])
 
 
 def test_keine_themen_mehr(alle_daten):
@@ -115,7 +121,8 @@ def _frei(i, gelesen, neu):
     s = neu[i]
     if i == 0 or s in gelesen or neu[i - 1] in gelesen:
         return True
-    k = ALTE_FOLGE.index(s)
+    # indexOf() gibt -1 fuer die B2-Lesetexte (13.12.2026): frei nur nach der davor
+    k = ALTE_FOLGE.index(s) if s in ALTE_FOLGE else -1
     return k == 0 or (k > 0 and ALTE_FOLGE[k - 1] in gelesen)
 
 
@@ -147,7 +154,8 @@ def test_jede_geschichte_behaelt_ihre_aufnahme(wurzel):
         toene = {e["key"]: e for e in json.load(f)["toene"]}
     for g in geschichten.GESCHICHTEN:
         e = toene[ton_bauen.schluessel(g["text"])]
-        assert e["datei"] == "g%02d.mp3" % (ALTE_FOLGE.index(g["id"]) + 1), g["id"]
+        folge = ALTE_FOLGE + NEU[3][1]     # B2 ab g33 (13.12.2026)
+        assert e["datei"] == "g%02d.mp3" % (folge.index(g["id"]) + 1), g["id"]
         assert ton_bauen.wortzeiten_passen(e, g["text"]), g["id"]
         assert os.path.getsize(os.path.join(wurzel, "web", "audio", e["datei"])) > 800, g["id"]
 

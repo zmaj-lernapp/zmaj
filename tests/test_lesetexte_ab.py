@@ -159,6 +159,11 @@ RAUS = ["desetku", "poštovani", "roštilj", "pancerice", "razvlačila", "rukama
         "januarska", "večer", "igrati", "elektrotehniku", "svetinja", "dušeku", "bolovanju", "ih", "babu",
         "predmet", "zagorjeli", "znači", "ukusno"]
 
+# Seit dem 13.12.2026 stehen einige wieder in den B2-Lesetexten, mit eigener Bedeutung
+# (nur dort, test_alte_formen_stehen_in_keinem_text).
+WIEDER_B2 = ["poštovani", "rukama", "ih", "babu", "predmet", "zagorjeli", "znači"]
+WIEDER_B2_TEXTE = ["sie (Akk. Mehrz.)"]
+
 # Deutsche Texte, die mit ihnen aus uebersetzungen.py gegangen sind
 RAUS_TEXTE = ["zehn Ćevapi (Portion, Akk.)", "sehr geehrte", "Skischuhe", "gezogen / gedehnt (w)", "Hände (Instr.)",
               "Januar- (w)", "tanzen / spielen", "Elektrotechnik (Akk.)", "Heiligtum", "Krankschreibung (Lok.)",
@@ -237,9 +242,9 @@ def test_woerterbuch(alle_daten):
         for wort in NEU:
             assert wbc[wort].strip() and wbc[wort] != wb[wort], (code, wort, wbc[wort])
         texte = uebersetzungen.INHALT[code]["texte"]
-        assert [t for t in RAUS_TEXTE if t in texte] == [], code
+        assert [t for t in RAUS_TEXTE if t in texte and t not in WIEDER_B2_TEXTE] == [], code
     for code, daten in alle_daten.items():
-        assert [w for w in RAUS if w in daten["woerterbuch"]] == [], code
+        assert [w for w in RAUS if w in daten["woerterbuch"] and w not in WIEDER_B2] == [], code
 
 
 def test_l24_kolo_wird_ueberall_getanzt(grunddaten):
@@ -287,7 +292,8 @@ def test_s7_telefon_hinter_doktor(alle_daten):
     in jeder Sprache dieselbe Kette. Frei wird eine Geschichte, wenn die davor
     gelesen ist (storyUnlocked in web/index.html); der Lesestand hängt an der id."""
     for code, daten in alle_daten.items():
-        ids = [g["id"] for g in daten["geschichten"]]
+        # ohne die B2-Lesetexte dahinter (13.12.2026)
+        ids = [g["id"] for g in daten["geschichten"] if g["stufe"] != "B2"]
         assert [i for i in ids if i.startswith("b1_")] == B1_REIHE, code
         assert ids[-len(B1_REIHE) - 1:] == B1_REIHE + ["intervju"], code
         assert ids.index("b1_doktor") < ids.index("b1_telefon"), code
@@ -335,8 +341,13 @@ def test_t15_die_fragen_folgen_dem_neuen_witz(alle_daten):
 
 
 def test_alte_formen_stehen_in_keinem_text(grunddaten):
-    woerter = {w.lower() for g in grunddaten["geschichten"] for w in re.findall(r"[^\W\d_]+", g["text"])}
+    def _woerter(stufe_b2):
+        return {w.lower() for g in grunddaten["geschichten"] if (g["stufe"] == "B2") == stufe_b2
+                for w in re.findall(r"[^\W\d_]+", g["text"])}
+    woerter, b2 = _woerter(False), _woerter(True)
     assert sorted(set(RAUS) & woerter) == []
+    assert sorted(set(RAUS) & b2) == sorted(WIEDER_B2)
+    woerter |= b2
     assert sorted(set(NEU) - woerter) == []
 
 

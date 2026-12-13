@@ -23,10 +23,10 @@
   "words_with_audio": 1747,
   "sentences": 300,
   "sentences_with_audio": 299,
-  "stories": 32,
-  "glossary_entries": 1519,
+  "stories": 52,
+  "glossary_entries": 3637,
   "grammar_lessons": 26,
-  "audio_files": 2431
+  "audio_files": 4103
  },
  "files": {
   "anki/zmaj-bs-da.tsv": {
@@ -62,20 +62,20 @@
    "bytes": 563428
   },
   "glossary.json": {
-   "sha256": "40fa1c3039c5abfe079a773276215055b403835d85110800d8442c297e70c05e",
-   "bytes": 409776
+   "sha256": "7bac493da97c8779d84c9b42ecbc4bb0b686742893d030a6e088768a372e80e6",
+   "bytes": 1063174
   },
   "grammar.json": {
    "sha256": "735b7c0a8de0c983a6d727b5cd4d8cf63021163aa4881a9ea3e9fb0a12ccc3ac",
    "bytes": 637184
   },
   "parallel.jsonl": {
-   "sha256": "2869d24723f7aa139ed637fd5772ca6efc77454d5543341ac5b87c11ec7e01a2",
-   "bytes": 3345082
+   "sha256": "2fdcfe2f0c05a8bace662a2982d26ebb60252bd82c01b048982a9ff8c186981f",
+   "bytes": 3805739
   },
   "parallel.tmx": {
-   "sha256": "403f289dcd80094d675715258ff61dfa7eddda74bea564f434eeed45b0ba5799",
-   "bytes": 5901457
+   "sha256": "0b14cd285ad480061cc2ed6e55a11bd056d29dcdac1c8dfdd865380924562d06",
+   "bytes": 6364108
   },
   "parallel/bs-da.tsv": {
    "sha256": "e1086687c258aa307d3d09f826ae382d8810f66870e408490ccd09993f800a10",
@@ -118,8 +118,8 @@
    "bytes": 149597
   },
   "stories.json": {
-   "sha256": "d1f05c505549ed091281a3a7c233ec18463043260ed2795c2864ade3e3db9b2d",
-   "bytes": 583873
+   "sha256": "a676d0c9ee4f4290ea40fd47cce2346aaf57cff1ec646d1a724ea8b4c80666c6",
+   "bytes": 1350394
   },
   "vocabulary.csv": {
    "sha256": "9f3e3e2b6305a7c0d0e7eaced6c8cc6720e53181bb2ed404c3d9472ca46dd25a",

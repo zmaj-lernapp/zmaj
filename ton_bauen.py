@@ -254,9 +254,10 @@ def sammle(mit_zahnarzt=True):
     # Die einzelnen Wörter aus den Geschichten. In der Geschichte kann man
     # jedes Wort antippen; ohne eigene Aufnahme bliebe es stumm, weil die
     # App-Hülle keine Computerstimme hat.
+    # Die B2-Lesetexte (13.12.2026) erst ganz am Ende, damit die vergebenen Nummern bleiben.
     for s in gesch:
         txt = s.get("text") if isinstance(s, dict) else None
-        if not txt:
+        if not txt or s.get("stufe") == "B2":
             continue
         for wort in textwoerter(txt):
             k = schluessel(wort)
@@ -365,6 +366,18 @@ def sammle(mit_zahnarzt=True):
             if satz and k not in gesehen and kurz not in gesehen:
                 gesehen.add(k)
                 posten.append({"art": "satz", "key": k, "text": satz})
+
+    # Die Woerter der B2-Lesetexte (13.12.2026). Spricht Vesna wie die Texte selbst
+    # (Ajdin: "fuer die geschichten nur vesna"). Ganz am Ende wie oben.
+    for s in gesch:
+        txt = s.get("text") if isinstance(s, dict) else None
+        if not txt or s.get("stufe") != "B2":
+            continue
+        for wort in textwoerter(txt):
+            k = schluessel(wort)
+            if k and k not in gesehen:
+                gesehen.add(k)
+                posten.append({"art": "wort", "key": k, "text": wort})
     return posten
 
 

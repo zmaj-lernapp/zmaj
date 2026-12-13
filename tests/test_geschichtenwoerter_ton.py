@@ -77,6 +77,9 @@ def test_a_jedes_wort_der_b1_texte_hat_ton(wurzel):
     emir = ton_bauen.nur_emir()
     alle = {ton_bauen.schluessel(w) for g in geschichten.GESCHICHTEN for w in ton_bauen.textwoerter(g["text"])}
     assert sorted(k for k in alle if k not in index and k not in emir) == []
+    # ohne die B2-Lesetexte (13.12.2026, Vesna): sie nutzen auch spaetere Emir-Woerter
+    alle = {ton_bauen.schluessel(w) for g in geschichten.GESCHICHTEN if g["stufe"] != "B2"
+            for w in ton_bauen.textwoerter(g["text"])}
     vorher = set(index) | {k for k, e in emir.items() if _nummer(e["datei"]) < ERSTE}
     still = {k for k in alle if k not in vorher}
     assert len(still) == ANZAHL
@@ -94,7 +97,8 @@ def _sammle_wie_am_16_11(monkeypatch):
     def modul(name):
         m = echt(name)
         if name == "geschichten":
-            m.GESCHICHTEN.sort(key=lambda g: ALTE_FOLGE.index(g["id"]))
+            # die B2-Lesetexte (13.12.2026) dahinter; ihre Woerter sammelt sammle() zuletzt
+            m.GESCHICHTEN.sort(key=lambda g: ALTE_FOLGE.index(g["id"]) if g["id"] in ALTE_FOLGE else len(ALTE_FOLGE))
         return m
 
     monkeypatch.setattr(ton_bauen, "_modul", modul)

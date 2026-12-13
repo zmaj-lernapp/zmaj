@@ -8,6 +8,11 @@ are in the Play Store listing. Format:
 
 ### After 1.5 (goes out with 1.6)
 
+- 20 B2 reading texts in the style of the B2 exam: official letters,
+  complaints, comments, news reports, interviews and instructions, 300 to 500
+  words each, with six questions in every interface language. Vesna reads
+  them aloud with word timings, and every tappable word has its own audio.
+  The stories path now has 52 stories; only C1 still shows "soon".
 - The "Skip" button in listening, speaking and tile exercises no longer wraps
   its arrow alone onto a second line. Chrome broke the line before the arrow
   despite the non-breaking space, for example in German at 364-376 px and in

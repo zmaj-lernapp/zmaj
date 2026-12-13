@@ -3,7 +3,7 @@
 An open, structured course for learning **Bosnian** (Ijekavian, Latin script):
 vocabulary, cloze sentences, graded reading stories, a reading glossary and
 grammar lessons, each translated into eight languages and with a Bosnian
-audio recording for every sentence, for 12 of the 32 stories and for all words but twelve
+audio recording for every sentence, for all 52 stories and for all words but twelve
 (family words added in October 2026).
 
 It is the exact content of the Zmaj app, exported by
@@ -56,18 +56,18 @@ pie showData title Words per section (8,191)
 |---|---|---|
 | `vocabulary.json` / `.csv` | words and phrases, 27 sections in four stages (A1 to B2), 298 levels | 8,191 |
 | `sentences.json` / `.csv` | fill-in-the-gap sentences with the full sentence | 300 |
-| `stories.json` | graded stories, stage by stage from A1 to B1 (`stage`), with translation, glossary and comprehension questions | 32 |
-| `glossary.json` | word-by-word reading glossary used by the stories | 1,519 |
+| `stories.json` | graded stories, stage by stage from A1 to B2 (`stage`), with translation, glossary and comprehension questions | 52 |
+| `glossary.json` | word-by-word reading glossary used by the stories | 3,637 |
 | `grammar.json` | grammar lessons (explanations, tables, exercises) per language | 26 |
 | `anki/zmaj-bs-<lang>.tsv` | ready-to-import Anki decks, tagged by level | 8 decks |
 | `parallel/bs-<lang>.tsv` | Bosnian–X pairs for machine translation: words, then sentences | 8,491 pairs × 8 |
-| `parallel.jsonl` | one line per word, sentence and story with all translations | 8,523 lines |
-| `parallel.tmx` | the same as a TMX 1.4b translation memory (`srclang="bs"`) | 8,523 `<tu>` |
+| `parallel.jsonl` | one line per word, sentence and story with all translations | 8,543 lines |
+| `parallel.tmx` | the same as a TMX 1.4b translation memory (`srclang="bs"`) | 8,543 `<tu>` |
 | `manifest.json` | counts and SHA-256 of every file above | – |
 | `schema/*.schema.json` | JSON Schema (2020-12) for the JSON files and one `parallel.jsonl` line | – |
 
 Audio paths (`web/audio/w0001.mp3` …) are relative to the repository root.
-There are 2,431 MP3 files (≈ 42 MB). Twelve family words and 6,432 new
+There are 4,103 MP3 files (≈ 78 MB). Twelve family words and 6,432 new
 words and example sentences, added in October and
 November 2026, have none (`"audio": null`); the app speaks them with
 recordings that are not part of this dataset.
@@ -100,7 +100,7 @@ Dobro jutro	Good morning	word	guten morgen:Dobro jutro
 Gdje je stanica?	Where is the stop?	sentence	s0041
 ```
 
-`parallel.jsonl` and `parallel.tmx` also contain the 32 stories as whole
+`parallel.jsonl` and `parallel.tmx` also contain the 52 stories as whole
 texts; they are not sentence-aligned. Words are short phrases, often with
 variants separated by ` / ` (*Laku noć / Lahku noć*); split or drop them as
 your task requires. With 8,491 pairs per language this is evaluation or
@@ -119,7 +119,7 @@ flowchart LR
   DE --> MT["machine translation<br/>en tr sv nl nb da fr"]
   MT --> AI["2 independent AI review passes<br/>141 confirmed findings"]
   AI --> T["translations<br/>not yet native-reviewed"]
-  B --> TTS["Azure neural TTS<br/>2,431 MP3"]
+  B --> TTS["Azure neural TTS<br/>4,103 MP3"]
   TTS --> H["native speaker spot check<br/>docs/TONBEFUNDE.md"]
 ```
 
@@ -140,7 +140,8 @@ have **not yet been reviewed by native speakers**. Corrections are very welcome:
 use the *Language correction* issue form.
 
 **Audio.** Synthesised with Azure Neural Text-to-Speech: `bs-BA-GoranNeural`
-(2,386 files), `bs-BA-VesnaNeural` (32, one per story) and `hr-HR-SreckoNeural`
+(2,386 files), `bs-BA-VesnaNeural` (1,704: one per story and the
+1,652 words of the B2 stories) and `hr-HR-SreckoNeural`
 (13, where the Bosnian voice mispronounced a word). It is synthetic speech,
 not a recording of a person. Known pronunciation issues are documented in
 [`docs/TONBEFUNDE.md`](../docs/TONBEFUNDE.md). If you republish the audio, say that it is

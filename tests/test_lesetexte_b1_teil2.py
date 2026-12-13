@@ -35,11 +35,14 @@ def test_alle_acht_hinter_den_leichteren_stufen(grunddaten):
     """Bis zum 17.11.2026 standen die acht in der Folge der Pakete 3 und 4 hinter
     allen anderen Geschichten. Seitdem stehen alle B1-Texte zusammen von leicht
     nach schwer (REIHENFOLGE in geschichten.py, Offen-Liste 7; die ganze Folge
-    prüft tests/test_geschichten_stufen.py) - hinter A1 und A2 bleiben sie."""
+    prüft tests/test_geschichten_stufen.py) - hinter A1 und A2 bleiben sie,
+    seit dem 13.12.2026 vor den B2-Lesetexten."""
     ids = [g["id"] for g in grunddaten["geschichten"]]
     stellen = [ids.index(i) for i in IDS]
-    ohne_b1 = [n for n, g in enumerate(grunddaten["geschichten"]) if g["stufe"] != "B1"]
-    assert max(ohne_b1) < min(stellen), "B1 steht hinter allen anderen Stufen"
+    leichter = [n for n, g in enumerate(grunddaten["geschichten"]) if g["stufe"] in ("A1", "A2")]
+    b2 = [n for n, g in enumerate(grunddaten["geschichten"]) if g["stufe"] == "B2"]
+    assert max(leichter) < min(stellen), "B1 steht hinter A1 und A2"
+    assert max(stellen) < min(b2), "B1 steht vor B2"
 
 
 def test_stufe_b1_und_150_bis_200_woerter(grunddaten):

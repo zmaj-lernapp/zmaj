@@ -2,8 +2,8 @@
 
 The open Bosnian course behind the [Zmaj](https://github.com/zmaj-lernapp/zmaj)
 app as a Python package: 8,191 words and phrases in 298 levels, 300 cloze
-sentences, 32 graded stories with glossary and questions, 26 grammar lessons,
-1,519 glossary entries. Bosnian (Ijekavian, Latin script) with translations
+sentences, 52 graded stories with glossary and questions, 26 grammar lessons,
+3,637 glossary entries. Bosnian (Ijekavian, Latin script) with translations
 into German, English, Turkish, Swedish, Dutch, Norwegian Bokmål, Danish and
 French. No dependencies.
 

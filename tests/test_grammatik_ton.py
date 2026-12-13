@@ -119,7 +119,10 @@ def test_b_nummern_lueckenlos_in_der_reihenfolge_der_lektionen():
     block = keys[start:start + ANZAHL - len(schon)]
     assert len(block) == ANZAHL - len(schon)
     # Dahinter seit dem 28.11.2026 nur die ganzen Lueckensaetze (tests/test_gram_saetze_ton.py).
-    assert all(p["art"] == "satz" for p in posten[start + len(block):])
+    # Seit dem 13.12.2026 danach die Woerter der B2-Lesetexte (Vesna).
+    rest = [p["art"] for p in posten[start + len(block):]]
+    n = rest.count("satz")
+    assert rest[:n] == ["satz"] * n and set(rest[n:]) <= {"wort"}
     assert block == [e["key"] for e in neu if e["key"] not in schon]
     assert all(keys.index(k) < start for k in schon)
 
