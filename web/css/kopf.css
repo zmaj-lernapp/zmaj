@@ -190,3 +190,32 @@
   html body:not(.vorAnmeldung) .hbtns #btnBack{border:0; padding-left:14px; padding-right:14px}
   html body:not(.vorAnmeldung) header.knapp #btnBack{padding-left:0; padding-right:0}
   html body:not(.vorAnmeldung) header.knapp #btnBack::after{top:-5px; bottom:-5px; left:-2px; right:-6px}
+  /* Pruefung 14.12.2026: Seit der Streifen deckt, darf nichts mehr unter
+     ihm stehen bleiben, wenn die App selbst hinrollt (scrollIntoView, auch
+     der Fokus der Tastatur). Beispiel: "AGB ansehen" in den Einstellungen
+     rollte die Ueberschrift auf 0 - sie lag ganz unter dem Kopf. Die
+     Polsterung ist so hoch wie Kopf und Streifen; im zweizeiligen Kopf
+     (header.eng: zwei Pillen von 38 px, 6 px Luecke, 4 px Polster oben und
+     unten) entsprechend mehr. Ohne Kopf (Lektion, Test, Einstufung,
+     Anmeldung) bleibt alles wie bisher. */
+  html:has(> body:not(.vorAnmeldung):not(.nurHerz)){
+    scroll-padding-top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 18px + env(safe-area-inset-top, 0px))}
+  html:has(> body:not(.vorAnmeldung):not(.nurHerz) header.eng){
+    scroll-padding-top:calc(var(--k-kopf-oben) + 2 * 38px + 6px + 8px + 18px + env(safe-area-inset-top, 0px))}
+  /* Zweizeiliger Kopf auf der Startseite (header.eng: 320 Punkte breit, oder
+     grosse Schrift mit vielen Muenzen; Pruefung 14.12.2026). Die Muenzen
+     standen in der Spalte der Flamme und zogen die Flammen-Pille auf ihre
+     Breite. Auf der Weltkarte kam die Zuruecktaste dazu: die erste Zeile
+     war 21 px zu breit, das Herz lag unter der Flamme. Jetzt stehen die
+     Muenzen allein in der zweiten Zeile, mittig (wie test_kopfleiste es
+     beschreibt), und die Flamme bleibt so breit wie ihr Inhalt. */
+  html body.karta:not(.vorAnmeldung) header.eng .muenzbar{grid-column:1 / -1; grid-row:2; justify-self:center}
+  html body.karta:not(.vorAnmeldung) header.eng .kopfflamme{justify-self:start}
+  /* Dann ist der Kopf 90 statt 48 px hoch: das Band der Weltkarte haengt
+     darunter, statt unter dem Streifen zu verschwinden (sein top in
+     karta.css rechnet mit --k-kopf-hoch). */
+  html body.kartaKarte:not(.vorAnmeldung):has(header.eng) .kbandzeile{
+    top:calc(var(--k-kopf-oben) + 2 * 38px + 6px + 8px + 8px + env(safe-area-inset-top, 0px))}
+  /* Halloween malt die Startseite auch tagsueber dunkel (karta.css): dort
+     der dunkle Schatten, der helle verschwand auf dem dunklen Grund. */
+  body[data-fest="halloween"].karta:not(.kartaKarte){--kopf-schatten:hsl(210 60% 3% / .6)}
