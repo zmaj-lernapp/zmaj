@@ -82,7 +82,10 @@ def _geometrie_ok(m):
     assert len(set(m["reiterOben"])) == 1, m["reiterOben"]
     assert z["b"] <= s["t"] + 0.5, ("Zaehler reicht in die Schrift", z, s)
     assert z["r"] <= m["reiter"]["r"] + 0.5 and z["l"] >= m["reiter"]["l"], (z, m["reiter"])
-    assert z["r"] <= leiste["r"] and max(m["ueber"]) <= 0, ("breiter als der Platz", m["ueber"])
+    # Tablet: WebKit rundet scrollWidth unter zoom (1.304) um 1 px auf, obwohl
+    # der Inhalt des Reiters weit innerhalb liegt. Daher dort 1 px Spiel.
+    spiel = 1 if m["gross"] else 0
+    assert z["r"] <= leiste["r"] and max(m["ueber"]) <= spiel, ("breiter als der Platz", m["ueber"])
     assert z["t"] < m["reiter"]["t"] and z["b"] > m["reiter"]["t"], "oben auf der Kante des Reiters"
     assert m["seiteB"] <= m["innenB"], (m["seiteB"], m["innenB"])
 
