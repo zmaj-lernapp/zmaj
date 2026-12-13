@@ -31,6 +31,8 @@ import os
 import re
 import sys
 
+import pytest
+
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(WURZEL, "store", "bilder_machen"))
 
@@ -77,10 +79,31 @@ def test_bild2_oeffnet_b1_nur_fuer_sich():
     app = _app()
     for name in ("STUFEN", "reiterLevel", "stufeVon", "firstOpen"):
         assert re.search(r"^const %s = " % name, app, re.M), name
-    for name in ("stufeWaehlen", "sektionAufklappen"):
-        assert re.search(r"^function %s\(" % name, app, re.M), name
+    assert re.search(r"^function stufeWaehlen\(", app, re.M)
     assert re.search(r"^let [^\n]*\bpassed = new Set\(\)", app, re.M)
-    assert 'id="reiterLeiste"' in app and 'id="btnProfil"' in app
+    assert 'id="btnProfil"' in app
+
+
+@pytest.mark.xfail(strict=True, reason="Design 2.0 (14.12.2026): das Sektionsblatt mit "
+                   "sektionAufklappen() und #reiterLeiste ist weg, Bild 2 und 3 brauchen "
+                   "einen neuen Ablauf auf der Weltkarte")
+def test_bild2_und_3_finden_ihre_teile():
+    """Bild 2 und 3 klappen eine Sektion im alten Sektionsblatt auf und messen
+    an der Reiterleiste darin. Beides gibt es seit dem 14.12.2026 nicht mehr
+    (Ajdin: "die soll raus dafür ist ja die neue Welt ja gebaut worden um
+    das zu ersetzen"). Strikt: sobald bilder_playwright.py ohne sie
+    auskommt, schlaegt diese Markierung an und kann weg."""
+    app = _app()
+    schritte = dict(BP.SCHRITTE)
+    bild23 = schritte["02-amt"] + schritte["03-neues-wort"]
+    if "sektionAufklappen" in bild23:
+        assert re.search(r"^function sektionAufklappen\(", app, re.M)
+    if "reiterLeiste" in bild23:
+        assert 'id="reiterLeiste"' in app
+    # Die Level-Zeilen und Sektionskoepfe der alten Liste, an denen
+    # RAND_PRUEFUNG vorbeimisst
+    if "'.node, .skopf'" in BP.RAND_PRUEFUNG:
+        assert "b.className='node'" in app and '<div class="skopf" role="button"' in app
 
 
 def test_keine_halbe_zeile_unten():
@@ -241,8 +264,8 @@ def test_rand_misst_streng():
         assert sel in knoepfe.split(", "), sel
     # Level-Zeilen und Sektionskoepfe laufen als Karten unten weiter
     assert "if(b.closest('.node, .skopf')) continue;" in js
-    app = _app()
-    assert "b.className='node'" in app and '<div class="skopf" role="button"' in app
+    # Ob es die Level-Zeilen und Sektionskoepfe in der App noch gibt, steht
+    # seit dem 14.12.2026 in test_bild2_und_3_finden_ihre_teile
 
 
 def test_vor_jedem_bild_kein_fokus_und_stand_wie_bild1():

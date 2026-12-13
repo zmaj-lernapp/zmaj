@@ -36,7 +36,9 @@ def test_knopf_und_lernpfad_fragen_firstopen(index_html):
     html = _html(index_html)
     hero = html.split("function renderHero(){")[1].split("\n}\n")[0]
     assert "const i = firstOpen(), c = CATEGORIES[i];" in hero
-    pfad = html.split("function showPath(){")[1].split("\n}\n")[0]
+    # Seit dem 14.12.2026 zeichnet showPath() nur noch die Karte; welches
+    # Level dort "jetzt" ist, fragt karteZeichnen()
+    pfad = html.split("function karteZeichnen(){")[1].split("\n}\n")[0]
     assert "const next = firstOpen();" in pfad
 
 
