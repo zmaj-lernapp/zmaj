@@ -478,6 +478,19 @@ function weltBandZeichnen(){
   band.setAttribute('aria-label', x.st + ', ' + name + ', ' + t('pfad.sektion_stand', {done: fertig, n: x.levels.length}));
   bandSektion = x.s.id;
 }
+/* Andere Breite (Handy gedreht, geteilter Bildschirm, Tablet mit oder ohne
+   Lupe) oder die Schrift kam spaeter: Schilder und Zmaj neu ausrichten.
+   Ihre Abstaende sind in Punkten gerechnet; nach dem Wechsel von 800 auf
+   412 Punkte stand Zmaj sonst auf einem Kreis (Pruefung 14.12.2026). */
+let weltBreite = innerWidth;
+window.addEventListener('resize', () => {
+  if(innerWidth === weltBreite) return;
+  weltBreite = innerWidth;
+  if(document.body.classList.contains('kartaKarte')) requestAnimationFrame(weltNachLayout);
+});
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+  if(document.body.classList.contains('kartaKarte')) weltNachLayout();
+});
 let bandWartet = false;
 window.addEventListener('scroll', () => {
   if(bandWartet || !document.body.classList.contains('kartaKarte')) return;
@@ -595,8 +608,12 @@ function blattAuf(html, klasse){
 }
 
 /* Zuruecktaste und Tipp daneben schliessen, was offen ist. Das Blatt mit
-   der Liste der Sektionen gibt es seit dem 14.12.2026 nicht mehr. */
-function karteBlattZu(){ return blattZu() || karteSchliessen(); }
+   der Liste der Sektionen gibt es seit dem 14.12.2026 nicht mehr. Die
+   Karte nur, wenn man sie sieht (Pruefung 14.12.2026): im Level, in der
+   Lektion oder im Laden ist sie nur gemerkt. Vorher vergass die Taste dort
+   die Karte - aus dem Level ging es auf die Startseite statt zurueck auf
+   die Karte, in der Lektion tat der erste Druck sichtbar nichts. */
+function karteBlattZu(){ return blattZu() || (document.body.classList.contains('kartaKarte') && karteSchliessen()); }
 /* Ansichtswechsel (showView) */
 function karteAnsicht(id){
   blattZu();

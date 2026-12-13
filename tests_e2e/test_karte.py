@@ -16,6 +16,8 @@ Geprueft im echten Browser, hell und dunkel:
   - Kreise liegen nie unter einem anderen Kartenstueck, Schild oder Zmaj;
   - Zmaj steht nur neben dem Level von Weitermachen;
   - unten auf A2, B1, B2 geht es zurueck zur Stufe davor;
+  - die Zuruecktaste im Level fuehrt zurueck auf die Karte, nach anderer
+    Breite stehen Zmaj und Schilder neu (Pruefung 14.12.2026);
   - Flamme, Herz und "Heute" oeffnen ihr Blatt mit den echten Werten.
 Mit ZMAJ_KARTE_BILDER=ordner legt der Test dort Bildschirmfotos ab.
 """
@@ -327,6 +329,55 @@ def test_naehte_zmaj_zurueck(browser, basis, heute_stand, groesse):
                 oben = seite.js("""() => { const k = document.querySelector('#karteFeld .kende .kweiter-stufe').getBoundingClientRect();
                     return [k.top, k.bottom, innerHeight, scrollY]; }""")
                 assert oben[3] < 5 and oben[1] > 0 and oben[0] < oben[2], oben
+        assert seite.fehler == []
+    finally:
+        ctx.close()
+
+
+def test_zuruecktaste_und_breite(browser, basis, heute_stand):
+    """Pruefung 14.12.2026: Die Zuruecktaste im Level (von der Karte aus)
+    vergass die Karte - man landete auf der Startseite statt an derselben
+    Stelle der Karte, in der Lektion tat der erste Druck nichts. Und nach
+    einer anderen Breite (Handy gedreht, geteilter Bildschirm) stand Zmaj
+    auf einem Kreis, weil seine Abstaende in Punkten gerechnet sind."""
+    ctx, seite = _seite(browser, basis, 800, 1280)
+    try:
+        seite.starten(stand=heute_stand())
+        ids = _ids(seite)
+        seite.starten(stand=heute_stand(bestanden=ids[:4]))
+        _karte_da(seite)
+        y = seite.js("() => scrollY")
+        seite.page.click("#karteFeld .station.jetzt")
+        seite.page.wait_for_function("() => sichtbar('levelView')")
+        seite.js("() => zurueckTaste()")
+        seite.page.wait_for_function("() => sichtbar('pfad')")
+        assert seite.js("() => [karteOffen, document.body.classList.contains('kartaKarte')]") == [True, True]
+        assert abs(seite.js("() => scrollY") - y) < 5
+        # In der Lektion fragt schon der erste Druck, ob man abbricht
+        seite.page.click("#karteFeld .station.jetzt")
+        seite.page.wait_for_function("() => sichtbar('levelView')")
+        seite.page.click("#btnLesson")
+        seite.page.wait_for_function("() => sichtbar('lesson')")
+        seite.js("() => zurueckTaste()")
+        assert seite.js("() => [karteOffen, typeof frageSchliessen === 'function']") == [True, True]
+        seite.js("() => frageSchliessen()")
+        # Alles frei, Level 15 dran: von 800 auf 412 Punkte Breite
+        seite.starten(stand=heute_stand(bestanden=ids[:14]))
+        seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
+        seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
+        seite.js("() => { SANDBOX = true; homeMode = 'words'; showHome(); }")
+        seite.js("() => karteOeffnen(weltSektionen().find(x => x.st === 'A1').s.id)")
+        assert seite.js(UEBERLAPP) == []
+        seite.page.set_viewport_size({"width": 412, "height": 915})
+        seite.page.wait_for_function("() => innerWidth === 412")
+        seite.page.wait_for_timeout(300)
+        assert seite.js(LAGE)["zmaj_bei"] == "kstueck"
+        assert seite.js(UEBERLAPP) == []
+        # Schon neu ausgerichtet: noch einmal rechnen aendert nichts mehr
+        stelle = "() => { const z = document.getElementById('zmajHome'); return [z.style.left, z.style.top]; }"
+        jetzt = seite.js(stelle)
+        seite.js("() => weltNachLayout()")
+        assert seite.js(stelle) == jetzt
         assert seite.fehler == []
     finally:
         ctx.close()
