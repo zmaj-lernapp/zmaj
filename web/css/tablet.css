@@ -39,10 +39,12 @@
   html[data-plattform="ios"].gross #lesson .card, html[data-plattform="ios"].gross #test .card,
   html[data-plattform="ios"].gross #einstufungView .card{
     min-height:calc(var(--hoehe) - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
-  html.gross #lesson .card:has(> #lBody > .blase), html.gross #test .card:has(> #tBody > .blase), html.gross #einstufungView .card:has(> #eBody > .blase){min-height:calc(var(--hoehe) - var(--k-kopf-oben) - var(--l-boden))}
+  /* Die Aufgaben-Karte ist seit dem 14.12.2026 auch am Tablet nur so hoch
+     wie ihr Inhalt - Ajdin: "Bei der Lektion ist es zu dick und viel zu
+     viel Platz in diesem kasten" (vorher bis zum Boden ueber Pruefen) */
+  html.gross #lesson .card:has(> #lBody > .blase), html.gross #test .card:has(> #tBody > .blase), html.gross #einstufungView .card:has(> #eBody > .blase){min-height:0}
   html.gross #lesson .card:has(> #lBody > .result-big), html.gross #test .card:has(> #tBody > .result-big), html.gross #einstufungView .card:has(> #eBody > .result-big){min-height:calc(var(--hoehe) - var(--k-kopf-oben) - 48px)}
-  html[data-plattform="ios"].gross #lesson .card:has(> #lBody > .blase), html[data-plattform="ios"].gross #test .card:has(> #tBody > .blase), html[data-plattform="ios"].gross #einstufungView .card:has(> #eBody > .blase){
-    min-height:calc(var(--hoehe) - var(--k-kopf-oben) - var(--l-boden) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
+  html[data-plattform="ios"].gross #lesson .card:has(> #lBody > .blase), html[data-plattform="ios"].gross #test .card:has(> #tBody > .blase), html[data-plattform="ios"].gross #einstufungView .card:has(> #eBody > .blase){min-height:0}
   html[data-plattform="ios"].gross #lesson .card:has(> #lBody > .result-big), html[data-plattform="ios"].gross #test .card:has(> #tBody > .result-big), html[data-plattform="ios"].gross #einstufungView .card:has(> #eBody > .result-big){
     min-height:calc(var(--hoehe) - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
   /* Quer (14.12.2026): wenig Hoehe (7 Zoll: 600 Punkte, 10 Zoll: 740).

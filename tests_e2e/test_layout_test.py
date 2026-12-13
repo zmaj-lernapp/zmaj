@@ -41,15 +41,17 @@ from conftest import Seite
 # Breite x Hoehe, Pixeldichte, erwartete Groesse des kleinen Drachen.
 FORMATE = [
     # Design 1.6, 14.12.2026 ("Aufbau wie im Store"): Zmaj steht mittig ueber
-    # der Sprechblase und waechst mit der Hoehe, --zm in karta.css:
-    # 0,34 x Hoehe - 120, zwischen 100 und 220 px (13.12.2026: immer 100 px
-    # links neben der Blase, davor 120 px ueber 820 px Hoehe).
-    pytest.param({"width": 412, "height": 915}, 2.625, 191, id="412x915"),
-    pytest.param({"width": 360, "height": 726}, 3.0, 127, id="360x726"),
+    # der Sprechblase und waechst mit der Hoehe, --zm in karta.css. Seit der
+    # kompakten Karte (14.12.2026, Ajdin: "Bei der Lektion ist es zu dick und
+    # viel zu viel Platz in diesem kasten") 0,2 x Hoehe - 40, zwischen 84 und
+    # 130 px (vorher 0,34 x Hoehe - 120, zwischen 100 und 220; 13.12.2026:
+    # immer 100 px links neben der Blase, davor 120 px ueber 820 px Hoehe).
+    pytest.param({"width": 412, "height": 915}, 2.625, 130, id="412x915"),
+    pytest.param({"width": 360, "height": 726}, 3.0, 105, id="360x726"),
     # Seit 30.10.2026 auch das 10-Zoll-Tablet hochkant (test_tablet.py):
     # alles mal 1,304, die Hoehe 1280 / 1,304 = 981,6 Punkte, der Drache
-    # also 213,7 Punkte, 279 auf dem Bildschirm.
-    pytest.param({"width": 800, "height": 1280}, 2.0, 279, id="tablet_800x1280"),
+    # also 130 Punkte (Obergrenze), 170 auf dem Bildschirm.
+    pytest.param({"width": 800, "height": 1280}, 2.0, 170, id="tablet_800x1280"),
 ]
 # Im echten Test kommen mc, mcrev, type und gram vor, in der Einstufung
 # mc, mcrev, gap und gram - alle fuenf laufen an allen drei Orten.

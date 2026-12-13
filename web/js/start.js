@@ -394,7 +394,12 @@ function bogenKuerzen(unten){
    Antworten. Die Karte bekommt unten mehr Rand (--bogen-hoch), ihre
    Mindesthoehe bleibt - die Daumenzone gleitet also mit dem Bogen nach
    oben, Titel und Zmaj bleiben stehen. Gerollt wird nur noch, was dann
-   noch fehlt (kleines Handy, Satzbau: dort liegt die Luft unter dem Satz). */
+   noch fehlt (kleines Handy, Satzbau: dort liegt die Luft unter dem Satz).
+   Seit dem 14.12.2026 hat die Karte keine Mindesthoehe mehr ("viel zu viel
+   Platz in diesem kasten"): die Luft liegt jetzt unter der Karte, und dort
+   faehrt der Bogen meist herein, ohne dass hier etwas passiert. Reicht sie
+   nicht, waechst die Karte um den ganzen Rand (zuViel = alles), und Zmaj
+   gibt wie unten Platz ab. */
 function bogenHochWeg(karte){
   if(!karte) return;
   karte.classList.remove('bogenhoch');
@@ -458,6 +463,76 @@ function bogenPlatz(feld, unten){
   if(frei < ueber) karte.style.setProperty('--bogen-platz', Math.ceil(ueber - frei) + 'px');   // karta.css: margin-bottom, nur solange der Bogen da ist
   try{ scrollBy({top: ueber, behavior: ruhig ? 'auto' : 'smooth'}); }catch(e){ scrollBy(0, ueber); }
 }
+/* Offene Tastatur beim Schreiben (auch ganzer Saetze) und in der Luecke
+   (14.12.2026). Ajdins Foto zu v16h: Pruefen lag ueber der unteren Haelfte
+   von "Deine Antwort". Android macht die Seite niedriger, wenn die Tastatur
+   aufgeht, Pruefen steht fest unten und rueckt mit - das Feld nicht. Der
+   Browser rollt ein Feld nur ins Bild, ein fester Knopf darueber zaehlt
+   fuer ihn nicht. vh/svh/dvh helfen nicht: die bleiben in Chrome und der
+   WebView bei offener Tastatur oft so gross wie vorher. Darum hier:
+   - Die Tastatur gilt als offen, solange die Seite mindestens 120 px
+     niedriger ist als ohne sie bei dieser Breite und ein Feld der Aufgabe
+     den Fokus hat (oder eben noch hatte - nach Pruefen bleibt alles, bis
+     die Tastatur zu ist, sonst wuchs Zmaj unter dem Bogen zurueck).
+   - Passt das Feld dann nicht ganz ueber Pruefen, wird Zmaj klein
+     (body.tastatur), reicht das nicht, faellt er weg (body.tastatur-eng,
+     karta.css). Wo es passt (Ajdins Handy: fast immer), bleibt er, wie er
+     ist - er springt nicht ohne Not.
+   - Was dann noch fehlt, wird gerollt. Unter der Karte ist dafuer immer
+     Platz: 34 px Rand und 48 px unter der Seite gegen 64 px fuer Pruefen.
+   Die Tastatur geht in Schritten auf (Samsung: rund 0,3 s), darum nach
+   jedem Schritt und noch zweimal kurz danach. */
+const tastatur = (function(){
+  const FELD = ':is(#lBody, #tBody, #eBody) :is(input.type-input, input.blank-input)';
+  let breite = innerWidth, hoechste = innerHeight, uhren = [];
+  const feld = () => { const a = document.activeElement; return a && a.matches && a.matches(FELD) && !a.disabled && a.offsetParent ? a : null; };
+  const vv = () => window.visualViewport;
+  const hoehe = () => vv() ? Math.min(innerHeight, vv().height) : innerHeight;
+  // Unterkante des freien Bereichs: Pruefen bzw. die Tastatur, wenn sie nur ueber der Seite liegt
+  function grenze(f){
+    const v = vv();
+    let g = v ? Math.min(innerHeight, v.offsetTop + v.height) : innerHeight;
+    const karte = f.closest('.card');
+    const knopf = karte && karte.querySelector(':scope > :is(#lBody, #tBody, #eBody) > .row:not([hidden]) > #xCheck');
+    if(knopf && getComputedStyle(knopf.parentElement).position === 'fixed') g = Math.min(g, knopf.getBoundingClientRect().top);
+    return g;
+  }
+  /* Was ganz zu sehen sein soll: das Feld, beim Lueckensatz die ganze
+     Blase (Satz und Uebersetzung, die Luecke steht darin). Passt es
+     hinein, wenn die Seite oben steht? */
+  const ziel = f => f.closest('.blase') || f;
+  const passt = f => ziel(f).getBoundingClientRect().bottom + scrollY + 10 <= grenze(f) + 0.5;
+  function anpassen(){
+    const b = document.body, f = feld();
+    if(!b) return;
+    const offen = hoehe() < hoechste - 120 && (!!f || b.classList.contains('tastatur') || b.classList.contains('tastatur-eng'));
+    if(!offen){ b.classList.remove('tastatur', 'tastatur-eng'); return; }
+    if(!f) return;
+    b.classList.remove('tastatur', 'tastatur-eng');
+    if(!passt(f)){
+      b.classList.add('tastatur');
+      if(!passt(f)) b.classList.add('tastatur-eng');
+    }
+    // rollen: die Unterkante ueber Pruefen, das Feld selbst aber nie oben hinaus
+    const r = f.getBoundingClientRect(), g = grenze(f);
+    const ueber = Math.min(ziel(f).getBoundingClientRect().bottom + 10 - g, r.top - 8);
+    if(ueber > 0.5) scrollBy(0, Math.ceil(ueber));
+    else if(r.top < 8) scrollBy(0, Math.floor(r.top - 8));
+  }
+  function setzen(){
+    const w = innerWidth, h = hoehe();
+    if(w !== breite){ breite = w; hoechste = h; }
+    hoechste = Math.max(hoechste, h);
+    /* erst nach dem Zeichnen: beim Fokus aus aufgabeZeichnen() steht die
+       Blase noch nicht (blaseBauen) */
+    uhren.forEach(clearTimeout);
+    uhren = [setTimeout(anpassen, 30), setTimeout(anpassen, 150), setTimeout(anpassen, 400)];
+  }
+  window.addEventListener('resize', setzen);
+  if(window.visualViewport) visualViewport.addEventListener('resize', setzen);
+  document.addEventListener('focusin', e => { if(e.target && e.target.matches && e.target.matches(FELD)) setzen(); });
+  return {setzen, anpassen};
+})();
 function weiterBeiTipp(feldId, weiter){
   const feld = $(feldId);
   if(!feld){ weiter(); return; }

@@ -224,23 +224,26 @@ def test_lektion_fuellt_den_bildschirm(geraet, heute_stand, breite, hoehe, masss
             fehler("Drache nicht links neben der Blase (%s / %s / %s)" % (d, bl, ka))
         if v["svg"] is None or abs(v["svg"]["r"] - v["svg"]["l"] - (v["drache"]["r"] - v["drache"]["l"])) > 1:
             fehler("Lottie-SVG nicht so gross wie sein Platz: %s / %s" % (v["svg"], v["drache"]))
-        if hoehe >= 740:
-            # Der Kasten reicht bis zum Boden fuer Pruefen und Weiter (82 Punkte)
-            # bzw. fuer den Bogen (200 Punkte, wo man eine Antwort antippt -
-            # dort verdeckt er sie nicht, nichts rollt), die Seite ist genau so
-            # hoch wie der Bildschirm (karta.css, --l-boden, 14.12.2026)
-            if v["seiteH"] > hoehe + 1:
-                fehler("Seite hoeher als der Bildschirm (%d)" % v["seiteH"])
-            boden = 82 if v["pruef"] else 200
-            if v["karte"]["u"] < hoehe - (boden + 2) * massstab:
-                fehler("Kasten fuellt den Bildschirm nicht (unten bei %.0f)" % v["karte"]["u"])
+        # Der Kasten ist seit dem 14.12.2026 nur so hoch wie sein Inhalt -
+        # Ajdin: "Bei der Lektion ist es zu dick und viel zu viel Platz in
+        # diesem kasten". Unter dem letzten Teil liegt nur der Innenrand
+        # (14 Punkte). Bis dahin reichte er bis zum Boden fuer Pruefen und
+        # Weiter (82 Punkte) bzw. fuer den Bogen (200 Punkte, --l-boden).
+        innen = [b for b in v["knoepfe"] + [bl] if b and b["u"] <= ka["u"] + 1]
+        luft = ka["u"] - max(b["u"] for b in innen)
+        if luft > 16 * massstab:
+            fehler("Luft im Kasten unter dem Inhalt (%.0f)" % luft)
+        if hoehe >= 740 and v["seiteH"] > hoehe + 1:
+            # die Seite ist hoechstens so hoch wie der Bildschirm, nichts rollt
+            fehler("Seite hoeher als der Bildschirm (%d)" % v["seiteH"])
         if hoch and v["pruef"]:
             # Pruefen/Weiter fest ganz unten in der Spalte, 12 Punkte ueber dem Rand
             if abs(hoehe - 12 * massstab - v["pruef"]["u"]) > 2:
                 fehler("Pruefen/Weiter nicht unten (%.0f ueber dem Rand)" % (hoehe - v["pruef"]["u"]))
-            # Antworten in der unteren Haelfte, Aufgabe darueber
-            if v["erste"]["o"] < hoehe * 0.33 and typ not in ("type", "gap"):
-                fehler("Antworten zu weit oben (%.0f)" % v["erste"]["o"])
+            # Antworten direkt unter der Blase (bis 14.12.2026: in der
+            # unteren Haelfte, die Luft dazwischen war "viel zu viel Platz")
+            if typ in ("mc", "mcrev", "listen", "gram", "type") and not 0 <= v["erste"]["o"] - bl["u"] <= 30 * massstab:
+                fehler("Antworten nicht direkt unter der Blase (%.0f)" % (v["erste"]["o"] - bl["u"]))
         if na is None:
             continue
         # Weiter sichtbar, ohne zu scrollen, und die getippten Antworten bleiben stehen
