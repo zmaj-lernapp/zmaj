@@ -364,9 +364,13 @@ FORMATE = [(320, 640), (320, 900), (360, 726), (390, 844), (412, 915)]
 
 def _drache_soll(hoehe, art="normal"):
     # je Aufgabenart wie in karta.css (14.12.2026): Schreiben und Luecke
-    # groesser, Sprechen etwas kleiner, lange Antworten untereinander klein
-    a, b, unten, oben = {"normal": (.34, 120, 100, 220), "tippen": (.44, 130, 140, 290),
-                         "mikro": (.36, 140, 100, 220), "lang": (.26, 110, 90, 160)}[art]
+    # groesser, lange Antworten untereinander klein. Seit der kompakten
+    # Karte (14.12.2026, Ajdin: "Bei der Lektion ist es zu dick und viel zu
+    # viel Platz in diesem kasten") alle kleiner, Sprechen wie normal
+    # (vorher normal .34/120/100/220, tippen .44/130/140/290,
+    # mikro .36/140/100/220, lang .26/110/90/160).
+    a, b, unten, oben = {"normal": (.2, 40, 84, 130), "tippen": (.22, 40, 96, 150),
+                         "mikro": (.2, 40, 84, 130), "lang": (.14, 10, 76, 110)}[art]
     return min(oben, max(unten, a * hoehe - b))
 
 
