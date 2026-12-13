@@ -332,7 +332,8 @@ class Seite:
         self.basis = basis
         self.fehler = []
         self.fremd = []
-        page.on("pageerror", lambda e: self.fehler.append(str(e)))
+        self._wechsel = False
+        page.on("pageerror", self._seitenfehler)
         page.on("request", lambda r: None if r.url.startswith((basis, "data:", "blob:"))
                 else self.fremd.append(r.url))
         # Ein Skript oder Stilblatt der App, das nicht kommt (404), wirft selbst
@@ -359,6 +360,19 @@ class Seite:
         # Anfrage kommen sie dann nicht mehr an, deshalb meldet sie sie hier.
         page.expose_binding("__zmajSchemaMelden", lambda quelle, url: self.fremd.append(url))
 
+    def _seitenfehler(self, e):
+        # WebKit meldet ein Laden, das der Test selbst durch einen
+        # Seitenwechsel abbricht, als Seitenfehler ("Fetch API cannot load
+        # ... due to access control checks."). Gesehen am 13.12.2026 an der
+        # Nikolausmuetze (maskottchen/zmajz-*.json): starten() verlaesst die
+        # laufende App, waehrend sie den Festschmuck noch laedt. Das ist kein
+        # Fehler der App. Nur genau diese Meldung und nur waehrend starten()
+        # die Seite wechselt; alles andere zaehlt wie immer.
+        text = str(e)
+        if self._wechsel and "due to access control checks" in text:
+            return
+        self.fehler.append(text)
+
     def js(self, code, arg=None):
         return self.page.evaluate(code, arg)
 
@@ -368,7 +382,11 @@ class Seite:
         deren pagehide/visibilitychange sonst beim Neuladen den eigenen,
         leeren Stand darueberschreiben koennte."""
         if leeren or stand is not None:
-            self.page.goto(self.basis + "/leer")      # 404, aber gleicher Ursprung
+            self._wechsel = True
+            try:
+                self.page.goto(self.basis + "/leer")      # 404, aber gleicher Ursprung
+            finally:
+                self._wechsel = False
             self.js("""([stand, sprache, leeren]) => {
                 if(leeren) localStorage.clear();
                 if(stand) localStorage.setItem('zmaj_stand', JSON.stringify(stand));
