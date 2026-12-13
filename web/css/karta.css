@@ -1024,6 +1024,12 @@
   /* Lueckensatz: die Luecke als helles Feld mit Linie im Satz */
   #lBody > .blase .blank-input, #tBody > .blase .blank-input, #eBody > .blase .blank-input{width:5.5em; max-width:100%; padding:0 6px; border:0; border-bottom:3px solid var(--k-petrol-text); border-radius:8px 8px 2px 2px; background:var(--l-fokus-grund, var(--l-laut)); box-shadow:var(--l-fokus-ring, none); color:var(--k-petrol-text); font:inherit; text-align:center}
   input.blank-input:focus{outline:none; --l-fokus-grund:var(--l-wahl-grund); --l-fokus-ring:0 0 0 3px hsl(200 45% 50% / .25)}
+  /* Pruefung 14.12.2026 (kompakte Karte, "zu dick"): steht die Luecke in
+     der ersten Zeile, reicht die Spitze des Zipfels (.blase::before) bis
+     in ihren Rand - eine Kerbe oben im Feld, schon auf Ajdins Foto zur
+     Luecke, mit dem knapperen Innenrand noch tiefer. position:relative
+     malt das Feld ueber den Zipfel; aussen bleibt er, wie er ist. */
+  #lBody > .blase .blank-input, #tBody > .blase .blank-input, #eBody > .blase .blank-input{position:relative}
   /* Antworten als Kacheln: Kartenfarbe, 2 px Rand, 3 px Kante (bis
      14.12.2026 4 px - "zu dick"), beim Druecken 2 px nach unten. Richtig
      und falsch gedeckt gruen und rot. Lange Antworten am Handy

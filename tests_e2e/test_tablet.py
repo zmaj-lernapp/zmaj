@@ -193,7 +193,9 @@ async ([typ, seed]) => {
 
 
 @pytest.mark.parametrize("breite, hoehe, massstab, hoch, anteil", TABLETS)
-def test_lektion_fuellt_den_bildschirm(geraet, heute_stand, breite, hoehe, massstab, hoch, anteil):
+def test_lektion_karte_kompakt(geraet, heute_stand, breite, hoehe, massstab, hoch, anteil):
+    # bis 14.12.2026 test_lektion_fuellt_den_bildschirm - seitdem ist die
+    # Karte nur so hoch wie ihr Inhalt ("viel zu viel Platz in diesem kasten")
     s = geraet(breite, hoehe, heute_stand())
     assert s.js(HELFER), "keine passende Aufgabe in den Daten"
     probleme = []
