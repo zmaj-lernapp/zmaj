@@ -1384,6 +1384,10 @@
   body.kartaKarte .kartefeld{padding-bottom:0}
   body.karta.kartaKarte{padding-bottom:0}
   .kboden{flex:none; position:relative; overflow:hidden; height:calc(var(--k-unten) + 120px + env(safe-area-inset-bottom, 0px))}
+  /* Der Spiegel greift 2 Punkte unter das unterste Stueck (Pruefung
+     14.12.2026): auf dem Tablet stand nachts in A2 sonst eine dunkle
+     Haarlinie genau an der Spiegelkante (halbe Pixel an beiden Raendern). */
+  .kartefeld .kboden{margin-top:-2px}
   .kboden-bild{position:relative; width:100%; transform:scaleY(-1)}
 
   /* ---- Ziele offen (13.12.2026) ----
