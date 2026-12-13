@@ -149,6 +149,67 @@ def test_muenzen_im_profil_fuehren_in_den_laden(seite, heute_stand):
     assert seite.fehler == []
 
 
+
+def test_muenzen_vor_der_anmeldung_lassen_zurueck_stehen(seite, heute_stand):
+    """Pruefung 14.12.2026: Ist die Anmeldung faellig, zeigt showLaden() statt
+    des Ladens die Anmeldung. Der Tipp auf die Muenzen setzte trotzdem
+    "Zurueck ins Profil" - auf der Anmeldeseite stand dann ein falsches Zurueck."""
+    _profil(seite, heute_stand, muenzen_ges=1234)
+    seite.js("""() => { window.__vorher = backTarget; window.__gezeigt = 0;
+        anmeldungFaellig = () => true; anmeldungZeigen = () => { window.__gezeigt++; }; }""")
+    seite.page.locator("#pzMuenzen").click()
+    assert seite.js("() => [sichtbar('shopView'), window.__gezeigt, backTarget === window.__vorher]") == [False, 1, True]
+    assert seite.fehler == []
+
+
+# Wo ein Text umbricht: das Zeichen vor jeder neuen Zeile. Erlaubt sind nur
+# Leerzeichen, weiches Trennzeichen und Bindestrich - nie mitten im Wort.
+BRUECHE = """(n) => { const t = n.firstChild, r = document.createRange(), aus = [];
+    let oben = null;
+    for(let i = 0; i < t.length; i++){
+      r.setStart(t, i); r.setEnd(t, i + 1);
+      const q = [...r.getClientRects()].filter(x => x.width).pop();   // am Umbruch kann es zwei Rechtecke geben
+      if(!q) continue;
+      const y = Math.round(q.top);
+      if(oben !== null && y > oben + 2 && !' \\u00ad-'.includes(t.data[i - 1])) aus.push(t.data.slice(0, i) + '|');
+      oben = y;
+    }
+    return aus; }"""
+
+def test_lange_namen_und_kaufhinweis_decken_nichts_zu(seite, heute_stand):
+    """Pruefung 14.12.2026: "reeksbescherming" (nl) und "rekkebeskyttelse"
+    (nb) brachen in der Lernserie mitten im Wort um; der Hinweis nach dem
+    Kauf deckte eine weit unten gekaufte Zeile 3 s lang halb zu."""
+    for sprache in ("nl", "nb", "da", "fr"):
+        seite.starten(stand=heute_stand(muenzen_ges=900, besitz=["kappe"], schutz={"anzahl": 2, "zeit": 0}),
+                      sprache=sprache)
+        seite.js("() => { festHeute = () => ''; showKonto(); }")
+        seite.page.wait_for_selector("#serieKasten .pzname")
+        seite.page.wait_for_timeout(300)
+        namen = seite.js("(s) => [...document.querySelectorAll(s)].map(n => [n.textContent, (%s)(n)])" % BRUECHE,
+                         "#serieKasten .pzname")
+        assert not [n for n, b in namen if b], (sprache, namen)
+        # "Vers la garde-robe ›": nur an Leerzeichen umbrechen, der Pfeil am letzten Wort
+        seite.js("() => { ladenReiter = 'kopf'; showLaden(); }")
+        verweis = seite.js("""(s) => { const k = document.querySelector(s), z = document.createRange();
+            z.selectNodeContents(k.firstChild); const r = [...z.getClientRects()].pop(),
+            p = k.querySelector('span').getBoundingClientRect();
+            return [(%s)(k), Math.abs(r.top - p.top) < r.height && p.left >= r.right - 1]; }""" % BRUECHE,
+                           '#ladenWaren .ware[data-w="kappe"] .garderobeverweis')
+        assert verweis == [[], True], (sprache, verweis)
+    _profil(seite, heute_stand, muenzen_ges=9000)
+    ware = seite.js("""() => { ladenReiter = 'kopf'; showLaden();
+        const k = [...document.querySelectorAll('#ladenWaren button[data-ware]')].pop();
+        window.scrollTo(0, document.documentElement.scrollHeight); return k.dataset.ware; }""")
+    seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
+    seite.page.locator('#ladenWaren button[data-ware="%s"]' % ware).click()
+    seite.page.wait_for_selector(".kurznote")
+    zu = seite.js("""(id) => { const z = document.querySelector('#ladenWaren .ware[data-w="' + id + '"]').getBoundingClientRect(),
+        n = document.querySelector('.kurznote').getBoundingClientRect();
+        return [z.top < innerHeight / 2, n.bottom > z.top && n.top < z.bottom]; }""", ware)
+    assert zu == [False, False], zu
+    assert seite.fehler == []
+
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⭕⌚-⏿]")
 
 

@@ -32,6 +32,10 @@ function ladenHinZiel(){
 }
 function renderLaden(){
   const box=$('ladenWaren'); if(!box) return;
+  /* "Gekauft." unter der Liste blieb nach einem Kauf stehen, in jedem
+     Reiter und bei jedem neuen Besuch (Pruefung 14.12.2026). Jetzt nur
+     direkt nach dem Kauf, siehe kaufe(). */
+  if($('ladenNote')) $('ladenNote').textContent = '';
   renderLives();                      // die Muenzzahl oben stimmt sonst nach einem Kauf nicht
   /* Fuenf Reiter nebeneinander brachen auf schmalen Geraeten in zwei Zeilen
      um und sahen zerfasert aus. Jetzt dieselbe Aufklappliste wie bei der
@@ -102,7 +106,7 @@ function renderLaden(){
   const gekauftMarke = w => '<span class="kaufmarke"><i aria-hidden="true"></i>'+
         esc(t(!w.voll && besitz.has(w.id) ? 'laden.gekauft_kurz' : 'laden.inklusive'))+'</span>';
   const garderobeVerweis = w => '<button type="button" class="garderobeverweis" data-garderobe="'+w.id+'"'+
-        knopfName(w, t('laden.zur_garderobe'))+'>'+esc(t('laden.zur_garderobe'))+'<span aria-hidden="true"> \u203a</span></button>';
+        knopfName(w, t('laden.zur_garderobe'))+'>'+esc(t('laden.zur_garderobe'))+'<span aria-hidden="true">\u00a0\u203a</span></button>';
   const besitzZeile = w => zeile(w, gekauftMarke(w), 'besitz', garderobeVerweis(w));
   const vollKnopf = w => (!aboPlugin() || aboProdukteFehlen)
     ? '<button class="btn kauf ghost"'+knopfName(w, t('laden.nur_voll'))+' disabled>'+t('laden.nur_voll')+'</button>'
@@ -302,9 +306,12 @@ function renderGarderobe(){
    die schmale Kachel nicht und brachen mitten im Wort um ("Landesfarbe" /
    "n"). Jetzt wird ein Name, dessen laengstes Wort nicht in die Zeile
    passt, etwas kleiner gesetzt - bis 9,5 px. Erst wenn auch das nicht
-   reicht, darf er im Wort umbrechen (.eng). */
-function namenEinpassen(box){
-  box.querySelectorAll('.gname').forEach(n => {
+   reicht, darf er im Wort umbrechen (.eng). Seit der Pruefung am
+   14.12.2026 auch fuer die Namen der Lernserie im Profil (wahl '.pzname',
+   aus profilZahlen): "reeksbeschermingen" passte selbst getrennt nicht. */
+function namenEinpassen(box, wahl){
+  if(!box) return;
+  box.querySelectorAll(wahl || '.gname').forEach(n => {
     n.classList.remove('eng'); n.style.fontSize = '';
     const gross = parseFloat(getComputedStyle(n).fontSize) || 12.5;
     let g = gross;
@@ -338,6 +345,7 @@ function ladenZurGarderobe(id){
   setzeZurueck(t('btn.zurueck'), () => {
     ladenReiter = reiter;
     showLaden();
+    if(!sichtbar('shopView')) return;     // die Anmeldung kam dazwischen, siehe pzMuenzen unten
     if(vorher) setzeZurueck(t('btn.zurueck'), vorher);
     window.scrollTo({top: y, behavior: 'instant'});
     ladenFokusAuf(id);
@@ -345,7 +353,7 @@ function ladenZurGarderobe(id){
 }
 function ladenAusGarderobe(){
   showLaden();
-  setzeZurueck(t('btn.zurueck'), () => zurGarderobe());
+  if(sichtbar('shopView')) setzeZurueck(t('btn.zurueck'), () => zurGarderobe());
 }
 /* Ein Kauf ist ein Ereignis und muss den Abgleich ueberstehen (Serienschutz 06.11.2026,
    Herz 07.11.2026). Bisher blieb zeit stehen und ging bei vollem Vorrat auf 0. Gegen den
@@ -379,8 +387,10 @@ function kaufe(id){
   // Gekauft wird auch außerhalb des Ladens - vom Bildschirm ohne Leben aus.
   // Dort gibt es weder Notizzeile noch Warenliste, deshalb überall prüfen.
   const imLaden = ladenHatFokus();
-  if($('ladenNote')) $('ladenNote').textContent = t('laden.gekauft');
   if($('ladenWaren')) renderLaden();
+  /* Bei Zierrat sagen es die Marke "Gekauft" in der Zeile und die Meldung
+     unten; die Notizzeile nur noch fuer Herzen und Serienschutz. */
+  if($('ladenNote') && !ZIERRAT.some(x => x.id === id)) $('ladenNote').textContent = t('laden.gekauft');
   if(imLaden) ladenFokusAuf(id);
   ansagen(esc(t('laden.gekauft')));   // die Notizzeile oben liest kein Screenreader von selbst vor
   renderLives();
@@ -391,6 +401,11 @@ function kaufe(id){
       kurzMeldung(t('laden.anziehen_hinweis'));
       const z = document.querySelector('#ladenWaren .ware[data-w="' + id + '"]');
       if(z){ z.classList.remove('hervor'); void z.offsetWidth; z.classList.add('hervor'); setTimeout(() => z.classList.remove('hervor'), 2200); }
+      /* Steht die gekaufte Zeile in der unteren Haelfte, kommt die Meldung
+         oben unter die Kopfleiste - unten deckte sie die Zeile 3 s lang halb
+         zu (Pruefung 14.12.2026). Klasse oben in laden.css. */
+      const n = document.querySelector('.kurznote');
+      if(n && z){ const r = z.getBoundingClientRect(); n.classList.toggle('oben', r.top + r.height / 2 > innerHeight / 2); }
     }
     renderGarderobe();
   }
@@ -404,6 +419,9 @@ $('btnSettings').addEventListener('click', async ()=>{
 });
 $('setLogout').addEventListener('click', abmelden);
 // Die Muenzen im Profil fuehren in den Laden, Zurueck ins Profil (14.12.2026)
-$('pzMuenzen').addEventListener('click', ()=>{ showLaden(); setzeZurueck(t('btn.zurueck'), showKonto); });
+/* Nur, wenn der Laden wirklich aufging: vor der Pflicht-Anmeldung zeigt
+   showLaden() stattdessen die Anmeldung, und deren Zurueck bliebe sonst auf
+   dem Profil haengen (Pruefung 14.12.2026). */
+$('pzMuenzen').addEventListener('click', ()=>{ showLaden(); if(sichtbar('shopView')) setzeZurueck(t('btn.zurueck'), showKonto); });
 
 var teileDa = (teileDa || 0) + 1;   // dieser Teil ist ganz gelaufen, siehe teileDa oben

@@ -46,6 +46,13 @@ function profilZahlen(){
   $('pzMuenzName').textContent = tp('profil.muenzen', m);
   /* Ein Tipp auf die Muenzen fuehrt in den Laden, Zurueck wieder hierher */
   $('pzMuenzen').setAttribute('aria-label', m + ' ' + tp('profil.muenzen', m) + ', ' + t('laden.titel'));
+  /* Lange Namen etwas kleiner statt mitten im Wort umzubrechen, siehe
+     namenEinpassen() in laden.js (Pruefung 14.12.2026) */
+  if(typeof namenEinpassen === 'function'){
+    const k = $('serieKasten');
+    namenEinpassen(k, '.pzname');
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => namenEinpassen(k, '.pzname'));
+  }
 }
 /* Die ganze Wand der Erfolge, nach einem Tipp auf die Leiste im Profil
    (14.11.2026). Eine eigene Seite in derselben Ansicht: oben nur die Wand,
