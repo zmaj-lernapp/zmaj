@@ -195,8 +195,18 @@ function frage(titel, text, ja, nein){
       '</div>';
     kasten.querySelector('#frJa').textContent = ja;
     kasten.querySelector('#frNein').textContent = nein;
+    /* Bei Nein geht der Fokus dorthin zurueck, wo er vorher war - etwa auf
+       das X der Lektion. Er landete sonst auf dem Seitenkoerper, und
+       Tastatur und Bildschirmleser fingen oben neu an (13.12.2026). */
+    const vorher = document.activeElement;
     document.body.appendChild(kasten);
-    const schliesse = w => { kasten.remove(); frageSchliessen = null; fertig(w); };
+    const schliesse = w => {
+      kasten.remove(); frageSchliessen = null;
+      if(!w && vorher && vorher !== document.body && vorher.isConnected && vorher.offsetParent !== null){
+        if(typeof leiseFokus === 'function') leiseFokus(vorher); else try{ vorher.focus({preventScroll:true}); }catch(e){}
+      }
+      fertig(w);
+    };
     frageSchliessen = () => schliesse(false);
     kasten.querySelector('#frJa').addEventListener('click', ()=>schliesse(true));
     kasten.querySelector('#frNein').addEventListener('click', ()=>schliesse(false));

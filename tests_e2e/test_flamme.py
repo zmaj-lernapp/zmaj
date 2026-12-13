@@ -74,7 +74,8 @@ BILD = {"an": "flamme/flamme.webp", "glut": "flamme/glut.webp", "aus": "flamme/a
 # Seit Design 1.6 (11.12.2026) steht die Zahl kleiner in der Serienkarte:
 # Schrift 25/.7391 px, damit der Rahmen genau 25 px hoch ist.
 OBEN = 25
-STATISTIK = 24   # Design 1.6: Zahlen der Statistik 24 px (vorher Nunito 18 px)
+STATISTIK = 22   # Design 1.6: Zahlen der Statistik 22 px (vorher Nunito 18 px; 13.12.2026: vier farbige
+                 # Wertkarten nebeneinander, 22 statt 24 px, damit "+12" auch bei 320 px in eine Karte passt)
 SEITEN = 403 / 512
 # Die sichtbare Flamme reicht im Rahmen von Zeile 2 bis 190 (von 192)
 FLAMME_ANTEIL = 188 / 192

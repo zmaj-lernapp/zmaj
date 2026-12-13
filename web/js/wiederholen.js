@@ -326,10 +326,11 @@ function topfEnde(){
   abbrechenZeigen('lQuit', false);   // S18, siehe abbrechenZeigen
   $('lBody').innerHTML =
     '<div class="ergebnis-titel">' + mitKonfetti(t('topf.fertig')) + '</div><div class="celebrate"><div class="zmaj cheer">' + zmaj('cheer') + '</div></div>' +
-    '<div class="result-big">' + Lx.right + ' / ' + scored + '</div>' +
-    '<div class="stats"><div class="stat"><b>' + rest + '</b>' + esc(tp(mitStern ? 'stern.rest' : (mitKartei ? 'kartei.rest' : 'topf.rest'), rest)) + '</div>' +
-      '<div class="stat"><b>' + flammeHtml() + ' ' + streak() + '</b>' + tp('stat.tage_folge', streak()) + '</div>' +
-      '<div class="stat"><b>' + herzSymbol() + ' ' + (unlimited() ? '∞' : livesNow()) + '</b>' + t('stat.leben') + '</div></div>' +
+    (Lx.right === scored && scored > 0 ? '<div class="ergebnis-lob">' + esc(t('lektion.fehlerfrei')) + '</div>' : '') +   // wie lessonEnd (13.12.2026)
+    '<div class="result-big" data-label="' + esc(t('stat.richtig')) + '">' + Lx.right + ' / ' + scored + '</div>' +
+    '<div class="stats"><div class="stat st-neu"><b>' + rest + '</b>' + esc(tp(mitStern ? 'stern.rest' : (mitKartei ? 'kartei.rest' : 'topf.rest'), rest)) + '</div>' +
+      '<div class="stat st-serie"><b>' + flammeHtml() + ' ' + streak() + '</b>' + tp('stat.tage_folge', streak()) + '</div>' +
+      '<div class="stat st-leben"><b>' + herzSymbol() + ' ' + (unlimited() ? '∞' : livesNow()) + '</b>' + t('stat.leben') + '</div></div>' +
     (rest === 0 && !mitStern ? '<div class="feedback ok">' + esc(t(mitKartei ? 'kartei.alles' : 'topf.alles')) + '</div>' : '') +
     (newDay ? '<div class="feedback ok">' + t('lektion.heute_geuebt') + '</div>' : '') +
     questLob + erfolgLob +

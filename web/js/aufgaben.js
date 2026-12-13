@@ -457,17 +457,74 @@ function woerterVorladen(task){
    Wird das Feld in der Zeit neu gefuellt - "Ueberspringen" auf der letzten
    Aufgabe zeigt sofort das Ergebnis -, gilt fuer das Neue nichts mehr. */
 const FRISCH_MS = 300;
-let frisch = null;
+/* Design 1.6 (13.12.2026): Pruefen und Weiter der Wortkarte stehen am Handy
+   fest unten - genau dort, wo man eben Weiter im Bogen getippt hat. Ein
+   zweiter Tipp nach 350 oder 500 ms traf so schon Weiter der neuen
+   Wortkarte, sie war nie zu sehen (Pruefung vom 13.12.2026). Kam die
+   Aufgabe durch einen echten Tipp (letzterTipp, hoechstens 400 ms vorher),
+   bleiben diese beiden Knoepfe FRISCH_UNTEN_MS lang gesperrt; alles andere
+   in der Aufgabe weiter nur FRISCH_MS. Aufgaben, die ein Skript zeichnet
+   (Testhelfer, Lektionsstart), bekommen die lange Sperre nicht. */
+const FRISCH_UNTEN_MS = 650;
+let frisch = null, letzterTipp = -1e9;
 window.addEventListener('click', e => {
-  if(!frisch || !e.isTrusted || !(e.detail > 0)) return;
-  if(performance.now() >= frisch.bis){ frisch = null; return; }
+  if(!e.isTrusted || !(e.detail > 0)) return;
+  const jetzt = performance.now();
+  letzterTipp = jetzt;
+  if(!frisch) return;
   const f = frisch, ziel = e.target;
+  if(jetzt >= f.bis && jetzt >= f.bisUnten){ frisch = null; return; }
+  const unten = ziel && ziel.closest && ziel.closest('#xNext, #xCheck');
+  if(jetzt >= (unten ? Math.max(f.bis, f.bisUnten) : f.bis)) return;
   if(!(f.inhalt || [f.feld]).some(k => k.isConnected && f.feld.contains(k) && k.contains(ziel))) return;
   e.stopImmediatePropagation();
   e.preventDefault();
 }, true);
+/* Fokus ohne Rahmen nach einem Tipp (Design 1.6, 13.12.2026). Weiter
+   bekommt nach der Antwort den Fokus (weiterBeiTipp), damit Bildschirmleser
+   und Tastatur dort weitermachen. Kam die Antwort aber per Enter aus einem
+   Textfeld, zaehlt Chrome das als Tastatur und zeigt den dunklen Rahmen des
+   Browsers um den roten oder gruenen Knopf - auf dem Handy sah das aus wie
+   ein Fehler, und er wanderte zum Weiter der naechsten Wortkarte mit.
+   leiseFokus() setzt den Fokus trotzdem, haengt aber .leiserfokus an
+   (karta.css: kein Rahmen), solange zuletzt getippt, geklickt oder in ein
+   Feld geschrieben wurde. Jede andere Taste (Tab, Pfeile, Leertaste auf
+   einem Knopf ...) nimmt die Klasse wieder ab: Tastaturnutzer sehen den
+   Rahmen, sobald sie eine Taste druecken. */
+let letzteEingabe = 'zeiger';
+window.addEventListener('pointerdown', ()=>{ letzteEingabe = 'zeiger'; }, true);
+window.addEventListener('keydown', e => {
+  const z = e.target, k = String(e.key || '');
+  const imFeld = !!(z && z.matches && z.matches('input, textarea, [contenteditable="true"]'));
+  if(imFeld && (k === 'Enter' || k.length === 1 || k === 'Backspace' || k === 'Delete' || k === 'Unidentified' || k === 'Process')){ letzteEingabe = 'text'; return; }
+  if(k === 'Shift' && imFeld) return;   // Grossbuchstaben im Feld
+  letzteEingabe = 'taste';
+  document.querySelectorAll('.leiserfokus').forEach(el => el.classList.remove('leiserfokus'));
+}, true);
+function leiseFokus(el){
+  if(!el) return;
+  if(letzteEingabe !== 'taste'){
+    el.classList.add('leiserfokus');
+    el.addEventListener('blur', ()=> el.classList.remove('leiserfokus'), {once:true});
+  }
+  try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); }
+}
+/* Die Kopfzeile der Lektion bleibt beim Rollen oben stehen (karta.css).
+   Bis zum 13.12.2026 lief sie unten in einen Verlauf aus, und der Titel
+   darunter war beim Rollen halb abgedeckt, halb durchscheinend. Jetzt ist
+   ihr Band deckend, und sobald etwas darunter liegt, bekommt es eine
+   feine Kante (body[data-gerollt]). */
+window.addEventListener('scroll', ()=>{
+  const g = scrollY > 2;
+  if(document.body && document.body.hasAttribute('data-gerollt') !== g) document.body.toggleAttribute('data-gerollt', g);
+}, {passive:true});
 function renderTask(task, body, done, opts={}){
-  const f = frisch = {feld: body, bis: performance.now() + FRISCH_MS, inhalt: null};
+  /* Jede Aufgabe beginnt oben (13.12.2026): nach einem hohen Bogen hat
+     bogenPlatz() (start.js) die Seite ein Stueck gerollt. */
+  if(scrollY > 0 && /^(l|t|e)Body$/.test(body.id)) window.scrollTo(0, 0);
+  if(typeof bogenHochWeg === 'function') bogenHochWeg(body.closest('.card'));   // ohne Gleiten zurueck
+  const jetzt = performance.now();
+  const f = frisch = {feld: body, bis: jetzt + FRISCH_MS, bisUnten: jetzt - letzterTipp < 400 ? jetzt + FRISCH_UNTEN_MS : 0, inhalt: null};
   aufgabeZeichnen(task, body, done, opts);
   blaseBauen(body);
   f.inhalt = [...body.children];
@@ -537,11 +594,19 @@ function aufgabeZeichnen(task, body, done, opts={}){
      richtige Form als bs (naechsteAntwort(), gemeinteAntwort()). Dann kommt
      ueber bs klein "Auch richtig:" - sonst stuenden zwei verschiedene
      Loesungen ohne Erklaerung untereinander. Gesprochen wird weiter bs. */
-  const loesung = (bs, de, auch)=>{
+  /* rev (13.12.2026): bei "Was bedeutet ...?" ist die Bedeutung die Antwort,
+     sie steht dann vorn und kraeftig (karta.css). satz: ein ganzer Satz
+     steht ueber seiner Uebersetzung, ein Wort mit ihr in einer Zeile
+     ("Merhaba = Hallo"). */
+  const loesung = (bs, de, auch, rev)=>{
     const feld = $$('xFb');
     if(!feld || !bs || body.querySelector('.loesung')) return;
+    /* Lang (zusammen ueber 30 Zeichen): untereinander wie ein Satz - in einer
+       Zeile brach "= Ich" allein hinter das Wort um (13.12.2026) */
+    const satz = /[.!?\u2026]["\u201c\u201d\u00bb]?\s*$/.test(bs) || String(bs).trim().split(/\s+/).length >= 4 ||
+      (!rev && String(bs).length + String(de || '').length > 30);
     feld.insertAdjacentHTML('afterend',
-      '<div class="loesung">'+(auch ? '<span class="lauch">'+esc(t('task.auch_richtig'))+'</span>' : '')+
+      '<div class="loesung'+(rev ? ' rev' : '')+(satz ? ' satz' : '')+'">'+(auch ? '<span class="lauch">'+esc(t('task.auch_richtig'))+'</span>' : '')+
       '<span class="lbs" lang="bs">'+esc(bs)+'</span>'+
       (de ? '<span class="lde">'+esc(de)+'</span>' : '')+'</div>');
   };
@@ -601,6 +666,16 @@ function aufgabeZeichnen(task, body, done, opts={}){
   // Leerzeichen allein reichte nicht: Chrome bricht vor einem inline-block
   // trotzdem (28.11.2026, CI \u201eApp in Chromium\u201c: sv bei 344-356 px, de bei
   // 364-376 px). Darum wie bei mitKonfetti in .amwort (white-space:nowrap).
+  /* Pruefen sieht grau aus, solange das Feld leer ist (13.12.2026, wie bei
+     den anderen Apps). Nur das Aussehen (.leer): ein Tipp darauf sagt wie
+     bisher "Tippe das Wort ein", und Werte per Skript gehen weiter. */
+  const leerMerken = (inp)=>{
+    const k = $$('xCheck');
+    if(!k) return;
+    const stil = ()=> k.classList.toggle('leer', !inp.value.trim());
+    inp.addEventListener('input', stil);
+    stil();
+  };
   const skipBtn = (text)=> opts.noSkip ? '' : '<button class="skip" id="xSkip">'+text+'<span class="amwort">\u00a0'+zeichen('weiter')+'</span></button>';
   const wireSkip = ()=>{ const b=$$('xSkip'); if(b) b.addEventListener('click',()=>done({ok:false, skipped:true})); };
 
@@ -609,7 +684,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
       (canListen?'<button class="listen" id="xListen">'+mitSymbol('lautsprecher', t('task.hoeren'))+'</button>':'')+
       '<div class="row unten"><button class="btn know" id="xNext">'+t('task.weiter')+'</button></div>';
     if(canListen){ $$('xListen').addEventListener('click',()=>speak(wortTon(w))); spaeterSprechen(wortTon(w), BEIM_ERSCHEINEN); }
-    $$('xNext').addEventListener('click',()=>done({ok:true, intro:true})); $$('xNext').focus();
+    $$('xNext').addEventListener('click',()=>done({ok:true, intro:true})); leiseFokus($$('xNext'));   // ohne Rahmen nach einem Tipp (13.12.2026)
     return;
   }
   if(task.typ==='mc'){
@@ -629,14 +704,15 @@ function aufgabeZeichnen(task, body, done, opts={}){
       '<button class="listen" data-hoer="1">'+mitSymbol('lautsprecher', t('task.hoeren'))+'</button>');
     const hoerKnopf = body.querySelector('[data-hoer]');
     if(hoerKnopf) hoerKnopf.addEventListener('click',()=>{ stilleBitte(); speak(wortTon(w)); });
-    renderChoice(body.querySelector('.options'), shuffle([w, ...distractors(w, pool, 3)]), w.de, o=>o.de, (ok, o)=>{ fb(ok, w.de, '', false, o); loesung(w.bs, w.de); spaeterSprechen(wortTon(w), nachAntwort(ok), ok); done({ok}); });
+    renderChoice(body.querySelector('.options'), shuffle([w, ...distractors(w, pool, 3)]), w.de, o=>o.de, (ok, o)=>{ fb(ok, w.de, '', false, o); loesung(w.bs, w.de, false, true); spaeterSprechen(wortTon(w), nachAntwort(ok), ok); done({ok}); });
     return;
   }
   if(task.typ==='type'){
     body.innerHTML = kick(t('task.schreib'))+'<div class="prompt'+(w.de.length>18?' long':'')+'">'+esc(w.de)+'</div>'+
-      '<input class="type-input" id="xIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t('task.schreib'))+'">'+
+      '<input class="type-input" id="xIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t('task.deine_antwort'))+'" aria-label="'+esc(t('task.schreib'))+'">'+
       '<div class="feedback" id="xFb"></div><div class="row"><button class="btn know" id="xCheck">'+t('task.pruefen')+'</button></div>';
     const inp=$$('xIn'); inp.focus(); let fin=false;
+    leerMerken(inp);
     const vertippt = tippHinweis(inp);
     const check=()=>{
       /* Traegt ein anderes Wort dieselbe Uebersetzung, ist es genauso
@@ -931,6 +1007,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
     body.innerHTML = kick(t('task.luecke'))+'<div class="sentence">'+bsTeil(vorLuecke)+(nachLuecke.length ? lueckeHtml+bsTeil(nachLuecke.join('___')) : '')+'</div>'+
       '<div class="translation">'+inZitat(esc(s.de))+'</div><div class="feedback" id="xFb"></div><div class="row"><button class="btn know" id="xCheck">'+t('task.pruefen')+'</button></div>';
     const inp=$$('xIn'); inp.focus(); let fin=false;
+    leerMerken(inp);
     const vertippt = tippHinweis(inp);
     const check=()=>{
       if(fin) return;
@@ -971,7 +1048,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
       const lbox = body.querySelector('.loesung');
       if(lbox && audioDatei(ganz)){
         lbox.insertAdjacentHTML('beforeend',
-          '<button type="button" class="listen satzton">'+mitSymbol('lautsprecher', esc(t('task.hoeren')))+'</button>');
+          '<button type="button" class="listen satzton">'+symbol('lautsprecher')+'<span class="nurname">'+esc(t('task.hoeren'))+'</span></button>');
         lbox.lastElementChild.addEventListener('click', ()=>{ stilleBitte(true); speak(ganz); });
       }
       sound(ok?'ok':'no');
@@ -1130,7 +1207,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
       const lbox = satzTon ? body.querySelector('.loesung') : null;
       if(lbox){
         lbox.insertAdjacentHTML('beforeend',
-          '<button type="button" class="listen satzton">'+mitSymbol('lautsprecher', esc(t('task.hoeren')))+'</button>');
+          '<button type="button" class="listen satzton">'+symbol('lautsprecher')+'<span class="nurname">'+esc(t('task.hoeren'))+'</span></button>');
         lbox.lastElementChild.addEventListener('click', ()=>{ stilleBitte(true); speak(satzTon); });
       }
       if(!ok && g.tipp) $$('xTipp').textContent=g.tipp;

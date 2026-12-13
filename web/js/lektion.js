@@ -931,7 +931,8 @@ function lessonEnd(){
   zaehle('lek');
   // "Ohne Fehler" nur, wenn auch nichts übersprungen wurde – sonst holt man
   // sie sich, indem man jede Hör- und Sprechaufgabe wegdrückt.
-  if(Lx.right === scored && scored > 0 && ohneUebersprungen()) zaehle('per');
+  const fehlerfrei = Lx.right === scored && scored > 0 && ohneUebersprungen();
+  if(fehlerfrei) zaehle('per');
   /* Beim Zahnarzt: kein Lerntag, die Wegmarken bleiben beim Lernpfad. */
   const newDay = imZa() ? false : markToday();
   const erfolgLob = erfolgZeile();   // Erfolge (13.11.2026): hakt ab, also vor dem Speichern
@@ -949,10 +950,16 @@ function lessonEnd(){
   const pct=levelPct(c), nowAllowed=testAllowed(c);
   $('lBar').innerHTML=''; $('zmajLesson').style.display='none'; $('zmajLesson').innerHTML=''; $('lHerz').style.display='none';   // kleiner Drache abgebaut, nicht nur versteckt - siehe showLevelHome (19.10.2026)
   abbrechenZeigen('lQuit', false);   // S18, siehe abbrechenZeigen
+  /* Design 1.6 (13.12.2026, "die richtig sequenz ... sieht immernoch wie
+     frueher aus also billig muss neu"): ueber dem Ergebnis ein Wort, wenn
+     alles richtig war (.ergebnis-lob), und am Ergebnis klein, was die Zahl
+     zaehlt (data-label, nur im Stil - der Text bleibt "3 / 3"). Die
+     Kacheln tragen ihre Art als Klasse fuer Farbe und Balken (karta.css). */
   $('lBody').innerHTML =
     '<div class="ergebnis-titel">'+mitKonfetti(t('lektion.geschafft'))+'</div><div class="celebrate"><div class="zmaj cheer">'+zmaj('cheer')+'</div></div>'+
-    '<div class="result-big">'+Lx.right+' / '+scored+'</div>'+
-    '<div class="stats"><div class="stat"><b>+'+Lx.newWords.size+'</b>'+tp('stat.neue_woerter', Lx.newWords.size)+'</div><div class="stat"><b>'+pct+' %</b>'+t('stat.fortschritt')+'</div><div class="stat"><b>'+flammeHtml()+' '+streak()+'</b>'+tp('stat.tage_folge', streak())+'</div><div class="stat"><b>'+herzSymbol()+' '+(unlimited()?'∞':livesNow())+'</b>'+t('stat.leben')+'</div></div>'+
+    (fehlerfrei ? '<div class="ergebnis-lob">'+esc(t('lektion.fehlerfrei'))+'</div>' : '')+
+    '<div class="result-big" data-label="'+esc(t('stat.richtig'))+'">'+Lx.right+' / '+scored+'</div>'+
+    '<div class="stats"><div class="stat st-neu"><b>+'+Lx.newWords.size+'</b>'+tp('stat.neue_woerter', Lx.newWords.size)+'</div><div class="stat st-pct" style="--pct:'+pct+'"><b>'+pct+' %</b>'+t('stat.fortschritt')+'</div><div class="stat st-serie"><b>'+flammeHtml()+' '+streak()+'</b>'+tp('stat.tage_folge', streak())+'</div><div class="stat st-leben"><b>'+herzSymbol()+' '+(unlimited()?'∞':livesNow())+'</b>'+t('stat.leben')+'</div></div>'+
     (nowAllowed && !wasAllowed && !passed.has(c.id) ? '<div class="feedback ok">'+t('lektion.test_frei')+'</div>' : '')+
     (newDay ? '<div class="feedback ok">'+t('lektion.heute_geuebt')+'</div>' : '')+
     questLob+erfolgLob+

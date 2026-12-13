@@ -700,7 +700,8 @@ function questZeilen(){
   if(!questFrisch.length) return '';
   const alle = questsHeute().every(questFertig);
   const zeilen = questFrisch.map(q =>
-    '<div class="feedback ok">'+t('quest.fertig', symbolTexte({n:MUENZEN_PRO_QUEST}))+' · '+
+    // \u00a0: der Punkt bleibt am Ende der ersten Zeile, nie vorn in der zweiten (13.12.2026)
+    '<div class="feedback ok">'+t('quest.fertig', symbolTexte({n:MUENZEN_PRO_QUEST}))+'\u00a0· '+
     tp(q.txt, q.min ? Math.round(q.ziel/60) : q.ziel)+'</div>').join('');
   questFrisch = [];
   return zeilen + (alle ? '<div class="feedback ok"><b>'+t('quest.alle')+'</b></div>' : '');

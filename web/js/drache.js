@@ -623,7 +623,13 @@ function playMood(el, mood){
      eine neue aufgebaut. Dann gibt es hier nichts mehr zurueckzustellen -
      removeEventListener an der zerstoerten Animation warf bis dahin einen
      Skriptfehler. */
-  const toIdle = ()=>{ if(el._anim !== a || !el.isConnected) return; if(el._back){ a.removeEventListener('complete', el._back); el._back=null; } if(el._timer){ clearTimeout(el._timer); el._timer=null; } if(el.dataset.mood===mood) playMood(el, 'idle'); };
+  const toIdle = ()=>{ if(el._anim !== a || !el.isConnected) return; if(el._back){ a.removeEventListener('complete', el._back); el._back=null; } if(el._timer){ clearTimeout(el._timer); el._timer=null; }
+    /* Ergebnisschirm (13.12.2026): nach dem Sprung bleibt der Drache in der
+       Jubel-Pose stehen (das Bild aus der Mitte, wie bei ruhender Bewegung),
+       statt wieder normal dazustehen - der Hoehepunkt verpuffte sonst nach
+       1,5 s. Eine Schleife bleibt es nicht (siehe once). */
+    if(name === 'cheer' && s && el.closest('#lBody .celebrate, #tBody .celebrate, #eBody .celebrate') && el.dataset.mood === mood){ a.loop = false; a.resetSegments(true); a.goToAndStop(Math.floor((s[0] + s[1]) / 2), true); return; }
+    if(el.dataset.mood===mood) playMood(el, 'idle'); };
   const frames = s ? (s[1]-s[0]) : (a.totalFrames || 30);
   if(zmajRuht(el)){
     /* Standbild statt Schleife (07.10.2026): fuer die Ruhepose ihr erstes

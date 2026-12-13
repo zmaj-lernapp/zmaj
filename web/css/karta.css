@@ -561,10 +561,11 @@
   /* Lektion und Test: bis 13.12.2026 stand hier ein Stueck der Sektionskarte
      oben im Kasten. Seit Design 1.6 Stufe 6 ohne Kasten und ohne Bild, siehe
      "Lektion ohne Kasten" weiter unten. */
-  /* Der grosse Knopf mit Kante wie auf der Karte */
-  #levelView .card .btn.know:not(:disabled){box-shadow:0 4px 0 var(--k-petrol-dunkel)}
-  :root[data-theme="dark"] #levelView .card .btn.know:not(:disabled){box-shadow:0 4px 0 hsl(200 38% 18%)}
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #levelView .card .btn.know:not(:disabled){box-shadow:0 4px 0 hsl(200 38% 18%)} }
+  /* Der grosse Knopf mit Kante wie auf der Karte. Nicht Weiter im Bogen
+     der Lektion, das hat die Kante in der Farbe des Bogens (13.12.2026). */
+  #levelView .card .btn.know:not(:disabled):not(.weiterbox .btn){box-shadow:0 4px 0 var(--k-petrol-dunkel)}
+  :root[data-theme="dark"] #levelView .card .btn.know:not(:disabled):not(.weiterbox .btn){box-shadow:0 4px 0 hsl(200 38% 18%)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #levelView .card .btn.know:not(:disabled):not(.weiterbox .btn){box-shadow:0 4px 0 hsl(200 38% 18%)} }
   /* Zahl auf den Abzeichen: auf den hellen Sektionsfarben der Nacht dunkle
      Schrift (--on-primary ist im Karta-Stil immer weiss) */
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .abzring:is(.k-woerter, .k-stufen, .k-lesen, .k-kopf){--ef-text:#0B1330} }
@@ -825,8 +826,8 @@
          Abbrechen, ein dicker Balken, die Herzen, der Stern
        - der Titel gross links; darunter Zmaj mit einer Sprechblase, in der
          Wort oder Satz der Aufgabe stehen (div.blase, siehe blaseBauen)
-       - Antworten als Kacheln mit Kante, Pruefen und Weiter am Handy fest
-         unten ueber die ganze Breite
+       - Antworten als Kacheln mit Kante, Pruefen und Weiter fest unten
+         ueber die ganze Breite der Spalte (seit 13.12.2026 auch am Tablet)
        - die Rueckmeldung ein Bogen von unten: eine kurze grosse Zeile, die
          Loesung klein darunter, Weiter in der Farbe des Bogens
      Lektion, Level-Test und Einstufung teilen alles (test_layout_test).
@@ -852,7 +853,13 @@
      anderen Apps: X - Balken - Herz - Stern. Sie bleibt beim Rollen oben
      stehen; das Band dahinter (::before) deckt ab, was darunter durchrollt. */
   #lesson .card > .kastenkopf, #test .card > .kastenkopf, #einstufungView .card > .kastenkopf{position:sticky; top:env(safe-area-inset-top, 0px); z-index:30; display:flex; align-items:center; gap:12px; min-height:44px; margin:0 0 4px; padding:0; background:none; border-radius:0; box-shadow:none; --bg:var(--l-stern-grund)}
-  #lesson .card > .kastenkopf::before, #test .card > .kastenkopf::before, #einstufungView .card > .kastenkopf::before{content:""; position:absolute; z-index:-1; left:-18px; right:-18px; top:calc(-20px - env(safe-area-inset-top, 0px)); bottom:-12px; pointer-events:none; background:linear-gradient(var(--k-grund) calc(100% - 12px), transparent)}
+  /* Das Band: satt in der Farbe des Grunds, nicht mehr mit Verlauf - durch
+     den schimmerte beim Rollen die halbe Titelzeile (Pruefung vom
+     13.12.2026). Ueber die ganze Breite per border-image (zeichnet nur,
+     macht die Seite nicht breiter). Ist die Aufgabe gerollt
+     (body[data-gerollt], aufgaben.js), zieht unten eine feine Linie. */
+  #lesson .card > .kastenkopf::before, #test .card > .kastenkopf::before, #einstufungView .card > .kastenkopf::before{content:""; position:absolute; z-index:-1; left:0; right:0; top:calc(-20px - env(safe-area-inset-top, 0px)); bottom:-8px; pointer-events:none; border-image:linear-gradient(var(--k-grund), var(--k-grund)) fill 0 / 0 / 0 100vw}
+  body[data-gerollt] #lesson .card > .kastenkopf::before, body[data-gerollt] #test .card > .kastenkopf::before, body[data-gerollt] #einstufungView .card > .kastenkopf::before{border-image-source:linear-gradient(var(--k-grund) calc(100% - 2px), var(--k-erhaben) calc(100% - 2px))}
   #lesson .card > .kastenkopf:has(> .tbar:empty), #test .card > .kastenkopf:has(> .tbar:empty), #einstufungView .card > .kastenkopf:has(> .tbar:empty){display:none}   /* Ergebnis: ohne Balken keine Kopfzeile (maskottchen.css) */
   #lesson .card:has(> .kastenkopf > .tbar:empty), #test .card:has(> .kastenkopf > .tbar:empty), #einstufungView .card:has(> .kastenkopf > .tbar:empty){padding-top:16px}
   #lesson .kastenzu, #test .kastenzu, #einstufungView .kastenzu{order:0; flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin:0 0 0 -10px; padding:0; border:0; border-radius:12px; background:none; color:var(--k-text3); font:700 24px/1 var(--font-ui); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s, background-color .15s, color .15s}
@@ -887,37 +894,66 @@
   #lesson .kicker.aufgabe .trenner, #test .kicker.aufgabe .trenner, #einstufungView .kicker.aufgabe .trenner{display:none}
   #lesson .kicker.aufgabe .rep, #test .kicker.aufgabe .rep, #einstufungView .kicker.aufgabe .rep{order:0; margin:0; padding:4px 10px; border-radius:.9em; background:var(--k-gelb); color:var(--k-gelb-text); font:800 12.5px/1.3 var(--font-ui); letter-spacing:0}
   #lesson .kicker.aufgabe .rep.new:only-child, #test .kicker.aufgabe .rep.new:only-child, #einstufungView .kicker.aufgabe .rep.new:only-child{padding:0; border-radius:0; background:none; color:var(--k-petrol-text); font:800 21px/1.25 var(--k-titel)}
-  /* Zmaj links, die Sprechblase daneben (Handy, auch quer). Dafuer wird
-     die Karte zur Zeile mit Umbruch und das Aufgabenfeld display:contents:
-     der Titel (order 1) kommt vor Zmaj, Zmaj und Blase (order 2) teilen
-     sich eine Zeile, alles andere (order 3) steht darunter ueber die ganze
-     Breite. weiterBeiTipp() horcht dann auf die Karte. Auf dem Tablet
-     steht Zmaj weiter mittig ueber der Blase (tablet.css, test_tablet). */
-  #lesson .card > .zmaj.mini, #test .card > .zmaj.mini, #einstufungView .card > .zmaj.mini{width:100px; height:100px; margin:0 auto 6px}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase), html:not(.gross) #test .card:has(> #tBody > .blase), html:not(.gross) #einstufungView .card:has(> #eBody > .blase){display:flex; flex-wrap:wrap; align-items:flex-end; column-gap:12px}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > *, html:not(.gross) #test .card:has(> #tBody > .blase) > *, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > *{flex:0 0 100%; min-width:0}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody{display:contents}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > *, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > *, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > *{order:3; flex:0 0 100%; min-width:0}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > .kicker, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > .kicker, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > .kicker{order:1}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > .zmaj.mini, html:not(.gross) #test .card:has(> #tBody > .blase) > .zmaj.mini, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{order:2; flex:0 0 100px; margin:0}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > .blase, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > .blase, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > .blase{order:2; flex:1 1 0; align-self:center}
-  /* Mikrofon und Ueberspringen: eigene Zeile, mittig. Das Mikrofon rechnet
-     sich mit dem Rand auf die ganze Breite, sonst rueckte es neben die Blase. */
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > .mic, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > .mic, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > .mic{flex:0 0 88px; margin:26px calc(50% - 44px) 0}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > .skip, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > .skip, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > .skip{flex:0 0 auto}
-  /* Die Blase: Kartenfarbe mit dem Rand der Kacheln, der Zipfel zeigt zu
-     Zmaj (am Tablet nach oben). */
-  #lBody > .blase, #tBody > .blase, #eBody > .blase{position:relative; margin:0 0 6px; padding:12px 16px; border:2px solid var(--l-blase-rand); border-radius:20px; background:var(--k-karte); color:var(--k-text); text-align:left}
+  /* Zmaj links, die Sprechblase daneben - am Handy und seit dem 13.12.2026
+     auch am Tablet (dort stand Zmaj bis dahin mittig ueber einer Blase in
+     voller Breite, und der Titel sprang je Aufgabe auf eine andere Hoehe).
+     Die Karte ist ein Raster mit zwei Spalten, Zmaj (--zm) und der Rest;
+     das Aufgabenfeld ist display:contents (weiterBeiTipp() horcht dann auf
+     die Karte). Jedes Teil hat seine feste Zeile:
+       1 Kopfzeile, 2 Titel, 3 Zmaj und Blase,
+       4 Antworten, Satzbau-Zeile, Eingabefeld oder Mikrofon,
+       5 Wortvorrat oder Gehoertes, 6 Hinweis, 7 Grammatik-Tipp,
+       8 Ueberspringen, 9 Rest.
+     Die Karte reicht bis an den unteren Rand der Seite, und je Aufgabenart
+     nimmt eine Zeile den freien Platz (1fr): Antworten, Wortvorrat und
+     Mikrofon stehen unten in der Daumenzone, Wortkarte, Lueckensatz und
+     Schreibaufgabe in der Mitte. Bis dahin endete der Inhalt oben, und bis
+     zum Knopf war die halbe Seite leer (Pruefung vom 13.12.2026). Unter den
+     Antworten haelt die Karte Platz fuer den Bogen frei (--l-reserve):
+     nach der Antwort springt nichts, und die gewaehlte Antwort bleibt ueber
+     dem Bogen zu sehen. */
+  #lesson, #test, #einstufungView{--zm:100px; --l-reserve:56px; --l-spalte:540px; --l-rand:max(18px, calc((100% - var(--l-spalte)) / 2 + 2px))}
+  #lesson .card:has(> #lBody > .blase), #test .card:has(> #tBody > .blase), #einstufungView .card:has(> #eBody > .blase){display:grid; grid-template-columns:var(--zm) minmax(0, 1fr); grid-template-rows:repeat(8, auto) 1fr; align-items:start; column-gap:12px; padding-bottom:calc(var(--l-reserve) + var(--bogen-hoch, 0px));
+    min-height:calc(100vh - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height:calc(100dvh - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
+  /* In der Lektion ist die Update-Leiste aus (nurHerz), ihr Platz unter der
+     Seite also auch - sonst liesse sich die volle Karte ein Stueck schieben */
+  body.updDa.nurHerz{padding-bottom:48px}
+  html[data-plattform="ios"] body.updDa.nurHerz{padding-bottom:calc(48px + env(safe-area-inset-bottom, 0px))}
+  #lesson .card:has(> #lBody > .blase) > *, #test .card:has(> #tBody > .blase) > *, #einstufungView .card:has(> #eBody > .blase) > *{grid-column:1 / -1; min-width:0}
+  #lesson .card:has(> #lBody > .blase) > #lBody, #test .card:has(> #tBody > .blase) > #tBody, #einstufungView .card:has(> #eBody > .blase) > #eBody{display:contents}
+  #lesson .card:has(> #lBody > .blase) > #lBody > *, #test .card:has(> #tBody > .blase) > #tBody > *, #einstufungView .card:has(> #eBody > .blase) > #eBody > *{grid-column:1 / -1; min-width:0}
+  #lesson .card:has(> #lBody > .blase) > .kastenkopf, #test .card:has(> #tBody > .blase) > .kastenkopf, #einstufungView .card:has(> #eBody > .blase) > .kastenkopf{grid-row:1}
+  #lesson .card:has(> #lBody > .blase) > #lBody > .kicker, #test .card:has(> #tBody > .blase) > #tBody > .kicker, #einstufungView .card:has(> #eBody > .blase) > #eBody > .kicker{grid-row:2}
+  #lesson .card:has(> #lBody > .blase) > .zmaj.mini, #test .card:has(> #tBody > .blase) > .zmaj.mini, #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{grid-column:1; grid-row:3; align-self:end; width:var(--zm); height:var(--zm); margin:0}
+  #lesson .card:has(> #lBody > .blase) > #lBody > .blase, #test .card:has(> #tBody > .blase) > #tBody > .blase, #einstufungView .card:has(> #eBody > .blase) > #eBody > .blase{grid-column:2; grid-row:3; align-self:center}
+  #lBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic), #tBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic), #eBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic){grid-row:4}
+  #lBody > :is(.kachelbank, .heard), #tBody > :is(.kachelbank, .heard), #eBody > :is(.kachelbank, .heard){grid-row:5}
+  #lBody > .feedback, #tBody > .feedback, #eBody > .feedback{grid-row:6}
+  #lBody > .ex-tipp, #tBody > .ex-tipp, #eBody > .ex-tipp{grid-row:7}
+  #lBody > .skip, #tBody > .skip, #eBody > .skip{grid-row:8}
+  #lBody > .ex-tipp:empty, #tBody > .ex-tipp:empty, #eBody > .ex-tipp:empty{display:none}
+  /* Antworten und Mikrofon: unten in der Daumenzone, darunter der Platz
+     fuer den Bogen (ohne Ueberspringen etwas mehr) */
+  #lesson .card:has(> #lBody > :is(.options:not(.kachelbank), .mic)), #test .card:has(> #tBody > :is(.options:not(.kachelbank), .mic)), #einstufungView .card:has(> #eBody > :is(.options:not(.kachelbank), .mic)){grid-template-rows:auto auto auto 1fr repeat(5, auto); --l-reserve:162px}
+  #lesson .card:has(> #lBody > .skip):has(> #lBody > :is(.options:not(.kachelbank), .mic)), #test .card:has(> #tBody > .skip):has(> #tBody > :is(.options:not(.kachelbank), .mic)), #einstufungView .card:has(> #eBody > .skip):has(> #eBody > :is(.options:not(.kachelbank), .mic)){--l-reserve:104px}
+  #lBody > :is(.options:not(.kachelbank), .mic), #tBody > :is(.options:not(.kachelbank), .mic), #eBody > :is(.options:not(.kachelbank), .mic){align-self:end}
+  /* Satzbau: die Zeile unter der Blase, der Wortvorrat unten */
+  #lesson .card:has(> #lBody > .kachelbank), #test .card:has(> #tBody > .kachelbank), #einstufungView .card:has(> #eBody > .kachelbank){grid-template-rows:repeat(4, auto) 1fr repeat(4, auto)}
+  #lBody > .kachelbank, #tBody > .kachelbank, #eBody > .kachelbank{align-self:end}
+  /* Neues Wort und Lueckensatz: Zmaj und Blase in der Mitte */
+  #lesson .card:has(> #lBody > .row > #xNext, > #lBody > .blase .blank-input), #test .card:has(> #tBody > .row > #xNext, > #tBody > .blase .blank-input), #einstufungView .card:has(> #eBody > .row > #xNext, > #eBody > .blase .blank-input){grid-template-rows:auto auto 1fr repeat(6, auto)}
+  #lesson .card:has(> #lBody > .row > #xNext, > #lBody > .blase .blank-input) > .zmaj.mini, #test .card:has(> #tBody > .row > #xNext, > #tBody > .blase .blank-input) > .zmaj.mini, #einstufungView .card:has(> #eBody > .row > #xNext, > #eBody > .blase .blank-input) > .zmaj.mini{align-self:center}
+  /* Schreiben: Zmaj, Blase und Feld zusammen in der Mitte */
+  #lesson .card:has(> #lBody > .type-input), #test .card:has(> #tBody > .type-input), #einstufungView .card:has(> #eBody > .type-input){grid-template-rows:auto auto 1fr repeat(5, auto) 1fr}
+  #lesson .card:has(> #lBody > .type-input) > .zmaj.mini, #test .card:has(> #tBody > .type-input) > .zmaj.mini, #einstufungView .card:has(> #eBody > .type-input) > .zmaj.mini{align-self:end}
+  #lesson .card:has(> #lBody > .type-input) > #lBody > .blase, #test .card:has(> #tBody > .type-input) > #tBody > .blase, #einstufungView .card:has(> #eBody > .type-input) > #eBody > .blase{align-self:end; margin-bottom:6px}
+  /* Mikrofon und Ueberspringen mittig */
+  #lBody > .mic, #tBody > .mic, #eBody > .mic{justify-self:center}
+  /* Die Blase: Kartenfarbe mit dem Rand der Kacheln, der Zipfel zeigt zu Zmaj */
+  #lBody > .blase, #tBody > .blase, #eBody > .blase{position:relative; margin:0; padding:12px 16px; border:2px solid var(--l-blase-rand); border-radius:20px; background:var(--k-karte); color:var(--k-text); text-align:left}
   #lBody > .blase::before, #tBody > .blase::before, #eBody > .blase::before{content:""; position:absolute; left:-10px; bottom:min(32px, calc(50% - 8px)); width:16px; height:16px; background:inherit; border:solid var(--l-blase-rand); border-width:0 0 2px 2px; border-bottom-left-radius:4px; transform:rotate(45deg)}
-  html.gross #lBody > .blase::before, html.gross #tBody > .blase::before, html.gross #eBody > .blase::before{left:50%; top:-10px; bottom:auto; margin-left:-8px; border-width:2px 0 0 2px; border-radius:4px 0 0 0}
-  /* Tablet hochkant: der Titel steht ueber Zmaj, damit der Zipfel der
-     Blase auf ihn zeigt; der freie Platz (vorher ueber Zmaj) jetzt ueber
-     dem Titel. Kopfzeile davor, "Ueberspringen" (order 1) bleibt am Ende. */
-  html.hoch #lesson .card > .kastenkopf, html.hoch #test .card > .kastenkopf, html.hoch #einstufungView .card > .kastenkopf{order:-2}
-  html.hoch #lBody > .kicker.aufgabe, html.hoch #tBody > .kicker.aufgabe, html.hoch #eBody > .kicker.aufgabe{order:-1; margin-top:auto}
-  html.hoch #lesson .card:has(> #lBody > .kicker) > .zmaj.mini, html.hoch #test .card:has(> #tBody > .kicker) > .zmaj.mini, html.hoch #einstufungView .card:has(> #eBody > .kicker) > .zmaj.mini{margin-top:4px}
-  /* Tablet quer: wenig Hoehe (7 Zoll: 600 Punkte), der Titel kostet Platz -
-     dafuer enger um Titel und Satzbau, Pruefen bleibt ueber dem Rand (test_tablet) */
+  /* Tablet quer: wenig Hoehe (7 Zoll: 600 Punkte) - enger um den Titel */
   html.gross:not(.hoch) #lesson .kicker.aufgabe, html.gross:not(.hoch) #test .kicker.aufgabe, html.gross:not(.hoch) #einstufungView .kicker.aufgabe, html.gross:not(.hoch) #lesson .kicker.aufgabe.mitmarke, html.gross:not(.hoch) #test .kicker.aufgabe.mitmarke, html.gross:not(.hoch) #einstufungView .kicker.aufgabe.mitmarke{margin:2px 0 8px}
   html.gross:not(.hoch) #lBody > .kachelzeile, html.gross:not(.hoch) #tBody > .kachelzeile, html.gross:not(.hoch) #eBody > .kachelzeile, html.gross:not(.hoch) #lBody > .options, html.gross:not(.hoch) #tBody > .options, html.gross:not(.hoch) #eBody > .options{margin-top:14px}
   html.gross:not(.hoch) #lBody > .options.kachelbank, html.gross:not(.hoch) #tBody > .options.kachelbank, html.gross:not(.hoch) #eBody > .options.kachelbank{margin-top:16px}
@@ -928,22 +964,26 @@
   #lBody > .blase > .big.long, #tBody > .blase > .big.long, #eBody > .blase > .big.long{font-size:21px}
   #lBody > .blase > .de, #tBody > .blase > .de, #eBody > .blase > .de{font:700 14px/1.35 var(--font-ui); color:var(--k-text2); margin-bottom:2px}
   #lBody > .blase > .sentence, #tBody > .blase > .sentence, #eBody > .blase > .sentence{font:700 20px/1.6 var(--k-titel); color:var(--k-text)}
+  /* Lueckensatz: gross, er steht allein in der Mitte */
+  #lBody > .blase > .sentence:has(.blank-input), #tBody > .blase > .sentence:has(.blank-input), #eBody > .blase > .sentence:has(.blank-input){font-size:23px; line-height:1.55}
   #lBody > .blase > .translation, #tBody > .blase > .translation, #eBody > .blase > .translation{font:600 14.5px/1.4 var(--font-ui); color:var(--k-text2); margin-top:6px}
   #lBody > .blase > .ex-q, #tBody > .blase > .ex-q, #eBody > .blase > .ex-q{font:800 19px/1.4 var(--k-titel); color:var(--k-text)}
   /* Hoeren in der Blase: rechts ein Knopf nur mit dem gemalten
      Lautsprecher (28 px: 20 px Schrift mal 1.4em aus kopf.css); der Text
-     ("Hoeren") bleibt sein Name, unsichtbar in span.nurname (blaseBauen). */
-  #lBody > .blase:has(> .listen:not(.bigplay)), #tBody > .blase:has(> .listen:not(.bigplay)), #eBody > .blase:has(> .listen:not(.bigplay)){display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:12px; align-items:center}
-  #lBody > .blase:has(> .listen:not(.bigplay)) > *, #tBody > .blase:has(> .listen:not(.bigplay)) > *, #eBody > .blase:has(> .listen:not(.bigplay)) > *{grid-column:1}
-  #lBody > .blase > .listen:not(.bigplay), #tBody > .blase > .listen:not(.bigplay), #eBody > .blase > .listen:not(.bigplay){grid-column:2; grid-row:1 / span 3; align-self:center; justify-content:center; width:48px; height:48px; margin:0; padding:0; gap:0; border:2px solid var(--l-laut-rand); border-radius:14px; background:var(--l-laut); box-shadow:0 3px 0 var(--l-laut-rand); font-size:20px; color:var(--k-text); transition:transform .08s, box-shadow .08s}
-  #lBody > .blase > .listen:not(.bigplay), #tBody > .blase > .listen:not(.bigplay), #eBody > .blase > .listen:not(.bigplay){position:relative}
+     ("Hoeren") bleibt sein Name, unsichtbar in span.nurname (blaseBauen).
+     Er steht senkrecht in der Mitte der Blase, der Text daneben ebenso
+     (vorher klebte der Text oben, Pruefung vom 13.12.2026). */
+  #lBody > .blase:has(> .listen:not(.bigplay)), #tBody > .blase:has(> .listen:not(.bigplay)), #eBody > .blase:has(> .listen:not(.bigplay)){display:flex; flex-direction:column; justify-content:center; min-height:76px; padding-right:74px}
+  #lBody > .blase > .listen:not(.bigplay), #tBody > .blase > .listen:not(.bigplay), #eBody > .blase > .listen:not(.bigplay){position:absolute; right:12px; top:50%; display:flex; align-items:center; justify-content:center; width:48px; height:48px; margin:-26px 0 0; padding:0; gap:0; border:2px solid var(--l-laut-rand); border-radius:14px; background:var(--l-laut); box-shadow:0 3px 0 var(--l-laut-rand); font-size:20px; color:var(--k-text); transition:transform .08s, box-shadow .08s}
   #lBody > .blase > .listen .nurname, #tBody > .blase > .listen .nurname, #eBody > .blase > .listen .nurname{position:absolute; left:0; top:0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
   #lBody > .blase > .listen:not(.bigplay):active, #tBody > .blase > .listen:not(.bigplay):active, #eBody > .blase > .listen:not(.bigplay):active{transform:translateY(2px); box-shadow:0 1px 0 var(--l-laut-rand)}
-  /* "Was hoerst du?": die Blase traegt den grossen Abspielknopf */
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > .blase:has(> .bigplay), html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > .blase:has(> .bigplay), html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > .blase:has(> .bigplay){flex:0 0 auto; padding:12px}
-  html.gross #lBody > .blase:has(> .bigplay), html.gross #tBody > .blase:has(> .bigplay), html.gross #eBody > .blase:has(> .bigplay){text-align:center}
-  #lBody > .blase > .listen.bigplay, #tBody > .blase > .listen.bigplay, #eBody > .blase > .listen.bigplay{display:inline-flex; width:76px; height:76px; align-items:center; justify-content:center; margin:0; border:2px solid var(--l-laut-rand); border-radius:20px; background:var(--l-laut); box-shadow:0 5px 0 var(--l-laut-rand); font-size:36px; transition:transform .08s, box-shadow .08s}
-  #lBody > .blase > .listen.bigplay:active, #tBody > .blase > .listen.bigplay:active, #eBody > .blase > .listen.bigplay:active{transform:translateY(3px); box-shadow:0 2px 0 var(--l-laut-rand)}
+  /* "Was hoerst du?": die Blase selbst ist der grosse Abspielknopf, blau
+     mit Kante wie eine Kachel - vorher stand ein Knopf mit Rahmen in der
+     Blase mit Rahmen (Pruefung vom 13.12.2026) */
+  #lBody > .blase:has(> .bigplay), #tBody > .blase:has(> .bigplay), #eBody > .blase:has(> .bigplay){justify-self:start; padding:0; border-color:var(--l-wahl-rand); background:var(--l-wahl-grund); box-shadow:0 4px 0 var(--l-wahl-rand); transition:transform .08s, box-shadow .08s}
+  #lBody > .blase:has(> .bigplay)::before, #tBody > .blase:has(> .bigplay)::before, #eBody > .blase:has(> .bigplay)::before{border-color:var(--l-wahl-rand)}
+  #lBody > .blase:has(> .bigplay:active), #tBody > .blase:has(> .bigplay:active), #eBody > .blase:has(> .bigplay:active){transform:translateY(3px); box-shadow:0 1px 0 var(--l-wahl-rand)}
+  #lBody > .blase > .listen.bigplay, #tBody > .blase > .listen.bigplay, #eBody > .blase > .listen.bigplay{display:flex; width:112px; height:84px; align-items:center; justify-content:center; margin:0; border:0; border-radius:18px; background:none; box-shadow:none; font-size:40px}
   #lBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #tBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #eBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
@@ -971,8 +1011,10 @@
   /* Satzbau: die Antwortzeile mit einer Linie oben und unter jeder Reihe
      (die Reihen stehen weiter auf ihrer Linie, siehe .kachelzeile), darunter
      der Vorrat. Kacheln wie die Antworten, nur kleiner. */
-  #lBody > .kachelzeile, #tBody > .kachelzeile, #eBody > .kachelzeile{margin:22px 0 0; padding-top:10px; border-top:2px solid var(--kz-linie); background-origin:content-box; background-clip:content-box}
-  #lBody > .options.kachelbank, #tBody > .options.kachelbank, #eBody > .options.kachelbank{margin-top:24px; gap:10px 8px}
+  #lBody > .kachelzeile, #tBody > .kachelzeile, #eBody > .kachelzeile{margin:22px 0 0; padding-top:10px; border-top:2px solid var(--kz-linie); background-origin:content-box; background-clip:padding-box}
+  /* Hinweis in der leeren Satzzeile ohne einzelnes Wort in der zweiten Zeile (13.12.2026) */
+  #lBody > .kachelzeile:empty::before, #tBody > .kachelzeile:empty::before, #eBody > .kachelzeile:empty::before{text-wrap:balance}
+  #lBody > .options.kachelbank, #tBody > .options.kachelbank, #eBody > .options.kachelbank{margin-top:14px; gap:10px 8px}
   #lesson .opt.kachel, #test .opt.kachel, #einstufungView .opt.kachel{min-height:0; padding:0 13px; border-radius:12px; font-family:var(--k-titel); font-weight:700; box-shadow:0 3px 0 var(--k-erhaben)}
   #lesson .opt.kachel:active:not(:disabled), #test .opt.kachel:active:not(:disabled), #einstufungView .opt.kachel:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--k-erhaben)}
   #lesson .opt.kachel.platz, #test .opt.kachel.platz, #einstufungView .opt.kachel.platz{color:transparent; background:var(--k-erhaben); border-color:transparent; box-shadow:none; transform:none}
@@ -991,45 +1033,65 @@
   #eBody > .skip:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:0}
   /* "Fast richtig!" und "Tippe ein Wort" vor dem Pruefen: ein kleiner
      Hinweis im Fluss, gelb bzw. rot wie der Bogen */
-  #lBody:has(> .blase) > .feedback, #tBody:has(> .blase) > .feedback, #eBody:has(> .blase) > .feedback{margin:14px 0 0; padding:10px 14px; border-radius:14px; font:800 16px/1.35 var(--font-ui); text-align:left; background:hsl(40 90% 90%); color:hsl(32 70% 26%)}
+  #lBody:has(> .blase) > .feedback, #tBody:has(> .blase) > .feedback, #eBody:has(> .blase) > .feedback{margin:14px 0 0; position:relative; min-height:44px; padding:11px 14px 11px 46px; border-radius:14px; font:800 16px/1.35 var(--font-ui); text-align:left; background:hsl(40 90% 90%); color:hsl(32 70% 26%)}
+  #lBody:has(> .blase) > .feedback::before, #tBody:has(> .blase) > .feedback::before, #eBody:has(> .blase) > .feedback::before{content:""; position:absolute; left:12px; top:50%; width:24px; height:24px; margin-top:-12px; border-radius:50%; background:hsl(32 80% 38%) center / 15px no-repeat;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.6%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 6v8M12 18.5v.5%27/%3E%3C/svg%3E")}
+  #lBody:has(> .blase) > .feedback.no::before, #tBody:has(> .blase) > .feedback.no::before, #eBody:has(> .blase) > .feedback.no::before{background-color:hsl(3 66% 46%)}
   #lBody:has(> .blase) > .feedback.no, #tBody:has(> .blase) > .feedback.no, #eBody:has(> .blase) > .feedback.no{background:hsl(4 80% 94%); color:hsl(2 62% 36%)}
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #lBody:has(> .blase) > .feedback, :root:not([data-theme="light"]) #tBody:has(> .blase) > .feedback, :root:not([data-theme="light"]) #eBody:has(> .blase) > .feedback{background:hsl(36 30% 17%); color:hsl(40 85% 72%)} }
   :root[data-theme="dark"] #lBody:has(> .blase) > .feedback, :root[data-theme="dark"] #tBody:has(> .blase) > .feedback, :root[data-theme="dark"] #eBody:has(> .blase) > .feedback{background:hsl(36 30% 17%); color:hsl(40 85% 72%)}
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #lBody:has(> .blase) > .feedback.no, :root:not([data-theme="light"]) #tBody:has(> .blase) > .feedback.no, :root:not([data-theme="light"]) #eBody:has(> .blase) > .feedback.no{background:hsl(4 30% 18%); color:hsl(4 85% 78%)} }
   :root[data-theme="dark"] #lBody:has(> .blase) > .feedback.no, :root[data-theme="dark"] #tBody:has(> .blase) > .feedback.no, :root[data-theme="dark"] #eBody:has(> .blase) > .feedback.no{background:hsl(4 30% 18%); color:hsl(4 85% 78%)}
-  /* Pruefen (und Weiter beim neuen Wort): ein grosser Knopf. Am Handy fest
-     unten ueber die ganze Breite, am Tablet bleibt er im Kasten unten
-     (tablet.css). Nach dem Pruefen ist die Zeile hidden - level.css gibt
-     .row display:flex, darum hier ausdruecklich weg. */
+  /* Pruefen (und Weiter beim neuen Wort): ein grosser Knopf, fest unten
+     ueber die Breite der Spalte - seit dem 13.12.2026 auch am Tablet, dort
+     stand er vorher im Kasten. Nach dem Pruefen ist die Zeile hidden -
+     level.css gibt .row display:flex, darum hier ausdruecklich weg. */
   #lBody > .row[hidden], #tBody > .row[hidden], #eBody > .row[hidden]{display:none}
-  #lBody > .row > #xCheck, #tBody > .row > #xCheck, #eBody > .row > #xCheck, #lBody > .row > #xNext, #tBody > .row > #xNext, #eBody > .row > #xNext{width:100%; max-width:540px; height:54px; margin:0; padding:0 18px; border:0; border-radius:16px; background:var(--l-knopf); color:#fff; font:800 18px var(--k-titel); letter-spacing:.01em; box-shadow:0 4px 0 var(--l-knopf-kante); opacity:1; animation:none}
+  #lBody > .row > #xCheck, #tBody > .row > #xCheck, #eBody > .row > #xCheck, #lBody > .row > #xNext, #tBody > .row > #xNext, #eBody > .row > #xNext{width:100%; max-width:none; height:56px; margin:0; padding:0 18px; border:0; border-radius:16px; background:var(--l-knopf); color:#fff; font:800 18px var(--k-titel); letter-spacing:.01em; box-shadow:0 4px 0 var(--l-knopf-kante); opacity:1; animation:none; transition:transform .1s, box-shadow .1s; -webkit-tap-highlight-color:transparent}
+  /* (13.12.2026: die Farbe springt ohne Uebergang - sonst blitzte Pruefen bei jeder
+     Schreibaufgabe 0,1 s petrol auf, bevor es grau wurde, solange das Feld leer ist) */
   #lBody > .row > #xCheck:active:not(:disabled), #tBody > .row > #xCheck:active:not(:disabled), #eBody > .row > #xCheck:active:not(:disabled), #lBody > .row > #xNext:active, #tBody > .row > #xNext:active, #eBody > .row > #xNext:active{transform:translateY(3px); box-shadow:0 1px 0 var(--l-knopf-kante)}
-  #lBody > .row > #xCheck:disabled, #tBody > .row > #xCheck:disabled, #eBody > .row > #xCheck:disabled{background:var(--k-erhaben); color:var(--k-text3); box-shadow:none; cursor:default}
+  /* Leeres Feld: Pruefen sieht aus wie aus (.leer, aufgaben.js), bleibt
+     aber tippbar - dann kommt wie bisher "Tippe das Wort ein" */
+  /* (grau, aber lesbar: .leer ist nicht gesperrt, die Schrift braucht 4,5:1 - --k-text2 hat 5,4:1) */
+  #lBody > .row > #xCheck:is(:disabled, .leer), #tBody > .row > #xCheck:is(:disabled, .leer), #eBody > .row > #xCheck:is(:disabled, .leer){background:var(--k-erhaben); color:var(--k-text2); box-shadow:0 4px 0 var(--l-blase-rand)}
+  #lBody > .row > #xCheck:disabled, #tBody > .row > #xCheck:disabled, #eBody > .row > #xCheck:disabled{box-shadow:none; cursor:default}
   #lBody > .row > #xCheck:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #tBody > .row > #xCheck:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #eBody > .row > #xCheck:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #lBody > .row > #xNext:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #tBody > .row > #xNext:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #eBody > .row > #xNext:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
-  html:not(.gross) #lBody > .row:has(> #xCheck), html:not(.gross) #tBody > .row:has(> #xCheck), html:not(.gross) #eBody > .row:has(> #xCheck), html:not(.gross) #lBody > .row:has(> #xNext), html:not(.gross) #tBody > .row:has(> #xNext), html:not(.gross) #eBody > .row:has(> #xNext){position:fixed; z-index:40; left:0; right:0; bottom:0; display:flex; justify-content:center; margin:0; padding:16px 18px calc(18px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(transparent, var(--k-grund) 16px)}
-  /* Inhalt rollt nicht unter den festen Knopf oder den Bogen */
-  html:not(.gross) #lesson .card:has(> #lBody > .row > #xCheck), html:not(.gross) #test .card:has(> #tBody > .row > #xCheck), html:not(.gross) #einstufungView .card:has(> #eBody > .row > #xCheck), html:not(.gross) #lesson .card:has(> #lBody > .row > #xNext), html:not(.gross) #test .card:has(> #tBody > .row > #xNext), html:not(.gross) #einstufungView .card:has(> #eBody > .row > #xNext){padding-bottom:104px}
-  html:not(.gross) #lesson .card:has(> #lBody > .antwortfeld), html:not(.gross) #test .card:has(> #tBody > .antwortfeld), html:not(.gross) #einstufungView .card:has(> #eBody > .antwortfeld){padding-bottom:250px}
+  /* Fokus nach einem Tipp (leiseFokus, aufgaben.js): da, aber ohne Rahmen.
+     Die erste Taste nimmt .leiserfokus ab, dann gilt der Rahmen oben. */
+  #lBody > .row > #xNext.leiserfokus:focus-visible{outline:none}
+  #tBody > .row > #xNext.leiserfokus:focus-visible{outline:none}
+  #eBody > .row > #xNext.leiserfokus:focus-visible{outline:none}
+  #lBody > .row > #xCheck.leiserfokus:focus-visible{outline:none}
+  #tBody > .row > #xCheck.leiserfokus:focus-visible{outline:none}
+  #eBody > .row > #xCheck.leiserfokus:focus-visible{outline:none}
+  #lBody .leiserfokus:focus-visible{outline:none}
+  #tBody .leiserfokus:focus-visible{outline:none}
+  #eBody .leiserfokus:focus-visible{outline:none}
+  #lBody > .row:has(> #xCheck), #tBody > .row:has(> #xCheck), #eBody > .row:has(> #xCheck), #lBody > .row:has(> #xNext), #tBody > .row:has(> #xNext), #eBody > .row:has(> #xNext){position:fixed; z-index:40; left:0; right:0; bottom:0; display:flex; justify-content:center; margin:0; padding:14px var(--l-rand) calc(18px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(hsl(0 0% 0% / 0), var(--k-grund) 14px)}
   /* ---- Rueckmeldung nach der Antwort: der Bogen von unten (Entwurf
      .bogen-unten). Gruen bei richtig, rot bei falsch, warm bei fast. Oben
      eine kurze grosse Zeile mit dem gezeichneten Kreis davor (.rmkopf aus
-     rueckmeldungZeigen), der Rest klein darunter, dann die Loesung, dann
-     Weiter in der Farbe des Bogens. Faehrt in 0,26 s weich herein. ---- */
-  :is(#lBody, #tBody, #eBody) .antwortfeld{position:fixed; z-index:60; left:0; right:0; bottom:0; max-width:580px; margin:0 auto;
-    padding:20px 20px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius:24px 24px 0 0;
-    background:var(--rm-grund); box-shadow:0 -10px 30px hsl(150 30% 10% / .14);
+     rueckmeldungZeigen), darunter die Loesung nur einmal, klein was man
+     selbst gewaehlt hat (.wahlzeile), dann Weiter in der Farbe des Bogens.
+     Faehrt in 0,26 s weich herein. Seit dem 13.12.2026 ueber die ganze
+     Breite und auch am Tablet unten (dort stand er vorher im Kasten), der
+     Inhalt in der Spalte der Aufgabe (--l-rand). ---- */
+  :is(#lBody, #tBody, #eBody) .antwortfeld{position:fixed; z-index:60; left:0; right:0; bottom:0; max-width:none; margin:0;
+    padding:16px var(--l-rand) calc(18px + env(safe-area-inset-bottom, 0px)); border-radius:22px 22px 0 0;
+    background:var(--rm-grund); box-shadow:0 -2px 0 var(--rm-rand);
     animation:rmHoch .26s cubic-bezier(.2,.8,.3,1); text-align:left;
-    --rm-grund:hsl(135 52% 89%); --rm-text:hsl(146 62% 23%); --rm-knopf:hsl(146 55% 32%); --rm-kante:hsl(148 60% 22%)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(5 82% 93%); --rm-text:hsl(2 64% 36%); --rm-knopf:hsl(3 66% 49%); --rm-kante:hsl(2 62% 33%); box-shadow:0 -10px 30px hsl(4 40% 20% / .16)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(42 92% 88%); --rm-text:hsl(30 74% 25%); --rm-knopf:hsl(32 80% 36%); --rm-kante:hsl(30 75% 26%)}
+    --rm-grund:hsl(135 52% 89%); --rm-rand:hsl(140 40% 78%); --rm-text:hsl(146 62% 23%); --rm-knopf:hsl(146 55% 32%); --rm-kante:hsl(148 60% 22%)}
+  :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(5 82% 93%); --rm-rand:hsl(5 60% 84%); --rm-text:hsl(2 64% 36%); --rm-knopf:hsl(3 66% 49%); --rm-kante:hsl(2 62% 33%)}
+  :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(42 92% 88%); --rm-rand:hsl(40 70% 76%); --rm-text:hsl(30 74% 25%); --rm-knopf:hsl(32 80% 36%); --rm-kante:hsl(30 75% 26%)}
   @keyframes rmHoch{from{transform:translateY(100%)} to{transform:none}}
   :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback{margin:0; padding:0 0 0 50px; min-height:38px; position:relative; display:block;
-    font:700 17px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
+    font:700 16px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
   :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback::before{content:""; position:absolute; left:0; top:0; width:38px; height:38px; margin:0; border-radius:50%;
     background:var(--rm-knopf) center / 21px no-repeat; box-shadow:0 3px 0 var(--rm-kante);
     background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E");
@@ -1037,85 +1099,181 @@
   :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.no::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M7 7l10 10M17 7L7 17%27/%3E%3C/svg%3E")}
   :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.almost::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 6v8M12 18.5v.5%27/%3E%3C/svg%3E")}
   @keyframes rmPlopp{from{transform:scale(.3); opacity:0}}
+  /* Fragen zur Geschichte: "Tacno!" hat seit dem Bogen keinen Haken mehr im
+     Text (sprachen.py) - hier zeichnet ihn ein kleiner Kreis davor (13.12.2026) */
+  #rFb.ok > .rmkopf::before{content:""; display:inline-block; width:22px; height:22px; margin:0 7px 0 0; vertical-align:-5px; border-radius:50%;
+    background:currentColor url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E") center / 14px no-repeat}
   /* Die grosse Zeile ist ein inline-block ueber die ganze Breite: der Rest
-     beginnt darunter, und innerText bleibt derselbe Satz (kein block). */
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmkopf{display:inline-block; width:100%; min-height:38px; padding-top:2px; font:800 26px/34px var(--k-titel); vertical-align:top}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmrest{font:700 17px/1.4 var(--font-ui)}
+     beginnt darunter, und innerText bleibt derselbe Satz (kein block).
+     Bricht sie doch um (lange Sprachen), dann in zwei gleich lange Teile. */
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmkopf{display:inline-block; width:100%; min-height:38px; padding-top:3px; font:800 24px/32px var(--k-titel); vertical-align:top; text-wrap:balance}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmrest{font:700 16px/1.4 var(--font-ui)}
   /* Dasselbe Wort wie in der Loesung (start.js, .ohnewort): der Rest ist
      0 px gross, seine Zeile faellt weg - der Text bleibt fuer die Ansage. */
   :is(#lBody, #tBody, #eBody) .antwortfeld.ohnewort > .feedback{line-height:0}
   :is(#lBody, #tBody, #eBody) .antwortfeld.ohnewort > .feedback .rmrest{font-size:0}
   :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmrest > .doppelt{font-size:0}
-  /* Was das falsch Gewaehlte heisst ("jezero = See"), unter der Loesung
-     (start.js, .wahlzeile): klein, mit einem kleinen X wie auf dem Kreis. */
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .wahlzeile{margin:8px 0 0 50px; font:600 15.5px/1.35 var(--font-ui); color:var(--rm-text)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .wahlzeile > [lang]{font-weight:800}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .wahlzeile::before{content:""; display:inline-block; width:13px; height:13px; margin:0 7px 0 1px; vertical-align:-1px; background:currentColor;
-    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%274%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M6 6l12 12M18 6L6 18%27/%3E%3C/svg%3E") center / contain no-repeat;
-    mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%274%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M6 6l12 12M18 6L6 18%27/%3E%3C/svg%3E") center / contain no-repeat}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung{margin:8px 0 0 50px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; text-align:left; color:var(--rm-text)}
+  /* Was man selbst gewaehlt hat ("Deine Wahl: jezero = See", start.js):
+     klein unter der Loesung, umgebrochen mit haengendem Einzug */
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .wahlzeile{margin:6px 0 0 50px; padding-left:1em; text-indent:-1em; font:600 15px/1.35 var(--font-ui); color:var(--rm-text); opacity:.9}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .wahlzeile .wahl [lang]{font-weight:800}
+  /* Die Loesung: ein Wort mit seiner Bedeutung in einer Zeile
+     ("Merhaba = Hallo"), ein Satz ueber seiner Uebersetzung (.satz). Bei
+     "Was bedeutet ...?" (.rev) steht die Bedeutung vorn. Hoeren rechts
+     daneben als runder Knopf mit dem Lautsprecher, 44 px. */
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung{display:block; position:relative; margin:6px 0 0 50px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; text-align:left; color:var(--rm-text)}
+  /* (align-items: ab 560 px setzt level.css fuer das alte Raster center - am Tablet stand die Loesung dann mittig) */
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung:has(> .satzton){min-height:44px; padding-right:56px; display:flex; flex-direction:column; justify-content:center; align-items:stretch}
   :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung :is(.lbs, .lde, .lauch){color:var(--rm-text)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lbs{font:800 18px/1.35 var(--k-titel)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lde{font:600 15.5px/1.35 var(--font-ui); opacity:.85}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton{margin-top:8px; border-color:transparent; background:hsl(0 0% 100% / .55); color:var(--rm-text)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .weiterbox{margin:16px 0 0}
-  #lBody .antwortfeld > .weiterbox .btn.know, #tBody .antwortfeld > .weiterbox .btn.know, #eBody .antwortfeld > .weiterbox .btn.know{width:100%; height:54px; margin:0; border:0; border-radius:16px; animation:none;
-    background:var(--rm-knopf); color:#fff; font:800 18px var(--k-titel); letter-spacing:.01em; box-shadow:0 4px 0 var(--rm-kante); outline-offset:3px}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lauch{font:800 12.5px/1.3 var(--font-ui); opacity:.85}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lbs{font:800 20px/1.35 var(--k-titel)}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lde{margin-top:1px; font:700 16px/1.35 var(--font-ui); opacity:.9}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung:not(.satz) :is(.lbs, .lde){display:inline}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung:not(.satz):not(.rev) .lde::before{content:" = "}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev:not(.satz){display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.3em}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev:not(.satz) .lauch{flex:0 0 100%}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev:not(.satz) .lde{order:-1; margin:0; font:800 20px/1.35 var(--k-titel); opacity:1}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev:not(.satz) .lbs{font:700 16px/1.35 var(--font-ui)}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev:not(.satz) .lbs::before{content:"= "}
+  /* "Was bedeutet ...?" mit einem Satz: auch hier die gesuchte Bedeutung gross oben */
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev.satz{display:flex; flex-direction:column}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev.satz .lde{order:-1; margin:0; font:800 20px/1.35 var(--k-titel); opacity:1}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev.satz .lbs{font:700 16px/1.35 var(--font-ui)}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lbs .lwort{font-weight:800; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton{position:absolute; right:0; top:50%; display:flex; align-items:center; justify-content:center; width:44px; height:44px; min-height:0; margin:-22px 0 0; padding:0; gap:0; border:0; border-radius:50%; background:hsl(0 0% 100% / .6); box-shadow:0 3px 0 var(--rm-rand); color:var(--rm-text); font-size:19px}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton:active{transform:translateY(2px); box-shadow:0 1px 0 var(--rm-rand)}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton .nurname{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+  /* Die Grammatik-Erklaerung nach einer falschen Antwort (start.js holt
+     sie in den Bogen): eine helle Notiz */
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .ex-tipp{min-height:0; margin:10px 0 0 50px; padding:8px 12px; border-radius:12px; background:hsl(0 0% 100% / .55); font:600 15px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
+  :is(#lBody, #tBody, #eBody) .antwortfeld > .weiterbox{margin:14px 0 0}
+  #lBody .antwortfeld > .weiterbox .btn.know, #tBody .antwortfeld > .weiterbox .btn.know, #eBody .antwortfeld > .weiterbox .btn.know{width:100%; height:56px; margin:0; border:0; border-radius:16px; animation:none;
+    background:var(--rm-knopf); color:#fff; font:800 18px var(--k-titel); letter-spacing:.01em; box-shadow:0 4px 0 var(--rm-kante); -webkit-tap-highlight-color:transparent}
   #lBody .antwortfeld > .weiterbox .btn.know:active, #tBody .antwortfeld > .weiterbox .btn.know:active, #eBody .antwortfeld > .weiterbox .btn.know:active{transform:translateY(3px); box-shadow:0 1px 0 var(--rm-kante)}
-  :is(#lBody, #tBody, #eBody):has(> .antwortfeld){padding-bottom:230px}
-  /* Tablet hochkant: der Kasten fuellt den Schirm, die Antworten sollen nach
-     dem Tippen stehen bleiben. Dort sitzt der Bogen an Pruefens Stelle im
-     Kasten statt am unteren Rand. */
-  html.hoch{--antwort:220px}
-  html.hoch :is(#lBody, #tBody, #eBody) .antwortfeld{position:static; max-width:none; margin:12px 0 0; border-radius:20px; padding:0;
-    box-shadow:0 0 0 14px var(--rm-grund); animation:rmAuf .25s ease-out}
-  @keyframes rmAuf{from{transform:translateY(14px); opacity:0}}
+  /* Fokus mit der Tastatur: ein Rahmen in der Schrift des Bogens, nicht der
+     dunkle des Browsers. Nach einem Tipp keiner (.leiserfokus, oben). */
+  #lBody .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
+  #tBody .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
+  #eBody .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
+  #lBody .antwortfeld > .loesung .satzton:focus-visible{outline:3px solid var(--rm-text); outline-offset:2px}
+  #tBody .antwortfeld > .loesung .satzton:focus-visible{outline:3px solid var(--rm-text); outline-offset:2px}
+  #eBody .antwortfeld > .loesung .satzton:focus-visible{outline:3px solid var(--rm-text); outline-offset:2px}
+  #lBody .antwortfeld > .weiterbox .btn.know.leiserfokus:focus-visible{outline:none}
+  #tBody .antwortfeld > .weiterbox .btn.know.leiserfokus:focus-visible{outline:none}
+  #eBody .antwortfeld > .weiterbox .btn.know.leiserfokus:focus-visible{outline:none}
+  /* Schreiben und Luecke: das Feld zeigt nach dem Pruefen, wie es war */
+  :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.ok) :is(.type-input, .blank-input){border-color:var(--l-ok-rand); background:var(--l-ok-grund); color:var(--l-ok-text); box-shadow:none}
+  :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.no) :is(.type-input, .blank-input){border-color:var(--l-no-rand); background:var(--l-no-grund); color:var(--l-no-text); box-shadow:none}
+  :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.almost) :is(.type-input, .blank-input){border-color:hsl(38 80% 52%); background:hsl(42 92% 90%); color:hsl(30 74% 25%); box-shadow:none}
+  /* Nach der Antwort ist "Ueberspringen" ohne Sinn - es behaelt aber seinen
+     Platz, sonst rueckten die Antworten um seine Hoehe nach unten */
+  #lBody:has(.weiterbox) > .skip, #tBody:has(.weiterbox) > .skip, #eBody:has(.weiterbox) > .skip{display:block; visibility:hidden}
+  /* Ist der Bogen hoeher als der Platz darunter, gibt bogenPlatz()
+     (start.js) der Karte so lange unten Rand dazu */
+  #lesson .card:has(.antwortfeld), #test .card:has(.antwortfeld), #einstufungView .card:has(.antwortfeld){margin-bottom:var(--bogen-platz, 0px)}
+  /* 13.12.2026: vorher nimmt der Bogen die Luft ueber den Antworten (--bogen-hoch), die gleiten mit ihm hoch */
+  #lesson .card.bogenhoch, #test .card.bogenhoch, #einstufungView .card.bogenhoch{transition:padding-bottom .26s cubic-bezier(.2,.8,.3,1)}
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-text:hsl(140 55% 76%)}
-    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-text:hsl(4 85% 80%)}
-    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-text:hsl(40 85% 72%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-rand:hsl(150 30% 26%); --rm-text:hsl(140 55% 76%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-rand:hsl(4 30% 28%); --rm-text:hsl(4 85% 80%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-rand:hsl(36 30% 27%); --rm-text:hsl(40 85% 72%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld :is(.loesung > .satzton, .ex-tipp){background:hsl(0 0% 100% / .09)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.almost) :is(.type-input, .blank-input){border-color:hsl(38 60% 48%); background:hsl(36 30% 17%); color:hsl(40 85% 72%)}
   }
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-text:hsl(140 55% 76%)}
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-text:hsl(4 85% 80%)}
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-text:hsl(40 85% 72%)}
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton{background:hsl(0 0% 100% / .1)} }
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton{background:hsl(0 0% 100% / .1)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-rand:hsl(150 30% 26%); --rm-text:hsl(140 55% 76%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-rand:hsl(4 30% 28%); --rm-text:hsl(4 85% 80%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-rand:hsl(36 30% 27%); --rm-text:hsl(40 85% 72%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld :is(.loesung > .satzton, .ex-tipp){background:hsl(0 0% 100% / .09)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.almost) :is(.type-input, .blank-input){border-color:hsl(38 60% 48%); background:hsl(36 30% 17%); color:hsl(40 85% 72%)}
   @media (prefers-reduced-motion:reduce){
     :is(#lBody, #tBody, #eBody) .antwortfeld, :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback::before{animation:none}
     #lesson .kastenkopf .tbar::before, #test .kastenkopf .tbar::before, #einstufungView .kastenkopf .tbar::before, #lesson .kastenkopf .tbar::after, #test .kastenkopf .tbar::after, #einstufungView .kastenkopf .tbar::after, #lesson .opt, #test .opt, #einstufungView .opt{transition:none}
   }
   /* ---- Ende Lektion ohne Kasten ---- */
 
-  /* ---- Geschafft (Ajdin 12.12.: "das geschafft layout ... neu machen"):
-     ein Schirm wie ein Spielende. Drache springt hinein, das Ergebnis als
-     gelbe Plakette, vier Kacheln poppen nacheinander auf, dann die Knoepfe:
-     "Noch eine Lektion" breit oben, "Zurueck zum Level" darunter, der Weg
-     zum Lernpfad als leiser Textknopf. ---- */
-  :is(#lBody, #tBody):has(> .result-big){text-align:center}
-  :is(#lBody, #tBody) > .ergebnis-titel{font:800 25px/1.15 var(--k-titel); color:var(--k-text); margin:4px 0 0; text-shadow:0 2px 0 hsl(0 0% 100% / .7)}
-  :is(#lBody, #tBody) > .celebrate .zmaj{animation:ergSprung .9s cubic-bezier(.3,1.5,.5,1) backwards}
+  /* ---- Geschafft (Wunsch 12.12.: "das geschafft layout ... neu machen",
+     13.12.: "die richtig sequenz ... sieht immernoch wie frueher aus also
+     billig muss neu"): ein Schirm wie ein Spielende, gleich fuer Lektion,
+     Wiederholen-Runde, Level-Test, Einstufung und Sprung-Test. Ohne
+     Kopfzeile, der Schirm fuellt die Hoehe: oben der Titel, Zmaj springt
+     in einen warmen Schein und bleibt in der Jubel-Pose stehen (drache.js),
+     "Fehlerfrei!" als gruenes Band, wenn alles richtig war, das Ergebnis
+     als Plakette mit dem Wort darunter (data-label). Die Werte als eine
+     Reihe kleiner Karten in ihrer Farbe (der Fortschritt mit Balken), die
+     gruenen Zeilen als Notizen. Unten der grosse Knopf wie Pruefen in der
+     Aufgabe, die anderen Wege leise darunter. ---- */
+  #lesson .card:has(> #lBody > .result-big) > .kastenkopf, #test .card:has(> #tBody > .result-big) > .kastenkopf, #einstufungView .card:has(> #eBody > .result-big) > .kastenkopf{display:none}
+  #lesson .card:has(> #lBody > .result-big), #test .card:has(> #tBody > .result-big), #einstufungView .card:has(> #eBody > .result-big){display:flex; flex-direction:column; padding:6px 2px 8px;
+    min-height:calc(100vh - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height:calc(100dvh - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
+  :is(#lBody, #tBody, #eBody):has(> .result-big){flex:1 0 auto; display:flex; flex-direction:column; text-align:center}
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > *{flex:none}
+  :is(#lBody, #tBody, #eBody) > .ergebnis-titel{margin:4px 0 0; font:800 27px/1.2 var(--k-titel); color:var(--k-text); text-wrap:balance}
+  :is(#lBody, #tBody, #eBody) > .celebrate{position:relative; isolation:isolate; margin:2px 0 4px}
+  :is(#lBody, #tBody, #eBody) > .celebrate::before{content:""; position:absolute; z-index:-1; left:50%; top:50%; width:240px; height:240px; margin:-120px 0 0 -120px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(closest-side, hsl(46 96% 64% / .5), hsl(46 96% 64% / .18) 60%, hsl(46 96% 64% / 0))}
+  :is(#lBody, #tBody, #eBody) > .celebrate:has(> .sad)::before{background:radial-gradient(closest-side, hsl(200 40% 62% / .25), hsl(200 40% 62% / 0))}
+  :is(#lBody, #tBody, #eBody) > .celebrate .zmaj{animation:ergSprung .9s cubic-bezier(.3,1.5,.5,1) backwards}
   @keyframes ergSprung{0%{transform:translateY(60px) scale(.6); opacity:0} 55%{transform:translateY(-14px) scale(1.04); opacity:1} 100%{transform:none}}
-  :is(#lBody, #tBody) > .result-big{display:inline-flex; align-items:center; justify-content:center; margin:6px auto 16px; padding:6px 26px; border-radius:99px;
-    background:var(--k-gelb); color:hsl(30 40% 18%); font:800 34px/1.1 var(--k-titel); letter-spacing:.5px;
-    box-shadow:0 0 0 5px var(--k-karte), 0 5px 0 5px hsl(40 70% 38% / .5); animation:rmPlopp .45s .45s cubic-bezier(.3,1.6,.5,1) backwards}
-  :is(#lBody, #tBody) > .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px}
-  :is(#lBody, #tBody) > .stats .stat{margin:0; padding:12px 8px 10px; border:0; border-radius:18px; background:var(--k-erhaben);
-    font:700 12.5px/1.25 var(--font-ui); color:var(--k-text2); box-shadow:0 3px 0 hsl(230 15% 50% / .14);
+  /* "Fehlerfrei!" */
+  :is(#lBody, #tBody, #eBody) > .ergebnis-lob{align-self:center; display:inline-flex; align-items:center; gap:8px; margin:0 0 12px; padding:5px 16px 5px 6px; border:2px solid var(--l-ok-rand); border-radius:99px;
+    background:var(--l-ok-grund); color:var(--l-ok-text); font:800 17px/1.2 var(--k-titel); box-shadow:0 3px 0 var(--l-ok-rand); animation:rmPlopp .45s .4s cubic-bezier(.3,1.6,.5,1) backwards}
+  :is(#lBody, #tBody, #eBody) > .ergebnis-lob::before{content:""; flex:none; width:26px; height:26px; border-radius:50%; background:hsl(146 55% 36%) center / 16px no-repeat;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}
+  /* Das Ergebnis: Zahl gross, darunter klein, was sie zaehlt */
+  :is(#lBody, #tBody, #eBody) > .result-big{align-self:center; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; margin:0 0 16px; padding:7px 30px 6px; border-radius:20px;
+    background:var(--k-gelb); color:hsl(30 40% 18%); font:800 34px/1.05 var(--k-titel); letter-spacing:.5px;
+    box-shadow:0 5px 0 hsl(40 70% 40% / .6); animation:rmPlopp .45s .45s cubic-bezier(.3,1.6,.5,1) backwards}
+  :is(#lBody, #tBody, #eBody) > .result-big[data-label]::after{content:attr(data-label); margin-top:3px; font:800 12px/1.2 var(--font-ui); letter-spacing:.08em; text-transform:uppercase; opacity:.78}
+  :is(#lBody, #tBody, #eBody) > .result-big.fail{flex-direction:row; gap:6px; background:var(--l-no-grund); color:var(--l-no-text); box-shadow:0 0 0 2px var(--l-no-rand), 0 5px 0 2px var(--l-no-rand)}
+  :is(#lBody, #tBody, #eBody) > .result-big.fail[data-label]{flex-direction:column; gap:0}
+  /* Die Werte: eine Reihe kleiner Karten, jede mit ihrer Farbe */
+  :is(#lBody, #tBody, #eBody) > .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(68px, 1fr)); gap:8px; margin:0 0 14px}
+  :is(#lBody, #tBody, #eBody) > .stats .stat{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; min-width:0; margin:0; padding:9px 5px 8px;
+    border:2px solid var(--st-rand, var(--k-erhaben)); border-radius:16px; background:var(--k-karte); box-shadow:0 4px 0 var(--st-rand, var(--k-erhaben));
+    font:700 12px/1.25 var(--font-ui); color:var(--k-text2); overflow-wrap:anywhere; hyphens:auto;
     animation:ergKachel .4s cubic-bezier(.3,1.5,.5,1) backwards}
-  :is(#lBody, #tBody) > .stats .stat:nth-child(1){animation-delay:.7s}
-  :is(#lBody, #tBody) > .stats .stat:nth-child(2){animation-delay:.82s}
-  :is(#lBody, #tBody) > .stats .stat:nth-child(3){animation-delay:.94s}
-  :is(#lBody, #tBody) > .stats .stat:nth-child(4){animation-delay:1.06s}
+  :is(#lBody, #tBody, #eBody) > .stats .stat:nth-child(1){animation-delay:.7s}
+  :is(#lBody, #tBody, #eBody) > .stats .stat:nth-child(2){animation-delay:.8s}
+  :is(#lBody, #tBody, #eBody) > .stats .stat:nth-child(3){animation-delay:.9s}
+  :is(#lBody, #tBody, #eBody) > .stats .stat:nth-child(4){animation-delay:1s}
   @keyframes ergKachel{from{transform:translateY(16px) scale(.85); opacity:0}}
-  :is(#lBody, #tBody) > .stats .stat b{display:block; text-align:center; white-space:nowrap; font:800 24px/1.1 var(--k-titel); color:var(--k-text); margin-bottom:3px}
-  :is(#lBody, #tBody):has(> .result-big) > .feedback{margin:6px 0; font:800 14px/1.4 var(--font-ui); animation:ergKachel .4s 1.15s backwards}
-  :is(#lBody, #tBody):has(> .result-big) > .row:not(.schmal){display:flex; flex-direction:column-reverse; gap:10px; margin-top:16px; animation:ergKachel .4s 1.2s backwards}
-  :is(#lBody, #tBody):has(> .result-big) > .row .btn{width:100%; margin:0; min-height:54px; border-radius:16px; font:800 18px var(--k-titel); border:0}
-  :is(#lBody, #tBody):has(> .result-big) > .row .btn.know{background:var(--k-petrol); color:#fff; box-shadow:0 4px 0 hsl(204 48% 20%)}
-  :is(#lBody, #tBody):has(> .result-big) > .row .btn.ghost{background:var(--k-erhaben); color:var(--k-text); box-shadow:0 3px 0 hsl(230 15% 50% / .2)}
-  :is(#lBody, #tBody):has(> .result-big) > .row.schmal{margin-top:6px; animation:ergKachel .4s 1.25s backwards}
-  :is(#lBody, #tBody):has(> .result-big) > .row.schmal .btn{background:none; box-shadow:none; border:0; min-height:44px; font:800 15px var(--k-titel); color:var(--k-text2)}
-  @media (prefers-reduced-motion:reduce){ :is(#lBody, #tBody) :is(.celebrate .zmaj, .result-big, .stats .stat, .feedback, .row){animation:none !important} }
+  :is(#lBody, #tBody, #eBody) > .stats .stat b{display:block; text-align:center; white-space:nowrap; overflow-wrap:normal; font:800 22px/1.15 var(--k-titel); color:var(--st-farbe, var(--k-text)); margin-bottom:2px}
+  :is(#lBody, #tBody, #eBody) > .stats .st-neu{--st-rand:var(--l-wahl-rand); --st-farbe:var(--k-petrol-text)}
+  :is(#lBody, #tBody, #eBody) > .stats .st-pct{--st-rand:var(--l-ok-rand); --st-farbe:var(--l-ok-text); padding-bottom:17px;
+    background:linear-gradient(var(--l-ok-rand), var(--l-ok-rand)) 9px calc(100% - 7px) / calc((100% - 18px) * var(--pct, 0) / 100) 5px no-repeat,
+      linear-gradient(var(--k-erhaben), var(--k-erhaben)) 9px calc(100% - 7px) / calc(100% - 18px) 5px no-repeat, var(--k-karte)}
+  :is(#lBody, #tBody, #eBody) > .stats .st-serie{--st-rand:hsl(30 82% 64%); --st-farbe:hsl(22 80% 38%)}
+  :is(#lBody, #tBody, #eBody) > .stats .st-leben{--st-rand:var(--l-no-rand); --st-farbe:var(--l-herz-text)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) > .stats .st-serie{--st-rand:hsl(28 55% 42%); --st-farbe:hsl(32 90% 66%)} }
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) > .stats .st-serie{--st-rand:hsl(28 55% 42%); --st-farbe:hsl(32 90% 66%)}
+  /* Die Zeilen darunter ("Heute geuebt", Tagesaufgaben, Erfolge) als Notizen */
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .feedback{margin:0 0 8px; padding:8px 12px; border-radius:14px; font:700 14.5px/1.35 var(--font-ui); text-wrap:balance; animation:ergKachel .4s 1.1s backwards}
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .feedback.ok{background:var(--l-ok-grund); color:var(--l-ok-text)}
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .feedback.no{background:var(--l-no-grund); color:var(--l-no-text)}
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .feedback:not(.ok):not(.no){padding:0 8px; color:var(--k-text2)}
+  /* Unten: der grosse Knopf, die anderen Wege leise darunter */
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .row:not(.schmal){display:flex; flex-direction:column-reverse; align-items:stretch; gap:4px; margin:auto 0 0; padding-top:12px; animation:ergKachel .4s 1.2s backwards}
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .row .btn{width:100%; margin:0; min-height:44px; border:0; border-radius:16px; background:none; box-shadow:none; color:var(--k-petrol-text); font:800 16px/1.2 var(--k-titel)}
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .row:not(.schmal) .btn:is(.know, .again, .ghost:only-child){height:56px; background:var(--l-knopf); color:#fff; font-size:18px; letter-spacing:.01em; box-shadow:0 4px 0 var(--l-knopf-kante)}
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .row:not(.schmal) .btn:is(.know, .again, .ghost:only-child):active{transform:translateY(3px); box-shadow:0 1px 0 var(--l-knopf-kante)}
+  #lBody:has(> .result-big) > .row .btn:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
+  #tBody:has(> .result-big) > .row .btn:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
+  #eBody:has(> .result-big) > .row .btn:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .row.schmal{display:flex; flex-wrap:wrap; justify-content:center; gap:0 8px; margin:0; animation:ergKachel .4s 1.25s backwards}
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .row.schmal .btn{width:auto; flex:1 1 auto; padding:0 12px; color:var(--k-text2); font-size:15px}
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .row:not(.schmal) + .row.schmal{margin-top:-2px}
+  @media (min-height:760px){ :is(#lBody, #tBody, #eBody) > .celebrate .zmaj{width:200px; height:200px} :is(#lBody, #tBody, #eBody) > .celebrate::before{width:270px; height:270px; margin:-135px 0 0 -135px} }
+  /* Kleine Handys (360 x 640): Zmaj und Plakette etwas kleiner, damit die
+     Knoepfe ohne Rollen im Bild bleiben */
+  @media (max-height:700px){
+    :is(#lBody, #tBody, #eBody) > .celebrate .zmaj{width:128px; height:128px}
+    :is(#lBody, #tBody, #eBody) > .celebrate::before{width:190px; height:190px; margin:-95px 0 0 -95px}
+    :is(#lBody, #tBody, #eBody) > .ergebnis-titel{font-size:24px}
+    :is(#lBody, #tBody, #eBody) > .result-big{font-size:30px; margin-bottom:12px}
+    :is(#lBody, #tBody, #eBody) > .ergebnis-lob{margin-bottom:10px}
+  }
+  @media (prefers-reduced-motion:reduce){ :is(#lBody, #tBody, #eBody) :is(.celebrate .zmaj, .ergebnis-lob, .result-big, .stats .stat, .feedback, .row){animation:none !important} }
   /* ---- Anmeldung kompakt (Ajdin 12.12.: "man soll direkt wie frueher alles
      sehen koennen ohne zu scrollen ... der drache geht nach oben mit wenn
      man scrollen muss"): Bild und Drache stehen jetzt oben im Fluss der

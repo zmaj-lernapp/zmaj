@@ -322,6 +322,120 @@ async function starten(){
    wuerde der Abbrechen-Knopf darunter gleich zweierlei ausloesen.
    Die Viertelsekunde Verzoegerung verhindert, dass derselbe Klick, der die
    Antwort gegeben hat, sofort weiterblaettert. */
+/* ---- Der Bogen nach der Antwort zeigt die Loesung nur einmal (Design 1.6,
+   13.12.2026) ----
+   Wunsch: die Rueckmeldung "sieht immernoch wie frueher aus also billig".
+   Im Bogen stand "Richtig waere:", darunter das Wort, darunter noch einmal
+   dasselbe Wort als Loesung mit Bedeutung, dann "x Hvala = Danke" - vier
+   Zeilen, und bei Luecke und Grammatik dazu der ganze Satz mit dem Wort.
+   Jetzt: die grosse Zeile ("Richtig waere:"), die Loesung EINMAL (Wort =
+   Bedeutung, beim Satz das gesuchte Wort darin fett), und was man selbst
+   gewaehlt hat als eigene kleine Zeile "Deine Wahl: Hvala = Danke".
+   Der Text in #xFb bleibt Zeichen fuer Zeichen gleich (Ansage, innerText,
+   Tests): was doppelt ist, macht karta.css 0 px gross (.ohnewort, .doppelt),
+   und fuer den Bildschirmleser ist es aria-hidden - er liest sonst die
+   Loesung zweimal (Pruefung vom 13.12.2026). Die Ansage ueber #ansage
+   bleibt der ganze Satz. */
+function wortImSatz(el, wort){
+  const text = el.textContent;
+  if(!wort || text.trim() === wort) return false;
+  const sicher = wort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let m = null;
+  try{ m = new RegExp('(^|[^\\p{L}])(' + sicher + ')(?=$|[^\\p{L}])', 'iu').exec(text); }catch(e){ m = null; }
+  if(!m) return false;
+  const n = el.firstChild;
+  if(el.children.length || !n || n.nodeType !== 3) return true;   // schon markiert
+  const mitte = n.splitText(m.index + m[1].length);
+  mitte.splitText(m[2].length);
+  const b = document.createElement('b');
+  b.className = 'lwort';
+  mitte.replaceWith(b);
+  b.appendChild(mitte);
+  return true;
+}
+function bogenKuerzen(unten){
+  const fb = unten.querySelector(':scope > .feedback'), rest = fb && fb.querySelector('.rmrest');
+  const lb = unten.querySelector(':scope > .loesung');
+  if(!rest || !lb) return;
+  const lbs = lb.querySelector('.lbs');
+  const loes = [...lb.querySelectorAll('.lbs, .lde')].map(e => e.textContent.trim());
+  const steht = w => !!w && (loes.includes(w) || (!!lbs && wortImSatz(lbs, w)));
+  /* "Richtig! Mit Sonderzeichen: X": nur das X faellt weg, "Mit
+     Sonderzeichen:" bleibt als kleine Zeile ueber der Loesung */
+  if(fb.classList.contains('almost')){
+    const w = rest.querySelector(':scope > [lang="bs"]');
+    if(w && steht(w.textContent.trim())){ w.classList.add('doppelt'); w.setAttribute('aria-hidden', 'true'); }
+    return;
+  }
+  const g = rest.querySelector('.gewaehlt');
+  const ganz = rest.textContent;
+  const wort = (g ? ganz.slice(0, ganz.lastIndexOf(g.textContent)) : ganz).replace(/[\s\u00a0\u00b7]+$/, '').trim();
+  if(!steht(wort)) return;
+  unten.classList.add('ohnewort');
+  rest.setAttribute('aria-hidden', 'true');
+  if(g){
+    const z = document.createElement('div');
+    z.className = 'wahlzeile';
+    const W = '\u0001', teile = esc(t('task.deine_wahl', {wort: W})).split(W);
+    z.innerHTML = teile[0] + '<span class="wahl">' + g.innerHTML + '</span>' + teile.slice(1).join('');
+    lb.after(z);
+  }
+}
+/* Der Bogen liegt fest ueber dem unteren Rand. Unter den Antworten ist
+   Platz fuer ihn frei gehalten (karta.css), meist reicht der. Ist er hoeher
+   (lange Loesung, Grammatik-Erklaerung, kleines Handy), bekommt die Karte
+   unten so viel Rand dazu und die Seite rollt so weit, dass die gewaehlte
+   Antwort bzw. das Eingabefeld ueber ihm zu sehen bleibt - vorher lag die
+   rote Antwort halb darunter, und hochrollen ging nicht (Pruefung vom
+   13.12.2026). Die Hoehe aus getBoundingClientRect: am Tablet (zoom) sind
+   offsetHeight und innerHeight verschiedene Masse. Dort ist der Platz so
+   gross, dass nichts rollen muss (tablet.css, test_tablet).
+   13.12.2026: bevor gerollt wird, nimmt der Bogen zuerst die Luft ueber den
+   Antworten. Die Karte bekommt unten mehr Rand (--bogen-hoch), ihre
+   Mindesthoehe bleibt - die Daumenzone gleitet also mit dem Bogen nach
+   oben, Titel und Zmaj bleiben stehen. Gerollt wird nur noch, was dann
+   noch fehlt (kleines Handy, Satzbau: dort liegt die Luft unter dem Satz). */
+function bogenHochWeg(karte){
+  if(!karte) return;
+  karte.classList.remove('bogenhoch');
+  karte.style.removeProperty('--bogen-hoch');
+}
+function bogenPlatz(feld, unten){
+  const karte = feld.closest('.card');
+  if(!karte || getComputedStyle(unten).position !== 'fixed') return;
+  karte.style.removeProperty('--bogen-platz');
+  bogenHochWeg(karte);
+  const oben = innerHeight - unten.getBoundingClientRect().height;
+  const unterste = [...feld.querySelectorAll('.opt.wrong, .opt.right')].sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
+  const ziel = unterste ||
+               feld.querySelector('.kachelzeile, .type-input, .blank-input, .mic') || feld.querySelector('.blase');
+  if(!ziel) return;
+  let ueber = ziel.getBoundingClientRect().bottom + 12 - oben;
+  if(ueber <= 0) return;
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('no-anim');
+  /* Wie viel Luft hat die Karte? Probeweise den ganzen Rand geben: was sie
+     dabei waechst, ist zu viel. Dann pruefen, wie weit das Ziel wirklich
+     hochkommt (beim Satzbau gar nicht - dort bleibt es beim Rollen). */
+  const h0 = karte.getBoundingClientRect().height, b0 = ziel.getBoundingClientRect().bottom;
+  karte.style.setProperty('--bogen-hoch', Math.ceil(ueber) + 'px');
+  const hoch = Math.max(0, Math.floor(ueber - Math.max(0, karte.getBoundingClientRect().height - h0)));
+  karte.style.setProperty('--bogen-hoch', hoch + 'px');
+  const gehoben = b0 - ziel.getBoundingClientRect().bottom;
+  if(gehoben < 1) bogenHochWeg(karte);
+  else{
+    ueber -= gehoben;
+    if(!ruhig){   // weich, im Takt des Bogens (rmHoch 260 ms)
+      karte.style.setProperty('--bogen-hoch', '0px');
+      void karte.offsetHeight;
+      karte.classList.add('bogenhoch');
+      karte.style.setProperty('--bogen-hoch', hoch + 'px');
+    }
+  }
+  if(ueber <= 0) return;
+  const frei = document.documentElement.scrollHeight - innerHeight - scrollY;
+  if(frei < ueber) karte.style.setProperty('--bogen-platz', Math.ceil(ueber - frei) + 'px');   // karta.css: margin-bottom, nur solange der Bogen da ist
+  try{ scrollBy({top: ueber, behavior: ruhig ? 'auto' : 'smooth'}); }catch(e){ scrollBy(0, ueber); }
+}
 function weiterBeiTipp(feldId, weiter){
   const feld = $(feldId);
   if(!feld){ weiter(); return; }
@@ -398,49 +512,23 @@ function weiterBeiTipp(feldId, weiter){
       const unten = document.createElement('div');
       unten.className = 'antwortfeld';
       feld.querySelectorAll(':scope > .feedback, :scope > .loesung').forEach(e => unten.appendChild(e));
+      /* Design 1.6 (13.12.2026): die Grammatik-Erklaerung nach einer falschen
+         Antwort kommt mit in den Bogen. Im Fluss lag sie am kleinen Handy
+         ganz unter dem festen Bogen (Pruefung vom 13.12.2026). */
+      const tipp = feld.querySelector(':scope > .ex-tipp');
+      if(tipp && tipp.textContent.trim()) unten.appendChild(tipp);
       unten.appendChild(kasten);
       feld.appendChild(unten);
-      /* Design 1.6 (13.12.2026): steht unter "Richtig waere:" dasselbe wie
-         in der Loesung darunter (Schreiben, Luecke, Satzbau), zeigt der
-         Bogen es nur einmal - in der Loesung. Der Text bleibt stehen
-         (Ansage, innerText), karta.css macht ihn bei .ohnewort 0 px gross.
-         Bei "Fast richtig" ("Mit Sonderzeichen: X") verschwindet nur das X
-         (.doppelt). Mit falsch gewaehltem Wort (mc, mcrev, listen: "X, Punkt, Y = Z")
-         kaeme dessen Erklaerung so allein unter "Richtig waere:" - darum
-         steht "Y = Z" dann als eigene Zeile UNTER der Loesung (.wahlzeile,
-         nur zu sehen: aria-hidden, Text und Ansage im Feld bleiben). */
-      const rest = unten.querySelector(':scope > .feedback .rmrest'), lb = unten.querySelector(':scope > .loesung');
-      if(rest && lb){
-        const loes = [...lb.querySelectorAll('.lbs, .lde')].map(e => e.textContent.trim());
-        const g = rest.querySelector('.gewaehlt');
-        if(!g){
-          const wort = rest.textContent.trim();
-          if(wort && loes.includes(wort)) unten.classList.add('ohnewort');
-          else if(rest.closest('.almost')){
-            const w = rest.querySelector(':scope > [lang="bs"]');
-            if(w && loes.includes(w.textContent.trim())) w.classList.add('doppelt');
-          }
-        } else {
-          const ganz = rest.textContent;
-          const vorn = ganz.slice(0, ganz.lastIndexOf(g.textContent)).replace(/[\s\u00a0\u00b7]+$/, '').trim();
-          if(vorn && loes.includes(vorn)){
-            unten.classList.add('ohnewort');
-            const z = document.createElement('div');
-            z.className = 'wahlzeile';
-            z.setAttribute('aria-hidden', 'true');
-            z.innerHTML = g.innerHTML;
-            unten.insertBefore(z, kasten);
-          }
-        }
-      }
+      bogenKuerzen(unten);
+      bogenPlatz(feld, unten);
     } else {
       feld.appendChild(kasten);
+      /* Ist eine Aufgabe laenger als der Schirm - kleines Handy, lange
+         Grammatikantworten -, laege Weiter sonst unter dem Rand. 'nearest'
+         bewegt nichts, solange er sichtbar ist. */
+      try{ kasten.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
     }
     kasten.querySelector('button').addEventListener('click', einmal);
-    /* Ist eine Aufgabe laenger als der Schirm - kleines Handy, lange
-       Grammatikantworten -, laege Weiter sonst unter dem Rand. 'nearest'
-       bewegt nichts, solange er sichtbar ist. */
-    try{ kasten.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
   }
   // 900 ms statt 250: nach der Antwort läuft jetzt das Wort. Wer gleich
   // tippt, soll es wenigstens angehört haben können. Der Knopf selbst
@@ -453,7 +541,7 @@ function weiterBeiTipp(feldId, weiter){
     feld.addEventListener('click', los, true);
     if(karte) karte.addEventListener('click', frei);
     const k = feld.querySelector('.weiterbox .btn');
-    if(k) try{ k.focus({preventScroll:true}); }catch(e){ k.focus(); }
+    if(k) leiseFokus(k);   // Rahmen erst, wenn eine Taste gedrueckt wird (13.12.2026)
     ansageNachFokus();
   }, WEITER_NACH);
 }

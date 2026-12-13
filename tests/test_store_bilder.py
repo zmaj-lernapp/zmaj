@@ -261,7 +261,8 @@ def test_vor_jedem_bild_kein_fokus_und_stand_wie_bild1():
     assert re.search(r"^let muenzenGes = 0, muenzenAus = 0;", app, re.M)
     assert re.search(r"^function renderLives\(\)", app, re.M)
     assert 'id="muenzBar"' in app and 'id="questBox"' in app
-    assert "$$('xNext').focus();" in app   # darum der Fokusrahmen auf Bild 3
+    # darum der Fokusrahmen auf Bild 3 (seit 13.12.2026 leiseFokus: nach einem Tipp ohne Rahmen)
+    assert "leiseFokus($$('xNext'));" in app
 
 
 def test_feste_geraete_kennung_fuer_die_tagesaufgaben():

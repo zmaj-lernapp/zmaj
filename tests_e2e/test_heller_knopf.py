@@ -503,3 +503,83 @@ def test_axe_nach_den_tipps(browser, basis, heute_stand, schema):
         _ohne_fehler(s)
     finally:
         ctx.close()
+
+
+# Der Knopf unten nach dem Tipp auf Weiter im Bogen (13.12.2026): liegt der
+# Finger auf ihm, ist er hell? Zeigt er einen Rahmen? Dazu die Lage. Als
+# Vergleich ein frischer Knopf mit derselben Kennung und denselben Klassen
+# ausserhalb des Bildes - nie unter einem Finger, ohne Fokus.
+KNOPF_UNTEN = r"""
+([id, x, y]) => {
+  const b = document.getElementById(id);
+  if(!b) return null;
+  const e = document.elementFromPoint(x, y);
+  const probe = document.createElement('button');
+  probe.id = id; probe.className = b.className.replace('leiserfokus', '').trim();
+  probe.disabled = b.disabled; probe.textContent = b.textContent;
+  probe.style.cssText = 'position:fixed; left:-9999px; top:0; transition:none';
+  b.parentElement.appendChild(probe);
+  const frisch = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  const c = getComputedStyle(b);
+  return {unter: !!e && !!e.closest('#' + id), grund: c.backgroundColor, frisch,
+          ring: b.matches(':focus-visible') && c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0,
+          fokus: b === document.activeElement, i: document.getElementById('lBody').dataset.i,
+          fb: (document.querySelector('#lBody #xFb') || {}).textContent || ''};
+}
+"""
+ALTER = "() => typeof frisch !== 'undefined' && frisch ? performance.now() - (frisch.bis - FRISCH_MS) : 1e9"
+
+
+def _schnell_nochmal(s, x, y, ms):
+    """Ein zweiter Tipp ms nach dem Zeichnen der neuen Aufgabe."""
+    s.page.wait_for_timeout(max(0, ms - s.js(ALTER)))
+    _tipp(s, x, y)
+    s.page.wait_for_timeout(120)
+
+
+@pytest.mark.parametrize("schema", SCHEMATA)
+def test_finger_auf_dem_neuen_knopf_unten(motor, basis, heute_stand, schema):
+    """Design 1.6 (13.12.2026): Weiter im Bogen, Weiter der Wortkarte und
+    Pruefen stehen am Handy fest unten an derselben Stelle. Nach dem Tipp auf
+    Weiter liegt der Finger also nachweislich auf dem neuen Knopf - der Fall
+    vom iPhone in neuer Form. Der Knopf ist dann nicht hell, zeigt keinen
+    Rahmen (den Fokus hat Weiter der Wortkarte trotzdem, fuer Bildschirmleser),
+    und ein schneller zweiter Tipp nach 350 oder 500 ms loest ihn nicht aus -
+    die Wortkarte war sonst nie zu sehen (Pruefung vom 13.12.2026). Mit einer
+    Taste wird der Rahmen sichtbar."""
+    ctx, s = _oeffnen(motor, basis, heute_stand, schema)
+    try:
+        s.js("""async () => { const warte = ms => new Promise(r => setTimeout(r, ms));
+            openLevel(0); await warte(300); startLesson(); await warte(300);
+            const k = window.__kurz;
+            Lx.queue = [{typ:'mc', w:k[0], pool:k}, {typ:'intro', w:k[1], pool:k}, {typ:'mc', w:k[1], pool:k},
+                        {typ:'type', w:k[2], pool:k}, {typ:'mc', w:k[3], pool:k}];
+            Lx.i = 0; Lx.total = Lx.queue.length; showLessonTask(); await warte(300); }""")
+        for knopf, nr, wo in (("xNext", "1", "Wortkarte"), ("xCheck", "3", "Schreibaufgabe")):
+            soll = s.js(SOLL, "Lx")
+            _tipp_auf(s, "#lBody .opt", soll)
+            _bis_weiter(s, "lBody")
+            x, y, _ = _weiter(s, "lBody")
+            s.page.wait_for_function("(nr) => document.getElementById('lBody').dataset.i === nr", arg=nr, timeout=8000)
+            st = s.js(KNOPF_UNTEN, [knopf, x, y])
+            assert st and st["unter"], ("der Finger liegt nicht auf dem neuen Knopf - Test anpassen", wo, st)
+            assert st["grund"] == st["frisch"], ("heller Knopf unter dem Finger", wo, st)
+            assert not st["ring"], ("Rahmen nach einem Tipp", wo, st)
+            if knopf == "xNext":
+                assert st["fokus"], ("Weiter der Wortkarte hat den Fokus nicht", st)
+            for ms in (350, 500):
+                _schnell_nochmal(s, x, y, ms)
+                st = s.js(KNOPF_UNTEN, [knopf, x, y])
+                assert st and st["i"] == nr and st["fb"] == "", ("zweiter Tipp nach %d ms hat ausgeloest" % ms, wo, st)
+            if knopf == "xNext" and motor.browser_type.name == "chromium":
+                # Tastatur: eine Taste, und der Rahmen ist da.
+                s.page.keyboard.press("Shift")
+                st = s.js(KNOPF_UNTEN, [knopf, x, y])
+                assert st["fokus"] and st["ring"], ("nach einer Taste kein sichtbarer Rahmen", st)
+            if knopf == "xNext":
+                _tipp_auf(s, "#lBody #xNext")
+                s.page.wait_for_function("() => document.getElementById('lBody').dataset.i === '2'", timeout=8000)
+        _ohne_fehler(s)
+    finally:
+        ctx.close()

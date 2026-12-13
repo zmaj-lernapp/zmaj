@@ -51,8 +51,11 @@ BEREIT = ("typeof CATEGORIES !== 'undefined' && CATEGORIES && CATEGORIES.length 
 # (aufgaben.js, vor renderTask). Klicks per Skript wie in DURCHSPIELEN gelten
 # sofort. Wer mit Playwright klickt (locator.click, mouse, touchscreen), wartet
 # vorher mit frisch_abwarten() - nur so lange wie noetig.
+# Seit Design 1.6 (13.12.2026) sperren Pruefen und Weiter unten laenger
+# (FRISCH_UNTEN_MS, bisUnten), wenn die Aufgabe direkt nach einem echten
+# Tipp kam - gewartet wird bis zum spaeteren der beiden Zeitpunkte.
 FRISCH_ABWARTEN = r"""() => new Promise(r => setTimeout(r,
-  typeof frisch !== 'undefined' && frisch ? Math.max(0, frisch.bis - performance.now()) + 30 : 0))"""
+  typeof frisch !== 'undefined' && frisch ? Math.max(0, Math.max(frisch.bis, frisch.bisUnten || 0) - performance.now()) + 30 : 0))"""
 
 
 def frisch_abwarten(page):

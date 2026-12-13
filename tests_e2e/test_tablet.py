@@ -12,9 +12,10 @@ Seitdem (siehe GROSS im Kopf von web/index.html und "Tablets" im Stil):
   - ab 600 Punkten kleinstem Seitenmass vergroessert CSS-zoom die ganze
     App; hochkant fuellt die Spalte 85 bis 90 % der Breite, quer steht sie
     in der Mitte und laesst 740 Punkte Hoehe,
-  - Lektion, Level-Test und Einstufung fuellen den Bildschirm; hochkant
-    stehen Drache und Aufgabe mittig, die Antworten unten, Pruefen und
-    Weiter ganz unten, und nach der Antwort springt nichts,
+  - Lektion, Level-Test und Einstufung fuellen den Bildschirm; Zmaj
+    steht links neben der Sprechblase wie am Handy (seit Design 1.6,
+    13.12.2026; vorher mittig darueber), die Antworten unten, Pruefen
+    und Weiter ganz unten, und nach der Antwort springt nichts,
   - am Handy aendert sich nichts.
 
 Geprueft wird hier in den Massen echter Geraete, alle mit Touch wie im
@@ -159,7 +160,7 @@ async ([typ, seed]) => {
   const karte = body.closest('.card');
   const drache = document.getElementById('zmajLesson');
   const svg = drache.querySelector('svg');
-  const vor = {erste: r(erste()), knoepfe: knoepfe(), karte: r(karte), pruef: r(q('#xCheck') || q('#xNext')), skip: r(q('.skip')),
+  const vor = {erste: r(erste()), knoepfe: knoepfe(), karte: r(karte), pruef: r(q('#xCheck') || q('#xNext')), skip: r(q('.skip')), blase: r(q('.blase')),
                drache: r(drache), svg: r(svg), seiteH: document.documentElement.scrollHeight,
                seiteB: document.documentElement.scrollWidth};
   if(typ === 'intro') return {vor, nach: null};
@@ -207,10 +208,12 @@ def test_lektion_fuellt_den_bildschirm(geraet, heute_stand, breite, hoehe, masss
         unten = max(k["u"] for k in v["knoepfe"])
         if unten > hoehe + 0.5:
             fehler("Knopf unter dem Bildrand (%.0f > %d)" % (unten, hoehe))
-        # Der Drache steht mittig im Kasten und ist das SVG von Lottie (scharf)
-        mitte_karte = (v["karte"]["l"] + v["karte"]["r"]) / 2
-        if abs((v["drache"]["l"] + v["drache"]["r"]) / 2 - mitte_karte) > 1:
-            fehler("Drache nicht mittig")
+        # Der Drache steht links neben der Sprechblase, beide im Kasten (Design 1.6,
+        # 13.12.2026: wie am Handy; vorher mittig darueber), und ist das SVG von Lottie (scharf)
+        d, bl, ka = v["drache"], v["blase"], v["karte"]
+        if bl is None or not (ka["l"] - 1 <= d["l"] and d["r"] <= bl["l"] + 1 and bl["r"] <= ka["r"] + 1
+                              and d["o"] < bl["u"] and bl["o"] < d["u"]):
+            fehler("Drache nicht links neben der Blase (%s / %s / %s)" % (d, bl, ka))
         if v["svg"] is None or abs(v["svg"]["r"] - v["svg"]["l"] - (v["drache"]["r"] - v["drache"]["l"])) > 1:
             fehler("Lottie-SVG nicht so gross wie sein Platz: %s / %s" % (v["svg"], v["drache"]))
         if hoehe >= 740:

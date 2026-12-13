@@ -307,6 +307,10 @@ def test_fokus_sichtbar_mit_tastatur(seite, heute_stand):
 LAGE = """(id) => { const b = document.getElementById(id), sec = b.closest('section'), card = sec.querySelector('.card');
   const R = e => e.getBoundingClientRect();
   if(!b.hidden){ const v = R(b); if(v.top < 0 || v.bottom > innerHeight) b.scrollIntoView({block: 'center'}); }
+  // Design 1.6, 13.12.2026: die Kopfzeile bleibt beim Rollen oben stehen, der Stern ist also immer
+  // im Bild. Hat die App fuer den Bogen ein Stueck gerollt (bogenPlatz), liegt der Titel unter der
+  // deckenden Kopfzeile - "zum Stern zurueck" heisst darum: nach oben.
+  if(!b.hidden && scrollY > 0) window.scrollTo(0, 0);
   const kopf = sec.querySelector('.kastenkopf'), herzEl = kopf.querySelector('.kastenherz'), barEl = kopf.querySelector('.tbar');
   const s = R(b), d = R(sec.querySelector('.zmaj.mini')), k = R(kopf), herz = R(herzEl), bar = R(barEl),
         c = R(card), cs = getComputedStyle(card);
