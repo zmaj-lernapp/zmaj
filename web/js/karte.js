@@ -472,8 +472,9 @@ function karteZeichnen(){
       '<span class="kws-pfeil" aria-hidden="true">' + (zu ? symbol('schloss') : pfeil('M12 19V6M6 11l6-6 6 6')) + '</span></button></div>';
   } else if(bald.length) ende = '<div class="kende"><div class="kbald"><span class="kws-stufe">' + esc(bald[0]) + '</span><b>' + esc(t('reiter.bald_titel', {stufe: bald[0]})) + '</b></div></div>';
   /* Der Drache steht auf der Karte: vor dem Neuzeichnen in Sicherheit bringen */
-  const drache = $('zmajHome'), heim = document.querySelector('#pfad .obenreihe');
-  if(drache && heim && feld.contains(drache)) heim.appendChild(drache);
+  /* dracheHeim nimmt auch die Groesse von der Karte mit weg (14.12.2026:
+     wo es eng ist, steht er dort kleiner als 84 Punkte) */
+  if(feld.contains($('zmajHome'))) dracheHeim();
   /* Der Weg laeuft von unten nach oben: das erste Level ganz unten */
   feld.innerHTML = ende + html.reverse().join('');
   feld.dataset.stufe = stufe;
