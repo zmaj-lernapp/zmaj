@@ -191,17 +191,21 @@
   html body:not(.vorAnmeldung) header.knapp #btnBack{padding-left:0; padding-right:0}
   html body:not(.vorAnmeldung) header.knapp #btnBack::after{top:-5px; bottom:-5px; left:-2px; right:-6px}
   /* Pruefung 14.12.2026: Seit der Streifen deckt, darf nichts mehr unter
-     ihm stehen bleiben, wenn die App selbst hinrollt (scrollIntoView, auch
-     der Fokus der Tastatur). Beispiel: "AGB ansehen" in den Einstellungen
-     rollte die Ueberschrift auf 0 - sie lag ganz unter dem Kopf. Die
-     Polsterung ist so hoch wie Kopf und Streifen; im zweizeiligen Kopf
+     ihm stehen bleiben, wenn die App selbst hinrollt. "AGB ansehen" nach
+     neuen Nutzungsbedingungen (start.js, scrollIntoView block 'start')
+     rollte die Ueberschrift auf 0 - sie lag ganz unter dem Kopf. Jetzt
+     haelt sie Abstand, so hoch wie Kopf und Streifen; im zweizeiligen Kopf
      (header.eng: zwei Pillen von 38 px, 6 px Luecke, 4 px Polster oben und
-     unten) entsprechend mehr. Ohne Kopf (Lektion, Test, Einstufung,
-     Anmeldung) bleibt alles wie bisher. */
-  html:has(> body:not(.vorAnmeldung):not(.nurHerz)){
-    scroll-padding-top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 18px + env(safe-area-inset-top, 0px))}
-  html:has(> body:not(.vorAnmeldung):not(.nurHerz) header.eng){
-    scroll-padding-top:calc(var(--k-kopf-oben) + 2 * 38px + 6px + 8px + 18px + env(safe-area-inset-top, 0px))}
+     unten) entsprechend mehr. Bewusst nur an den aufklappbaren Zeilen
+     (summary) und nicht als scroll-padding fuer die ganze Seite: das
+     rollte auch beim Antippen der Reiter knapp unter dem Kopf ein Stueck
+     (in Chrome rollen Tests per scrollIntoViewIfNeeded vor dem Tippen,
+     test_geschichten_stufen::test_leiste_bleibt_stehen). Die anderen
+     Spruenge ausserhalb der Lektion zielen auf die Mitte. */
+  html body:not(.vorAnmeldung):not(.nurHerz) summary{
+    scroll-margin-top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 18px + env(safe-area-inset-top, 0px))}
+  html body:not(.vorAnmeldung):not(.nurHerz):has(header.eng) summary{
+    scroll-margin-top:calc(var(--k-kopf-oben) + 2 * 38px + 6px + 8px + 18px + env(safe-area-inset-top, 0px))}
   /* Zweizeiliger Kopf auf der Startseite (header.eng: 320 Punkte breit, oder
      grosse Schrift mit vielen Muenzen; Pruefung 14.12.2026). Die Muenzen
      standen in der Spalte der Flamme und zogen die Flammen-Pille auf ihre
