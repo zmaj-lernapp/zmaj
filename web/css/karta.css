@@ -658,9 +658,9 @@
   .kschild{flex-wrap:wrap; justify-content:center; row-gap:6px}
   .kschild-sprung{white-space:normal; text-align:center; max-width:100%}
   .kschild:has(.kschild-sprung){border-radius:24px}
-  /* Zmaj als Spielfigur neben der aktuellen Station (12.12.2026) */
-  #karteFeld #zmajHome.aufkarte{position:absolute; z-index:3; width:84px; height:84px; margin:0; flex:none;
-    transform:translate(-50%, -62%); pointer-events:none; filter:drop-shadow(0 4px 4px hsl(0 0% 0% / .25))}
+  /* Zmaj als Spielfigur auf der aktuellen Station (12.12.2026, seit dem
+     14.12.2026 auf statt neben ihr - Lage und Schatten weiter unten) */
+  #karteFeld #zmajHome.aufkarte{position:absolute; width:84px; height:84px; margin:0; flex:none; pointer-events:none}
   /* Auf der Startseite steht er oben rechts auf dem Bild der Sektion, die dran ist (13.12.2026) */
   #sektionKarten .node{position:relative}
   #sektionKarten #zmajHome.aufbild{position:absolute; z-index:2; top:6px; right:8px; width:96px; height:96px; margin:0; flex:none;
@@ -1382,11 +1382,21 @@
   /* Das Schild ganz unten am Reiter steht im Bild, nicht halb darunter
      (Ajdin 12.12.: in B2 hing es ueber einer dunklen leeren Flaeche) */
   .kgrenze.start .kschild{margin-top:-15%}
-  /* Zmaj steht neben der Station auf dem Boden, mit Schatten (Ajdin 12.12.:
-     "steht zmaj manchmal komisch da wie in der Luft") */
-  #karteFeld #zmajHome.aufkarte{transform:translate(-50%, -86%); filter:drop-shadow(0 3px 3px hsl(0 0% 0% / .22))}
-  #karteFeld #zmajHome.aufkarte::before{content:""; position:absolute; left:50%; bottom:5%; width:64%; height:15%; transform:translateX(-50%);
-    border-radius:50%; background:radial-gradient(closest-side, hsl(100 25% 12% / .45), hsl(100 25% 12% / 0)); z-index:-1}
+  /* Zmaj steht auf der Station, die dran ist (14.12.2026, Ajdin: "Lass zmaj
+     auf dem levelpunkt stehen anstatt daneben passt glaube ich bessrr"):
+     mittig, die Fuesse (93 % seines Kastens) 12 Punkte ueber der Mitte des
+     gelben Kreises - der Kreis ist sein Sockel. left/top sind die Mitte
+     des Kreises, die Groesse (84, wo es eng wird bis 64) setzt
+     weltNachLayout. Darunter sein Schatten auf dem Gelb (Ajdin 12.12.:
+     "steht zmaj manchmal komisch da wie in der Luft"). */
+  #karteFeld #zmajHome.aufkarte{z-index:4; transform:translate(-50%, calc(-92.9% - 12px)); filter:drop-shadow(0 2px 2px hsl(35 60% 15% / .3))}
+  #karteFeld #zmajHome.aufkarte::before{content:""; position:absolute; left:50%; bottom:3%; width:56%; height:12%; transform:translateX(-50%);
+    border-radius:50%; background:radial-gradient(closest-side, hsl(35 70% 18% / .42), hsl(35 70% 18% / 0)); z-index:-1}
+  /* Die Nummer rueckt in den unteren Teil des Kreises, unter seine Fuesse */
+  .station.jetzt.mitzmaj{padding-top:16px}
+  /* Nur wenn es gar nicht anders geht (keine Form ab 64 Punkten frei):
+     die Station, die er beruehrt, steht ueber ihm */
+  .station.vorzmaj{z-index:5}
 
   /* Startseite: Zmaj steht ueber Weitermachen auf der Ziele-Leiste. Auf der
      Karte gibt es die Leiste nicht. */
@@ -1452,12 +1462,11 @@
      (13.12.2026). Der Platz fuer Weitermachen und die Reiter bleibt gleich. */
   body.kartaKarte .kartefeld{padding-bottom:0}
   body.karta.kartaKarte{padding-bottom:0}
-  .kboden{flex:none; position:relative; overflow:hidden; height:calc(var(--k-unten) + 120px + env(safe-area-inset-bottom, 0px))}
-  /* Der Spiegel greift 2 Punkte unter das unterste Stueck (Pruefung
-     14.12.2026): auf dem Tablet stand nachts in A2 sonst eine dunkle
-     Haarlinie genau an der Spiegelkante (halbe Pixel an beiden Raendern). */
-  .kartefeld .kboden{margin-top:-2px}
-  .kboden-bild{position:relative; width:100%; transform:scaleY(-1)}
+  /* Seit dem 14.12.2026 ohne Spiegel (Ajdin: "Ganz unten bei der welt ist
+     es verschwomen und fehlerhaft"): den Boden gibt es nur noch ab A2, mit
+     dem echten Ende des Reiters davor (karteZeichnen), Masse unten. */
+  .kboden{flex:none; position:relative; overflow:hidden}
+  .kboden-bild{position:relative; width:100%}
 
   /* ---- Ziele offen (13.12.2026) ----
      Ajdin: "mach die Ziele auf das man die wieder direkt sieht". Eine Karte
@@ -1503,16 +1512,26 @@
      kann also von B1 zu A2 zb"). Dieselbe Karte wie "Weiter mit B1" oben,
      mit dem Pfeil nach unten. Der Boden ist dafuer hoeher: ganz nach unten
      gerollt steht die Karte 16 Punkte ueber Weitermachen, nicht dahinter. */
-  .kboden.mitzurueck{height:calc(var(--k-unten) + 218px + env(safe-area-inset-bottom, 0px))}
-  /* Der hoehere Boden zeigt mehr vom Spiegelbild (Daecher und Baeume
-     kopfueber, 14.12.2026). Nach unten weich verwischt sieht er aus wie
-     Schnee bzw. Nebel unter der Karte, darauf steht "Zurueck zu ...". */
-  .kboden.mitzurueck{isolation:isolate}
-  .kboden.mitzurueck::before{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
-    -webkit-backdrop-filter:blur(8px) saturate(.85); backdrop-filter:blur(8px) saturate(.85);
-    -webkit-mask-image:linear-gradient(to bottom, hsl(0 0% 0% / .3) 0, #000 40px); mask-image:linear-gradient(to bottom, hsl(0 0% 0% / .3) 0, #000 40px)}
+  /* Wie hoch die Karte ganz hinuntergerollt ueber dem unteren Rand endet:
+     16 Punkte ueber Weitermachen. Dort steht "Zurueck zu A1" bzw. in A1
+     das unterste Schild; karte.js misst denselben Wert (weltKartenende). */
+  body.karta{--k-kartenende:calc(var(--k-unten) + 92px + env(safe-area-inset-bottom, 0px))}
+  /* Der Boden (14.12.2026): ueber der Karte "Zurueck zu A1" noch 80 Punkte
+     vom Reiter davor, damit man sieht, wohin es geht. Die Karte des Reiters
+     liegt wie ein Blatt darauf: eine helle Kante, darunter ihr Schatten
+     (::before). Nach unten wird das Bild dunkler (::after), so hebt sich
+     die Karte ab - ohne Unschaerfe. */
+  .kboden{isolation:isolate; height:calc(var(--k-kartenende) + 84px + 80px)}
+  .kboden::before{content:""; position:absolute; left:0; right:0; top:0; height:26px; z-index:1; pointer-events:none;
+    background:linear-gradient(to bottom, hsl(40 40% 96% / .7) 0 1.5px, hsl(204 50% 8% / .5) 1.5px, hsl(204 50% 8% / .18) 9px, hsl(204 50% 8% / 0) 100%)}
+  .kboden::after{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(to bottom, hsl(204 45% 10% / .12) 0, hsl(204 45% 10% / .3) 80px, hsl(204 45% 10% / .62) calc(100% - var(--k-unten)), hsl(204 45% 10% / .7) 100%)}
+  .kboden.ohnebild{background:var(--k-grund)}
   .kboden .kzurueck-stufe{position:absolute; z-index:2; left:0; right:0; margin:0 auto; width:min(calc(100% - 32px), 340px);
-    bottom:calc(var(--k-unten) + 92px + env(safe-area-inset-bottom, 0px))}
+    bottom:var(--k-kartenende)}
+  /* A1 ohne Boden: das unterste Schild steht ganz hinuntergerollt 16 Punkte
+     ueber Weitermachen, die Stationen darueber (weltVonOhneBoden) */
+  .kgrenze.ende .kschild{top:auto; bottom:var(--k-kartenende); margin:0 auto; transform:translateY(var(--kschild-dy, 0px))}
   .kzurueck-stufe b{flex:1; min-width:0; font:800 18px/1.2 var(--k-titel); color:var(--k-petrol-dunkel)}
   /* Der Sprung-Test auf der Startseite: die Regel klein darunter, ohne
      Leben der Hinweis und die Wege zu einem Leben (sprungStarten) */

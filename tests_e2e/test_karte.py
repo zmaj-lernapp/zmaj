@@ -14,8 +14,12 @@ Geprueft im echten Browser, hell und dunkel:
   - Band und Schild oeffnen kein Blatt mehr (14.12.2026), das Schild der
     gesperrten Stufe startet den Sprung-Test;
   - Kreise liegen nie unter einem anderen Kartenstueck, Schild oder Zmaj;
-  - Zmaj steht nur neben dem Level von Weitermachen;
-  - unten auf A2, B1, B2 geht es zurueck zur Stufe davor;
+  - Zmaj steht nur auf dem Level von Weitermachen (seit 14.12.2026 auf
+    dem Kreis statt daneben), mittig, mindestens 64 Punkte gross, die
+    Nummer frei;
+  - unten auf A2, B1, B2 geht es zurueck zur Stufe davor, auf dem echten
+    oberen Ende der Stufe davor (kein Spiegelbild, keine Unschaerfe mehr);
+    A1 endet mit dem untersten Stueck, alles ueber Weitermachen;
   - die Zuruecktaste im Level fuehrt zurueck auf die Karte, nach anderer
     Breite stehen Zmaj und Schilder neu (Pruefung 14.12.2026);
   - Flamme, Herz und "Heute" oeffnen ihr Blatt mit den echten Werten.
@@ -31,7 +35,7 @@ BILDER = os.environ.get("ZMAJ_KARTE_BILDER")
 
 STATIONEN = """() => [...document.querySelectorAll('#karteFeld .station')].map(b => {
   const r = b.getBoundingClientRect();
-  return {art: b.className.replace('station ', ''), i: +b.dataset.i, x: (r.left + r.right) / 2,
+  return {art: ['fertig', 'jetzt', 'zu'].find(k => b.classList.contains(k)), i: +b.dataset.i, x: (r.left + r.right) / 2,
           y: (r.top + r.bottom) / 2 + scrollY, w: r.width}; })"""
 BAND = """() => { const b = document.getElementById('karteBand'), n = b.querySelector('.kname');
   const r = b.getBoundingClientRect();
@@ -44,18 +48,49 @@ LAGE = """() => { const f = rectFaktor(), s = karteSicht(), z = document.getElem
   const r = z.getBoundingClientRect(), q = st ? st.getBoundingClientRect() : null;
   return {sicht: [s.oben, s.unten], zmaj: [r.top * f, r.bottom * f], zmaj_bei: z.parentElement.classList[0] || z.parentElement.id,
           station: q && [q.top * f, q.bottom * f], aufkarte: document.getElementById('karteFeld').contains(z)}; }"""
-# Schilder und Zmaj ueber keinem Kreis (Zmaj: sein Rumpf, ohne die leeren
-# Raender des Bildes)
-UEBERLAPP = """() => { const st = [...document.querySelectorAll('#karteFeld .station')].map(b => [b.dataset.i, b.getBoundingClientRect()]);
+# Schilder ueber keinem Kreis; Zmaj (sein Umriss ohne die leeren Raender
+# des Bildes: Kopf, Fluegel, Bauch und Fuesse, gemessen am 14.12.2026) ueber
+# keinem anderen Kreis, keinem Schild und keiner Karte oben - nur auf
+# seiner eigenen Station (.mitzmaj)
+UEBERLAPP = """() => { const st = [...document.querySelectorAll('#karteFeld .station')].map(b => [b.dataset.i, b.getBoundingClientRect(), b]);
   const ue = (a, b, m) => a.left < b.right + m && a.right > b.left - m && a.top < b.bottom + m && a.bottom > b.top - m;
+  const imKreis = (t, k) => { const cx = (k.left + k.right) / 2, cy = (k.top + k.bottom) / 2, rad = k.width / 2;
+    const dx = Math.max(t.left - cx, 0, cx - t.right), dy = Math.max(t.top - cy, 0, cy - t.bottom); return dx * dx + dy * dy < rad * rad; };
   const out = [];
   for(const s of document.querySelectorAll('#karteFeld .kschild')){ const r = s.getBoundingClientRect();
     for(const [i, k] of st) if(ue(r, k, 2)) out.push(['schild', s.dataset.sid, i]); }
   const z = document.querySelector('#karteFeld #zmajHome');
   if(z){ const r = z.getBoundingClientRect();
-    const rumpf = {left: r.left + r.width * .12, right: r.right - r.width * .12, top: r.top + r.height * .05, bottom: r.bottom - r.height * .1};
-    for(const [i, k] of st) if(ue(rumpf, k, 0)) out.push(['zmaj', i]); }
+    const teile = [[.34, .15, .66, .32], [.06, .32, .93, .62], [.15, .62, .85, .93]].map(([l, o, re, u]) =>
+      ({left: r.left + r.width * l, right: r.left + r.width * re, top: r.top + r.height * o, bottom: r.top + r.height * u}));
+    for(const [i, k, b] of st) if(!b.classList.contains('mitzmaj') && teile.some(t => imKreis(t, k))) out.push(['zmaj', i]);
+    for(const s of document.querySelectorAll('#karteFeld .kschild, #karteFeld .kweiter-stufe, #karteFeld .kbald')){
+      const q = s.getBoundingClientRect(); if(teile.some(t => ue(t, q, 0))) out.push(['zmaj', s.className]); } }
   return out; }"""
+# Zmaj auf seiner Station (14.12.2026, Ajdin: "Lass zmaj auf dem levelpunkt
+# stehen anstatt daneben passt glaube ich bessrr"): waagrecht ueber der
+# Mitte des Kreises, die Fuesse (93 % seines Bildes) im oberen Teil des
+# Kreises, darunter die Nummer frei; seine Groesse in CSS-Punkten
+AUF = """() => { const z = document.getElementById('zmajHome'), b = document.querySelector('#karteFeld .station.mitzmaj');
+  if(!b || !document.getElementById('karteFeld').contains(z)) return null;
+  const r = z.getBoundingClientRect(), k = b.getBoundingClientRect(), fuss = r.top + r.height * .929;
+  const t = document.createRange(); t.selectNodeContents(b); const n = t.getBoundingClientRect();
+  return {i: +b.dataset.i, jetzt: b.classList.contains('jetzt'), mitte: (r.left + r.right) / 2 - (k.left + k.right) / 2,
+          fuss: (fuss - k.top) / k.height, nummer: n.top - fuss, gross: z.offsetWidth,
+          andere: document.querySelectorAll('#karteFeld .mitzmaj').length}; }"""
+
+
+def _auf(seite, i=None):
+    """Zmaj steht auf der Station von Weitermachen"""
+    a = seite.js(AUF)
+    assert a and a["jetzt"] and a["andere"] == 1, a
+    if i is not None:
+        assert a["i"] == i, a
+    assert abs(a["mitte"]) <= 13, a              # mittig (hoechstens 12 Punkte versetzt)
+    assert 0.05 <= a["fuss"] <= 0.45, a          # die Fuesse auf dem oberen Teil des Kreises
+    assert a["nummer"] >= 0, a                   # die Nummer darunter frei
+    assert a["gross"] >= 64, a
+    return a
 # Jede Station im freien Bereich: trifft ein Tipp auf ihre Mitte und knapp
 # innerhalb ihres Randes sie selbst? An den Naehten der Kartenstuecke fehlte
 # bis zum 14.12.2026 die untere Haelfte (das naechste Stueck lag darueber).
@@ -178,12 +213,13 @@ def test_welt_mit_stationen(browser, basis, heute_stand, dunkel):
         jetzt = seite.js("() => document.querySelector('#karteFeld .station.jetzt').getBoundingClientRect().top")
         assert 120 < jetzt < 915 - 160, jetzt
         # 14.12.2026: die Sektion ist angefangen - Level 5 steht mitten
-        # zwischen Band und Weitermachen, Zmaj daneben (Ajdin: "ich finde es
+        # zwischen Band und Weitermachen, Zmaj darauf (Ajdin: "ich finde es
         # gut das zmaj da steht wo man gerade ist")
         lage = seite.js(LAGE)
         assert abs(lage["station"][0] + lage["station"][1] - lage["sicht"][0] - lage["sicht"][1]) / 2 < 30, lage
         assert lage["zmaj_bei"] == "kstueck", lage
         assert lage["sicht"][0] <= lage["zmaj"][0] and lage["zmaj"][1] <= lage["sicht"][1], lage
+        _auf(seite, 4)
         assert seite.js(UEBERLAPP) == []
         # Ganz oben fuehrt ein Knopf zum naechsten Reiter (gesperrt: Schloss)
         seite.js("() => window.scrollTo(0, 0)")
@@ -297,9 +333,10 @@ def test_naehte_zmaj_zurueck(browser, basis, heute_stand, groesse):
             seite.js("(st) => karteOeffnen(weltSektionen().find(x => x.st === st).s.id)", st)
             assert seite.js("() => document.getElementById('karteFeld').dataset.stufe") == st
             lage = seite.js(LAGE)
-            if st == "A1":      # Level 15 ist dran: Zmaj daneben, beides zu sehen
+            if st == "A1":      # Level 15 ist dran: Zmaj darauf, beides zu sehen
                 assert lage["zmaj_bei"] == "kstueck" and lage["station"], (st, lage)
                 assert lage["sicht"][0] <= lage["zmaj"][0] and lage["zmaj"][1] <= lage["sicht"][1], (st, lage)
+                _auf(seite, 14)
             else:               # auf den anderen Karten kein Zmaj
                 assert not lage["aufkarte"], (st, lage)
             # Die ganze Karte hinunter: kein Kreis verdeckt, nichts darauf
@@ -316,9 +353,32 @@ def test_naehte_zmaj_zurueck(browser, basis, heute_stand, groesse):
                 const r = k.getBoundingClientRect(), w = document.getElementById('weiterKnopf').getBoundingClientRect();
                 const e = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
                 return {stufe: k.dataset.stufe, luft: w.top - r.bottom, hoch: r.height, frei: !!e && k.contains(e)}; }""")
-            if st == "A1":
-                assert zurueck is None
+            # Kein Spiegelbild und keine Unschaerfe mehr (Ajdin 14.12.2026:
+            # "Ganz unten bei der welt ist es verschwomen und fehlerhaft")
+            unscharf = seite.js("""() => { const out = [];
+                for(const e of document.querySelectorAll('#karteFeld, #karteFeld *')) for(const p of [null, '::before', '::after']){
+                  const c = getComputedStyle(e, p), m = c.transform.match(/^matrix\\(([^)]*)\\)/);
+                  if((c.backdropFilter || 'none') !== 'none' || /blur/.test(c.filter) || (m && +m[1].split(',')[3] < 0))
+                    out.push([e.className, p]); }
+                return out; }""")
+            assert unscharf == [], (st, unscharf)
+            boden = seite.js("""() => { const b = document.querySelector('#karteFeld .kboden'); if(!b) return null;
+                const i = [...b.querySelectorAll('.kbild')].find(i => i.offsetParent);
+                const r = b.getBoundingClientRect(), s = [...document.querySelectorAll('#karteFeld .kstueck')].pop().getBoundingClientRect();
+                return {bild: i && i.getAttribute('src'), naht: (r.top - s.bottom) * rectFaktor()}; }""")
+            if st == "A1":      # keine Stufe davor: die Karte endet mit dem untersten Stueck
+                assert zurueck is None and boden is None, (zurueck, boden)
+                # Ganz unten gerollt: das Schild und Level 1 ueber Weitermachen
+                ende = seite.js("""() => { const w = document.getElementById('weiterKnopf').getBoundingClientRect();
+                    const s = document.querySelector('#karteFeld .kgrenze.ende .kschild').getBoundingClientRect();
+                    const k = document.querySelector('#karteFeld .station[data-i="0"]').getBoundingClientRect();
+                    const f = document.getElementById('karteFeld').getBoundingClientRect();
+                    return {schild: w.top - s.bottom, level1: s.top - k.bottom, karte: f.bottom - w.bottom}; }""")
+                assert 4 <= ende["schild"] <= 40 and ende["level1"] >= 0 and ende["karte"] >= 0, ende
                 continue
+            # Unter dem untersten Stueck das obere Ende der Stufe davor, angesetzt
+            oben_davor = {"A2": "/c5.", "B1": "/c12.", "B2": "/c30."}[st]
+            assert boden and oben_davor in boden["bild"] and abs(boden["naht"]) <= 2, (st, boden)   # die Stuecke greifen 1 Punkt ineinander
             assert zurueck["stufe"] == davor[st] and zurueck["frei"], (st, zurueck)
             assert 4 <= zurueck["luft"] <= 60 and zurueck["hoch"] >= 48, (st, zurueck)
             if st == "B1":
@@ -373,6 +433,7 @@ def test_zuruecktaste_und_breite(browser, basis, heute_stand):
         seite.page.wait_for_timeout(300)
         assert seite.js(LAGE)["zmaj_bei"] == "kstueck"
         assert seite.js(UEBERLAPP) == []
+        _auf(seite, 14)
         # Schon neu ausgerichtet: noch einmal rechnen aendert nichts mehr
         stelle = "() => { const z = document.getElementById('zmajHome'); return [z.style.left, z.style.top]; }"
         jetzt = seite.js(stelle)

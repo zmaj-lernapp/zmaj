@@ -91,7 +91,21 @@ function wegPunkt(weg, f, seite){
    Abstaende auf dem Weg reichten nicht: in Kehren lagen zwei Kreise fast
    aufeinander. Darum der groesste Abstand in Luftlinie, bei dem alle m
    noch passen (halbiert gesucht). */
-function weltPlaetze(weg, m, seite, von, bis){
+/* Wie viel Sandweg ein Stueck zwischen von und bis hat (in Prozent der
+   Breite), ohne die Stellen, an denen das Bild den Weg unterbricht */
+function weltWegFrei(weg, seite, von, bis){
+  const aus = weg.aus || new Set(), N = 120;
+  let summe = 0, vor = null;
+  for(let k = 0; k <= N; k++){
+    const p = wegPunkt(weg, von + (bis - von) * k / N, seite), frei = !aus.has(p[2]) && !aus.has(p[2] - 1);
+    if(vor && frei && vor.frei) summe += Math.hypot(p[0] - vor.p[0], (p[1] - vor.p[1]) * seite);
+    vor = {p, frei};
+  }
+  return summe;
+}
+/* gew (14.12.2026, Platz fuer Zmaj): je Luecke zwischen zwei Stationen
+   ein Faktor auf den Abstand, sonst alle gleich */
+function weltPlaetze(weg, m, seite, von, bis, gew){
   von = von == null ? 0.16 : von; bis = bis == null ? 0.88 : bis;
   /* Nur wo wirklich Sand ist: an Fluessen, Bruecken und Burgen unterbricht
      das Bild den Weg, dort lagen Kreise auf dem Wasser (weg.aus, gemessen
@@ -106,7 +120,7 @@ function weltPlaetze(weg, m, seite, von, bis){
   const pts = gut.length >= m * 3 ? gut : alle;
   const weit = (a, c) => Math.hypot(a[0] - c[0], (a[1] - c[1]) * seite);
   const legen = D => { const aus = [pts[0]];
-    for(const p of pts){ if(weit(p, aus[aus.length - 1]) >= D){ aus.push(p); if(aus.length === m) break; } }
+    for(const p of pts){ if(weit(p, aus[aus.length - 1]) >= D * (gew ? gew[aus.length - 1] : 1)){ aus.push(p); if(aus.length === m) break; } }
     return aus; };
   let lo = 0, hi = 100;
   for(let r = 0; r < 18; r++){ const mid = (lo + hi) / 2; if(legen(mid).length === m) lo = mid; else hi = mid; }
@@ -172,6 +186,138 @@ function weltBilder(k){
   return '<img class="kbild tag" src="' + q + 'tag' + n + '" alt="" aria-hidden="true" loading="lazy" decoding="async">' +
     '<img class="kbild nacht' + (nacht ? '' : ' ersatz') + '" src="' + q + (nacht ? 'nacht' : 'tag') + n + '" alt="" aria-hidden="true" loading="lazy" decoding="async">';
 }
+/* Das Stueck, mit dem ein Reiter oben endet (oben) bzw. unten beginnt,
+   ohne den Zahnarzt-Teil: fuer die Vorschau auf den Knoepfen "Weiter mit"
+   und "Zurueck zu" und fuer den Boden unter dem untersten Stueck. */
+function stufeRandStueck(st, oben){
+  const xs = weltSektionen().filter(y => y.st === st && !(ZA && y.s === ZA.sektion));
+  const x = oben ? xs[xs.length - 1] : xs[0];
+  const ks = x ? weltStuecke(x.s, x.st) : [];
+  return ks.length ? ks[oben ? ks.length - 1 : 0] : null;
+}
+/* Ohne Boden (A1, 14.12.2026) endet die Karte mit der Unterkante ihres
+   untersten Stuecks. Ganz hinuntergerollt liegt dessen unterer Teil hinter
+   Weitermachen und den Reitern; das Schild steht dann 16 Punkte ueber
+   Weitermachen (--k-kartenende in karta.css), die Stationen darueber.
+   Gemessen wird in Punkten der Seite: die Breite der Karte (versteckt die
+   ihres Rahmens) und, ueber ein unsichtbares Probestueck, --k-kartenende
+   selbst - so gilt dieselbe Zahl wie im Stil, mit Reiterleiste und Rand
+   unten (safe-area). */
+let weltMassBreite = 0;
+function weltBreiteMessen(){
+  const feld = $('karteFeld'), rahmen = feld && feld.parentElement;
+  const b = (feld && feld.offsetWidth) || (rahmen && rahmen.offsetWidth ? rahmen.offsetWidth + 24 : 0);
+  if(b) weltMassBreite = b;
+  return weltMassBreite || innerWidth;
+}
+function weltKartenende(){
+  const p = document.createElement('div');
+  p.style.cssText = 'position:absolute; left:0; top:0; width:1px; height:var(--k-kartenende, 160px); visibility:hidden; pointer-events:none';
+  document.body.appendChild(p);
+  const h = p.offsetHeight;
+  p.remove();
+  return h || 160;
+}
+/* Ab welcher Stelle des Wegs (0..1) die Stationen im untersten Stueck ohne
+   Boden stehen: alles darueber liegt hoeher als ymax (Prozent von oben).
+   Platz unten: --k-kartenende, das Schild (bis 56 Punkte), 12 Punkte Luft
+   und der halbe grosse gelbe Kreis (33). */
+function weltVonOhneBoden(weg, seite, breite, von, bis){
+  const hoch = breite * seite, frei = weltKartenende() + 56 + 12 + 33;
+  const ymax = 100 * (1 - frei / hoch), N = 240;
+  let ab = von;
+  for(let k = 0; k <= N; k++){
+    const f = von + (bis - von) * k / N;
+    if(wegPunkt(weg, f, seite)[1] > ymax) ab = Math.min(bis, f + (bis - von) / N);
+  }
+  /* Bleibt kaum Weg uebrig (sehr schmal, sehr grosse Schrift), lieber etwas
+     tiefer - das Schild rueckt dann von den Kreisen weg (weltSchilderRuecken) */
+  return Math.min(ab, bis - 0.3);
+}
+/* Steht Zmaj auf der obersten Station unter dem Schild einer Sektion,
+   braucht er ueber dem Kreis Platz bis unter das Schild: dann steht sie
+   mindestens 96 Punkte unter der Naht (14.12.2026, weltPlatzFuerZmaj).
+   Vorher lag sie bis zu 40 Punkte darunter - auf 360 Punkten Breite war
+   Zmaj auf Level 15 (A1, Winter) hinter "Dinge zum Anfassen" versteckt.
+   Gibt die Stelle des Wegs zurueck (0..1), bis zu der die Stationen
+   stehen; es bleibt mindestens ein Drittel des Wegs. */
+function weltBisUnterSchild(weg, seite, breite, von, bis){
+  const ymin = 100 * 96 / (breite * seite), N = 240;
+  for(let k = 0; k <= N; k++){
+    const f = von + (bis - von) * k / N;
+    if(wegPunkt(weg, f, seite)[1] < ymin) return Math.max(von + (bis - von) / 3, f - (bis - von) / N);
+  }
+  return bis;
+}
+/* Platz fuer Zmaj auf seiner Station (14.12.2026): er steht auf dem Kreis
+   und ragt 90 Punkte darueber. Lagen die Nachbarn zu dicht (Ajdin will
+   ihn auf dem Levelpunkt, nicht halb hinter dem naechsten Kreis), wird die
+   Luecke nach ihm (und wenn noetig die davor) auf dem Weg groesser, ist er
+   der letzte im Stueck, ruecken er und die davor etwas nach unten, steht
+   ueber dem Stueck das Schild der naechsten Sektion, enden die Stationen
+   tiefer (weltBisUnterSchild) - so wenig wie moeglich, die anderen Kreise
+   bleiben mindestens 52 Punkte auseinander (46 Punkte Kreis und 6 Luft).
+   Besser noch beruehrt kein Kreis den gelben mit seinem weissen Ring (76
+   Punkte, also 61 Punkte Abstand): dafuer darf Zmaj eine Stufe (4 Punkte)
+   kleiner sein, nicht mehr. Rechnet in Punkten des Stuecks, mit den Nachbarn aus den Stuecken
+   darueber und darunter; sein Kopf bleibt unter dem Schild (es steht
+   mitten auf der Naht) und im obersten Stueck unter der Karte "Weiter
+   mit". Aendert lagen[z].plaetze. */
+function weltPlatzFuerZmaj(teile, lagen, breite){
+  const zi = firstOpen();
+  const z = teile.findIndex(tl => tl.levels.some(l => l.i === zi));
+  if(z < 0 || !breite) return;
+  const L = lagen[z], m = L.m, jz = teile[z].levels.findIndex(l => l.i === zi), H = breite * L.seite;
+  const fremd = [], o = lagen[z + 1], u = lagen[z - 1];
+  if(o && o.plaetze.length){ const p = o.plaetze[0], ho = breite * o.seite; fremd.push([p[0] / 100 * breite, p[1] / 100 * ho - ho]); }
+  if(u && u.plaetze.length){ const p = u.plaetze[u.plaetze.length - 1]; fremd.push([p[0] / 100 * breite, H + p[1] / 100 * breite * u.seite]); }
+  /* Das Schild steht mitten auf der Naht, 4,5 % der Breite hoeher, rund
+     22 Punkte halb hoch, dazu 12 Punkte Luft */
+  const schild = teile[z + 1] && teile[z + 1].j === 0, oben = !o ? -10 : (schild ? 34 - 0.045 * breite : -Infinity);
+  const pruefen = P => {
+    const px = P.map(p => [p[0] / 100 * breite, p[1] / 100 * H]);
+    for(let j = 1; j < px.length; j++) if(Math.hypot(px[j][0] - px[j - 1][0], px[j][1] - px[j - 1][1]) < 52) return -1;
+    const andere = px.filter((_, j) => j !== jz).concat(fremd);
+    const frei = andere.every(q => Math.hypot(q[0] - px[jz][0], q[1] - px[jz][1]) >= 61);
+    return weltZmajGroesse(px[jz], andere, breite, oben) + (frei ? 5 : 0);
+  };
+  let best = L.plaetze, bs = pruefen(best);
+  if(bs >= 89) return;
+  const enden = [L.bis];
+  if(schild){ const b = weltBisUnterSchild(L.weg, L.seite, breite, L.von, L.bis); if(b < L.bis - 0.005) enden.push(b); }
+  suchen: for(const bis of enden)
+    for(const [vor, nach] of [[1, 1], [1, 1.5], [1.5, 1], [1, 2], [2, 1], [1.5, 1.5], [1, 2.5], [2.5, 1], [2, 2], [1, 3], [3, 1], [2.5, 2.5], [3, 3]]){
+      if((vor > 1 && jz === 0) || (bis === L.bis && vor === 1 && nach === 1)) continue;
+      /* Der letzte im Stueck: eine leere Stelle hinter ihm, so rueckt er nach unten */
+      const ende = jz === m - 1 && nach > 1, n = m + (ende ? 1 : 0);
+      if(n < 2 && bis === L.bis) continue;
+      const gew = Array(Math.max(n - 1, 0)).fill(1);
+      if(jz > 0) gew[jz - 1] = vor;
+      if(jz < m - 1) gew[jz] = nach; else if(ende) gew[m - 1] = nach - 1;
+      const P = weltPlaetze(L.weg, n, L.seite, L.von, bis, gew);
+      if(P.length < n) continue;
+      const s = pruefen(P.slice(0, m));
+      if(s > bs){ best = P.slice(0, m); bs = s; if(s >= 89) break suchen; }
+    }
+  L.plaetze = best;
+}
+/* Die groesste Form (84 bis 64 Punkte, bis 12 Punkte seitlich versetzt),
+   in der Zmaj auf dem Kreis bei c keinen der anderen Kreise (46 Punkte,
+   dazu 7 Punkte Ring und Luft) beruehrt und mit den Fluegeln im Bild
+   bleibt, der Kopf nicht ueber oben (Punkte, ab der Oberkante des Stuecks)
+   - wie weltDracheForm, nur ohne die Seite. 0, wenn keine passt. */
+function weltZmajGroesse(c, andere, breite, oben){
+  for(const s of [84, 80, 76, 72, 68, 64])
+    for(const dx of [0, 6, -6, 12, -12]){
+      const l = c[0] + dx - s / 2, o = c[1] - ZMAJ_UEBER - ZMAJ_FUSS * s;
+      const fl = ZMAJ_UMRISS.map(([a, b, r, u]) => [l + a * s, o + b * s, l + r * s, o + u * s]);
+      if(fl[1][0] < 2 || fl[1][2] > breite - 2 || fl[0][1] < oben) continue;
+      if(andere.every(([x, y]) => fl.every(([L, T, R, B]) => {
+        const ex = Math.max(L - x, 0, x - R), ey = Math.max(T - y, 0, y - B);
+        return ex * ex + ey * ey >= 30 * 30; }))) return s;
+    }
+  return 0;
+}
 /* Welcher Reiter auf der Karte steht: der der geoeffneten Sektion */
 let karteStufe = '';
 function karteZeichnen(){
@@ -186,33 +332,59 @@ function karteZeichnen(){
   const stufe = alle.some(x => x.st === karteStufe) ? karteStufe : stufeVon(next);
   const sek = alle.filter(x => x.st === stufe);
   weltStufeJetzt = stufe;
-  /* Nur neu zeichnen, wenn sich etwas geaendert hat - die Karte ist lang */
-  const variante = weltVariante();
-  const schluessel = [stufe, next, zaNext, passed.size, festHeute(), variante, sek.length, ALLE_FREI ? 1 : 0, sek.map(x => x.levels.filter(l => isUnlocked(l.i)).length).join(',')].join('|');
-  if(schluessel === weltSchluessel && feld.children.length){ weltBandZeichnen(); return; }
-  weltSchluessel = schluessel;
-  const anfang = WELT.anfang || [];
-  const teile = [];
-  sek.forEach(x => {
-    let ks = weltStuecke(x.s, x.st);
-    if(!ks.length) ks = [0];
-    /* Mehr Level, als die gemalten Stuecke fassen: dieselben noch einmal */
-    const n = Math.max(ks.length, Math.ceil(x.levels.length / 9));
-    let rest = x.levels.slice();
-    for(let j = 0; j < n; j++){
-      const m = Math.ceil(rest.length / (n - j));
-      teile.push({x, j, k: ks[j % ks.length], levels: rest.slice(0, m)}); rest = rest.slice(m);
-    }
-  });
   /* Der Reiter davor und danach, mit einem Ausschnitt ihrer Karte: wo
      oben, wo unten - beim naechsten Reiter sein erstes Stueck, beim
      vorigen sein oberstes (dort kommt man an). */
   const reihe = STUFEN.filter(st => alle.some(x => x.st === st));
   const danach = reihe[reihe.indexOf(stufe) + 1], davor = reihe.indexOf(stufe) > 0 ? reihe[reihe.indexOf(stufe) - 1] : '';
+  /* Nur neu zeichnen, wenn sich etwas geaendert hat - die Karte ist lang */
+  const variante = weltVariante();
+  /* Die Breite zaehlt mit: von ihr haengen die Stationen unter den
+     Schildern (weltBisUnterSchild) und ohne Boden (A1) die untersten ab
+     (weltVonOhneBoden) */
+  const breite = Math.round(weltBreiteMessen());
+  const schluessel = [stufe, next, zaNext, passed.size, festHeute(), variante, sek.length, ALLE_FREI ? 1 : 0, breite, sek.map(x => x.levels.filter(l => isUnlocked(l.i)).length).join(',')].join('|');
+  if(schluessel === weltSchluessel && feld.children.length){ weltBandZeichnen(); return; }
+  weltSchluessel = schluessel;
+  const anfang = WELT.anfang || [];
+  const teile = [];
+  let vonUnten = 0.24;
+  sek.forEach((x, xi) => {
+    let ks = weltStuecke(x.s, x.st);
+    if(!ks.length) ks = [0];
+    /* Mehr Level, als die gemalten Stuecke fassen: dieselben noch einmal */
+    const n = Math.max(ks.length, Math.ceil(x.levels.length / 9));
+    /* Ohne Boden (A1) bleibt im untersten Stueck nur sein oberer Teil fuer
+       Stationen (weltVonOhneBoden). Die Level einer Sektion mit mehreren
+       Stuecken verteilen sich nach dem freien Sandweg je Stueck
+       (weltWegFrei), sonst lagen die Kreise auf 320 Punkten Breite
+       aufeinander und Zmaj fand auf seiner Station keinen Platz (Pruefung
+       14.12.2026: B2 "Gesellschaft und Politik" hatte 7 Level im ersten
+       Stueck, das zur Haelfte Fluss ist, und 7 im zweiten). */
+    if(xi === 0 && !davor){
+      const s0 = WELT.stuecke['c' + ks[0]] || WELT.stuecke.c0;
+      vonUnten = weltVonOhneBoden(weltWeg(ks[0], s0, variante), s0.seite || 1.78, breite, 0.24, n > 1 ? 0.95 : 0.9);
+    }
+    const anteil = n > 1 && x.levels.length > n ? Array.from({length: n}, (_, j) => {
+      const k = ks[j % ks.length], s = WELT.stuecke['c' + k] || WELT.stuecke.c0;
+      return weltWegFrei(weltWeg(k, s, variante), s.seite || 1.78, j === 0 ? (xi === 0 ? vonUnten : 0.17) : 0.05, j === n - 1 ? 0.9 : 0.95);
+    }) : null;
+    let rest = x.levels.slice();
+    const summe = anteil ? anteil.reduce((a, b) => a + b, 0) : 0;
+    let bisher = 0, schon = 0;
+    for(let j = 0; j < n; j++){
+      let m = Math.ceil(rest.length / (n - j));
+      if(anteil){
+        bisher += anteil[j];
+        /* jedes Stueck behaelt mindestens eine Station */
+        const bis = j === n - 1 ? x.levels.length : Math.max(schon + 1, Math.min(x.levels.length - (n - 1 - j), Math.round(x.levels.length * bisher / summe)));
+        m = bis - schon;
+      }
+      teile.push({x, j, k: ks[j % ks.length], levels: rest.slice(0, m)}); rest = rest.slice(m); schon += m;
+    }
+  });
   const vorschau = (st, oben) => {
-    const xs = alle.filter(y => y.st === st && !(ZA && y.s === ZA.sektion));
-    const x = oben ? xs[xs.length - 1] : xs[0];
-    const ks = x ? weltStuecke(x.s, x.st) : [], k = ks.length ? ks[oben ? ks.length - 1 : 0] : null;
+    const k = stufeRandStueck(st, oben);
     if(k == null) return '';
     const art = weltWinter(st) ? 'winter' : (weltDunkel() && bandNacht(k) ? 'nacht' : 'tag');
     return '<span class="kws-bild" style="background-image:url(\'karten/band/' + art + '/c' + k + '.webp\')" aria-hidden="true"></span>';
@@ -222,7 +394,8 @@ function karteZeichnen(){
     vorschau(davor, true) + '<span class="kws-stufe">' + esc(davor) + '</span>' +
     '<b>' + esc(t('karte.zurueck_stufe', {stufe: davor})) + '</b>' +
     '<span class="kws-pfeil" aria-hidden="true">' + pfeil('M12 5v13M6 13l6 6 6-6') + '</span></button>' : '';
-  const html = teile.map((tl, z) => {
+  /* Erst die Plaetze aller Stuecke, dann Platz fuer Zmaj, dann zeichnen */
+  const lagen = teile.map((tl, z) => {
     const st = WELT.stuecke['c' + tl.k] || WELT.stuecke.c0;
     const seite = st.seite || 1.78;
     const m = tl.levels.length;
@@ -232,9 +405,15 @@ function karteZeichnen(){
        beginnen die Stationen noch etwas hoeher. Sonst laufen sie fast bis an
        die Naht - dort geht der Weg ja weiter. */
     const ueber = teile[z + 1];
-    const von = z === 0 ? 0.24 : (tl.j === 0 ? 0.17 : 0.05);
+    const weg = weltWeg(tl.k, st, variante);
+    /* Ganz unten ohne Boden (A1): erst ueber Schild und Weitermachen */
+    const von = z === 0 ? vonUnten : (tl.j === 0 ? 0.17 : 0.05);
     const bis = !ueber || ueber.j === 0 ? 0.9 : 0.95;
-    const plaetze = m ? weltPlaetze(weltWeg(tl.k, st, variante), m, seite, von, bis) : [];
+    return {st, seite, m, weg, von, bis, plaetze: m ? weltPlaetze(weg, m, seite, von, bis) : []};
+  });
+  weltPlatzFuerZmaj(teile, lagen, breite);
+  const html = teile.map((tl, z) => {
+    const {st, seite, plaetze} = lagen[z];
     const stationen = tl.levels.map(({c, i}, j) => {
       const d = passed.has(c.id), o = isUnlocked(i);
       const jetzt = !d && i === (i < CATEGORIES.length ? next : zaNext);
@@ -253,15 +432,31 @@ function karteZeichnen(){
        Stationen ueber allen Bildern. */
     const stueck = '<div class="kstueck' + (z === 0 ? ' unten' : '') + '" data-sid="' + esc(tl.x.s.id) + '" data-stufe="' + tl.x.st + '" data-k="' + tl.k + '"' +
       ' style="aspect-ratio:1 / ' + seite + '"><div class="kbilder">' + weltBilder(tl.k) + '</div>' + stationen + '</div>';
-    /* Unter dem untersten Stueck geht die Karte gespiegelt weiter, bis hinter
-       Weitermachen und die Reiter. Vorher stand dort eine leere Flaeche, in
-       B2 nachts dunkel (Ajdin 12.12.). Ab A2 steht darauf der Weg zurueck
-       zum Reiter davor (14.12.2026, Ajdin: "Lass es auch möglich sein das
-       man auch in der welt zurück zum vorherigen gehen kann also von B1 zu
-       A2 zb"). */
-    const boden = z === 0 ? '<div class="kboden' + (zurueck ? ' mitzurueck' : '') + '"><div class="kboden-bild" aria-hidden="true" style="aspect-ratio:1 / ' + seite + '">' +
-      weltBilder(tl.k) + '</div>' + zurueck + '</div>' : '';
-    return stueck + (tl.j === 0 ? weltSchild(tl.x, z === 0) : '') + boden;
+    /* Unter dem untersten Stueck ab A2 der Weg zurueck zum Reiter davor
+       (14.12.2026, Ajdin: "Lass es auch möglich sein das man auch in der
+       welt zurück zum vorherigen gehen kann also von B1 zu A2 zb"). Bis zum
+       14.12.2026 stand dort das unterste Stueck gespiegelt, darueber
+       verwischt - Ajdin: "Ganz unten bei der welt ist es verschwomen und
+       fehlerhaft" (in A1 bildete der gespiegelte Weg ein V). Jetzt liegt
+       darunter das echte Ende des Reiters davor, der obere Teil seines
+       obersten Stuecks, in derselben Art (Tag, Nacht, Winter) wie die
+       Karte. Nahtlos geht das nicht: jeder Reiter ist ein eigenes gemaltes
+       Band, sein erstes Stueck beginnt frisch (gemessen 14.12.2026: an den
+       Grenzen A1/A2, A2/B1 und B1/B2 weichen die Randzeilen 20- bis 40-mal
+       so stark ab wie zwischen zwei Stuecken eines Reiters, der Weg springt).
+       Darum liegt die Karte des Reiters wie ein Blatt auf der des Reiters
+       davor: eine klare Kante mit Schatten, darunter wird das Bild zum
+       Rand hin dunkler, damit "Zurueck zu A1" sich abhebt. A1 hat keinen
+       Reiter davor: dort endet die Karte mit ihrem untersten Stueck, das
+       Schild steht ueber Weitermachen (kgrenze.ende, weltVonOhneBoden). */
+    let boden = '';
+    if(z === 0 && zurueck){
+      const kd = stufeRandStueck(davor, true), sd = kd != null ? ((WELT.stuecke['c' + kd] || {}).seite || 1.78) : 0;
+      boden = '<div class="kboden' + (kd == null ? ' ohnebild' : '') + '">' +
+        (kd != null ? '<div class="kboden-bild" aria-hidden="true" style="aspect-ratio:1 / ' + sd + '"><div class="kbilder">' + weltBilder(kd) + '</div></div>' : '') +
+        zurueck + '</div>';
+    }
+    return stueck + (tl.j === 0 ? weltSchild(tl.x, z === 0, z === 0 && !zurueck) : '') + boden;
   });
   /* Ganz oben: der naechste Reiter, ein Tipp oeffnet seine Karte */
   const bald = STUFEN.filter(st => stufeStand(st).art === 'bald');
@@ -301,47 +496,80 @@ function stufeZurueckAufKarte(st){
   const xs = weltSektionen().filter(y => y.st === st && !(ZA && y.s === ZA.sektion));
   if(xs.length) karteOeffnen(xs[xs.length - 1].s.id, 'oben');
 }
-/* Was erst mit fertigem Umbruch geht: Schilder von den Kreisen wegruecken
-   und Zmaj neben seine Station stellen. Laeuft nach dem Zeichnen, beim
-   Oeffnen der Karte und wenn sich die Breite aendert. Ist die Karte nicht
-   zu sehen, misst es nichts - dann beim naechsten Mal. */
+/* Was erst mit fertigem Umbruch geht: Zmaj auf seine Station stellen und
+   die Schilder von Kreisen und Zmaj wegruecken. Laeuft nach dem Zeichnen,
+   beim Oeffnen der Karte und wenn sich die Breite aendert. Ist die Karte
+   nicht zu sehen, misst es nichts - dann beim naechsten Mal. */
 function weltNachLayout(){
   const feld = $('karteFeld');
-  if(feld && feld.offsetParent) weltSchilderRuecken();
-  weltDracheSetzen();
+  const st = weltDracheSetzen();
+  if(!feld || !feld.offsetParent) return;
+  feld.querySelectorAll('.kschild').forEach(s => s.style.removeProperty('--kschild-dy'));
+  const mass = weltMessen(feld);
+  if(!st){ weltSchilderSetzen(mass, weltSchilderPlan(mass, [])); return; }
+  /* Die groesste Form, bei der kein Kreis verdeckt ist und jedes Schild
+     einen freien Platz findet (so viele wie ohne Zmaj - auf 320 Punkten
+     Breite findet "Grundbegriffe" in B1 zwischen 71 und 72 auch ohne ihn
+     keine 12 Punkte Luft). Sonst die groesste freie Form. Passt keine,
+     steht er in 64 Punkten mittig, und was er beruehrt, steht ueber ihm
+     (.vorzmaj): verdeckt wird nichts. */
+  const ohne = weltSchilderPlan(mass, []).filter(dy => dy === null).length;
+  let erste = null;
+  for(const s of [84, 80, 76, 72, 68, 64])
+    for(const dx of [0, 6, -6, 12, -12]){
+      const w = weltDracheForm(st, mass, s, dx);
+      if(!w || !w.drin || w.stoert.length) continue;
+      if(!erste) erste = w;
+      const plan = weltSchilderPlan(mass, w.flaechen);
+      if(plan.filter(dy => dy === null).length <= ohne){ weltDracheStellen(st, w); weltSchilderSetzen(mass, plan); return; }
+    }
+  const w = erste || weltDracheForm(st, mass, 64, 0);
+  weltDracheStellen(st, w);
+  weltSchilderSetzen(mass, weltSchilderPlan(mass, w ? w.flaechen : []));
+  if(!erste && w) w.stoert.forEach(b => b.classList.add('vorzmaj'));
+}
+/* Einmal messen (wie getBoundingClientRect): Kreise, Schilder, die festen
+   Karten oben und unten */
+function weltMessen(feld){
+  const rects = q => [...feld.querySelectorAll(q)].map(b => ({b, r: b.getBoundingClientRect()}));
+  return {kreise: rects('.station'), schilder: rects('.kschild'), karten: rects('.kweiter-stufe, .kbald'), f: rectFaktor()};
 }
 /* Schild und Kreis duerfen sich nie ueberdecken (14.12.2026: in A1 lag
    "Dinge zum Anfassen 0/4" ueber dem grossen gelben Kreis von Level 15).
-   Das Schild steht mitten auf der Naht; liegt dort ein Kreis, rueckt es
-   so wenig wie moeglich nach oben oder unten, bis 12 Punkte Luft sind
-   (der weisse Ring um den Kreis liegt ausserhalb seines Rechtecks). */
-function weltSchilderRuecken(){
-  const feld = $('karteFeld'); if(!feld) return;
-  const kreise = [...feld.querySelectorAll('.station')].map(b => b.getBoundingClientRect());
-  const f = rectFaktor(), luft = 12 / f * GROSS;
-  feld.querySelectorAll('.kschild').forEach(s => {
-    s.style.removeProperty('--kschild-dy');
-    const r = s.getBoundingClientRect();
-    if(!r.width) return;
-    const trifft = dy => kreise.some(k => k.left < r.right + luft && k.right > r.left - luft &&
-                                          k.top < r.bottom + dy + luft && k.bottom > r.top + dy - luft);
-    if(!trifft(0)) return;
-    const schritt = 2 / f * GROSS;
-    for(let n = 1; n <= 60; n++){
-      for(const dy of [n * schritt, -n * schritt]){
-        if(!trifft(dy)){ s.style.setProperty('--kschild-dy', (dy * f / GROSS).toFixed(1) + 'px'); return; }
-      }
-    }
+   Das Schild steht mitten auf der Naht; liegt dort ein Kreis oder Zmaj
+   (flaechen: seine Umrisse), rueckt es so wenig wie moeglich nach oben oder
+   unten, bis 12 Punkte Luft sind (der weisse Ring um den Kreis liegt
+   ausserhalb seines Rechtecks). Je Schild der Versatz, null wenn keiner
+   frei ist. */
+function weltSchilderPlan(mass, flaechen){
+  const hindernisse = mass.kreise.map(k => k.r).concat(flaechen);
+  const f = mass.f, luft = 12 / f * GROSS, schritt = 2 / f * GROSS;
+  return mass.schilder.map(({r}) => {
+    if(!r.width) return 0;
+    const trifft = dy => hindernisse.some(k => k.left < r.right + luft && k.right > r.left - luft &&
+                                             k.top < r.bottom + dy + luft && k.bottom > r.top + dy - luft);
+    if(!trifft(0)) return 0;
+    for(let n = 1; n <= 60; n++)
+      for(const dy of [n * schritt, -n * schritt]) if(!trifft(dy)) return dy;
+    return null;
   });
 }
-/* Zmaj steht wie eine Spielfigur neben der Station, die dran ist - mit
-   Haut und Kostuem aus dem Laden. Ohne ihn auf der Startseite saehe man
-   gekauftes Gold und Kostueme nirgends mehr (12.12.2026). */
+function weltSchilderSetzen(mass, plan){
+  mass.schilder.forEach(({b}, n) => {
+    const dy = plan[n];
+    if(dy) b.style.setProperty('--kschild-dy', (dy * mass.f / GROSS).toFixed(1) + 'px');
+  });
+}
+/* Zmaj steht wie eine Spielfigur auf der Station, die dran ist - mit Haut
+   und Kostuem aus dem Laden. Ohne ihn auf der Startseite saehe man gekauftes
+   Gold und Kostueme nirgends mehr (12.12.2026). Seit dem 14.12.2026 auf dem
+   gelben Kreis statt daneben, Ajdin: "Lass zmaj auf dem levelpunkt stehen
+   anstatt daneben passt glaube ich bessrr". Gibt die Station zurueck. */
 function weltDracheSetzen(){
   const drache = $('zmajHome'), feld = $('karteFeld');
   /* Startseite mit den Bildkarten (13.12.2026): Zmaj steht auf dem Bild der
      Sektion, die dran ist - sonst saehe man ihn erst auf der Karte */
-  if(!karteOffen){ dracheAufSektion(); return; }
+  if(!karteOffen){ dracheAufSektion(); return null; }
   /* Nur bei dem Level, bei dem Weitermachen steht, und nur auf dessen Karte
      (14.12.2026). Vorher nahm er die erste gelbe Station - in A1 die des
      Zahnarzt-Teils - oder, wenn alles offen ist, die hoechste offene: in B2
@@ -350,43 +578,59 @@ function weltDracheSetzen(){
      gibt firstOpen() das letzte Level, er steht dann bei ihm. */
   const i = firstOpen();
   const st = feld && feld.dataset.stufe === stufeVon(i) ? feld.querySelector('.station[data-i="' + i + '"]') : null;
-  if(!drache) return;
-  if(!st){ dracheHeim(); return; }
+  if(!drache) return null;
+  if(feld) feld.querySelectorAll('.mitzmaj, .vorzmaj').forEach(b => b.classList.remove('mitzmaj', 'vorzmaj'));
+  if(!st){ dracheHeim(); return null; }
   const stueck = st.parentElement;
   drache.classList.remove('aufbild', 'aufziele', 'auffest'); drache.classList.add('aufkarte');
-  if(drache.parentElement !== stueck) stueck.appendChild(drache);
-  const x = parseFloat(st.style.left), y = parseFloat(st.style.top);
-  const p = weltDracheStelle(stueck, st);
-  drache.style.left = (p ? p[0] : (x < 50 ? x + 22 : x - 22)) + '%';
-  drache.style.top = (p ? p[1] : y) + '%';
+  /* Nach den Kreisen im Stueck: so steht er ueber seinem eigenen */
+  if(stueck.lastElementChild !== drache) stueck.appendChild(drache);
+  st.classList.add('mitzmaj');
+  weltDracheStellen(st, null);
+  return st;
 }
-/* Wo Zmaj neben seiner Station steht, in Prozent des Stuecks: links oder
-   rechts davon, so dass er keinen Kreis und kein Schild verdeckt und nicht
-   ueber den Rand ragt. Gemessen in Punkten der Seite (offsetWidth), die
-   Kreise ueber getBoundingClientRect - das rechnet die Lupe (html.gross)
-   heraus. Ohne Umbruch (Karte versteckt) null. */
-function weltDracheStelle(stueck, st){
-  const W = stueck.offsetWidth, H = stueck.offsetHeight;
+/* Zmajs Umriss in seinem Kasten (Anteile der Groesse, gemessen am
+   14.12.2026 mit Muetze, Krone und Umhang): Kopf, Fluegel, Bauch mit
+   Umhang. Die Fuesse stehen bei 93 % des Kastens, 12 Punkte ueber der
+   Mitte des Kreises; die Nummer rueckt im Stil (.mitzmaj) darunter. */
+const ZMAJ_UMRISS = [[0.34, 0.15, 0.66, 0.32], [0.06, 0.32, 0.93, 0.62], [0.15, 0.62, 0.85, 0.93]];
+const ZMAJ_FUSS = 0.929, ZMAJ_UEBER = 12;
+/* Groesse und Versatz (Punkte der Seite) setzen; ohne Form 84 und mittig */
+function weltDracheStellen(st, w){
+  const drache = $('zmajHome'); if(!drache) return;
+  const s = w ? w.s : 84, dx = w ? w.dx : 0;
+  drache.style.left = dx ? 'calc(' + st.style.left + ' + ' + dx + 'px)' : st.style.left;
+  drache.style.top = st.style.top;
+  drache.style.width = drache.style.height = s === 84 ? '' : s + 'px';
+}
+/* Zmaj in Groesse s, um dx versetzt: seine Umrisse (wie
+   getBoundingClientRect) und was er dabei verdeckt - Kreise und die festen
+   Karten oben und unten; Schilder ruecken (weltSchilderPlan). Gerechnet in
+   Punkten der Seite (offsetWidth), die Masse ueber getBoundingClientRect -
+   das rechnet die Lupe (html.gross) heraus. Ohne Umbruch null. */
+function weltDracheForm(st, mass, s, dx){
+  const stueck = st.parentElement, W = stueck.offsetWidth, H = stueck.offsetHeight;
   if(!W || !H) return null;
   const sr = stueck.getBoundingClientRect(), k = W / sr.width;
-  const imStueck = r => ({l: (r.left - sr.left) * k, r: (r.right - sr.left) * k, o: (r.top - sr.top) * k, u: (r.bottom - sr.top) * k});
-  const feld = $('karteFeld');
-  const kreise = [...feld.querySelectorAll('.station')].map(b => imStueck(b.getBoundingClientRect()));
-  const schilder = [...feld.querySelectorAll('.kschild, .kweiter-stufe, .kbald')].map(b => imStueck(b.getBoundingClientRect()));
-  const x = parseFloat(st.style.left) / 100 * W, y = parseFloat(st.style.top) / 100 * H;
-  /* Zmaj ist 84 Punkte gross, die Fuesse stehen bei 86 % (translate im
-     Stil): ueber dem Fusspunkt 72 Punkte, darunter 12 */
-  const box = (cx, cy) => ({l: cx - 42, r: cx + 42, o: cy - 72, u: cy + 12});
-  const frei = b => b.l >= 4 && b.r <= W - 4 && b.o >= (stueck.previousElementSibling && stueck.previousElementSibling.classList.contains('kende') ? 4 : -H) &&
-    [...kreise, ...schilder].every(z => z.r + 4 <= b.l || z.l - 4 >= b.r || z.u + 4 <= b.o || z.o - 4 >= b.u);
-  const seiten = x < W / 2 ? [1, -1] : [-1, 1];
-  for(const dy of [0, 12, -12, 24, -24, 40, -40])
-    for(const dx of [84, 96, 110, 126])
-      for(const s of seiten){
-        const cx = x + s * dx, cy = y + dy;
-        if(frei(box(cx, cy))) return [cx / W * 100, cy / H * 100];
-      }
-  return null;
+  const cx = parseFloat(st.style.left) / 100 * W + dx, cy = parseFloat(st.style.top) / 100 * H;
+  const l = cx - s / 2, o = cy - ZMAJ_UEBER - ZMAJ_FUSS * s;
+  const teile = ZMAJ_UMRISS.map(([a, b, c, d]) => ({l: l + a * s, o: o + b * s, r: l + c * s, u: o + d * s}));
+  const flaechen = teile.map(t => ({left: sr.left + t.l / k, right: sr.left + t.r / k, top: sr.top + t.o / k, bottom: sr.top + t.u / k}));
+  const stoert = [];
+  /* Kreise mit Ring und 4 Punkten Luft, Karten mit 8 */
+  mass.kreise.forEach(({b, r}) => {
+    if(b === st) return;
+    const mx = (r.left + r.right) / 2, my = (r.top + r.bottom) / 2, rad = r.width / 2 + 7 / k;
+    if(flaechen.some(z => Math.hypot(Math.max(z.left, Math.min(mx, z.right)) - mx, Math.max(z.top, Math.min(my, z.bottom)) - my) < rad)) stoert.push(b);
+  });
+  mass.karten.forEach(({b, r}) => {
+    const rand = 8 / k;
+    if(flaechen.some(z => z.left < r.right + rand && z.right > r.left - rand && z.top < r.bottom + rand && z.bottom > r.top - rand)) stoert.push(b);
+  });
+  /* Nicht ueber den Rand der Karte. Oben im obersten Stueck darf der Kopf
+     in dessen weichen Rand ragen, nur nicht an "Weiter mit" (karten). */
+  const drin = teile[1].l >= 2 && teile[1].r <= W - 2;
+  return {s, dx, flaechen, stoert, drin};
 }
 /* Auf der Startseite steht Zmaj ueber Weitermachen auf der Ziele-Leiste
    (Ajdin 12.12.2026: "mach zmaj ueber weitermachen knopf"); vorher stand
@@ -403,23 +647,25 @@ function dracheAufSektion(){
   if(!drache || !platz) return;
   document.body.classList.toggle('zmajImFest', !!fest);
   drache.classList.remove('aufkarte', 'aufbild', 'aufziele', 'auffest'); drache.classList.add(fest ? 'auffest' : 'aufziele');
-  drache.style.left = ''; drache.style.top = '';
+  /* Die Groesse setzt nur die Karte (weltDracheStellen) */
+  drache.style.left = drache.style.top = drache.style.width = drache.style.height = '';
   if(drache.parentElement !== platz) platz.appendChild(drache);
 }
 /* Vor dem Neuzeichnen von Karte oder Bildkarten in Sicherheit bringen */
 function dracheHeim(){
   const drache = $('zmajHome'), heim = document.querySelector('#pfad .obenreihe');
-  if(drache && heim && drache.parentElement !== heim){ drache.classList.remove('aufkarte', 'aufbild', 'aufziele', 'auffest'); heim.appendChild(drache); }
+  if(drache && heim && drache.parentElement !== heim){ drache.classList.remove('aufkarte', 'aufbild', 'aufziele', 'auffest');
+    drache.style.left = drache.style.top = drache.style.width = drache.style.height = ''; heim.appendChild(drache); }
 }
 /* Das Schild am Anfang jeder Sektion: am Anfang eines Reiters gross mit
    dem Reiter, sonst nur Name und Stand. Ein noch zugesperrter Reiter
    bietet hier den Sprung-Test an. */
-function weltSchild(x, ganzUnten){
+function weltSchild(x, ganzUnten, kartenende){
   const fertig = x.levels.filter(l => passed.has(l.c.id)).length;
   const stand = x.erste ? stufeStand(x.st) : null;
   const zu = !x.levels.some(l => isUnlocked(l.i));
   const sprung = stand && stand.art === 'zu' && sprungVorher(x.st) && stufeStand(sprungVorher(x.st)).art !== 'zu';
-  return '<div class="kgrenze' + (ganzUnten ? ' start' : '') + '"><button type="button" class="kschild' + (x.erste ? ' reiter' : '') + (zu ? ' zu' : '') + '" data-sid="' + esc(x.s.id) + '" data-stufe="' + x.st + '"' +
+  return '<div class="kgrenze' + (ganzUnten ? ' start' : '') + (kartenende ? ' ende' : '') + '"><button type="button" class="kschild' + (x.erste ? ' reiter' : '') + (zu ? ' zu' : '') + '" data-sid="' + esc(x.s.id) + '" data-stufe="' + x.st + '"' +
     ' aria-label="' + esc(x.s.label + ', ' + t('pfad.sektion_stand', {done: fertig, n: x.levels.length})) + '">' +
     (x.erste ? '<span class="kschild-stufe">' + esc(x.st) + '</span>' : '') +
     '<span class="kschild-name">' + esc(sektionKurz(x.s.label)) + '</span>' +
@@ -486,7 +732,10 @@ let weltBreite = innerWidth;
 window.addEventListener('resize', () => {
   if(innerWidth === weltBreite) return;
   weltBreite = innerWidth;
-  if(document.body.classList.contains('kartaKarte')) requestAnimationFrame(weltNachLayout);
+  /* Die Stationen unter den Schildern und ohne Boden (A1) die untersten
+     stehen je nach Breite anders: karteZeichnen zeichnet dann neu (die
+     Breite steht in weltSchluessel) */
+  if(document.body.classList.contains('kartaKarte')) requestAnimationFrame(() => { if(karteOffen) karteZeichnen(); weltNachLayout(); });
 });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
   if(document.body.classList.contains('kartaKarte')) weltNachLayout();
