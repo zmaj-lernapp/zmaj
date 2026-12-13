@@ -1372,13 +1372,21 @@
   body.karta:not(.vorAnmeldung) header:not(.eng) .kopfflamme{grid-column:2; grid-row:1}
   body.karta:not(.vorAnmeldung) header:not(.eng) .muenzbar{grid-column:3; grid-row:1}
   /* Profil: Zmajs Kopf in der getragenen Farbe statt der Figur (13.12.).
-     Ein heller Ring, sonst geht der blaue Kopf im blauen Knopf unter. */
-  body:not(.vorAnmeldung) .hbtns #btnProfil.back.nursymbol{background:radial-gradient(circle at 50% 38%, hsl(45 70% 97%), hsl(42 45% 84%));
-    box-shadow:inset 0 0 0 2px hsl(0 0% 100% / .7), 0 3px 0 hsl(204 55% 13% / .55), 0 6px 12px hsl(204 50% 10% / .2)}
-  body:not(.vorAnmeldung) .hbtns #btnProfil .sym{--sg:min(3em, 34px)}
-  /* Den Kopf rund abschneiden: am Bild selbst, nicht mit overflow am Knopf,
-     sonst schneidet der auch die unsichtbare Tippflaeche (::after) ab. */
-  body:not(.vorAnmeldung) .hbtns #btnProfil #profilKopf{margin-top:6px; filter:none; clip-path:circle(19px at 50% calc(50% - 3px))}
+     Seit dem 14.12.2026 derselbe Petrol-Knopf wie Zahnrad und Pillen,
+     vorher ein cremeweisser Kreis. Ajdin: "der zmaj kopf Button hat eine
+     andere Farbe wie die anderen mach es einheitlich nimm dann eine andere
+     Farbe falls man zmaj bei der Farbe nicht sieht". Probe mit allen elf
+     Haeuten, hell und dunkel: auf blankem Petrol gingen der blaue, der
+     Nacht- und der Galaxie-Kopf mit ihrem dunklen Umriss unter. Darum
+     traegt der Kopf selbst eine weisse Kontur wie ein Aufkleber - so bleibt
+     der Knopf in derselben Farbe, und jede Haut hebt sich ab. Die Kontur
+     ist der SVG-Filter #kopfKontur unten in index.html (gestapelte
+     drop-shadow() machten die Hornspitzen eckig, Safari malte sie kaum),
+     darunter der Schatten wie bei Zahnrad und Laden. Der ganze Kopf steht
+     im Knopf, nicht mehr rund abgeschnitten: sonst schnitt der Kreis die
+     Kontur am Kinn ab. */
+  body:not(.vorAnmeldung) .hbtns #btnProfil .sym{--sg:min(3em, 32px)}
+  body:not(.vorAnmeldung) .hbtns #btnProfil #profilKopf{filter:url(#kopfKontur) drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
   /* Unter dem untersten Stueck: die Karte gespiegelt statt leerer Flaeche
      (13.12.2026). Der Platz fuer Weitermachen und die Reiter bleibt gleich. */
   body.kartaKarte .kartefeld{padding-bottom:0}

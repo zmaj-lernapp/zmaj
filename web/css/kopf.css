@@ -144,4 +144,82 @@
   .wortton .sym{--sg:1.2em}
   .stat .sym{--sg:1em}
   .result-big .sym{--sg:.9em}
-
+  /* ---- Grund hinter der Kopfleiste (14.12.2026) ----
+     Ajdin: "Oben die Sachen wie Münzen Herzen usw da würde ich noch so ein
+     Hintergrund hin machen weil wenn man runter scrollt dann beißt es sich
+     mit den anderen sachen". Seit dem 12.12. schweben die Pillen frei, und
+     beim Rollen liefen Karte, Bildkarten, das Festband und die Level-Kreise
+     zwischen ihnen durch. Jetzt liegt hinter der Leiste ein ruhiger
+     Streifen in der Farbe des Grunds, vom oberen Rand (Statusleiste,
+     safe-area) bis knapp unter die Pillen, unten mit weichem Schatten.
+     Gemalt von header::before: der Streifen waechst mit dem Kopf, auch
+     wenn der bei grosser Schrift zweizeilig wird (header.eng). Oben reicht
+     er weiter als noetig, weil der Kopf auf dem iPhone vor dem Rollen
+     tiefer steht (padding-top in grund.css). Seitlich geht er per
+     border-image ueber die ganze Breite, auch am Tablet neben der Spalte,
+     ohne dass die Seite breiter wird - wie der Streifen hinter dem
+     Fragenkasten der Lektion (.kastenkopf::before in karta.css). In
+     Lektion, Test und Einstufung gibt es keine Kopfzeile (nurHerz), dort
+     aendert sich nichts. */
+  :root{--kopf-schatten:hsl(30 30% 25% / .17)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--kopf-schatten:hsl(210 60% 3% / .6)} }
+  :root[data-theme="dark"]{--kopf-schatten:hsl(210 60% 3% / .6)}
+  /* html davor: staerker als die Kopfregeln in karta.css, die spaeter
+     geladen wird. Der Inhalt beginnt erst unter dem Schatten. */
+  html body:not(.vorAnmeldung) header{margin-bottom:18px}
+  html body:not(.vorAnmeldung) header::before{content:""; position:absolute; z-index:-1; left:0; right:0;
+    top:calc(-60px - env(safe-area-inset-top, 0px)); bottom:-16px; pointer-events:none;
+    border-image:linear-gradient(var(--k-grund) calc(100% - 10px), var(--kopf-schatten) calc(100% - 10px), transparent) fill 0 / 0 / 0 100vw}
+  /* Weltkarte: das Band ("B2 · Arbeit und Wirtschaft 0/12") gehoert mit
+     auf den Streifen, Kopf und Band wirken wie eine Einheit, und zwischen
+     den Pillen scheint nichts von der Karte durch. Der Kopf malt bis an
+     das Band (8 px Abstand, wie dessen top in karta.css), das Band selbst
+     traegt den Rest und den Schatten. */
+  html body.kartaKarte:not(.vorAnmeldung) header{margin-bottom:8px}
+  html body.kartaKarte:not(.vorAnmeldung) header::before{bottom:-8px; border-image:linear-gradient(var(--k-grund), var(--k-grund)) fill 0 / 0 / 0 100vw}
+  html body.kartaKarte .kbandzeile::before{content:""; position:absolute; z-index:-1; left:0; right:0; top:-1px; bottom:-18px; pointer-events:none;
+    border-image:linear-gradient(var(--k-grund) calc(100% - 10px), var(--kopf-schatten) calc(100% - 10px), transparent) fill 0 / 0 / 0 100vw}
+  /* Die Zuruecktaste wie die anderen Knoepfe oben (14.12.2026,
+     "einheitlich"): ohne den 2-px-Rand von .back. Der stand hell als beiger
+     Ring um die Petrol-Pille; durchsichtig gemacht lag der Verlauf darunter
+     verschoben, und Glanz und Innenkante sassen 2 px zu tief. Breite und
+     Tippflaeche bleiben, wie kopfEng() und test_kopfleiste sie kennen:
+     2 px mehr Polster, im knappen Kopf (nur der Pfeil) die unsichtbare
+     Flaeche ::after je 2 px knapper als in wegmarke_leben.css, weil sie
+     jetzt an der Aussenkante ansetzt statt innen am Rand. */
+  html body:not(.vorAnmeldung) .hbtns #btnBack{border:0; padding-left:14px; padding-right:14px}
+  html body:not(.vorAnmeldung) header.knapp #btnBack{padding-left:0; padding-right:0}
+  html body:not(.vorAnmeldung) header.knapp #btnBack::after{top:-5px; bottom:-5px; left:-2px; right:-6px}
+  /* Pruefung 14.12.2026: Seit der Streifen deckt, darf nichts mehr unter
+     ihm stehen bleiben, wenn die App selbst hinrollt. "AGB ansehen" nach
+     neuen Nutzungsbedingungen (start.js, scrollIntoView block 'start')
+     rollte die Ueberschrift auf 0 - sie lag ganz unter dem Kopf. Jetzt
+     haelt sie Abstand, so hoch wie Kopf und Streifen; im zweizeiligen Kopf
+     (header.eng: zwei Pillen von 38 px, 6 px Luecke, 4 px Polster oben und
+     unten) entsprechend mehr. Bewusst nur an den aufklappbaren Zeilen
+     (summary) und nicht als scroll-padding fuer die ganze Seite: das
+     rollte auch beim Antippen der Reiter knapp unter dem Kopf ein Stueck
+     (in Chrome rollen Tests per scrollIntoViewIfNeeded vor dem Tippen,
+     test_geschichten_stufen::test_leiste_bleibt_stehen). Die anderen
+     Spruenge ausserhalb der Lektion zielen auf die Mitte. */
+  html body:not(.vorAnmeldung):not(.nurHerz) summary{
+    scroll-margin-top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 18px + env(safe-area-inset-top, 0px))}
+  html body:not(.vorAnmeldung):not(.nurHerz):has(header.eng) summary{
+    scroll-margin-top:calc(var(--k-kopf-oben) + 2 * 38px + 6px + 8px + 18px + env(safe-area-inset-top, 0px))}
+  /* Zweizeiliger Kopf auf der Startseite (header.eng: 320 Punkte breit, oder
+     grosse Schrift mit vielen Muenzen; Pruefung 14.12.2026). Die Muenzen
+     standen in der Spalte der Flamme und zogen die Flammen-Pille auf ihre
+     Breite. Auf der Weltkarte kam die Zuruecktaste dazu: die erste Zeile
+     war 21 px zu breit, das Herz lag unter der Flamme. Jetzt stehen die
+     Muenzen allein in der zweiten Zeile, mittig (wie test_kopfleiste es
+     beschreibt), und die Flamme bleibt so breit wie ihr Inhalt. */
+  html body.karta:not(.vorAnmeldung) header.eng .muenzbar{grid-column:1 / -1; grid-row:2; justify-self:center}
+  html body.karta:not(.vorAnmeldung) header.eng .kopfflamme{justify-self:start}
+  /* Dann ist der Kopf 90 statt 48 px hoch: das Band der Weltkarte haengt
+     darunter, statt unter dem Streifen zu verschwinden (sein top in
+     karta.css rechnet mit --k-kopf-hoch). */
+  html body.kartaKarte:not(.vorAnmeldung):has(header.eng) .kbandzeile{
+    top:calc(var(--k-kopf-oben) + 2 * 38px + 6px + 8px + 8px + env(safe-area-inset-top, 0px))}
+  /* Halloween malt die Startseite auch tagsueber dunkel (karta.css): dort
+     der dunkle Schatten, der helle verschwand auf dem dunklen Grund. */
+  body[data-fest="halloween"].karta:not(.kartaKarte){--kopf-schatten:hsl(210 60% 3% / .6)}
