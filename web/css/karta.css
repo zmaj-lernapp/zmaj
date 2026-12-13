@@ -751,9 +751,10 @@
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym{--sg:min(1.5em, 30px)}
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym[src]{filter:drop-shadow(0 1px 1px hsl(204 50% 20% / .3))}
   body:not(.vorAnmeldung) .kopfflamme .kfl{width:24px; height:24px; filter:drop-shadow(0 1px 1px hsl(204 50% 20% / .3))}
-  /* Serie erloschen: dieselbe Pille, nur die Asche statt der Flamme (die
-     Pillenregel oben ist staerker als .kopfflamme.aus, das war schon vor
-     dem 14.12.2026 so) */
+  /* Serie erloschen (.kopfflamme.aus) hat keine eigene Regel mehr:
+     dieselbe Pille, nur die Asche statt der Flamme. Die graue Pille von
+     frueher kam nie an, die Pillenregel oben ist staerker (schon vor dem
+     14.12.2026 so). Darunter: die Pillen gedrueckt. */
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar, .kopfflamme):active{transform:translateY(2px); background:linear-gradient(180deg, var(--k-knopf-unten), var(--k-knopf-druck));
     box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .5), 0 1px 0 var(--k-knopf-kante)}
   body:not(.vorAnmeldung) .hbtns{gap:6px}
