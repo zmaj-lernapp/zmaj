@@ -453,12 +453,10 @@
       <button role="tab" id="modeTopf" aria-selected="false"><img class="sym" src="symbole/wiederholen.webp" alt="" aria-hidden="true"> <span class="anker"><span data-t="tab.wiederholen"></span><span class="zaehler" id="faelligZahl" aria-hidden="true" hidden></span></span></button>
     </div>
     <div id="wordsHome">
-      <!-- Die Stufen-Reiter A1 bis C1 (13.11.2026). Leiste und Karte
-           zeichnet showPath() mit reiterLeisteZeichnen() und
-           reiterKarteZeichnen(). -->
-      <!-- Design 1.6 (Stufe 1): die Sektion als gemalte Karte. Band und
-           Stationen zeichnet karteZeichnen() in js/karte.js. Ein Tipp aufs
-           Band oeffnet die Liste der Sektionen darunter als Blatt. -->
+      <!-- Die Stufen-Reiter A1 bis C1 (13.11.2026), seit Design 1.6 ueber
+           den Bildkarten (#stufenLeiste). Die alte Liste der Sektionen im
+           Blatt (#sektionsBlatt) ist am 14.12.2026 weggefallen, die Karte
+           ersetzt sie. -->
       <!-- Design 1.6, Stufe 2 (11.12.2026): die Startseite zeigt wieder die
            Sektionen untereinander, jede mit einem Stueck ihrer Landschaft.
            Ein Tipp oeffnet ihre Karte (body.kartaKarte); Pfeil im Band oder
@@ -468,26 +466,12 @@
         <div class="kstufe-hinweis" id="stufenHinweis" hidden></div>
         <div class="ksektionen" id="sektionKarten"></div>
       </div>
-      <!-- Weltkarte (12.12.2026): das Band sagt, wo man auf der Karte ist,
-           daneben "Ziele" mit den drei Tagesaufgaben -->
+      <!-- Weltkarte (12.12.2026): das Band sagt, wo man auf der Karte ist.
+           Seit dem 14.12.2026 nur noch eine Anzeige, es oeffnet nichts. -->
       <div class="kbandzeile">
-        <button type="button" class="kband" id="karteBand"></button>
+        <div class="kband" id="karteBand" role="group"></div>
       </div>
       <div class="kartefeld" id="karteFeld"></div>
-      <div class="sektionsblatt" id="sektionsBlatt" hidden>
-        <div class="kblatt sektionen" role="dialog" aria-modal="true">
-          <div class="kgriff" aria-hidden="true"></div>
-          <div class="kblatt-kopf">
-            <div class="reiterleiste" id="reiterLeiste" role="tablist"></div>
-            <button type="button" class="kzu" id="sektionsZu"></button>
-          </div>
-          <div class="kblatt-liste">
-            <div class="summary" id="summary"></div>
-            <div id="reiterKarte" hidden></div>
-            <div id="sections"></div>
-          </div>
-        </div>
-      </div>
     </div>
     <div id="storiesHome" style="display:none">
       <!-- Dieselben Stufen-Reiter wie im Lernpfad (17.11.2026, Offen-Liste 7).

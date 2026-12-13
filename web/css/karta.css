@@ -97,10 +97,9 @@
   .kband{display:none}
   body.karta .kband{
     display:flex; align-items:center; gap:10px; width:100%; margin:0 0 8px; padding:10px 14px; border:0; border-radius:16px;
-    background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten); text-align:left; cursor:pointer; font-family:var(--k-titel)}
+    background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten); text-align:left; cursor:default; font-family:var(--k-titel)}
   .kband > *{min-width:0}
   .kband .kstufe{flex:none; font:800 15px var(--k-titel); background:hsl(200 45% 12% / .32); border-radius:10px; padding:4px 8px; white-space:nowrap}
-  .kband .kstufe i{font-style:normal; font-size:11px; opacity:.85}
   .kband .kname{flex:1; font:800 17px var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .kband .kname.lang{font-size:15px}
   .kband .kzahl{flex:none; font:800 15px var(--k-titel); background:hsl(200 45% 12% / .32); border-radius:10px; padding:4px 10px; white-space:nowrap}
@@ -115,7 +114,10 @@
   /* ---- Die Karte ---- */
   .kartefeld{display:none}
   body.kartaKarte .kartefeld{display:block; margin:0 -12px; border-radius:0}
-  .kstueck{position:relative; width:100%; overflow:hidden}
+  .kstueck{position:relative; width:100%}
+  /* Die Bilder in eigener Huelle: sie schneidet ab und blendet aus, die
+     Stationen daneben nie (14.12.2026, siehe karteZeichnen) */
+  .kbilder{position:absolute; inset:0; overflow:hidden}
   .kbild{position:absolute; inset:0; width:100%; height:100%; display:block; -webkit-user-select:none; user-select:none; pointer-events:none}
   .kbild.nacht{display:none}
   @media (prefers-color-scheme: dark){
@@ -215,18 +217,7 @@
   /* "Heute": die Tagesaufgaben aus #questBox */
   .kheute .qkopf{font:800 22px var(--k-titel)}
 
-  /* Die Liste der Sektionen als Blatt (Tipp aufs Band) */
-  .sektionsblatt{position:fixed; inset:0; z-index:900; background:hsl(230 30% 8% / .45)}
-  .sektionsblatt[hidden]{display:none}
-  /* Oben stehen Griff, Reiter und Schliessen fest, darunter rollt die Liste */
-  .sektionsblatt .kblatt{display:flex; flex-direction:column; overflow:hidden; height:86vh; padding-bottom:0}
-  .kblatt-kopf{display:flex; align-items:center; gap:8px; flex:none; margin-bottom:10px}
-  .kblatt-kopf .reiterleiste{flex:1; min-width:0; margin:0}
-  .kblatt-liste{flex:1; overflow:auto; overscroll-behavior:contain; margin:0 -20px; padding:0 20px calc(20px + env(safe-area-inset-bottom, 0px))}
-  .kzu .zei{width:20px; height:20px}
-  .kzu{flex:none; width:40px; height:40px; border:0; border-radius:12px;
-    background:var(--k-erhaben); color:var(--k-text); font:800 18px var(--font-ui); cursor:pointer}
-  body.sektionenOffen{overflow:hidden}
+  /* Das Blatt mit der Liste der Sektionen ist am 14.12.2026 weggefallen */
 
   /* ---------- Design 1.6, Stufe 2 (11.12.2026): Liste und Karte ----------
      Die Startseite (body.karta) zeigt den gewohnten Aufbau im neuen Stil:
@@ -341,7 +332,11 @@
   .kzurueck{flex:none; display:grid; place-items:center; width:52px; border:0; border-radius:16px; background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
     cursor:pointer; padding:0}
   body.karta:not(.kartaKarte) .kartefeld{display:none}
-  body.karta:not(.kartaKarte) #wordsHome{min-height:0 !important}
+  /* Keine feste Mindesthoehe 0 mehr: die Reiter ueber den Bildkarten
+     halten die Seite mit #wordsHome.style.minHeight still (stufeWaehlen,
+     leisteStehenLassen). Mit min-height:0 !important sprang sie beim Tipp
+     auf C1 doch nach oben, was Ajdin am 14.11. abgestellt haben wollte.
+     Seit dem 14.12.2026 sind das die einzigen Reiter. */
 
   /* ---------- Feste: die ganze Startseite verwandelt sich ---------- */
   .festseite{display:none}
@@ -580,16 +575,15 @@
   body.kartaKarte .kbandzeile .kheute-knopf:not([hidden]){display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
     flex:none; position:relative; min-width:84px; max-width:40%; margin:0; padding:4px 10px; border:0; border-radius:16px;
     background:var(--k-karte); box-shadow:var(--k-schatten); font:800 12px var(--font-ui); color:var(--k-text2); cursor:pointer}
-  /* Die Stuecke gehen weich ineinander ueber: jedes schiebt sich um 9 % der
-     Breite (5 % seiner Hoehe) ueber das darueber und blendet dort ein.
-     Flex statt Block, damit die negativen Raender nicht durch die leeren
-     Schild-Zeilen (.kgrenze) hindurch zusammenfallen. */
+  /* Die Stuecke sind nahtlos gemalt und stehen dicht untereinander (seit
+     12.12.2026 ohne Ueberlappen). Flex statt Block, damit die Raender nicht
+     durch die leeren Schild-Zeilen (.kgrenze) hindurch zusammenfallen.
+     content-visibility nur an den Bildern: am Stueck schnitt es die Kreise
+     ab (14.12.2026). */
   body.kartaKarte .kartefeld{display:flex; flex-direction:column;
     padding-bottom:calc(var(--k-unten) + 100px + env(safe-area-inset-bottom, 0px))}
-  .kartefeld .kstueck{flex:none; content-visibility:auto;
-    -webkit-mask-image:linear-gradient(transparent, #000 5%); mask-image:linear-gradient(transparent, #000 5%)}
-  .kartefeld .kstueck ~ .kstueck{margin-top:-9%}
-  .kartefeld .kstueck.unten{-webkit-mask-image:linear-gradient(transparent, #000 5%, #000 96%, transparent); mask-image:linear-gradient(transparent, #000 5%, #000 96%, transparent)}
+  .kartefeld .kstueck{flex:none}
+  .kartefeld .kbilder{content-visibility:auto}
   .kstueck.spiegel .kbild{transform:scaleX(-1)}
   .kbild.winter{display:block}
   /* Nachts: wo noch kein gemaltes Nachtbild da ist, das Tagbild in Blau */
@@ -601,7 +595,11 @@
   :root[data-theme="dark"] .kbild.winter{filter:brightness(.62) saturate(.85)}
   /* Das Schild an jeder Sektionsgrenze, mitten auf der Naht */
   .kgrenze{flex:none; position:relative; z-index:5; height:0}
-  .kschild{position:absolute; left:50%; top:0; margin-top:-4.5%; transform:translate(-50%, -50%);
+  /* Mittig ueber left/right und auto-Raender statt left:50%: so bekam das
+     Schild nur die halbe Breite und brach schon bei "Dinge zum Anfassen 0/4"
+     in zwei Zeilen um (14.12.2026). --kschild-dy rueckt es von einem Kreis
+     weg (weltSchilderRuecken). */
+  .kschild{position:absolute; left:0; right:0; top:0; width:max-content; margin:-4.5% auto 0; transform:translateY(calc(-50% + var(--kschild-dy, 0px)));
     display:flex; align-items:center; gap:8px; max-width:calc(100% - 40px); padding:8px 10px 8px 16px; border:0; border-radius:999px;
     background:var(--k-karte); color:var(--k-text); box-shadow:var(--k-schatten), 0 0 0 3px hsl(0 0% 100% / .55);
     font:800 15px var(--k-titel); white-space:nowrap; cursor:pointer}
@@ -709,7 +707,7 @@
   /* ---- Blaetter fahren von unten herein (Ajdin 12.12.: "durch eine animation
      nach oben geht und nicht direkt da ist") ---- */
   .kblatt-huelle .kabdunkeln{animation:kSchleier .26s ease-out}
-  .kblatt-huelle .kblatt, .sektionsblatt:not([hidden]) .kblatt{animation:kBlattHoch .38s cubic-bezier(.2,.9,.25,1.04)}
+  .kblatt-huelle .kblatt{animation:kBlattHoch .38s cubic-bezier(.2,.9,.25,1.04)}
   @keyframes kSchleier{from{opacity:0}}
   @keyframes kBlattHoch{from{transform:translateY(105%)} 70%{transform:translateY(-1.5%)} to{transform:none}}
   .kblatt-huelle .kblatt > *{animation:kInhalt .42s ease-out backwards}
@@ -718,7 +716,7 @@
   .kblatt-huelle .kblatt > :nth-child(n+5){animation-delay:.14s}
   @keyframes kInhalt{from{opacity:0; transform:translateY(14px)}}
   @media (prefers-reduced-motion:reduce){
-    .kblatt-huelle .kabdunkeln, .kblatt-huelle .kblatt, .sektionsblatt:not([hidden]) .kblatt, .kblatt-huelle .kblatt > *{animation:none}
+    .kblatt-huelle .kabdunkeln, .kblatt-huelle .kblatt, .kblatt-huelle .kblatt > *{animation:none}
   }
 
   /* ---- Kopfleiste neu (Ajdin 12.12.: "die kopfzeile oben ... sieht billig aus"):
@@ -1295,10 +1293,8 @@
   /* Karte: ein durchgehendes Band je Reiter. Die Stuecke sind schon
      nahtlos gemalt, darum kein Ueberlappen und kein Ausblenden mehr; nur
      ganz unten und ganz oben laeuft die Karte weich aus. */
-  .kartefeld .kstueck, .kartefeld .kstueck ~ .kstueck{margin-top:0; -webkit-mask-image:none; mask-image:none}
   .kartefeld .kstueck{margin-bottom:-1px}
-  .kartefeld .kstueck.unten{-webkit-mask-image:linear-gradient(#000 94%, transparent); mask-image:linear-gradient(#000 94%, transparent)}
-  .kartefeld .kende + .kstueck, .kartefeld > .kstueck:first-child{-webkit-mask-image:linear-gradient(transparent, #000 6%); mask-image:linear-gradient(transparent, #000 6%)}
+  .kartefeld .kende + .kstueck .kbilder, .kartefeld > .kstueck:first-child .kbilder{-webkit-mask-image:linear-gradient(transparent, #000 6%); mask-image:linear-gradient(transparent, #000 6%)}
   .kende{padding:26px 16px 22px}
   /* Weiter zum naechsten Reiter (13.12.2026, Ajdin: "sieht haesslich aus das
      mit gelb"): eine weisse Karte wie die Sektionen der Startseite, links ein
@@ -1387,8 +1383,11 @@
      (13.12.2026). Der Platz fuer Weitermachen und die Reiter bleibt gleich. */
   body.kartaKarte .kartefeld{padding-bottom:0}
   body.karta.kartaKarte{padding-bottom:0}
-  .kartefeld .kstueck.unten{-webkit-mask-image:none; mask-image:none}
   .kboden{flex:none; position:relative; overflow:hidden; height:calc(var(--k-unten) + 120px + env(safe-area-inset-bottom, 0px))}
+  /* Der Spiegel greift 2 Punkte unter das unterste Stueck (Pruefung
+     14.12.2026): auf dem Tablet stand nachts in A2 sonst eine dunkle
+     Haarlinie genau an der Spiegelkante (halbe Pixel an beiden Raendern). */
+  .kartefeld .kboden{margin-top:-2px}
   .kboden-bild{position:relative; width:100%; transform:scaleY(-1)}
 
   /* ---- Ziele offen (13.12.2026) ----
@@ -1428,3 +1427,35 @@
   body.zmajImFest.karta:not(.kartaKarte) .kziele{margin-top:0}
   body.zmajImFest .kzmaj{display:none}
   body.zmajImFest .kheute-karte .kz-kopf{padding-right:0}
+
+  /* ---- Karte, 14.12.2026 (Ajdins Fotos nach v16g) ---- */
+  /* Zurueck zum Reiter davor, ganz unten auf der Karte (Ajdin: "Lass es
+     auch möglich sein das man auch in der welt zurück zum vorherigen gehen
+     kann also von B1 zu A2 zb"). Dieselbe Karte wie "Weiter mit B1" oben,
+     mit dem Pfeil nach unten. Der Boden ist dafuer hoeher: ganz nach unten
+     gerollt steht die Karte 16 Punkte ueber Weitermachen, nicht dahinter. */
+  .kboden.mitzurueck{height:calc(var(--k-unten) + 218px + env(safe-area-inset-bottom, 0px))}
+  /* Der hoehere Boden zeigt mehr vom Spiegelbild (Daecher und Baeume
+     kopfueber, 14.12.2026). Nach unten weich verwischt sieht er aus wie
+     Schnee bzw. Nebel unter der Karte, darauf steht "Zurueck zu ...". */
+  .kboden.mitzurueck{isolation:isolate}
+  .kboden.mitzurueck::before{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+    -webkit-backdrop-filter:blur(8px) saturate(.85); backdrop-filter:blur(8px) saturate(.85);
+    -webkit-mask-image:linear-gradient(to bottom, hsl(0 0% 0% / .3) 0, #000 40px); mask-image:linear-gradient(to bottom, hsl(0 0% 0% / .3) 0, #000 40px)}
+  .kboden .kzurueck-stufe{position:absolute; z-index:2; left:0; right:0; margin:0 auto; width:min(calc(100% - 32px), 340px);
+    bottom:calc(var(--k-unten) + 92px + env(safe-area-inset-bottom, 0px))}
+  .kzurueck-stufe b{flex:1; min-width:0; font:800 18px/1.2 var(--k-titel); color:var(--k-petrol-dunkel)}
+  /* Der Sprung-Test auf der Startseite: die Regel klein darunter, ohne
+     Leben der Hinweis und die Wege zu einem Leben (sprungStarten) */
+  #stufenHinweis .kregel{font:700 12.5px/1.4 var(--font-ui); color:var(--k-text2)}
+  #stufenHinweis .kregel:empty{display:none}
+  #stufenHinweis #sprungLeben:empty{display:none}
+  #stufenHinweis #sprungLeben .row{margin:6px 0 0}
+  /* Lange Namen ("Denken, Fühlen und Beziehungen") brechen im Schild um,
+     Reiter und Stand bleiben daneben in der Zeile. Vorher rutschte der
+     Stand allein in eine zweite Zeile. Nur mit dem Sprung-Test darf das
+     Schild weiter umbrechen. */
+  .kschild{flex-wrap:nowrap}
+  .kschild:has(.kschild-sprung){flex-wrap:wrap}
+  .kschild-name{white-space:normal; line-height:1.15; text-align:center; overflow-wrap:anywhere}
+  .kschild{border-radius:22px}

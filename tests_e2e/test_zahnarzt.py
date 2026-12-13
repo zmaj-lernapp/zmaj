@@ -23,13 +23,19 @@ import shutil
 import pytest
 
 TEST_WORT = "Probewort fuer die Vollversion"
-SEKTION = '#sections .section[data-sid="zahnarzt"]'
+# Seit dem 14.12.2026 die Bildkarte der Sektion auf der Startseite (die
+# Liste im Sektionsblatt ist weg); ihre Level stehen auf der Weltkarte
+SEKTION = '#sektionKarten .node[data-sid="zahnarzt"]'
+# Die Stationen des Teils auf der Weltkarte, fertig/jetzt/offen/zu
+ZA_STATIONEN = """() => { const war = karteOffen; karteOeffnen('zahnarzt'); const n = CATEGORIES.length;
+  const a = [...document.querySelectorAll('#karteFeld .station')].filter(b => +b.dataset.i >= n).map(b => b.className.replace('station ', ''));
+  if(!war) karteSchliessen(); return a; }"""
 
 # Alles, was im Lernpfad zaehlt. Darf sich durch den Teil nie aendern.
 ZAHLEN = """() => ({
     sektionen: SECTIONS.length, level: CATEGORIES.length, woerter: alleWoerter(),
     gewusst: ohneZa(known), bestanden: ohneZa(passed),
-    summary: document.getElementById('summary').textContent,
+    leiste: document.getElementById('stufenLeiste').textContent,
     weiter: document.getElementById('weiterKnopf').textContent,
     firstOpen: firstOpen(), hoechster: hoechsterBestanden(),
     tage: days.size, rekord, gefeiert: [...gefeiert].sort(), serie: streak(),
@@ -68,7 +74,6 @@ def probe(seite, probe_html):
 def _wort(seite, wort):
     """Einstellungen auf, siebenmal auf die Versionszeile, Wort eingeben."""
     if not seite.page.locator("#ueberZeile").is_visible():
-        seite.js("() => sektionenZu()")      # das Sektionsblatt liegt ueber dem Kopf
         seite.page.locator("#btnSettings").click()
     for _ in range(7):
         seite.page.locator("#ueberZeile").click()
@@ -87,8 +92,8 @@ def _freischalten(seite):
 
 
 def _heim(seite):
-    # Design 1.6: die Liste mit den Sektionen steht im Sektionsblatt
-    seite.js("() => { homeMode = 'words'; showHome(); sektionenAuf(); }")
+    # Seit dem 14.12.2026: die Startseite mit den Bildkarten der Sektionen
+    seite.js("() => { homeMode = 'words'; karteSchliessen(); showHome(); }")
 
 
 def _gespeichert(seite):
@@ -122,7 +127,7 @@ def test_ohne_wort_ist_nichts_zu_sehen(seite, heute_stand):
     # 298 Level und 8 191 Eintraege seit K2 und K7 (27.11.2026)
     assert z["sektionen"] == 27 and z["level"] == 298 and z["woerter"] == 8191 and z["wortkarte"] is False
     assert seite.js("() => [zaAn(), zaSchalter.an, !!ZA, standAlsObjekt().zahnarzt.an]") == [False, False, True, False]
-    assert seite.js("() => document.querySelector('#sections').textContent.includes('Beim Zahnarzt')") is False
+    assert seite.js("() => document.querySelector('#sektionKarten').textContent.includes('Beim Zahnarzt')") is False
     # Kein eigener Eintrag im Geraetespeicher, und nichts laedt nach
     schluessel = seite.js("() => Object.keys(localStorage).filter(k => /zahn|za_/i.test(k))")
     assert schluessel == []
@@ -155,20 +160,20 @@ def test_freischalten(seite, heute_stand, wort):
     stand = _gespeichert(seite)
     assert stand["zahnarzt"]["an"] is True and stand["zahnarzt"]["z"] > 0
     _heim(seite)
-    # Am Ende des Lernpfads, aufgeklappt, mit sieben Leveln und eigener Farbe
+    # Am Ende des Lernpfads, mit sieben Leveln und eigener Farbe
     e = seite.js("""() => {
-        const alle = [...document.querySelectorAll('#sections .section')];
+        const alle = [...document.querySelectorAll('#sektionKarten .node')];
         const s = alle[alle.length - 1];
-        return {id: s.dataset.sid, anzahl: alle.length, zu: s.classList.contains('zu'),
-                titel: s.querySelector('h2').textContent, level: s.querySelectorAll('.node').length,
-                gesperrt: s.querySelectorAll('.node.locked').length, jetzt: s.querySelectorAll('.node.current').length,
-                nummer: s.querySelector('.node .circle').textContent, farbe: sektionsNummer(s.dataset.sid),
-                offen: !s.classList.contains('locked')};
+        return {id: s.dataset.sid, anzahl: alle.length, titel: s.querySelector('.titel').textContent,
+                jetzt: s.classList.contains('current'), nummer: s.querySelector('.circle').textContent,
+                farbe: sektionsNummer(s.dataset.sid), offen: !s.classList.contains('locked')};
     }""")
     # Seit den Stufen-Reitern (13.11.2026) unten im Reiter, in dem man lernt: hier A1 mit
     # vier Sektionen, der Teil ist die fuenfte und traegt die fuenfte Farbe
-    assert e == {"id": "zahnarzt", "anzahl": 5, "zu": False, "titel": "Beim Zahnarzt", "level": 7,
-                 "gesperrt": 6, "jetzt": 1, "nummer": "1", "farbe": "5", "offen": True}
+    assert e == {"id": "zahnarzt", "anzahl": 5, "titel": "Beim Zahnarzt", "jetzt": True,
+                 "nummer": "1", "farbe": "5", "offen": True}
+    # Auf der Weltkarte: sieben Stationen, die erste dran, sechs zu
+    assert seite.js(ZA_STATIONEN) == ["jetzt"] + ["zu"] * 6
     assert seite.fehler == [] and seite.fremd == []
 
 
@@ -176,7 +181,8 @@ def test_level_oeffnen_und_blaettern(seite, heute_stand):
     seite.starten(stand=heute_stand())
     _freischalten(seite)
     _heim(seite)
-    seite.page.locator(SEKTION + " .node").first.click()
+    seite.page.locator(SEKTION).click()
+    seite.page.click('#karteFeld .station[data-i="%d"]' % seite.js("() => CATEGORIES.length"))
     assert seite.page.locator("#levelView").is_visible()
     kopf = seite.js("""() => ({tag: document.getElementById('tag').textContent,
         titel: document.getElementById('lvTitle').textContent,
@@ -219,7 +225,7 @@ def test_ausblenden_und_lernstand_bleibt(seite, heute_stand):
     # Wieder an: alles noch da
     _freischalten(seite)
     _heim(seite)
-    assert seite.page.locator(SEKTION + " .node.done").count() == 1
+    assert seite.js(ZA_STATIONEN).count("fertig") == 1
     assert seite.fehler == []
 
 
@@ -254,7 +260,6 @@ def test_codewort_schaltet_keine_vollversion_frei(probe, heute_stand):
     assert probe.js("async () => await dauerWortStimmt('zahnarzt')") is False
     probe.js("() => { festHeute = () => ''; }")
     _heim(probe)
-    probe.js("() => sektionenZu()")
     probe.page.locator("#muenzBar" if probe.page.is_visible("#muenzBar") else "#btnShop").click()   # seit 12.12.2026 der Muenzknopf, in den Einstellungen weiter der Wagen
     probe.page.locator("#ladenKopf").click()
     probe.page.locator('#ladenListe .sprachzeile[data-gruppe="farbe"]').click()
@@ -377,8 +382,8 @@ def test_level_bestehen_oeffnet_das_naechste_im_teil(seite, heute_stand):
     seite.js("() => { buildTest(); }")
     assert seite.js("() => Tx.qs.every(q => q.w.id.startsWith('za|'))") is True
     _heim(seite)
-    assert seite.page.locator(SEKTION + " .node.done").count() == 1
-    assert seite.page.locator(SEKTION + " .node.locked").count() == 5
+    za = seite.js(ZA_STATIONEN)
+    assert za.count("fertig") == 1 and za.count("zu") == 5, za
     # In den normalen Zahlen: nichts
     jetzt = seite.js(ZAHLEN)
     assert jetzt == vorher
@@ -413,8 +418,9 @@ def test_lernstand_im_teil_zaehlt_nicht_als_gelernt(seite, heute_stand):
     z = seite.js("() => ({gewusst: ohneZa(known), bestanden: ohneZa(passed), einstufung: einstufungFaellig(), roh: known.size})")
     assert z == {"gewusst": 0, "bestanden": 0, "einstufung": True, "roh": 2}
     _heim(seite)
-    assert seite.js("() => document.getElementById('summary').textContent") == (
-        "0 von 298 Levels geschafft · 0 von 8191 Wörtern sitzen")
+    # Seit dem 14.12.2026 ohne die Zeile im Sektionsblatt: der Reiter A1
+    # zaehlt 0 von 30, die sieben Level des Teils nicht mit
+    assert seite.js("() => document.querySelector('#stufenLeiste button[data-stufe=\"A1\"]').textContent") == "A10/30"
     assert seite.fehler == []
 
 
@@ -473,7 +479,7 @@ def test_lernstand_geht_mit_dem_konto_und_uebersteht_neuinstallation(seite, heut
     assert seite.js("() => [...known].filter(istZa).sort()") == gewusst
     assert seite.js("() => passed.has('za|zaehne')") is True
     _heim(seite)
-    assert seite.page.locator(SEKTION + " .node.done").count() == 1
+    assert seite.js(ZA_STATIONEN).count("fertig") == 1
     # Und bleibt nach dem Neuladen
     seite.js("async () => { await saveProgress(); }")
     seite.neu_laden()
@@ -503,7 +509,7 @@ def test_zwei_geraete_die_letzte_wahl_gilt(seite, heute_stand):
 def test_uebersetzt_und_bosnisch_bleibt(seite, heute_stand):
     seite.starten(stand=heute_stand(zahnarzt={"an": True, "z": 1000}), sprache="en")
     seite.js("() => { offeneSektion = 'zahnarzt'; homeMode = 'words'; showHome(); }")
-    assert seite.page.locator(SEKTION + " h2").inner_text() == "At the dentist"
+    assert seite.page.locator(SEKTION + " .titel").inner_text() == "At the dentist"
     e = seite.js("() => zaLevel()[0].words[2]")
     # auch_var: seit K2 (21.11.2026) zählt beim Tippen auch čeljust, siehe
     # varianten.py; es wird nirgends gezeigt und bleibt in jeder Sprache gleich

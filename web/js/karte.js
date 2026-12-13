@@ -1,13 +1,15 @@
 /* =================== KARTE (Design 1.6, Stufe 1) =================== */
 /* Die Startseite als gemalte Karte (Entwurf "A Karta", Ajdin 10.12.2026),
    seit dem 12.12. eine einzige Weltkarte ueber alle Reiter (weiter unten,
-   "Stufe 3b"). Darueber das Band "A1 ▾ Name 4/10" fuer die Stelle, an der
-   man gerade ist, und der Knopf "Ziele"; oben in der Kopfleiste Herz,
-   Muenzen und Flamme, unten Weitermachen und die Reiter.
+   "Stufe 3b"). Darueber das Band "A1 Name 4/10" fuer die Stelle, an der
+   man gerade ist; oben in der Kopfleiste Herz, Muenzen und Flamme, unten
+   Weitermachen und die Reiter.
 
-   Was es vorher gab, bleibt: showPath() zeichnet weiter Reiterleiste,
-   Sprung-Test und die Liste der Sektionen - die stehen jetzt in einem Blatt,
-   das ein Tipp aufs Band oder ein Schild oeffnet (#sektionsBlatt). */
+   Die alte Liste der Sektionen (Reiterleiste, Sprung-Test, Level) stand
+   bis zum 14.12.2026 in einem Blatt, das Band und Schilder oeffneten. Sie
+   ist weg, die Karte ersetzt sie (Ajdin: "dafür ist ja die neue Welt ja
+   gebaut worden um das zu ersetzen"). Reiter und Sprung-Test stehen auf
+   der Startseite (sektionKartenZeichnen) und auf den Schildern der Karte. */
 /* Jede Sektion ihr eigener Ort (Ajdin 11.12.: "jede sektion ein eigenes
    bild"): gezaehlt ueber alle Reiter, A1 Sektion 1 ist w1, B2 Sektion 9 w27. */
 function karteNr(sid){
@@ -202,6 +204,24 @@ function karteZeichnen(){
       teile.push({x, j, k: ks[j % ks.length], levels: rest.slice(0, m)}); rest = rest.slice(m);
     }
   });
+  /* Der Reiter davor und danach, mit einem Ausschnitt ihrer Karte: wo
+     oben, wo unten - beim naechsten Reiter sein erstes Stueck, beim
+     vorigen sein oberstes (dort kommt man an). */
+  const reihe = STUFEN.filter(st => alle.some(x => x.st === st));
+  const danach = reihe[reihe.indexOf(stufe) + 1], davor = reihe.indexOf(stufe) > 0 ? reihe[reihe.indexOf(stufe) - 1] : '';
+  const vorschau = (st, oben) => {
+    const xs = alle.filter(y => y.st === st && !(ZA && y.s === ZA.sektion));
+    const x = oben ? xs[xs.length - 1] : xs[0];
+    const ks = x ? weltStuecke(x.s, x.st) : [], k = ks.length ? ks[oben ? ks.length - 1 : 0] : null;
+    if(k == null) return '';
+    const art = weltWinter(st) ? 'winter' : (weltDunkel() && bandNacht(k) ? 'nacht' : 'tag');
+    return '<span class="kws-bild" style="background-image:url(\'karten/band/' + art + '/c' + k + '.webp\')" aria-hidden="true"></span>';
+  };
+  const pfeil = d => '<svg viewBox="0 0 24 24" width="22" height="22"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const zurueck = davor ? '<button type="button" class="kweiter-stufe kzurueck-stufe" data-stufe="' + davor + '">' +
+    vorschau(davor, true) + '<span class="kws-stufe">' + esc(davor) + '</span>' +
+    '<b>' + esc(t('karte.zurueck_stufe', {stufe: davor})) + '</b>' +
+    '<span class="kws-pfeil" aria-hidden="true">' + pfeil('M12 5v13M6 13l6 6 6-6') + '</span></button>' : '';
   const html = teile.map((tl, z) => {
     const st = WELT.stuecke['c' + tl.k] || WELT.stuecke.c0;
     const seite = st.seite || 1.78;
@@ -225,34 +245,36 @@ function karteZeichnen(){
       return '<button type="button" class="station ' + art + '" data-i="' + i + '" style="left:' + p[0].toFixed(1) + '%;top:' + p[1].toFixed(1) + '%"' +
              ' aria-label="' + esc(sagt) + '">' + innen + '</button>';
     }).join('');
+    /* Die Bilder stehen in einer eigenen Huelle (.kbilder), die Stationen
+       daneben (14.12.2026). Vorher schnitt das Stueck selbst (overflow,
+       Maske, content-visibility) die Kreise an seinem Rand ab, und das
+       naechste Stueck malte sich darueber - auf Ajdins Fotos fehlte B2 41,
+       88, 101 und vielen anderen die untere Haelfte. Jetzt liegen alle
+       Stationen ueber allen Bildern. */
     const stueck = '<div class="kstueck' + (z === 0 ? ' unten' : '') + '" data-sid="' + esc(tl.x.s.id) + '" data-stufe="' + tl.x.st + '" data-k="' + tl.k + '"' +
-      ' style="aspect-ratio:1 / ' + seite + '">' + weltBilder(tl.k) + stationen + '</div>';
+      ' style="aspect-ratio:1 / ' + seite + '"><div class="kbilder">' + weltBilder(tl.k) + '</div>' + stationen + '</div>';
     /* Unter dem untersten Stueck geht die Karte gespiegelt weiter, bis hinter
        Weitermachen und die Reiter. Vorher stand dort eine leere Flaeche, in
-       B2 nachts dunkel (Ajdin 12.12.). */
-    const boden = z === 0 ? '<div class="kboden" aria-hidden="true"><div class="kboden-bild" style="aspect-ratio:1 / ' + seite + '">' + weltBilder(tl.k) + '</div></div>' : '';
+       B2 nachts dunkel (Ajdin 12.12.). Ab A2 steht darauf der Weg zurueck
+       zum Reiter davor (14.12.2026, Ajdin: "Lass es auch möglich sein das
+       man auch in der welt zurück zum vorherigen gehen kann also von B1 zu
+       A2 zb"). */
+    const boden = z === 0 ? '<div class="kboden' + (zurueck ? ' mitzurueck' : '') + '"><div class="kboden-bild" aria-hidden="true" style="aspect-ratio:1 / ' + seite + '">' +
+      weltBilder(tl.k) + '</div>' + zurueck + '</div>' : '';
     return stueck + (tl.j === 0 ? weltSchild(tl.x, z === 0) : '') + boden;
   });
   /* Ganz oben: der naechste Reiter, ein Tipp oeffnet seine Karte */
-  const reihe = STUFEN.filter(st => alle.some(x => x.st === st));
-  const danach = reihe[reihe.indexOf(stufe) + 1];
   const bald = STUFEN.filter(st => stufeStand(st).art === 'bald');
   let ende = '';
   /* Ajdin 12.12.: "der Button fuer weiter mit B2 sieht haesslich aus das
      mit gelb usw das muss schoener". Jetzt eine Karte wie die Sektionen auf
      der Startseite: ein Ausschnitt der naechsten Karte, ihr Name, ein Pfeil. */
-  const vorschau = st => {
-    const x = alle.find(y => y.st === st), k = x ? weltStuecke(x.s, x.st)[0] : null;
-    if(k == null) return '';
-    const art = weltWinter(st) ? 'winter' : (weltDunkel() && bandNacht(k) ? 'nacht' : 'tag');
-    return '<span class="kws-bild" style="background-image:url(\'karten/band/' + art + '/c' + k + '.webp\')" aria-hidden="true"></span>';
-  };
   if(danach){
     const zu = stufeStand(danach).art === 'zu';
     ende = '<div class="kende"><button type="button" class="kweiter-stufe' + (zu ? ' zu' : '') + '" data-stufe="' + danach + '">' +
-      vorschau(danach) + '<span class="kws-stufe">' + esc(danach) + '</span>' +
+      vorschau(danach, false) + '<span class="kws-stufe">' + esc(danach) + '</span>' +
       '<b>' + esc(t('karte.weiter_stufe', {stufe: danach})) + '</b>' +
-      '<span class="kws-pfeil" aria-hidden="true">' + (zu ? symbol('schloss') : '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') + '</span></button></div>';
+      '<span class="kws-pfeil" aria-hidden="true">' + (zu ? symbol('schloss') : pfeil('M12 19V6M6 11l6-6 6 6')) + '</span></button></div>';
   } else if(bald.length) ende = '<div class="kende"><div class="kbald"><span class="kws-stufe">' + esc(bald[0]) + '</span><b>' + esc(t('reiter.bald_titel', {stufe: bald[0]})) + '</b></div></div>';
   /* Der Drache steht auf der Karte: vor dem Neuzeichnen in Sicherheit bringen */
   const drache = $('zmajHome'), heim = document.querySelector('#pfad .obenreihe');
@@ -260,10 +282,11 @@ function karteZeichnen(){
   /* Der Weg laeuft von unten nach oben: das erste Level ganz unten */
   feld.innerHTML = ende + html.reverse().join('');
   feld.dataset.stufe = stufe;
-  weltDracheSetzen();
   feld.querySelectorAll('.station').forEach(b => b.addEventListener('click', () => stationAntippen(b)));
   feld.querySelectorAll('.kschild').forEach(b => b.addEventListener('click', () => schildAntippen(b)));
-  feld.querySelectorAll('.kweiter-stufe').forEach(b => b.addEventListener('click', () => stufeAufKarte(b.dataset.stufe)));
+  feld.querySelectorAll('.kweiter-stufe').forEach(b => b.addEventListener('click', () =>
+    b.classList.contains('kzurueck-stufe') ? stufeZurueckAufKarte(b.dataset.stufe) : stufeAufKarte(b.dataset.stufe)));
+  weltNachLayout();
   weltBandZeichnen();
 }
 /* Oben auf der Karte zum naechsten Reiter: seine Karte von unten */
@@ -271,6 +294,45 @@ function stufeAufKarte(st){
   if(stufeStand(st).art === 'zu'){ kurzMeldung(t('pfad.erst_stufe', {stufe: sprungVorher(st) || st})); return; }
   const x = weltSektionen().find(y => y.st === st);
   if(x) karteOeffnen(x.s.id);
+}
+/* Unten auf der Karte zurueck zum Reiter davor: seine Karte an ihrem oberen
+   Ende, dort, wo man von ihm hergekommen ist (14.12.2026) */
+function stufeZurueckAufKarte(st){
+  const xs = weltSektionen().filter(y => y.st === st && !(ZA && y.s === ZA.sektion));
+  if(xs.length) karteOeffnen(xs[xs.length - 1].s.id, 'oben');
+}
+/* Was erst mit fertigem Umbruch geht: Schilder von den Kreisen wegruecken
+   und Zmaj neben seine Station stellen. Laeuft nach dem Zeichnen, beim
+   Oeffnen der Karte und wenn sich die Breite aendert. Ist die Karte nicht
+   zu sehen, misst es nichts - dann beim naechsten Mal. */
+function weltNachLayout(){
+  const feld = $('karteFeld');
+  if(feld && feld.offsetParent) weltSchilderRuecken();
+  weltDracheSetzen();
+}
+/* Schild und Kreis duerfen sich nie ueberdecken (14.12.2026: in A1 lag
+   "Dinge zum Anfassen 0/4" ueber dem grossen gelben Kreis von Level 15).
+   Das Schild steht mitten auf der Naht; liegt dort ein Kreis, rueckt es
+   so wenig wie moeglich nach oben oder unten, bis 12 Punkte Luft sind
+   (der weisse Ring um den Kreis liegt ausserhalb seines Rechtecks). */
+function weltSchilderRuecken(){
+  const feld = $('karteFeld'); if(!feld) return;
+  const kreise = [...feld.querySelectorAll('.station')].map(b => b.getBoundingClientRect());
+  const f = rectFaktor(), luft = 12 / f * GROSS;
+  feld.querySelectorAll('.kschild').forEach(s => {
+    s.style.removeProperty('--kschild-dy');
+    const r = s.getBoundingClientRect();
+    if(!r.width) return;
+    const trifft = dy => kreise.some(k => k.left < r.right + luft && k.right > r.left - luft &&
+                                          k.top < r.bottom + dy + luft && k.bottom > r.top + dy - luft);
+    if(!trifft(0)) return;
+    const schritt = 2 / f * GROSS;
+    for(let n = 1; n <= 60; n++){
+      for(const dy of [n * schritt, -n * schritt]){
+        if(!trifft(dy)){ s.style.setProperty('--kschild-dy', (dy * f / GROSS).toFixed(1) + 'px'); return; }
+      }
+    }
+  });
 }
 /* Zmaj steht wie eine Spielfigur neben der Station, die dran ist - mit
    Haut und Kostuem aus dem Laden. Ohne ihn auf der Startseite saehe man
@@ -280,21 +342,63 @@ function weltDracheSetzen(){
   /* Startseite mit den Bildkarten (13.12.2026): Zmaj steht auf dem Bild der
      Sektion, die dran ist - sonst saehe man ihn erst auf der Karte */
   if(!karteOffen){ dracheAufSektion(); return; }
-  /* Sonst die hoechste erreichte Station - auch wenn schon alles fertig ist */
-  const hoechste = sel => [...feld.querySelectorAll(sel)].sort((a, b) => b.dataset.i - a.dataset.i)[0];
-  const st = feld && (feld.querySelector('.station.jetzt') || hoechste('.station.offen') || hoechste('.station.fertig'));
-  if(!drache || !st) return;
+  /* Nur bei dem Level, bei dem Weitermachen steht, und nur auf dessen Karte
+     (14.12.2026). Vorher nahm er die erste gelbe Station - in A1 die des
+     Zahnarzt-Teils - oder, wenn alles offen ist, die hoechste offene: in B2
+     stand er dann ganz oben bei 129, halb unter der Blende. Ajdin: "ich
+     finde es gut das zmaj da steht wo man gerade ist". Ist alles fertig,
+     gibt firstOpen() das letzte Level, er steht dann bei ihm. */
+  const i = firstOpen();
+  const st = feld && feld.dataset.stufe === stufeVon(i) ? feld.querySelector('.station[data-i="' + i + '"]') : null;
+  if(!drache) return;
+  if(!st){ dracheHeim(); return; }
+  const stueck = st.parentElement;
+  drache.classList.remove('aufbild', 'aufziele', 'auffest'); drache.classList.add('aufkarte');
+  if(drache.parentElement !== stueck) stueck.appendChild(drache);
   const x = parseFloat(st.style.left), y = parseFloat(st.style.top);
-  drache.classList.remove('aufbild', 'aufziele'); drache.classList.add('aufkarte');
-  drache.style.left = (x < 50 ? x + 17 : x - 17) + '%';
-  drache.style.top = y + '%';
-  st.parentElement.appendChild(drache);
+  const p = weltDracheStelle(stueck, st);
+  drache.style.left = (p ? p[0] : (x < 50 ? x + 22 : x - 22)) + '%';
+  drache.style.top = (p ? p[1] : y) + '%';
+}
+/* Wo Zmaj neben seiner Station steht, in Prozent des Stuecks: links oder
+   rechts davon, so dass er keinen Kreis und kein Schild verdeckt und nicht
+   ueber den Rand ragt. Gemessen in Punkten der Seite (offsetWidth), die
+   Kreise ueber getBoundingClientRect - das rechnet die Lupe (html.gross)
+   heraus. Ohne Umbruch (Karte versteckt) null. */
+function weltDracheStelle(stueck, st){
+  const W = stueck.offsetWidth, H = stueck.offsetHeight;
+  if(!W || !H) return null;
+  const sr = stueck.getBoundingClientRect(), k = W / sr.width;
+  const imStueck = r => ({l: (r.left - sr.left) * k, r: (r.right - sr.left) * k, o: (r.top - sr.top) * k, u: (r.bottom - sr.top) * k});
+  const feld = $('karteFeld');
+  const kreise = [...feld.querySelectorAll('.station')].map(b => imStueck(b.getBoundingClientRect()));
+  const schilder = [...feld.querySelectorAll('.kschild, .kweiter-stufe, .kbald')].map(b => imStueck(b.getBoundingClientRect()));
+  const x = parseFloat(st.style.left) / 100 * W, y = parseFloat(st.style.top) / 100 * H;
+  /* Zmaj ist 84 Punkte gross, die Fuesse stehen bei 86 % (translate im
+     Stil): ueber dem Fusspunkt 72 Punkte, darunter 12 */
+  const box = (cx, cy) => ({l: cx - 42, r: cx + 42, o: cy - 72, u: cy + 12});
+  const frei = b => b.l >= 4 && b.r <= W - 4 && b.o >= (stueck.previousElementSibling && stueck.previousElementSibling.classList.contains('kende') ? 4 : -H) &&
+    [...kreise, ...schilder].every(z => z.r + 4 <= b.l || z.l - 4 >= b.r || z.u + 4 <= b.o || z.o - 4 >= b.u);
+  const seiten = x < W / 2 ? [1, -1] : [-1, 1];
+  for(const dy of [0, 12, -12, 24, -24, 40, -40])
+    for(const dx of [84, 96, 110, 126])
+      for(const s of seiten){
+        const cx = x + s * dx, cy = y + dy;
+        if(frei(box(cx, cy))) return [cx / W * 100, cy / H * 100];
+      }
+  return null;
 }
 /* Auf der Startseite steht Zmaj ueber Weitermachen auf der Ziele-Leiste
    (Ajdin 12.12.2026: "mach zmaj ueber weitermachen knopf"); vorher stand
    er auf dem Bild der aktuellen Sektion und hing dort mitten im Bild */
+/* Im Fest steht er immer im Festband (Ajdin 14.12.2026: "Wenn man die app
+   öffnet steht zmaj auf die Ziele drauf geht man zb in den laden rein und
+   geht wieder zurück ist zmaj im Kasten von sretni praznici"). Gefragt
+   wurde body.dataset.fest - das setzt festSeite() erst nach festBand(),
+   beim ersten Zeichnen nach dem Start war es also noch leer. Jetzt zaehlt
+   das Fest selbst und ob sein Platz im Band schon da ist. */
 function dracheAufSektion(){
-  const fest = document.body.dataset.fest ? document.querySelector('#pfad .festgruss .fzmaj') : null;
+  const fest = FESTE[festHeute()] ? document.querySelector('#pfad .festgruss .fzmaj') : null;
   const drache = $('zmajHome'), platz = fest || $('zmajPlatz');
   if(!drache || !platz) return;
   document.body.classList.toggle('zmajImFest', !!fest);
@@ -322,12 +426,31 @@ function weltSchild(x, ganzUnten){
     '<span class="kschild-zahl">' + (zu ? symbol('schloss') : fertig + '/' + x.levels.length) + '</span>' +
     (sprung ? '<span class="kschild-sprung">' + esc(t('sprung.starten')) + '</span>' : '') + '</button></div>';
 }
-/* Ein Tipp aufs Schild oeffnet die Liste dieses Reiters an der Sektion */
+/* Ein Tipp aufs Schild (14.12.2026). Bis dahin oeffnete es ein Blatt mit
+   der Liste aller Sektionen; das ist weg, Ajdin: "die soll raus dafür ist
+   ja die neue Welt ja gebaut worden um das zu ersetzen". Bietet das Schild
+   den Sprung-Test an, startet er gleich; sonst ruht die Karte am Anfang
+   der Sektion, bei einer gesperrten mit der kurzen Meldung dazu. */
 function schildAntippen(b){
-  stufeGewaehlt = {st: b.dataset.stufe, bei: stufeVon(firstOpen())};
-  offeneSektion = b.dataset.sid;
-  showPath();
-  sektionenAuf();
+  if(b.querySelector('.kschild-sprung')){ sprungVonKarte(b.dataset.stufe); return; }
+  const sx = weltSektionen().find(y => y.s.id === b.dataset.sid);
+  if(!sx) return;
+  if(b.classList.contains('zu')) kurzMeldung(sektionZuText(sx));
+  offeneSektion = sx.s.id;
+  karteZuSektion(sx, true);
+  weltBandZeichnen();
+}
+/* Der Sprung-Test von der Karte aus. Ohne Leben geht er nicht los (wie
+   sprungStarten); statt des Hinweises in der alten Liste geht das Blatt
+   mit den Herzen auf, dort gibt es die Wege zu einem neuen Leben. */
+function sprungVonKarte(st){
+  if(livesNow() === 0){ herzAuf(); return; }
+  sprungStarten(st);
+}
+/* Was eine gesperrte Sektion sagt, auf der Startseite und auf der Karte */
+function sektionZuText(sx){
+  const text = sx.si > 0 ? t('pfad.sektion_gesperrt', {n: sx.si}).replace(/^\s*·\s*/, '') : t('reiter.zu_titel', {stufe: sx.st});
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 /* Das Band oben sagt, wo man auf der Karte gerade ist */
 let bandSektion = '';
@@ -346,7 +469,8 @@ function weltBandZeichnen(){
   if(!x){ band.innerHTML = ''; return; }
   const fertig = x.levels.filter(l => passed.has(l.c.id)).length;
   const name = sektionKurz(x.s.label);
-  const html = '<span class="kstufe">' + esc(x.st) + ' <i aria-hidden="true">▾</i></span>' +
+  /* Ohne Pfeil: das Band oeffnet seit dem 14.12.2026 nichts mehr */
+  const html = '<span class="kstufe">' + esc(x.st) + '</span>' +
     '<b class="kname' + (name.length > 20 ? ' lang' : '') + '">' + esc(name) + '</b>' +
     '<span class="kzahl">' + fertig + ' / ' + x.levels.length + '</span>';
   if(band.dataset.html !== html){ band.innerHTML = html; band.dataset.html = html; }
@@ -354,27 +478,25 @@ function weltBandZeichnen(){
   band.setAttribute('aria-label', x.st + ', ' + name + ', ' + t('pfad.sektion_stand', {done: fertig, n: x.levels.length}));
   bandSektion = x.s.id;
 }
+/* Andere Breite (Handy gedreht, geteilter Bildschirm, Tablet mit oder ohne
+   Lupe) oder die Schrift kam spaeter: Schilder und Zmaj neu ausrichten.
+   Ihre Abstaende sind in Punkten gerechnet; nach dem Wechsel von 800 auf
+   412 Punkte stand Zmaj sonst auf einem Kreis (Pruefung 14.12.2026). */
+let weltBreite = innerWidth;
+window.addEventListener('resize', () => {
+  if(innerWidth === weltBreite) return;
+  weltBreite = innerWidth;
+  if(document.body.classList.contains('kartaKarte')) requestAnimationFrame(weltNachLayout);
+});
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+  if(document.body.classList.contains('kartaKarte')) weltNachLayout();
+});
 let bandWartet = false;
 window.addEventListener('scroll', () => {
   if(bandWartet || !document.body.classList.contains('kartaKarte')) return;
   bandWartet = true;
   requestAnimationFrame(() => { bandWartet = false; weltBandZeichnen(); });
 }, {passive: true});
-/* Aus der Liste einen anderen Reiter gewaehlt: die Karte faehrt hinter dem
-   Blatt dorthin, an die erste offene Station des Reiters oder seinen
-   Anfang. */
-function weltZuStufe(st){
-  const feld = $('karteFeld'); if(!feld || !feld.offsetParent) return;
-  if(karteStufe !== st){ karteStufe = st; karteZeichnen(); }
-  const stuecke = [...feld.querySelectorAll('.kstueck')].filter(s => s.dataset.stufe === st);
-  if(!stuecke.length) return;
-  const ziel = stuecke.map(s => s.querySelector('.station.jetzt') || [...s.querySelectorAll('.station.offen')].pop()).find(Boolean) ||
-               stuecke[stuecke.length - 1];
-  const r = ziel.getBoundingClientRect(), f = rectFaktor();
-  window.scrollTo({top: Math.max(0, window.scrollY + (r.top + r.bottom) / 2 * f - innerHeight / 2), behavior: 'instant'});
-  weltBandZeichnen();
-}
-
 /* Wie ein Knoten der Liste: offen fuehrt ins Level, zu sagt, was davor
    kommt. */
 function stationAntippen(b){
@@ -388,15 +510,60 @@ function stationAntippen(b){
 }
 /* Die aktuelle Station in die Mitte holen, wenn sie hinter Kopf, Band oder
    Weitermachen laege. Nur beim Oeffnen der Startseite, nicht nach jedem
-   Zeichnen - sonst springt die Seite unter dem Finger. */
+   Zeichnen - sonst springt die Seite unter dem Finger. Seit dem 14.12.2026
+   die Station von Weitermachen (wie Zmaj), nicht mehr die erste gelbe:
+   das konnte die des Zahnarzt-Teils sein. */
 function karteZurStation(){
-  const st = document.querySelector('#karteFeld .station.jetzt') ||
-             [...document.querySelectorAll('#karteFeld .station.offen')].pop();
+  const st = document.querySelector('#karteFeld .station[data-i="' + firstOpen() + '"]');
   if(!st || !st.offsetParent) return;
-  const r = st.getBoundingClientRect(), f = rectFaktor();
+  const r = st.getBoundingClientRect(), f = rectFaktor(), sicht = karteSicht();
   const mitte = (r.top + r.bottom) / 2 * f;
-  const oben = 170, unten = innerHeight - 190;
-  if(mitte < oben || mitte > unten) window.scrollTo({top: Math.max(0, window.scrollY + mitte - innerHeight / 2), behavior: 'instant'});
+  if(mitte < sicht.oben + 40 || mitte > sicht.unten - 40) window.scrollTo({top: Math.max(0, window.scrollY + mitte - (sicht.oben + sicht.unten) / 2), behavior: 'instant'});
+}
+/* Der freie Teil des Bildschirms ueber der Karte: unter dem Band, ueber
+   Weitermachen. In Bildschirmpunkten wie scrollTo und innerHeight. */
+function karteSicht(){
+  const f = rectFaktor(), zeile = document.querySelector('#wordsHome .kbandzeile'), wk = $('weiterKnopf');
+  const oben = zeile && zeile.offsetParent ? zeile.getBoundingClientRect().bottom * f : 130;
+  /* Weitermachen steht fest (position:fixed), da ist offsetParent immer
+     null - sichtbar ist er, wenn er eine Hoehe hat */
+  const unten = wk && wk.getBoundingClientRect().height ? wk.getBoundingClientRect().top * f : innerHeight - 160 * GROSS;
+  return {oben: Math.max(0, oben), unten: Math.min(innerHeight, unten)};
+}
+/* Die Karte so hinschieben, wie karteOeffnen() es beschreibt. anfang: immer
+   der Anfang der Sektion (Tipp aufs Schild). Zweimal, weil das Band erst
+   nach dem ersten Schieben oben klebt und dann woanders steht. */
+function karteZuSektion(sx, anfang){
+  const feld = $('karteFeld'); if(!feld || !sx) return;
+  const L = sx.levels, fertig = L.filter(l => passed.has(l.c.id)).length;
+  const next = firstOpen(), zaNext = CATEGORIES.length + zaLevel().findIndex(c => !passed.has(c.id));
+  let ziel = null;
+  if(!anfang && fertig > 0 && fertig < L.length){
+    const l = L.find(l => !passed.has(l.c.id) && l.i === (l.i < CATEGORIES.length ? next : zaNext)) ||
+              L.find(l => isUnlocked(l.i) && !passed.has(l.c.id));
+    ziel = l ? feld.querySelector('.station[data-i="' + l.i + '"]') : null;
+  }
+  const schild = feld.querySelector('.kschild[data-sid="' + sx.s.id + '"]');
+  const erste = L.length ? feld.querySelector('.station[data-i="' + L[0].i + '"]') : null;
+  /* Die erste Sektion ab A2: darunter steht "Zurueck zu A1". Halb hinter
+     Weitermachen sah das unordentlich aus, darum ganz hinunter - dann steht
+     die Karte ueber dem Knopf und Schild und Level 1 darueber. */
+  const zurueck = !ziel && sx.erste ? feld.querySelector('.kzurueck-stufe') : null;
+  if(!ziel && !schild && !erste) return;
+  const f = rectFaktor();
+  const um = () => {
+    const sicht = karteSicht();
+    if(ziel){ const r = ziel.getBoundingClientRect(); return (r.top + r.bottom) / 2 * f - (sicht.oben + sicht.unten) / 2; }
+    if(zurueck) return zurueck.getBoundingClientRect().bottom * f - (sicht.unten - 16 * GROSS);
+    /* Der untere Rand von Schild und Level 1 steht 14 Punkte ueber Weitermachen */
+    const u = Math.max(schild ? schild.getBoundingClientRect().bottom : -1e9, erste ? erste.getBoundingClientRect().bottom : -1e9) * f;
+    return u - (sicht.unten - 14 * GROSS);
+  };
+  for(let n = 0; n < 3; n++){
+    const d = um();
+    if(Math.abs(d) < 1) break;
+    window.scrollTo({top: Math.max(0, window.scrollY + d), behavior: 'instant'});
+  }
 }
 
 /* ---- "Heute": die drei Tagesaufgaben als Punkte ---- */
@@ -440,45 +607,15 @@ function blattAuf(html, klasse){
   return huelle.querySelector('.kblatt');
 }
 
-/* Die Liste der Sektionen (Reiter, Sprung-Test, Level) - sie steht im DOM
-   von #wordsHome und wird nur ein- und ausgeblendet. */
-function sektionenAuf(stelle){
-  blattZu();
-  const b = $('sektionsBlatt'); if(!b) return;
-  /* Schliessen: das gezeichnete Kreuz, vorgelesen "Lernpfad" */
-  const zu = $('sektionsZu');
-  zu.innerHTML = zeichen('zu');
-  zu.setAttribute('aria-label', t('btn.zurueck_pfad').replace(/^←\s*/, ''));
-  b.hidden = false;
-  document.body.classList.add('sektionenOffen');
-  reiterLeisteEinpassen($('reiterLeiste'));
-  const liste = b.querySelector('.kblatt-liste');
-  if(stelle !== undefined && liste){ liste.scrollTop = stelle; return; }
-  const offen = b.querySelector('.section:not(.zu)');
-  if(offen) offen.scrollIntoView({block: 'nearest'});
-}
-function sektionenZu(){
-  const b = $('sektionsBlatt');
-  if(!b || b.hidden) return false;
-  b.hidden = true;
-  document.body.classList.remove('sektionenOffen');
-  return true;
-}
-function karteNachholen(){
-  if(sektionenNachher === null || homeMode !== 'words') return;
-  const s = sektionenNachher; sektionenNachher = null;
-  sektionenAuf(s);
-}
-/* Zuruecktaste und Tipp daneben schliessen, was offen ist. */
-function karteBlattZu(){ return blattZu() || sektionenZu() || karteSchliessen(); }
-/* Ansichtswechsel (showView): Wer aus dem offenen Sektionsblatt ein Level
-   oder den Sprung-Test startet, kommt danach wieder ins Blatt, an dieselbe
-   Stelle der Liste - wie frueher zurueck in die Liste (pfadStelle). Nur
-   auf dem Weg aus Level oder Sprung-Test; von anderswo bleibt es zu. */
-let sektionenStelle = null, karteVon = '', sektionenNachher = null;
+/* Zuruecktaste und Tipp daneben schliessen, was offen ist. Das Blatt mit
+   der Liste der Sektionen gibt es seit dem 14.12.2026 nicht mehr. Die
+   Karte nur, wenn man sie sieht (Pruefung 14.12.2026): im Level, in der
+   Lektion oder im Laden ist sie nur gemerkt. Vorher vergass die Taste dort
+   die Karte - aus dem Level ging es auf die Startseite statt zurueck auf
+   die Karte, in der Lektion tat der erste Druck sichtbar nichts. */
+function karteBlattZu(){ return blattZu() || (document.body.classList.contains('kartaKarte') && karteSchliessen()); }
+/* Ansichtswechsel (showView) */
 function karteAnsicht(id){
-  const b = $('sektionsBlatt'), von = karteVon;
-  karteVon = id;
   blattZu();
   /* Die offene Karte bleibt gemerkt (nach dem Level ist man wieder dort),
      nur ihr Aussehen gilt allein auf der Startseite. */
@@ -489,19 +626,6 @@ function karteAnsicht(id){
   if(id === 'profileView' && az && !az.getAttribute('src')){
     const f = ['zmaj-jubel.webp', 'zmaj-jubel.png', 'zmaj-frei.webp', 'zmaj-frei.png'].find(n => MASCOT.has(n));
     if(f){ az.src = 'maskottchen/' + f; az.hidden = false; }
-  }
-  if(id === 'pfad'){
-    const s = sektionenStelle;
-    if(von !== 'pfad') sektionenStelle = null;
-    /* Geoeffnet wird erst am Ende von showHome() (karteNachholen), wenn
-       die Liste wieder steht - sonst gilt die Stelle nicht. */
-    sektionenNachher = (s !== null && (von === 'levelView' || von === 'einstufungView')) ? s : null;
-    return;
-  }
-  if(b && !b.hidden){
-    const liste = b.querySelector('.kblatt-liste');
-    sektionenStelle = liste ? liste.scrollTop : 0;
-    sektionenZu();
   }
 }
 
@@ -593,9 +717,12 @@ function herzAuf(){
    die eine Weltkarte an dieser Sektion. */
 let karteOffen = false;
 function karteModus(){
-  document.body.classList.toggle('kartaKarte', karteOffen && homeMode === 'words' && sichtbar('pfad'));
+  const an = karteOffen && homeMode === 'words' && sichtbar('pfad');
+  document.body.classList.toggle('kartaKarte', an);
   if(homeMode === 'words' && sichtbar('pfad') && !sichtbar('levelView'))
     setzeZurueck(karteOffen ? t('btn.zurueck_pfad') : '', karteOffen ? () => { karteSchliessen(); } : null);
+  /* Erst jetzt hat die Karte ihre Masse: Schilder und Zmaj nachziehen */
+  if(an) weltNachLayout();
 }
 function sektionKartenZeichnen(){
   const box = $('sektionKarten'), leiste = $('stufenLeiste'), hinweis = $('stufenHinweis');
@@ -609,11 +736,17 @@ function sektionKartenZeichnen(){
     if(stand.art === 'bald' || stand.art === 'zu'){
       const vorher = sprungVorher(stufe), geht = stand.art === 'zu' && !!vorher && stufeStand(vorher).art !== 'zu';
       hinweis.hidden = false;
+      /* Der Sprung-Test startet hier direkt (14.12.2026; vorher oeffnete der
+         Knopf das Blatt mit der alten Liste, und dort stand er noch einmal).
+         Ohne Leben stehen Hinweis und Wege zu einem Leben darunter
+         (#sprungOhne, gefuellt von sprungStarten). */
       hinweis.innerHTML = '<b>' + esc(stand.art === 'bald' ? t('reiter.bald_titel', {stufe}) : t('reiter.zu_titel', {stufe})) + '</b>' +
         (stand.art === 'zu' && vorher ? '<span>' + esc(geht ? t('reiter.zu_text', {vorher}) : t('reiter.zu_erst', {vorher})) + '</span>' : '') +
-        (geht ? '<button type="button" class="kbl-knopf" id="stufenSprung">' + esc(t('sprung.starten')) + '</button>' : '');
+        (geht ? '<button type="button" class="kbl-knopf" id="stufenSprung">' + esc(t('sprung.starten')) + '</button>' +
+                '<span class="kregel">' + esc(t('sprung.regel', {n: SPRUNG_FRAGEN, vorher, ab: sprungNoetig(SPRUNG_FRAGEN), stufe})) + '</span>' +
+                '<div id="sprungOhne"><div class="kregel" id="sprungNote" role="status"></div><div id="sprungLeben"></div></div>' : '');
       const k = hinweis.querySelector('#stufenSprung');
-      if(k) k.addEventListener('click', () => sektionenAuf());
+      if(k) k.addEventListener('click', () => sprungStarten(stufe));
     } else { hinweis.hidden = true; hinweis.innerHTML = ''; }
   }
   const next = firstOpen();
@@ -645,31 +778,29 @@ function sektionKartenZeichnen(){
 }
 function sektionKarteAntippen(b){
   if(b.classList.contains('locked')){
-    const si = +b.dataset.si;
-    const text = si > 0 ? t('pfad.sektion_gesperrt', {n: si}).replace(/^\s*·\s*/, '') : t('reiter.zu_titel', {stufe: angezeigteStufe()});
-    kurzMeldung(text.charAt(0).toUpperCase() + text.slice(1));
+    const sx = weltSektionen().find(y => y.s.id === b.dataset.sid);
+    if(sx) kurzMeldung(sektionZuText(sx));
     return;
   }
   karteOeffnen(b.dataset.sid);
 }
-/* Die Karte geht an der Sektion auf: an ihrer aktuellen oder letzten
-   offenen Station, sonst an ihrem Anfang. Danach ploppen die Stationen im
-   Bild der Reihe nach auf. */
-function karteOeffnen(sid){
+/* Die Karte geht an der Sektion auf (14.12.2026, Ajdin: "Wenn man in die
+   Welt reingeht kommt man mitten drin rein dann muss man erst
+   runterscrollen"). Vorher stand man oben am Ende der Sektion. Jetzt:
+   noch nicht angefangen oder schon fertig - ihr Anfang, Schild und Level 1
+   knapp ueber Weitermachen; angefangen - das Level, das dran ist, mitten
+   zwischen Band und Weitermachen. wo === 'oben': der Reiter ganz oben (vom
+   Knopf "Zurueck zu A1" unten auf der Karte). Danach ploppen die Stationen
+   im Bild der Reihe nach auf. */
+function karteOeffnen(sid, wo){
   karteOffen = true;
   offeneSektion = sid;
   const sx = weltSektionen().find(y => y.s.id === sid);
   if(sx) karteStufe = sx.st;
-  karteZeichnen(); karteModus(); weltDracheSetzen();
+  karteZeichnen(); karteModus();
   const feld = $('karteFeld'); if(!feld) return;
-  const stuecke = [...feld.querySelectorAll('.kstueck')].filter(s => s.dataset.sid === sid);
-  const ziel = stuecke.map(s => s.querySelector('.station.jetzt') || [...s.querySelectorAll('.station.offen')].pop()).find(Boolean) ||
-               (stuecke.length ? stuecke[stuecke.length - 1].querySelector('.station') || stuecke[stuecke.length - 1] : null);
-  if(ziel){
-    window.scrollTo({top: 0, behavior: 'instant'});
-    const r = ziel.getBoundingClientRect(), f = rectFaktor();
-    window.scrollTo({top: Math.max(0, window.scrollY + (r.top + r.bottom) / 2 * f - innerHeight / 2), behavior: 'instant'});
-  }
+  window.scrollTo({top: 0, behavior: 'instant'});
+  if(wo !== 'oben' && sx) karteZuSektion(sx);
   weltBandZeichnen();
   if(kachelnRuhig() || !feld.animate) return;
   try{ feld.animate([{opacity: 0, transform: 'scale(1.04)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)'}); }catch(e){}
@@ -753,7 +884,9 @@ function festBand(){
   if(text && c.parentElement !== text) text.appendChild(c);
   if(c.dataset.html !== chips){ c.innerHTML = chips; c.dataset.html = chips; }
   if(!g.querySelector('.fzmaj')) g.insertAdjacentHTML('beforeend', '<span class="fzmaj" aria-hidden="true"></span>');
-  if(document.body.classList.contains('karta') && typeof karteOffen !== 'undefined' && !karteOffen) dracheAufSektion();
+  /* Erst jetzt gibt es den Platz im Band: Zmaj gleich hinein, auch beim
+     allerersten Zeichnen nach dem Start (14.12.2026) */
+  if(typeof karteOffen !== 'undefined' && !karteOffen) dracheAufSektion();
 }
 let festSeiteFuer = null;
 function festSeite(){
@@ -787,7 +920,6 @@ function festEier(){
   if(h) h.insertAdjacentHTML('beforeend', ei('hsl(330 70% 78%)', 14, 'right:-8px;bottom:-12px'));
 }
 
-$('karteBand').addEventListener('click', () => { const b = $('karteBand'); if(b.dataset.sid) schildAntippen(b); else sektionenAuf(); });
 (function(){
   /* Ein Tipp auf die Serie zeigt Woche und Serienschutz, wie die Flamme
      oben auf der Karte */
@@ -797,8 +929,6 @@ $('karteBand').addEventListener('click', () => { const b = $('karteBand'); if(b.
 $('kopfFlamme').addEventListener('click', flammeAuf);
 /* Auf der Karte schwebt die Schutz-Meldung ueber Weitermachen: ein Tipp schliesst sie */
 $('schutzMeldung').addEventListener('click', e => { if(document.body.classList.contains('karta')) e.currentTarget.hidden = true; });
-$('sektionsZu').addEventListener('click', sektionenZu);
-$('sektionsBlatt').addEventListener('click', e => { if(e.target === $('sektionsBlatt')) sektionenZu(); });
 weltHolen();   // gleich beim Laden, damit die Karte beim ersten Zeichnen schon da ist
 
 /* Hell/dunkel gewechselt: die Stationen gehoeren auf den Weg des anderen
@@ -819,7 +949,7 @@ document.addEventListener('visibilitychange', () => {
   if(document.hidden){ weltWegSeit = Date.now(); return; }
   const lange = weltWegSeit && Date.now() - weltWegSeit > 60000;
   weltWegSeit = 0;
-  if(lange && karteOffen && sichtbar('pfad') && !sichtbar('levelView')){ blattZu(); sektionenZu(); karteSchliessen(); }
+  if(lange && karteOffen && sichtbar('pfad') && !sichtbar('levelView')){ blattZu(); karteSchliessen(); }
 });
 
 var teileDa = (teileDa || 0) + 1;   // dieser Teil ist ganz gelaufen, siehe teileDa oben

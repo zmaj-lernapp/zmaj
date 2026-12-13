@@ -20,9 +20,10 @@ KNOPF = """() => { homeMode = 'words'; showHome(); const k = document.getElement
   return k.style.display === 'none' ? null : k.textContent.trim(); }"""
 LEVEL = "() => CATEGORIES.map(c => c.id)"
 NAME = "(i) => t('btn.weitermachen') + ' · ' + CATEGORIES[i].label"
-# Die Nummern im Kreis der Level, die der Lernpfad als "Jetzt dran" markiert
-JETZT = """() => { homeMode = 'words'; showHome();
-  return [...document.querySelectorAll('#sections .node.current .circle')].map(n => n.textContent); }"""
+# Die Nummern im Kreis der Level, die der Lernpfad als "Jetzt dran" markiert -
+# seit dem 14.12.2026 die Stationen der Weltkarte (die Liste ist weg)
+JETZT = """async () => { homeMode = 'words'; showHome(); await weltHolen(); karteZeichnen();
+  return [...document.querySelectorAll('#karteFeld .station.jetzt')].map(n => n.textContent.trim()); }"""
 
 
 def _ids(seite, heute_stand):

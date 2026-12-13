@@ -244,66 +244,11 @@ function sektionsNummer(id){
   return String((i < 0 ? 0 : i) % 9 + 1);
 }
 
-/* Auf- und Zuklappen. Ein Tipp auf einen anderen Kopf klappt den auf und
-   den bisherigen zu. Ein Tipp auf den Kopf der offenen Sektion klappt sie
-   zu - dann ist keine offen und der Lernpfad steht als reine Uebersicht
-   da. Ajdin am 26.09.2026: "die sektion soll sich auch zuklappen koennen
-   wenn man nochmal ganz oben drauf drueckt".
-   Es wird nicht neu gezeichnet, nur umgeschaltet - das ist billiger und
-   laesst die Stelle stehen, an der man gerade liest. */
-function sektionAufklappen(id){
-  const box = $('sections'); if(!box) return;
-  /* Wo sitzt der angetippte Kopf gerade auf dem Bildschirm? Klappt gleichzeitig
-     eine Sektion WEITER OBEN zu, fallen dort mehrere hundert Pixel weg, alles
-     darunter rutscht nach oben, und der angetippte Kopf wandert aus dem Blick.
-     Es sieht aus, als springe die Seite.
-     Ajdin am 27.09.2026: "wenn man eine sektion oeffnet dann springt das so
-     komisch am besten wenn man auf die sektion klickt das der bildschirm auch
-     da bleibt".
-     Deshalb: Stelle vorher merken, nach dem Umschalten um genau den
-     Unterschied nachscrollen. Der Kopf steht danach wieder da, wo der Finger
-     ihn getroffen hat. */
-  const kasten = [].slice.call(box.children).find(el => el.dataset.sid === id);
-  /* In Bildschirmpunkten, wie scrollBy und innerHeight - siehe rectFaktor() */
-  const oben = () => kasten.getBoundingClientRect().top * rectFaktor();
-  const vorher = kasten ? oben() : null;
-
-  offeneSektion = (offeneSektion === id) ? '' : id;
-  if(typeof karteZeichnen === 'function') karteZeichnen();   // Design 1.6: die Karte zeigt die gewaehlte
-  [].slice.call(box.children).forEach(el => {
-    const auf = el.dataset.sid === offeneSektion;
-    el.classList.toggle('zu', !auf);
-    const kopf = el.querySelector('.skopf');
-    if(kopf) kopf.setAttribute('aria-expanded', auf ? 'true' : 'false');
-  });
-
-  if(kasten && vorher !== null){
-    /* getBoundingClientRect erzwingt hier einen neuen Umbruch - genau das ist
-       gewollt, sonst stuende noch die alte Stelle da.
-       Ohne behavior:'instant' wuerde ein spaeter eingefuehrtes
-       scroll-behavior:smooth daraus eine sichtbare Fahrt machen; das Ziel ist
-       aber, dass sich gar nichts bewegt. */
-    const versatz = oben() - vorher;
-    if(Math.abs(versatz) > 1) scrollBy({top: versatz, behavior: 'instant'});
-    /* Klappt oberhalb eine lange Sektion zu, wird die Seite kuerzer als die
-       Stelle, an der man gerade stand. Der Browser kann dann nicht so weit
-       scrollen und klemmt den Wert ab - der Kopf sitzt hinterher trotzdem
-       woanders. In dem Fall ist "bleiben" gar nicht moeglich, weil nicht
-       genug Seite da ist.
-       Dann wird der Kopf bewusst an die Bezugslinie gesetzt, an der auch die
-       Farbe haengt. Das ist eine Bewegung, aber eine erklaerbare: die
-       angetippte Sektion steht oben und traegt ihre Farbe. */
-    const rest = oben() - vorher;
-    if(Math.abs(rest) > 2){
-      const linie = innerHeight > 0 ? Math.min(220, innerHeight * 0.32) : 160;
-      scrollBy({top: oben() - linie, behavior: 'instant'});
-    }
-  }
-  /* Der Umweg ueber sektionsFarbe ist Absicht: ist keine Sektion offen,
-     faellt die Farbe auf die zurueck, in der gerade gelernt wird. Ohne
-     Farbe dazustehen waere schlechter als eine. */
-  sektionsFarbe();
-}
+/* sektionAufklappen() klappte bis zum 14.12.2026 eine Sektion der alten
+   Liste auf und zu (Ajdin 26.09.2026: "die sektion soll sich auch zuklappen
+   koennen wenn man nochmal ganz oben drauf drueckt"). Die Liste ist mit dem
+   Blatt auf der Karte weggefallen; welche Sektion offen ist, sagt jetzt die
+   Karte (karteOeffnen). */
 
 /* Kurz ueberblenden statt umzuspringen. Die Klasse farbwechsel schaltet die
    Uebergaenge im Stil ein und darf nicht stehen bleiben: sonst zoege auch das
