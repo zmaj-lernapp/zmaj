@@ -36,10 +36,16 @@ function showHome(){
 function showLaden(){
   uhrAus();
   if(anmeldungSperre()) return;
-  // Im Laden bleibt die Leiste stehen: dort will man sehen, was man hat.
+  /* Seit dem 14.12.2026 steht die ganze Kopfleiste auch im Laden, mit der
+     Flamme (Ajdin: "Beim laden sieht man die streak nicht"). Ein Tipp auf
+     die Muenzen oder auf "Im Laden" in den Blaettern von Flamme und Herz
+     fuehrt dann aus dem Laden in den Laden: der Weg zurueck bleibt, wie er
+     war - sonst fuehrte Zurueck nach Profil -> Laden -> Muenzen nicht mehr
+     ins Profil, sondern auf die Startseite. */
+  const schonDa = sichtbar('shopView');
   showView('shopView'); $('kopfLeiste').style.display='';
   ladenOffen = false;
-  setzeZurueck(t('btn.zurueck'), showHome);
+  if(!schonDa) setzeZurueck(t('btn.zurueck'), showHome);
   $('tag').textContent = t('laden.titel');
   if(ladenZiel) ladenReiter = 'vorrat';
   renderLaden();

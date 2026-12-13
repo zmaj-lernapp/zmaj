@@ -239,7 +239,7 @@ function drachenNeu(){
 const GARDEROBE_FOLGE = ['farbe', 'kopf', 'brille', 'hals', 'effekt'];
 const garderobeHat = w => w.voll ? unlimited() : hatStueck(w.id);
 const garderobeVorgabe = () => ({ids: getrageneTeile(), farbe: getrageneFarbe()});
-/* Zmajs Kopf in der getragenen Farbe - fuer die Profilkarte und die
+/* Zmajs Kopf in der getragenen Farbe - fuer den Profilknopf oben und die
    Kachel "Blau" (dort immer die Grundfarbe). */
 const kopfBild = farbe => 'maskottchen/' + (hautSatz(farbe) ? 'haut/' + hautSatz(farbe) + '/' : 'teile/') + 'kopf_froh.webp';
 function garderobeDrache(){
@@ -264,8 +264,11 @@ function garderobeDrache(){
 }
 function renderGarderobe(){
   const box = $('garderobeInhalt'); if(!box) return;
-  const pb = $('profilBild'), src = kopfBild(getrageneFarbe());
-  if(pb && pb.getAttribute('src') !== src) pb.setAttribute('src', src);
+  /* Die Profilkarte mit dem Kopf ist seit dem 14.12.2026 weg (Ajdin: "mach
+     dafuer diesen ich widget weg"). Der Kopf oben im Profilknopf zieht
+     gleich mit um, wenn man hier eine andere Farbe antippt. */
+  const pk = $('profilKopf'), src = kopfBild(getrageneFarbe());
+  if(pk && pk.getAttribute('src') !== src) pk.setAttribute('src', src);
   garderobeDrache();
   // Der Fokus bleibt nach dem Neuzeichnen auf derselben Kachel (wie im Laden, 17.10.2026)
   const vorher = box.contains(document.activeElement) ? document.activeElement.dataset.anziehen : null;
