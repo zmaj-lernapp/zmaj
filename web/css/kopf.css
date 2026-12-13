@@ -213,8 +213,29 @@
      war 21 px zu breit, das Herz lag unter der Flamme. Jetzt stehen die
      Muenzen allein in der zweiten Zeile, mittig (wie test_kopfleiste es
      beschreibt), und die Flamme bleibt so breit wie ihr Inhalt. */
-  html body.karta:not(.vorAnmeldung) header.eng .muenzbar{grid-column:1 / -1; grid-row:2; justify-self:center}
-  html body.karta:not(.vorAnmeldung) header.eng .kopfflamme{justify-self:start}
+  html body:not(.vorAnmeldung) header.eng .muenzbar{grid-column:1 / -1; grid-row:2; justify-self:center}
+  html body:not(.vorAnmeldung) header.eng .kopfflamme{justify-self:start}
+  /* Seit dem 14.12.2026 steht die Flamme auf jeder Seite im Kopf (Ajdin:
+     "bei den Einstellungen sind auch nicht alle oben da also Herzen Streak
+     usw"), oben gilt das nicht mehr nur fuer body.karta. Bei 320 Punkten
+     waere der Kopf damit um 1 px zu breit - vor dem zweizeiligen Kopf
+     (header.eng) kommt deshalb header.dicht (kopfEng): dieselben Pillen
+     und Knoepfe, nur mit knapperen Luecken und Polstern. Die runden
+     Knoepfe bleiben 38 px, die Tippflaechen wie gehabt. So passen am Handy
+     bei 320 Punkten auch vierstellige Muenzen und eine dreistellige Serie
+     in eine Zeile. */
+  html body:not(.vorAnmeldung) header.dicht{gap:3px}
+  html body:not(.vorAnmeldung) header.dicht .hbtns{gap:4px}
+  html body:not(.vorAnmeldung) header.dicht :is(.livesbar .herz, .muenzbar, .kopfflamme){padding:0 6px 0 2px; gap:2px}
+  html body:not(.vorAnmeldung) header.dicht .muenzbar .kladen{margin-left:2px}
+  /* Der Kopf steht auf jeder Seite an derselben Stelle (14.12.2026): die
+     Startseite hat 12 px Seitenrand (karta.css), die anderen Seiten 16 px.
+     Beim Wechsel Startseite -> Laden sprangen die Pillen sonst 4 px nach
+     innen. Auf dem iPhone gilt ueberall 16 px (grund.css), ab 572 px
+     steht die Spalte mit 540 px ohnehin in der Mitte. */
+  @media (max-width:571px){
+    html:not([data-plattform="ios"]) body:not(.vorAnmeldung):not(.karta) header{margin-left:-4px; margin-right:-4px}
+  }
   /* Dann ist der Kopf 90 statt 48 px hoch: das Band der Weltkarte haengt
      darunter, statt unter dem Streifen zu verschwinden (sein top in
      karta.css rechnet mit --k-kopf-hoch). */

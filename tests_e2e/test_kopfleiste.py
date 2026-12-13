@@ -26,6 +26,14 @@ Wie auf dem Handy ist das Capacitor-Plugin App da, die Zuruecktaste oben
 gibt es also nicht (setzeZurueck); die hat das Handy selbst. Mit der Taste
 in der Leiste (iPhone, Browser) pruefen es die Tests ganz unten
 (16.11.2026, Offen-Liste 9).
+
+Seit dem 14.12.2026 ist die Kopfleiste auf jeder Seite dieselbe: Herzen,
+Flamme, Muenzen mit Laden, Profil, Zahnrad - auch im Laden, in den
+Einstellungen, im Profil und auf der Wand der Erfolge. Ajdin: "Beim laden
+sieht man die streak nicht" und "bei den Einstellungen sind auch nicht alle
+oben da also Herzen Streak usw". Am Handy passt sie damit auch bei 320
+Punkten in eine Zeile (header.dicht, kopfEng). Flamme, Herzen und Muenzen
+tun ueberall dasselbe (test_tipps_ueberall_gleich).
 """
 import pytest
 from conftest import Seite
@@ -36,7 +44,7 @@ HANDY = PLUGIN + "\nwindow.Capacitor.Plugins.App = {};\n"
 
 # Lage der Pillen und Knoepfe im Kopf
 KOPF = """() => { const h = document.querySelector('header'), k = h.getBoundingClientRect();
-  const teile = [...h.querySelectorAll('.livesbar, .muenzbar, .hbtns .back')]
+  const teile = [...h.querySelectorAll('.livesbar, .kopfflamme, .muenzbar, .hbtns .back')]
     .filter(e => e.offsetParent && e.getClientRects().length)
     .map(e => { const r = e.getBoundingClientRect();
                 return {id: e.id, l: r.left, r: r.right, o: r.top, u: r.bottom}; })
@@ -47,13 +55,19 @@ KOPF = """() => { const h = document.querySelector('header'), k = h.getBoundingC
           seite: document.documentElement.scrollWidth, breit: innerWidth,
           profil: {titel: p.title, text: p.innerText.trim(), breit: p.getBoundingClientRect().width}}; }"""
 
-# Die Ansichten mit Kopfleiste
+# Die Ansichten mit Kopfleiste. Seit dem 14.12.2026 auch Einstellungen,
+# Profil und die Wand der Erfolge - dort fehlten Herzen, Flamme und Muenzen.
 ANSICHTEN = [
     ("start", "homeMode = 'words'; showHome();"),
     ("level", "openLevel(0);"),
     ("geschichte", "openStory(0);"),
     ("laden", "showLaden();"),
+    ("einstellungen", "showSettings();"),
+    ("profil", "showKonto();"),
+    ("erfolge", "showErfolge();"),
 ]
+# Ueberall dieselben Teile in derselben Reihenfolge wie auf der Startseite
+LEISTE = ["livesBar", "kopfFlamme", "muenzBar", "btnProfil", "btnSettings"]
 
 # Muenzen und Leben: (Name, Muenzen, Leben, Vollversion)
 STAENDE = [
@@ -115,7 +129,7 @@ def trefferflaechen(seite):
         assert f["hoch"] >= 47.5 and f["breit"] >= 41.5, (knopf, f)
     f = seite.js(TREFFER, "livesKnopf")
     assert f["hoch"] >= 47.5 and f["breit"] >= 48, f
-    assert seite.js("""() => ['muenzBar', 'btnProfil', 'btnSettings', 'livesKnopf'].every(id => {
+    assert seite.js("""() => ['muenzBar', 'kopfFlamme', 'btnProfil', 'btnSettings', 'livesKnopf'].every(id => {
         const e = document.getElementById(id), r = e.getBoundingClientRect();
         const z = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
         return z === e || e.contains(z); })""")
@@ -147,13 +161,13 @@ def test_angemeldet_alles_in_einer_zeile(browser, basis, cloud_html, heute_stand
             for stand in STAENDE:
                 k = ansicht(seite, js, stand[1:])
                 ids = [x["id"] for x in k["teile"]]
-                assert ids == ["livesBar", "muenzBar", "btnProfil", "btnSettings"], (name, stand, ids)
+                assert ids == LEISTE, (name, stand, ids)
                 pruefen(k)
         # Der Profilknopf: nur die Figur, rund wie Laden und Zahnrad, der
         # Name fuer Bildschirmleser im title.
         assert k["profil"] == {"titel": "Profil", "text": "", "breit": 38}, k["profil"]
-        # Zum Tippen gross genug, auf der Startseite und im Laden.
-        for name, js in (ANSICHTEN[0], ANSICHTEN[3]):
+        # Zum Tippen gross genug, auf der Startseite, im Laden und im Profil.
+        for name, js in (ANSICHTEN[0], ANSICHTEN[3], ANSICHTEN[5]):
             ansicht(seite, js, STAENDE[-1][1:])
             trefferflaechen(seite)
         assert seite.fehler == []
@@ -173,9 +187,9 @@ def test_ohne_anmeldung_alles_in_einer_zeile(browser, basis, heute_stand, breite
         for name, js in ANSICHTEN:
             for stand in STAENDE:
                 k = ansicht(seite, js, stand[1:])
-                assert [x["id"] for x in k["teile"]] == ["livesBar", "muenzBar", "btnProfil", "btnSettings"], (name, stand)
+                assert [x["id"] for x in k["teile"]] == LEISTE, (name, stand)
                 pruefen(k)
-        for name, js in (ANSICHTEN[0], ANSICHTEN[3]):
+        for name, js in (ANSICHTEN[0], ANSICHTEN[3], ANSICHTEN[5]):
             ansicht(seite, js, STAENDE[-1][1:])
             trefferflaechen(seite)
         assert seite.fehler == []
@@ -183,20 +197,50 @@ def test_ohne_anmeldung_alles_in_einer_zeile(browser, basis, heute_stand, breite
         ctx.close()
 
 
+# Eine lange Serie dazu: die Flammen-Pille ist dann so breit wie moeglich
+SERIE_365 = """() => { const d = new Date(); for(let i = 0; i < 365; i++){ days.add(dayKey(d)); d.setDate(d.getDate() - 1); }
+  renderLives(); }"""
+
+
 def test_320_bricht_nicht(browser, basis, cloud_html, heute_stand):
-    """Bei 320 Punkten passt eine kurze Muenzzahl noch in die Zeile; bei
-    vier, fuenf Stellen duerfen die Muenzen darunter in die Mitte. Kein
+    """Bei 320 Punkten steht am Handy alles in einer Zeile, auf jeder Seite,
+    auch mit der Flamme einer dreistelligen Serie (14.12.2026, header.dicht).
+    Wird es doch zu eng, duerfen die Muenzen darunter in die Mitte. Kein
     Element faellt weg, nichts ueberlappt, nichts schiebt die Seite."""
     ctx, seite = _kontext(browser, basis, 320, 640)
     try:
         angemeldet(seite, cloud_html, heute_stand)
+        seite.js(SERIE_365)
+        dicht = 0
         for name, js in ANSICHTEN:
             for stand in STAENDE:
                 k = ansicht(seite, js, stand[1:])
-                assert len(k["teile"]) == 4, (name, stand, k)   # Laden steckt im Muenzknopf
-                # Design 1.6: auf der Startseite steht die Flamme mit im Kopf,
-                # bei 320 Punkten duerfen die Muenzen dort immer darunter
-                pruefen(k, eine_zeile=stand[1] < 1000 and name != "start")
+                assert [x["id"] for x in k["teile"]] == LEISTE, (name, stand, k)   # Laden steckt im Muenzknopf
+                # Bis vier Stellen in einer Zeile, darueber darf es zwei geben
+                pruefen(k, eine_zeile=stand[1] < 10000)
+                dicht += seite.js("() => document.querySelector('header').classList.contains('dicht')")
+        assert dicht > 0
+        assert seite.fehler == []
+    finally:
+        ctx.close()
+
+
+def test_tipps_ueberall_gleich(browser, basis, cloud_html, heute_stand):
+    """14.12.2026: Flamme, Herzen und Muenzen tun auf jeder Seite dasselbe -
+    die Flamme oeffnet ihr Blatt (Woche und Serienschutz), das Herz das Blatt
+    der Leben, die Muenzen den Laden. Vorher gab es die Flamme nur auf der
+    Startseite, und das Herz klappte ausserhalb nur einen Hinweis auf."""
+    ctx, seite = _kontext(browser, basis, 412, 915)
+    try:
+        angemeldet(seite, cloud_html, heute_stand)
+        for name, js in ANSICHTEN:
+            for knopf, soll in (("#kopfFlamme", "() => !!document.querySelector('.kblatt.flammeblatt')"),
+                                ("#livesKnopf", "() => !!document.querySelector('.kblatt.herzblatt')"),
+                                ("#muenzBar", "() => sichtbar('shopView')")):
+                ansicht(seite, js, STAENDE[1][1:])
+                seite.page.click(knopf)
+                seite.page.wait_for_function(soll, timeout=3000)
+                seite.js("() => blattZu()")
         assert seite.fehler == []
     finally:
         ctx.close()
@@ -259,12 +303,7 @@ def test_mit_zuruecktaste_in_einer_zeile(browser, basis, heute_stand, plattform,
                     seite.page.wait_for_function(RUHIG, timeout=5000)
                     k, z = seite.js(KOPF), seite.js(ZURUECK)
                     fall = (sprache, name, stand[0])
-                    soll = ["livesBar", "muenzBar", "btnProfil", "btnSettings"]
-                    if name != "start":
-                        soll.append("btnBack")
-                    # wird es zu eng, faellt mit Zuruecktaste das Profil weg
-                    if seite.js("() => document.querySelector('header').classList.contains('ohneprofil')"):
-                        soll.remove("btnProfil")
+                    soll = LEISTE + ([] if name == "start" else ["btnBack"])
                     eine = breite > 360 or stand[1] < 1000
                     ids = [x["id"] for x in k["teile"]]
                     assert ids == soll if eine else sorted(ids) == sorted(soll), (fall, k)
@@ -286,8 +325,9 @@ def test_mit_zuruecktaste_in_einer_zeile(browser, basis, heute_stand, plattform,
                         assert not z["knapp"], (fall, z)
             # Tippflaechen im knappen Kopf, einmal je Breite (deutsch)
             # Design 1.6 (11.12.2026): die Kopfleiste ohne Kaesten um die Knoepfe
-            # und ohne Flamme ausserhalb der Startseite hat bei 440 Punkten Platz
-            # fuer das ganze Wort, auch mit 12 345 Muenzen. Knapp nur noch bei 360.
+            # hat bei 440 Punkten Platz fuer das ganze Wort, auch mit 12 345
+            # Muenzen - seit dem 14.12.2026 auch mit der Flamme auf jeder Seite.
+            # Knapp nur noch bei 360.
             if sprache == "de" and breite == 360:
                 ansicht(seite, ANSICHTEN[2][1], (999, 5, False))
                 seite.page.wait_for_function(RUHIG, timeout=5000)

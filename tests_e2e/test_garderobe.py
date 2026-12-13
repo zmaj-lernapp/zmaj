@@ -11,8 +11,12 @@ kaufen". Hier im echten Browser:
   - leer: ein Satz und der Weg in den Laden, Zurueck fuehrt wieder her;
   - die Stuecke der Vollversion nur mit unlimited();
   - die Muenz-Kachel fuehrt in den Laden, Zurueck ins Profil;
-  - die Kopfknoepfe liegen im Profil nicht ueber den Karten, und im Profil
-    steht kein Emoji mehr.
+  - die Kopfleiste deckt im Profil die Karten, die darunter durchrollen, und
+    im Profil steht kein Emoji mehr;
+  - seit dem 14.12.2026 steht der Kasten Konto ganz oben, mit der Marke der
+    Vollversion, und die Profilkarte mit Kopf und Name ist weg. Ajdin: "Mach
+    den konto Knopf also womit man sich abmelden kann usw an erster Stelle
+    mach dafuer diesen ich widget weg".
 """
 import re
 
@@ -48,12 +52,14 @@ def test_zeigt_was_man_hat_und_was_man_traegt(seite, heute_stand):
     leer = seite.js("""() => [...document.querySelectorAll('#garderobe .gstueck')].filter(k =>
         !getComputedStyle(k.querySelector('.gbild')).backgroundImage.startsWith('url(') || !k.textContent.trim()).length""")
     assert leer == 0
-    # Zmaj darueber im Aufzug, die Profilkarte mit dem gruenen Kopf
+    # Zmaj darueber im Aufzug, oben im Profilknopf der gruene Kopf (die
+    # Profilkarte mit dem Kopf ist seit dem 14.12.2026 weg)
     seite.page.wait_for_function("""() => { const e = document.querySelector('#garderobeBuehne .zmaj-anim');
         return !!(e && e._anim && e._anim.isLoaded && !e._laedt); }""", timeout=30000)
     assert seite.js("() => document.querySelector('#garderobeBuehne .zmaj-anim')._stand") == \
         seite.js("() => zierratSchluessel(['kappe'], 'gruen')")
-    assert seite.js("() => document.getElementById('profilBild').getAttribute('src')").endswith("haut/gruen/kopf_froh.webp")
+    assert seite.js("() => document.getElementById('profilKopf').getAttribute('src')").endswith("haut/gruen/kopf_froh.webp")
+    assert seite.js("() => document.getElementById('profilKarte')") is None
     assert seite.fehler == []
 
 
@@ -113,7 +119,9 @@ def test_vollversion_nur_mit_unlimited(seite, heute_stand):
     assert dict(seite.js(KACHELN))["gold"] == "true" and dict(seite.js(KACHELN))["umhang"] == "true"
     _tippen(seite, "monokel")
     assert "monokel" in seite.js("() => getrageneTeile()")
-    assert seite.page.locator("#profilVoll").is_visible()
+    # Die Marke steht seit dem 14.12.2026 im Kasten Konto; den gibt es in
+    # der Web-Demo nicht (test_konto_ganz_oben prueft sie mit Konto)
+    assert seite.js("() => { const v = document.getElementById('profilVoll'); return [v.hidden, !!v.closest('#kontoKasten')]; }") == [False, True]
     assert seite.fehler == []
 
 
@@ -210,24 +218,83 @@ def test_lange_namen_und_kaufhinweis_decken_nichts_zu(seite, heute_stand):
     assert zu == [False, False], zu
     assert seite.fehler == []
 
+def test_konto_ganz_oben(seite, cloud_html, heute_stand):
+    """14.12.2026, Ajdin: "Mach den konto Knopf also womit man sich abmelden
+    kann usw an erster Stelle mach dafuer diesen ich widget weg". Mit Konto
+    steht der Kasten Konto als erstes im Profil, die goldene Marke der
+    Vollversion in seinem Kopf neben der Ueberschrift, ganz zu sehen. Ohne
+    Konto (Web-Demo) beginnt das Profil mit den Erfolgen."""
+    from test_kopfleiste import angemeldet
+    angemeldet(seite, cloud_html, heute_stand)
+    seite.js("() => { premium = true; showKonto(); window.scrollTo(0, 0); }")
+    reihe = """() => [...document.querySelectorAll('#kontoView > *')].filter(e => e.offsetParent && !e.hidden
+        && e.getBoundingClientRect().height > 0).map(e => e.id)"""
+    teile = seite.js(reihe)
+    assert teile[:3] == ["kontoKasten", "erfolgLeiste", "serieKasten"], teile
+    assert seite.js("() => document.getElementById('profilKarte')") is None
+    m = seite.js("""() => { const v = document.getElementById('profilVoll').getBoundingClientRect(),
+        h = document.querySelector('#kontoKasten h2').getBoundingClientRect(),
+        k = document.getElementById('kontoKasten').getBoundingClientRect();
+        return {neben: v.left >= h.right && Math.abs((v.top + v.bottom) / 2 - (h.top + h.bottom) / 2) < 6,
+                drin: v.left >= k.left && v.right <= k.right && v.top >= k.top, hoch: v.height}; }""")
+    assert m["neben"] and m["drin"] and m["hoch"] > 20, m
+    assert seite.page.locator("#profilVoll").is_visible()
+    # Ohne Vollversion keine Marke
+    seite.js("() => { premium = false; showKonto(); }")
+    assert not seite.page.locator("#profilVoll").is_visible()
+    assert seite.fehler == []
+
+
+def test_ohne_konto_beginnt_das_profil_mit_den_erfolgen(seite, heute_stand):
+    _profil(seite, heute_stand)
+    seite.js("() => window.scrollTo(0, 0)")
+    teile = seite.js("""() => [...document.querySelectorAll('#kontoView > *')].filter(e => e.offsetParent && !e.hidden
+        && e.getBoundingClientRect().height > 0).map(e => e.id)""")
+    assert teile[:2] == ["erfolgLeiste", "serieKasten"], teile
+    assert seite.fehler == []
+
+
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⭕⌚-⏿]")
+
+
+# Fuer die Messung nimmt der Streifen hinter dem Kopf (header::before)
+# Tipps an; sonst laesst elementFromPoint ihn aus (pointer-events:none)
+STREIFEN_TASTBAR = """() => { const s = document.createElement('style');
+  s.textContent = 'html body header::before{pointer-events:auto !important}'; document.head.appendChild(s); }"""
+# Was liegt in der Kopfzeile obenauf? Abgetastet alle 6 Punkte, oben, Mitte, unten
+KOPF_FREMD = """() => { const h = document.querySelector('header'), r = h.getBoundingClientRect(), fremd = [];
+  for(const y of [r.top + 2, (r.top + r.bottom) / 2, r.bottom - 2])
+    for(let x = r.left + 2; x < r.right - 2; x += 6){
+      const z = document.elementFromPoint(x, y); if(z && !h.contains(z)) fremd.push([x, y, z.id || z.className]); }
+  return fremd; }"""
 
 
 def test_kopfknoepfe_ueber_keiner_karte_und_kein_emoji(seite, heute_stand):
     """Auf Ajdins Fotos lagen Laden, Zmaj-Kopf und Zahnrad ueber der Karte
-    "Erfolge" - die Knoepfe standen fest, die Seite rollte darunter durch."""
+    "Erfolge" - die Knoepfe standen fest, die Seite rollte darunter durch,
+    ohne Streifen dahinter. Darum rollte die Kopfleiste im Profil bis zum
+    14.12.2026 mit. Seit sie auf jeder Seite dieselbe ist (Herzen, Flamme,
+    Muenzen; Ajdin: "bei den Einstellungen sind auch nicht alle oben da also
+    Herzen Streak usw"), bleibt sie auch im Profil stehen wie auf der
+    Startseite, mit ihrem Streifen: die Karten rollen darunter durch, in der
+    ganzen Kopfzeile liegt nichts von ihnen obenauf, und jeder Knopf nimmt
+    seinen Tipp selbst an."""
     _profil(seite, heute_stand, "kappe", besitz=["kappe", "fes", "trikot", "gruen"], muenzen_ges=900)
+    # Anfangs liegt der Vorspann ueber allem
+    seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
+    seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
+    seite.js(STREIFEN_TASTBAR)
     for y in (0, 120, 400, 900):
         seite.js("(y) => window.scrollTo(0, y)", y)
         seite.page.wait_for_timeout(50)
-        ueber = seite.js("""() => {
-            const knoepfe = [...document.querySelectorAll('header button, header a')].filter(b => b.offsetParent)
-                .map(b => b.getBoundingClientRect()).filter(r => r.bottom > 0);
-            const karten = [...document.querySelectorAll('#kontoView .profilkarte, #kontoView .section, #kontoView .erfolgleiste')]
-                .filter(k => k.offsetParent).map(k => k.getBoundingClientRect());
-            return knoepfe.filter(b => karten.some(k => b.bottom > k.top + 1 && b.top < k.bottom - 1
-                && b.right > k.left && b.left < k.right)).length; }""")
-        assert ueber == 0, "bei %d px liegt ein Kopfknopf ueber einer Karte" % y
+        assert seite.js("() => scrollY") > 0 or y == 0
+        # Die Leiste bleibt oben stehen (sticky), sie rollt nicht mit weg
+        assert seite.js("() => document.querySelector('header').getBoundingClientRect().top") >= 0
+        assert seite.js(KOPF_FREMD) == [], "bei %d px liegt etwas ueber der Kopfleiste" % y
+        assert seite.js("""() => [...document.querySelectorAll('header button, header .livesbar, header .kopfflamme')]
+            .filter(b => b.offsetParent).every(b => { const r = b.getBoundingClientRect();
+              const z = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+              return z === b || b.contains(z); })""")
     text = seite.js("() => document.getElementById('kontoView').innerText")
     assert not EMOJI.findall(text), EMOJI.findall(text)
     assert seite.fehler == []

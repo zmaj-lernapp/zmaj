@@ -180,11 +180,20 @@ function renderLives(){
                 + herzSymbol(t('stat.leben'))+' <b>'+(unlimited()?'∞':n)+'</b></button>'
                 + (zeigen ? '<span class="info">'+esc(lebenText(n))+'</span>' : '');
   $('livesKnopf').addEventListener('click', ()=>{
-    // Auf der Startseite (Design 1.6) zeigt ein Blatt alles zu den Leben
-    if(document.body.classList.contains('karta')){ herzAuf(); return; }
+    /* Ein Blatt zeigt alles zu den Leben (Design 1.6). Seit dem 14.12.2026
+       ueberall, wo die Kopfleiste steht, nicht nur auf der Startseite: sie
+       ist jetzt auf jeder Seite dieselbe (Ajdin: "bei den Einstellungen
+       sind auch nicht alle oben da also Herzen Streak usw"). Vorher klappte
+       der Tipp ausserhalb der Startseite nur den Hinweis auf, und den
+       blendet der Stil nach der Anmeldung aus - es geschah sichtbar nichts. */
+    if(typeof herzAuf === 'function' && !document.body.classList.contains('vorAnmeldung')){ herzAuf(); return; }
     livesInfoAn = !livesInfoAn; renderLives(); });
   const b=$('btnLesson'); if(b){ b.disabled = n===0; b.innerHTML = n===0 ? mitSymbol('herz', esc(t('leben.warten'))) : mitSymbol('play', esc(t('level.lektion'))); }
   testKnopf(n);
+  /* Die Flamme steht seit dem 14.12.2026 auf jeder Seite im Kopf: mit
+     jedem Zeichnen der Leiste auch sie, so stimmen Serie und Schutz nach
+     einem Kauf im Laden und um Mitternacht (js/karte.js) */
+  if(typeof kopfFlammeZeichnen === 'function') kopfFlammeZeichnen();
   kopfEng();
 }
 /* Der Level-Test kostet seit dem 19.10.2026 Leben wie die Lektion (Ajdin:
@@ -208,14 +217,21 @@ function testKnopf(n){
    ein Zwischenschritt (16.11.2026, Offen-Liste 9): passt es mit dem Wort
    nicht, zeigt sie nur den Pfeil (header.knapp, siehe dort im Stil). Erst
    wenn auch das nicht reicht, gilt header.eng - dann wie bisher mit dem
-   ganzen Wort. Android zeigt die Taste nie, dort aendert sich nichts. */
+   ganzen Wort. Android zeigt die Taste nie, dort aendert sich nichts.
+   Seit dem 14.12.2026 steht die Flamme auf jeder Seite im Kopf (Ajdin:
+   "bei den Einstellungen sind auch nicht alle oben da also Herzen Streak
+   usw"). Damit es bei 320 Punkten in einer Zeile bleibt, kommt vor
+   header.eng noch header.dicht: dieselben Pillen und Knoepfe, nur mit
+   knapperen Luecken und Polstern (siehe dort im Stil). Der Ausweg, auf
+   dem das Profil wegfiel (header.ohneprofil), ist weg - auf jeder Seite
+   stehen dieselben Knoepfe. */
 function kopfEng(){
   const h = document.querySelector('header');
   if(!h || !h.offsetParent) return;
-  h.classList.remove('eng', 'knapp', 'ohneprofil');
+  h.classList.remove('eng', 'knapp', 'dicht');
   const passt = () => {
-    /* So viele Spalten wie sichtbare Teile: im Karta-Kopf steht die Flamme
-       als vierter Teil mit drin (Design 1.6). */
+    /* So viele Spalten wie sichtbare Teile: die Flamme steht als vierter
+       Teil mit drin (Design 1.6, seit dem 14.12.2026 auf jeder Seite). */
     const teile = [...h.children].filter(e => getComputedStyle(e).display !== 'none').length;
     h.style.gridTemplateColumns = 'repeat(' + Math.max(3, teile) + ', auto)'; h.style.width = 'max-content';
     const noetig = h.offsetWidth;
@@ -227,12 +243,10 @@ function kopfEng(){
   if(zurueck && zurueck.style.display !== 'none'){
     h.classList.add('knapp');
     if(passt()) return;
-    /* Seit Muenzen und Laden ein Knopf sind (12.12.2026), reicht es mit
-       Flamme oft erst ohne das Profil - das liegt auf der Startseite */
-    h.classList.add('ohneprofil');
-    if(passt()) return;
-    h.classList.remove('knapp', 'ohneprofil');
   }
+  h.classList.add('dicht');
+  if(passt()) return;
+  h.classList.remove('knapp', 'dicht');
   h.classList.add('eng');
 }
 window.addEventListener('resize', kopfEng);

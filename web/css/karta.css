@@ -15,6 +15,10 @@
     --k-schutz-balken:hsl(210 75% 55%); --k-schutz-leer:hsl(210 80% 85%);
     --k-petrol:hsl(200 35% 36%); --k-petrol-dunkel:hsl(200 35% 26%); --k-petrol-hell:hsl(200 30% 92%);
     --k-schatten:0 3px 10px hsl(30 30% 25% / .18);
+    /* Pillen und runde Knoepfe der Kopfleiste (14.12.2026), siehe dort.
+       Im dunklen Modus dasselbe Blau etwas gedaempft, es blendet sonst. */
+    --k-knopf-oben:hsl(196 70% 92%); --k-knopf-unten:hsl(199 52% 80%); --k-knopf-druck:hsl(199 50% 76%);
+    --k-knopf-kante:hsl(202 40% 50% / .8); --k-knopf-text:hsl(204 55% 20%);
     --k-titel:"Nunito","Inter",system-ui,sans-serif;
     --k-kopf-oben:10px;      /* Abstand der Kopfleiste vom oberen Rand */
     --k-kopf-hoch:48px;
@@ -30,6 +34,7 @@
       --k-schutz-leer:hsl(215 40% 34%);
       --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
       --k-schatten:0 3px 10px hsl(230 40% 3% / .45);
+      --k-knopf-oben:hsl(198 42% 84%); --k-knopf-unten:hsl(200 34% 71%); --k-knopf-druck:hsl(200 32% 66%); --k-knopf-kante:hsl(204 40% 36% / .9);
     }
   }
   :root[data-theme="dark"]{
@@ -41,6 +46,7 @@
     --k-schutz-leer:hsl(215 40% 34%);
     --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
     --k-schatten:0 3px 10px hsl(230 40% 3% / .45);
+    --k-knopf-oben:hsl(198 42% 84%); --k-knopf-unten:hsl(200 34% 71%); --k-knopf-druck:hsl(200 32% 66%); --k-knopf-kante:hsl(204 40% 36% / .9);
   }
 
   /* ---- Seite ---- */
@@ -68,11 +74,11 @@
   body:not(.vorAnmeldung) header .livesbar, body:not(.vorAnmeldung) header .muenzbar{background:none; border:0; padding-left:4px; padding-right:4px}
   body:not(.vorAnmeldung) header .livesbar .info{display:none}
   body:not(.vorAnmeldung) header .livesbar{grid-column:1}
-  body:not(.vorAnmeldung) header .muenzbar{grid-column:2; color:var(--k-text); font-size:16px}
+  body:not(.vorAnmeldung) header .muenzbar{grid-column:3; color:var(--k-text); font-size:16px}
   body:not(.vorAnmeldung) header .muenzbar b, body:not(.vorAnmeldung) header .livesbar .herz b{color:var(--k-text); font-size:16px}
   /* "KM" nur fuer Bildschirmleser: sichtbar steht die Muenze */
   body:not(.vorAnmeldung) header .muenzbar .km{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0}
-  body:not(.vorAnmeldung) .kopfflamme{grid-column:3; display:inline-flex; align-items:center; gap:4px; height:38px; position:relative;
+  body:not(.vorAnmeldung) .kopfflamme{grid-column:2; display:inline-flex; align-items:center; gap:4px; height:38px; position:relative;
     border:0; background:none; padding:0 6px; font:800 16px var(--k-titel); color:var(--k-flamme-text); cursor:pointer}
   body:not(.vorAnmeldung) .kopfflamme::after{content:""; position:absolute; left:-2px; right:-2px; top:calc(50% - 24px); height:48px}
   body:not(.vorAnmeldung) .kopfflamme.aus{color:var(--k-text3)}
@@ -83,15 +89,17 @@
   body:not(.vorAnmeldung) header .hbtns{grid-column:4}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol{border:0; background:none; box-shadow:none; border-radius:10px}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{background:var(--k-erhaben)}
-  body.karta header.eng{grid-template-columns:auto auto 1fr}
-  body.karta header.eng .kopfflamme{grid-column:2}
-  body.karta header.eng .hbtns{grid-column:3}
-  /* Die Flamme steht nur auf der Startseite im Kopf; sonst bleibt es bei
-     Leben, Muenzen, Knoepfen - sonst bricht der Kopf bei 320 Punkten
-     (test_kopfleiste). Der knappe Kopf (eng) bleibt wie bisher. */
-  body:not(.vorAnmeldung):not(.karta) .kopfflamme{display:none}
-  body:not(.vorAnmeldung):not(.karta) header:not(.eng){grid-template-columns:auto auto 1fr}
-  body:not(.vorAnmeldung):not(.karta) header:not(.eng) .hbtns{grid-column:3}
+  /* Die Flamme steht seit dem 14.12.2026 auf jeder Seite im Kopf, nicht
+     nur auf der Startseite (body.karta). Ajdin: "Beim laden sieht man die
+     streak nicht" und "bei den Einstellungen sind auch nicht alle oben da
+     also Herzen Streak usw". Ueberall dieselbe Reihenfolge wie auf der
+     Startseite: Herzen, Flamme, Muenzen mit Laden, Profil, Zahnrad. Damit
+     es bei 320 Punkten in einer Zeile bleibt, gibt es header.dicht (unten
+     bei den Pillen); erst wenn auch das nicht reicht, header.eng: die
+     Muenzen allein in der zweiten Zeile. */
+  body:not(.vorAnmeldung) header.eng{grid-template-columns:auto auto 1fr}
+  body:not(.vorAnmeldung) header.eng .kopfflamme{grid-column:2}
+  body:not(.vorAnmeldung) header.eng .hbtns{grid-column:3}
 
   /* ---- Band: Reiter, Sektion, Stand - immer einzeilig ---- */
   .kband{display:none}
@@ -721,26 +729,38 @@
 
   /* ---- Kopfleiste neu (Ajdin 12.12.: "die kopfzeile oben ... sieht billig aus"):
      kein weisser Balken mehr, sondern schwebende Pillen wie in Spielen -
-     dunkles Petrol mit hellem Rand und Unterkante, gemaltes Symbol, weisse
-     Zahl. Rechts runde Knoepfe. ---- */
+     mit hellem Rand und Unterkante, gemaltes Symbol, Zahl. Rechts runde
+     Knoepfe. ---- */
+  /* Seit dem 14.12.2026 ein helles Himmelblau mit dunkler Petrol-Zahl statt
+     dunklem Petrol mit weisser Zahl, fuer alle Pillen und Knoepfe gleich.
+     Ajdin: "Warum ist um den Kopf eine weisse Umrandung mach sie weg" -
+     und vorher: "mach es einheitlich nimm dann eine andere Farbe falls man
+     zmaj bei der Farbe nicht sieht". Ohne die weisse Kontur gingen auf dem
+     dunklen Petrol der blaue, der Nacht- und der Galaxie-Kopf unter (Probe
+     mit allen elf Haeuten, hell und dunkel, Release/Design_1.6/shots_v16i/
+     kopf). Auf dem hellen Blau hebt sich jede Haut ab, ohne Sonderfall
+     fuer den Kopf. Die Farben stehen oben bei den Werten (--k-knopf-*). */
   body:not(.vorAnmeldung) header{background:none; box-shadow:none; padding:4px 0; gap:6px}
   body:not(.vorAnmeldung) header .livesbar{padding:0}
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar, .kopfflamme){display:inline-flex; align-items:center; gap:3px; height:38px; margin:0;
     padding:0 9px 0 3px; border:0; border-radius:99px; position:relative;
-    background:linear-gradient(180deg, hsl(199 40% 35%), hsl(202 48% 24%));
-    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), inset 0 0 0 1.5px hsl(0 0% 100% / .10), 0 3px 0 hsl(204 55% 13% / .55), 0 6px 12px hsl(204 50% 10% / .2);
-    color:#fff; font:800 16px var(--k-titel); cursor:pointer}
-  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) b, body:not(.vorAnmeldung) .kopfflamme{color:#fff; text-shadow:0 1.5px 0 hsl(204 60% 12% / .65)}
+    background:linear-gradient(180deg, var(--k-knopf-oben), var(--k-knopf-unten));
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .75), inset 0 0 0 1px hsl(0 0% 100% / .3), 0 3px 0 var(--k-knopf-kante), 0 6px 12px hsl(204 50% 10% / .16);
+    color:var(--k-knopf-text); font:800 16px var(--k-titel); cursor:pointer}
+  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) b, body:not(.vorAnmeldung) .kopfflamme{color:var(--k-knopf-text); text-shadow:0 1px 0 hsl(0 0% 100% / .55)}
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym{--sg:min(1.5em, 30px)}
-  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym[src]{filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
-  body:not(.vorAnmeldung) .kopfflamme .kfl{width:24px; height:24px; filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
-  body:not(.vorAnmeldung) .kopfflamme.aus{background:linear-gradient(180deg, hsl(210 10% 52%), hsl(210 12% 40%)); color:#fff}
-  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar, .kopfflamme):active{transform:translateY(2px); box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), 0 1px 0 hsl(204 55% 13% / .55)}
+  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym[src]{filter:drop-shadow(0 1px 1px hsl(204 50% 20% / .3))}
+  body:not(.vorAnmeldung) .kopfflamme .kfl{width:24px; height:24px; filter:drop-shadow(0 1px 1px hsl(204 50% 20% / .3))}
+  /* Serie erloschen (.kopfflamme.aus) hat keine eigene Regel mehr:
+     dieselbe Pille, nur die Asche statt der Flamme. Die graue Pille von
+     frueher kam nie an, die Pillenregel oben ist staerker (schon vor dem
+     14.12.2026 so). Darunter: die Pillen gedrueckt. */
+  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar, .kopfflamme):active{transform:translateY(2px); background:linear-gradient(180deg, var(--k-knopf-unten), var(--k-knopf-druck));
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .5), 0 1px 0 var(--k-knopf-kante)}
   body:not(.vorAnmeldung) .hbtns{gap:6px}
-  body:not(.vorAnmeldung) .hbtns .back.nursymbol{width:38px; height:38px; padding:0; display:inline-grid; place-items:center; border-radius:50%;
-    background:var(--k-karte); box-shadow:0 3px 0 hsl(230 20% 50% / .18), 0 5px 12px hsl(230 30% 10% / .14)}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol{width:38px; height:38px; padding:0; display:inline-grid; place-items:center; border-radius:50%}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym{--sg:min(1.5em, 30px)}
-  body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{background:var(--k-erhaben); transform:translateY(2px)}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{transform:translateY(2px)}
   body[data-fest] header::after{display:none !important}
   /* ---- Wiederholen neu (Ajdin 12.12.: "heute faellig und markiert ... sehen
      billig aus ... vielleicht so mit 3 bildern"): jede Karte hat oben einen
@@ -804,9 +824,6 @@
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wt, body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wd{color:#fff !important}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wd{opacity:.85}
   body:not(.vorAnmeldung) #ladenWahl .sprachkopf{border-radius:14px; border:0; box-shadow:0 3px 0 hsl(230 20% 50% / .14); background:var(--k-karte); font:800 16px var(--k-titel)}
-  /* Die Flamme bleibt ausserhalb der Startseite weg (test_kopfleiste); die
-     Pillenregel oben ist staerker als die alte display:none-Regel. */
-  body:not(.vorAnmeldung):not(.karta) header .kopfflamme{display:none}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege{display:grid; grid-template-columns:58px 1fr; align-items:center; column-gap:12px; row-gap:12px}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege::before{align-self:center}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege{grid-column:1 / -1; margin:0; display:grid; grid-template-columns:1fr 1.4fr; gap:10px; width:100%}
@@ -1424,11 +1441,11 @@
   body:not(.vorAnmeldung) header .muenzbar .kladen{margin-left:5px}
   body:not(.vorAnmeldung) .kzeile #weiterKnopf{flex:none}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol, body:not(.vorAnmeldung) .hbtns #btnBack{
-    background:linear-gradient(180deg, hsl(199 40% 35%), hsl(202 48% 24%)); color:#fff;
-    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), inset 0 0 0 1.5px hsl(0 0% 100% / .10), 0 3px 0 hsl(204 55% 13% / .55), 0 6px 12px hsl(204 50% 10% / .2)}
-  body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym[src]{filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
-  body:not(.vorAnmeldung) .hbtns :is(.back.nursymbol, #btnBack):active{background:linear-gradient(180deg, hsl(199 40% 32%), hsl(202 48% 22%));
-    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), 0 1px 0 hsl(204 55% 13% / .55)}
+    background:linear-gradient(180deg, var(--k-knopf-oben), var(--k-knopf-unten)); color:var(--k-knopf-text);
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .75), inset 0 0 0 1px hsl(0 0% 100% / .3), 0 3px 0 var(--k-knopf-kante), 0 6px 12px hsl(204 50% 10% / .16)}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym[src]{filter:drop-shadow(0 1px 1px hsl(204 50% 20% / .3))}
+  body:not(.vorAnmeldung) .hbtns :is(.back.nursymbol, #btnBack):active{background:linear-gradient(180deg, var(--k-knopf-unten), var(--k-knopf-druck));
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .5), 0 1px 0 var(--k-knopf-kante)}
 
   /* Wiederholen: gemalte Bilder im Stil des Sterns statt Emoji-Zeichen
      (Ajdin 12.12.: "das markiert design ist gut die anderen muessen wir
@@ -1437,27 +1454,23 @@
   body.karta #topfHome #topfBox{--kopfbild:url(../symbole/fehler.webp)}
   body.karta #topfHome #karteiBox::before{background-size:112px auto, auto, auto}
   body.karta #topfHome #topfBox::before{background-size:100px auto, auto, auto}
-  header.knapp.ohneprofil #btnProfil{display:none !important}
   /* Flamme vor den Muenzen (Ajdin 13.12.2026: "Tausche den Platz von Streak
-     und Muenzen"). Nur auf der Startseite steht die Flamme im Kopf. */
-  body.karta:not(.vorAnmeldung) header:not(.eng) .kopfflamme{grid-column:2; grid-row:1}
-  body.karta:not(.vorAnmeldung) header:not(.eng) .muenzbar{grid-column:3; grid-row:1}
+     und Muenzen"). Seit dem 14.12.2026 auf jeder Seite, siehe oben bei
+     .kopfflamme. */
+  body:not(.vorAnmeldung) header:not(.eng) .kopfflamme{grid-column:2; grid-row:1}
+  body:not(.vorAnmeldung) header:not(.eng) .muenzbar{grid-column:3; grid-row:1}
   /* Profil: Zmajs Kopf in der getragenen Farbe statt der Figur (13.12.).
-     Seit dem 14.12.2026 derselbe Petrol-Knopf wie Zahnrad und Pillen,
-     vorher ein cremeweisser Kreis. Ajdin: "der zmaj kopf Button hat eine
-     andere Farbe wie die anderen mach es einheitlich nimm dann eine andere
-     Farbe falls man zmaj bei der Farbe nicht sieht". Probe mit allen elf
-     Haeuten, hell und dunkel: auf blankem Petrol gingen der blaue, der
-     Nacht- und der Galaxie-Kopf mit ihrem dunklen Umriss unter. Darum
-     traegt der Kopf selbst eine weisse Kontur wie ein Aufkleber - so bleibt
-     der Knopf in derselben Farbe, und jede Haut hebt sich ab. Die Kontur
-     ist der SVG-Filter #kopfKontur unten in index.html (gestapelte
-     drop-shadow() machten die Hornspitzen eckig, Safari malte sie kaum),
-     darunter der Schatten wie bei Zahnrad und Laden. Der ganze Kopf steht
-     im Knopf, nicht mehr rund abgeschnitten: sonst schnitt der Kreis die
-     Kontur am Kinn ab. */
+     Seit dem 14.12.2026 derselbe Knopf wie Zahnrad und Pillen, vorher ein
+     cremeweisser Kreis. Ajdin: "der zmaj kopf Button hat eine andere Farbe
+     wie die anderen mach es einheitlich nimm dann eine andere Farbe falls
+     man zmaj bei der Farbe nicht sieht". Am selben Tag war um den Kopf
+     erst eine weisse Kontur (SVG-Filter), damit er sich vom dunklen Petrol
+     abhebt - Ajdin: "Warum ist um den Kopf eine weisse Umrandung mach sie
+     weg". Jetzt traegt die ganze Leiste das helle Blau (oben bei den
+     Pillen), und der Kopf steht ohne Kontur darauf, mit demselben
+     Schatten wie die anderen Symbole. Der ganze Kopf steht im Knopf, nicht
+     rund abgeschnitten. */
   body:not(.vorAnmeldung) .hbtns #btnProfil .sym{--sg:min(3em, 32px)}
-  body:not(.vorAnmeldung) .hbtns #btnProfil #profilKopf{filter:url(#kopfKontur) drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
   /* Unter dem untersten Stueck: die Karte gespiegelt statt leerer Flaeche
      (13.12.2026). Der Platz fuer Weitermachen und die Reiter bleibt gleich. */
   body.kartaKarte .kartefeld{padding-bottom:0}

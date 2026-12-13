@@ -1,8 +1,14 @@
 /* =================== EINSTELLUNGEN =================== */
 /* Konto und Einstellungen sind zwei getrennte Seiten: hinter dem
    Benutzerknopf steht alles zur Person, hinter dem Zahnrad alles zum Gerät. */
+/* Seit dem 14.12.2026 steht die ganze Kopfleiste auch hier, in der Wand
+   der Erfolge und in den Einstellungen - Herzen, Flamme, Muenzen mit Laden,
+   Profil und Zahnrad wie auf der Startseite. Ajdin: "bei den Einstellungen
+   sind auch nicht alle oben da also Herzen Streak usw". Vorher blendeten
+   diese drei Seiten die Leiste aus (kopfLeiste display none), oben standen
+   nur Laden, Profil und Zahnrad. */
 function showKonto(){
-  showView('kontoView'); $('kopfLeiste').style.display='none';
+  showView('kontoView');
   setzeZurueck(t('btn.zurueck'), showHome);
   $('tag').textContent=t('set.profil');
   /* Erfolge ganz oben (13.11.2026), seit 14.11.2026 als kompakte Leiste;
@@ -11,14 +17,15 @@ function showKonto(){
      stehen nur Erfolge und Lernserie da, der Kasten mit Konto und Abmelden
      bleibt weg. */
   $('erfolgWand').hidden = true; $('erfolgWand').innerHTML = '';
-  $('serieKasten').hidden = false; $('profilKarte').hidden = false;
+  $('serieKasten').hidden = false;
   $('kontoKasten').hidden = !(MIT_SERVER || (cloudModus() && !!cloudMerker()));
   renderErfolgLeiste();
-  /* Design 1.6 (14.12.2026): Name gross in der Profilkarte, die
-     Vollversion als goldene Marke daneben statt " · Vollversion" hinten
-     dran. Person und Briefumschlag davor sind weg - sie sahen aus wie
-     Emojis. Die Adresse steht im Kasten Konto. */
-  $('setProfilName').textContent = profil || '–';
+  /* Die Profilkarte mit Kopf und Name ("Ich") ist am 14.12.2026 weg. Ajdin:
+     "Mach den konto Knopf also womit man sich abmelden kann usw an erster
+     Stelle mach dafuer diesen ich widget weg". Ganz oben steht jetzt der
+     Kasten Konto, die goldene Marke der Vollversion steht in seinem Kopf.
+     Ohne Konto (Web-Demo, kontoKasten versteckt) beginnt das Profil mit
+     den Erfolgen. */
   $('profilVoll').hidden = !premium;
   $('setProfilMail').textContent = kontoMail || '';
   $('setProfilMail').hidden = !kontoMail;
@@ -59,15 +66,15 @@ function profilZahlen(){
    Konto und Lernserie sind weg, und Zurueck - die Taste oben wie die des
    Handys - fuehrt ins Profil, nicht auf die Startseite. */
 function showErfolge(){
-  showView('kontoView'); $('kopfLeiste').style.display='none';
+  showView('kontoView');
   setzeZurueck(t('btn.zurueck'), showKonto);
   $('tag').textContent = t('erfolg.titel');
   $('erfolgLeiste').hidden = true; $('kontoKasten').hidden = true; $('serieKasten').hidden = true;
-  $('profilKarte').hidden = true; $('garderobe').hidden = true;   // 14.12.2026: auch sie sind weg
+  $('garderobe').hidden = true;   // 14.12.2026: auch sie ist weg
   renderErfolgWand();
 }
 function showSettings(){
-  showView('settingsView'); $('kopfLeiste').style.display='none';
+  showView('settingsView');
   setzeZurueck(t('btn.zurueck'), showHome);
   $('tag').textContent=t('btn.einstellungen');
   /* 28.10.2026 (Pruefbericht): Angemeldet liegt eine Kopie im Konto -
