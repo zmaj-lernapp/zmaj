@@ -660,13 +660,21 @@ function playMood(el, mood){
 const NACHLADEN_MAX = 3;
 function mountZmaj(el, mood, vorgabe){
   if(!hasLottie() || el._laedt) return;
+  /* Eine Anzeige mit eigener Vorgabe als Funktion (el._vorgabe, seit
+     14.12.2026 der Drache in der Garderobe: der Aufzug ohne Festkostuem)
+     behaelt sie auch, wenn drachenNeu() oder der Beobachter unten sie neu
+     aufbauen - und laedt wie der echte Drache nach, wenn sich der Aufzug
+     waehrend des Ladens geaendert hat. */
+  const eigen = !vorgabe && typeof el._vorgabe === 'function';
+  if(eigen) vorgabe = el._vorgabe();
+  const soll = () => { if(!eigen) return zierratSchluessel(); const v = el._vorgabe(); return zierratSchluessel(v.ids, v.farbe); };
   if(mood) el.dataset.mood = mood;
   el._laedt = true;
   const fuer = vorgabe ? zierratSchluessel(vorgabe.ids, vorgabe.farbe) : zierratSchluessel();
   zmajDaten(vorgabe).then(daten => {
     el._laedt = false;
     if(!daten || !el.isConnected) return;
-    if(!vorgabe && fuer !== zierratSchluessel() && (el._nachgeladen || 0) < NACHLADEN_MAX){
+    if((!vorgabe || eigen) && fuer !== soll() && (el._nachgeladen || 0) < NACHLADEN_MAX){
       el._nachgeladen = (el._nachgeladen || 0) + 1;
       mountZmaj(el);
       return;

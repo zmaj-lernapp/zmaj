@@ -11,17 +11,41 @@ function showKonto(){
      stehen nur Erfolge und Lernserie da, der Kasten mit Konto und Abmelden
      bleibt weg. */
   $('erfolgWand').hidden = true; $('erfolgWand').innerHTML = '';
-  $('serieKasten').hidden = false;
+  $('serieKasten').hidden = false; $('profilKarte').hidden = false;
   $('kontoKasten').hidden = !(MIT_SERVER || (cloudModus() && !!cloudMerker()));
   renderErfolgLeiste();
-  $('setProfilName').innerHTML = mitSymbol('profil', esc(profil+(premium?' · '+t('profil.vollversion'):'')));
-  $('setProfilMail').innerHTML = kontoMail ? mitSymbol('brief', esc(kontoMail)) : '';
-  $('setSerie').textContent = tp('set.serie_stand', streak());
-  const s=schutzNow(), rest=naechsterSchutzIn();
-  $('setSchutz').textContent = tp('serie.schutz', s) +
-    (s>=SCHUTZ_MAX ? ' · '+t('serie.schutz_voll') : (rest ? ' · '+t('serie.schutz_naechster',{zeit:fmtTage(rest)}) : ''));
+  /* Design 1.6 (14.12.2026): Name gross in der Profilkarte, die
+     Vollversion als goldene Marke daneben statt " · Vollversion" hinten
+     dran. Person und Briefumschlag davor sind weg - sie sahen aus wie
+     Emojis. Die Adresse steht im Kasten Konto. */
+  $('setProfilName').textContent = profil || '–';
+  $('profilVoll').hidden = !premium;
+  $('setProfilMail').textContent = kontoMail || '';
+  $('setProfilMail').hidden = !kontoMail;
+  $('garderobe').hidden = false;
+  profilZahlen();
   $('setSchutzInfo').textContent = t('set.serie_schutz_sub',{tage:SCHUTZ_TAGE, max:SCHUTZ_MAX});
   if(cloudModus()) kontoSeiteCloud();     // Pflicht-Anmeldung, 28.10.2026
+  renderGarderobe();
+}
+/* Die drei Kacheln der Lernserie (14.12.2026): Flamme mit den Tagen in
+   Folge, Serienschutz und Muenzen - je ein gemaltes Bild, die Zahl gross
+   darunter. Wie oben auf der Karte zeigt die Flamme ihren Zustand (an,
+   Glut, aus). Auch nach einem Kauf gerufen (kaufe), damit Schutz und
+   Muenzen stimmen. */
+function profilZahlen(){
+  if(!$('pzSerie')) return;
+  const n = streak(), s = schutzNow(), rest = naechsterSchutzIn(), m = muenzen();
+  $('pzFlamme').setAttribute('src', flammeBild(flammeZustand()));
+  $('pzSerie').textContent = n;
+  $('setSerie').textContent = tp('stat.tage_folge', n);
+  $('pzSchutz').textContent = s;
+  $('pzSchutzName').textContent = tp('profil.schutz', s);
+  $('setSchutz').textContent = s >= SCHUTZ_MAX ? t('serie.schutz_voll') : (rest ? t('serie.schutz_noch', {zeit: fmtTage(rest)}) : '');
+  $('pzMuenzZahl').textContent = m;
+  $('pzMuenzName').textContent = tp('profil.muenzen', m);
+  /* Ein Tipp auf die Muenzen fuehrt in den Laden, Zurueck wieder hierher */
+  $('pzMuenzen').setAttribute('aria-label', m + ' ' + tp('profil.muenzen', m) + ', ' + t('laden.titel'));
 }
 /* Die ganze Wand der Erfolge, nach einem Tipp auf die Leiste im Profil
    (14.11.2026). Eine eigene Seite in derselben Ansicht: oben nur die Wand,
@@ -32,6 +56,7 @@ function showErfolge(){
   setzeZurueck(t('btn.zurueck'), showKonto);
   $('tag').textContent = t('erfolg.titel');
   $('erfolgLeiste').hidden = true; $('kontoKasten').hidden = true; $('serieKasten').hidden = true;
+  $('profilKarte').hidden = true; $('garderobe').hidden = true;   // 14.12.2026: auch sie sind weg
   renderErfolgWand();
 }
 function showSettings(){

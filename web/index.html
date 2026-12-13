@@ -593,6 +593,21 @@
 
   <!-- ===== Einstellungen ===== -->
   <div id="kontoView" style="display:none">
+    <!-- Design 1.6 (14.12.2026): das Profil neu. Oben eine Petrol-Karte mit
+         Zmajs Kopf in der Farbe, die er traegt, dem Namen und - mit Abo -
+         der Vollversion; die Symbole Person und Briefumschlag sind weg
+         (sahen aus wie Emojis). Darunter wie bisher die Erfolge, dann die
+         Lernserie als drei Kacheln, die Garderobe und zuletzt das Konto.
+         Ajdin am 14.12.2026: "Mach bei dem Benutzer teil auch unten eine
+         Garderobe die skins und Kleidung die man schon gekauft hat und beim
+         laden kann man nur kaufen". -->
+    <div class="profilkarte" id="profilKarte">
+      <span class="pkbild" aria-hidden="true"><img id="profilBild" src="maskottchen/teile/kopf_froh.webp" alt=""></span>
+      <div class="pktext">
+        <h2 class="pkname" id="setProfilName">–</h2>
+        <span class="pkvoll" id="profilVoll" hidden><img class="sym" src="symbole/herzgold.webp" alt="" aria-hidden="true"> <span data-t="profil.vollversion"></span></span>
+      </div>
+    </div>
     <!-- Erfolge ganz oben, ueber Konto und Lernserie. Seit 14.11.2026 nur
          die kompakte Leiste wie vorher auf der Startseite (Ajdin: "mach die
          erfolge in dem benutzer menü rein", "aber so machen das es so
@@ -602,9 +617,29 @@
          und renderErfolgWand(). -->
     <button type="button" class="erfolgleiste" id="erfolgLeiste" hidden></button>
     <div class="section" id="erfolgWand" hidden></div>
+    <div class="section" id="serieKasten">
+      <h2 data-t="set.serie"></h2>
+      <div class="pzahlen">
+        <div class="pzahl"><span class="pzbild" aria-hidden="true"><img id="pzFlamme" src="flamme/flamme.webp" alt=""></span>
+          <b id="pzSerie">0</b><span class="pzname" id="setSerie"></span></div>
+        <div class="pzahl"><span class="pzbild" aria-hidden="true"><img src="symbole/serienschutz.webp" alt=""></span>
+          <b id="pzSchutz">0</b><span class="pzname" id="pzSchutzName"></span><span class="pzneben" id="setSchutz"></span></div>
+        <button type="button" class="pzahl" id="pzMuenzen"><span class="pzbild" aria-hidden="true"><img src="symbole/muenze.webp" alt=""></span>
+          <b id="pzMuenzZahl">0</b><span class="pzname" id="pzMuenzName"></span></button>
+      </div>
+      <div class="sd pzinfo" id="setSchutzInfo"></div>
+    </div>
+    <!-- Die Garderobe (14.12.2026): alles, was man hat, mit Bild. Ein Tipp
+         zieht an oder aus, oben steht Zmaj im Aufzug. Inhalt aus
+         renderGarderobe() in laden.js. -->
+    <div class="section" id="garderobe">
+      <h2 data-t="garderobe.titel"></h2>
+      <div class="gbuehne" id="garderobeBuehne" aria-hidden="true"></div>
+      <div id="garderobeInhalt"></div>
+    </div>
     <div class="section" id="kontoKasten">
-      <h2 data-t="set.profil"></h2>
-      <div class="setting"><div><div class="st" id="setProfilName">–</div><div class="sd" id="setProfilMail"></div><div class="sd" id="setProfilSub" data-t="set.profil_sub"></div><div class="sd" id="setGesichert" hidden></div></div></div>
+      <h2 data-t="set.konto_titel"></h2>
+      <div class="setting"><div><div class="st" id="setProfilMail"></div><div class="sd" id="setProfilSub" data-t="set.profil_sub"></div><div class="sd" id="setGesichert" hidden></div></div></div>
       <div class="row" style="margin-top:6px; margin-bottom:10px"><button class="btn ghost" id="setLogout" data-t="set.abmelden"></button></div>
       <div class="note" id="setLogoutNote" role="status" style="margin:-4px 0 10px"></div>
       <div class="setting" id="setPwZeile"><div><div class="st" data-t="set.passwort"></div><div class="sd" data-t="set.passwort_sub"></div></div>
@@ -625,11 +660,6 @@
         <div class="note" id="wegNote"></div>
       </form>
       <div class="sd" style="font-size:12px; color:var(--muted); padding-bottom:10px" data-t="set.konto"></div>
-    </div>
-    <div class="section" id="serieKasten">
-      <h2 data-t="set.serie"></h2>
-      <div class="setting"><div><div class="st" id="setSerie">–</div><div class="sd" id="setSchutz"></div></div></div>
-      <div class="sd" id="setSchutzInfo" style="font-size:12px; color:var(--muted); padding-bottom:12px"></div>
     </div>
   </div>
 

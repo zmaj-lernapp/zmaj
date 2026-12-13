@@ -51,3 +51,26 @@
      Am 26.09.2026 genau so passiert und hier behoben.
      Der Streifen steht nach der Kurzschreibweise border: darueber, sonst
      ueberschriebe sie ihn wieder. */
+
+  /* Laden nur noch zum Kaufen (14.12.2026, Ajdin: "beim laden kann man nur
+     kaufen"): was man hat, traegt statt Tragen/Abnehmen rechts die ruhige
+     Marke "Gekauft" mit Haken - kein Knopf - und unter der Beschreibung den
+     Verweis in die Garderobe im Profil. */
+  body:not(.vorAnmeldung) #ladenWaren .kaufmarke{flex:none; display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 12px 0 7px; border-radius:99px;
+    background:var(--k-petrol-hell); color:var(--k-petrol-text); font:800 14px var(--k-titel); white-space:nowrap}
+  body:not(.vorAnmeldung) #ladenWaren .kaufmarke i{position:relative; flex:none; width:22px; height:22px; border-radius:50%; background:var(--k-petrol)}
+  body:not(.vorAnmeldung) #ladenWaren .kaufmarke i::after{content:""; position:absolute; left:8px; top:4px; width:5px; height:10px; border:solid #fff; border-width:0 2.5px 2.5px 0; transform:rotate(45deg)}
+  body:not(.vorAnmeldung) #ladenWaren .garderobeverweis{display:inline-flex; align-items:center; gap:2px; min-height:36px; margin:2px 0 -8px; padding:0; border:0; background:none;
+    color:var(--k-petrol-text); font:800 14px var(--k-titel); cursor:pointer; -webkit-tap-highlight-color:transparent}
+  body:not(.vorAnmeldung) #ladenWaren .garderobeverweis span{font-size:18px; line-height:1}
+  body:not(.vorAnmeldung) #ladenWaren .garderobeverweis:active{opacity:.7}
+  body:not(.vorAnmeldung) #ladenWaren .garderobeverweis:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:2px; border-radius:6px}
+  /* Dunkel: Kappe, Doktorhut und Kopfhoerer sind selbst dunkel und gingen
+     auf dem dunklen Feld unter - ein heller Schein dahinter, wie in der
+     Garderobe (14.12.2026) */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) body:not(.vorAnmeldung) #ladenWaren .ware.stueck[style*="--wbild"]::before{background-image:var(--wbild, none), radial-gradient(closest-side, hsl(199 30% 62% / .42), transparent), linear-gradient(var(--k-petrol-hell), var(--k-petrol-hell));
+      background-size:contain, auto, auto; background-origin:content-box, border-box, border-box; background-repeat:no-repeat}
+  }
+  :root[data-theme="dark"] body:not(.vorAnmeldung) #ladenWaren .ware.stueck[style*="--wbild"]::before{background-image:var(--wbild, none), radial-gradient(closest-side, hsl(199 30% 62% / .42), transparent), linear-gradient(var(--k-petrol-hell), var(--k-petrol-hell));
+      background-size:contain, auto, auto; background-origin:content-box, border-box, border-box; background-repeat:no-repeat}

@@ -60,13 +60,13 @@ function renderLaden(){
      Tupfer bleibt nur, wo es kein Bild gibt. */
   const tupfer = w => FARBEN[w.id] && !wareBild(w)
     ? '<span class="farbtupfer" style="background:#'+FARBEN[w.id][0]+'"></span>' : '';
-  const zeile = (w, knopf, extra) =>
+  const zeile = (w, knopf, extra, unten) =>
     '<div class="ware'+(extra ? ' '+extra : '')+(w.gruppe && w.gruppe !== 'farbe' ? ' stueck' : '')+'" data-w="'+w.id+'"'+
     /* Voller Pfad: ein url() in einer CSS-Variable loest der Browser relativ
        zur Datei auf, die sie benutzt (css/karta.css) - dort gibt es kein
        maskottchen/. */
     (wareBild(w) ? ' style="--wbild:url('+new URL(wareBild(w), document.baseURI).href+')"' : '')+'><div><div class="wt">'+tupfer(w)+t(w.titel)+'</div>'+
-    '<div class="wd">'+t(w.sub)+'</div></div>'+knopf+'</div>';
+    '<div class="wd">'+t(w.sub)+'</div>'+(unten || '')+'</div>'+knopf+'</div>';
   /* Jeder Knopf nennt seinen Artikel (17.10.2026): "Tragen, Mütze" statt nur
      "Tragen". Wer mit Screenreader von Knopf zu Knopf geht, hoerte sonst
      fuenfmal "Tragen" und wusste nicht, wofuer. Der sichtbare Text steht
@@ -90,15 +90,26 @@ function renderLaden(){
      ausgegraut: nichts zu tun, aber auch kein falsches Versprechen.
      Dieselbe Bedingung benutzen vollZeileLaden() und vollZeileLeben().
      Gefunden in der Gegenpruefung am 29.09.2026. */
-  const tragenKnopf = w => '<button class="btn kauf '+(traegt(w.id)?'know':'ghost')+'" data-tragen="'+w.id+'"'+
-        knopfName(w, t(traegt(w.id) ? 'laden.abnehmen' : 'laden.tragen'))+'>'+
-        t(traegt(w.id) ? 'laden.abnehmen' : 'laden.tragen')+'</button>';
+  /* Seit 14.12.2026 wird im Laden nur gekauft (Ajdin: "beim laden kann man
+     nur kaufen"). Was man hat, traegt rechts die Marke "Gekauft" - bei den
+     Stuecken der Vollversion "Inklusive" - und unter der Beschreibung den
+     Verweis in die Garderobe, wo man es anzieht. Die Marke ist kein Knopf:
+     ein Doppeltipp auf den Preis trifft danach nichts, was etwas tut. Der
+     Verweis steht bewusst links unter dem Text und nicht an der Stelle des
+     Preises. */
+  /* "Gekauft" nur, was wirklich gekauft ist; was die Vollversion oder der
+     Schalter fuer alle Muenz-Farben mitbringt, ist "Inklusive" */
+  const gekauftMarke = w => '<span class="kaufmarke"><i aria-hidden="true"></i>'+
+        esc(t(!w.voll && besitz.has(w.id) ? 'laden.gekauft_kurz' : 'laden.inklusive'))+'</span>';
+  const garderobeVerweis = w => '<button type="button" class="garderobeverweis" data-garderobe="'+w.id+'"'+
+        knopfName(w, t('laden.zur_garderobe'))+'>'+esc(t('laden.zur_garderobe'))+'<span aria-hidden="true"> \u203a</span></button>';
+  const besitzZeile = w => zeile(w, gekauftMarke(w), 'besitz', garderobeVerweis(w));
   const vollKnopf = w => (!aboPlugin() || aboProdukteFehlen)
     ? '<button class="btn kauf ghost"'+knopfName(w, t('laden.nur_voll'))+' disabled>'+t('laden.nur_voll')+'</button>'
     : '<button class="btn kauf ghost" data-vollstueck="1"'+knopfName(w, t('laden.nur_voll'))+'>'+t('laden.nur_voll')+'</button>';
   const zierratZeile = w => w.voll
-    ? zeile(w, unlimited() ? tragenKnopf(w) : vollKnopf(w))
-    : (hatStueck(w.id) ? zeile(w, tragenKnopf(w)) : zeile(w, preisKnopf(w)));
+    ? (unlimited() ? besitzZeile(w) : zeile(w, vollKnopf(w)))
+    : (hatStueck(w.id) ? besitzZeile(w) : zeile(w, preisKnopf(w)));
   /* Beim Herz steht neben dem Preis auch das freiwillige Video - der Laden
      ist die Stelle, an der man nach "auffuellen" sucht. Eigenes
      Tageskontingent, siehe WERBUNG_MAX_LOHN.
@@ -138,8 +149,8 @@ function renderLaden(){
     : ZIERRAT.filter(w => w.gruppe === ladenReiter).map(zierratZeile).join('');
   box.querySelectorAll('button[data-ware]').forEach(b =>
     b.addEventListener('click', ()=> ladenTipp(()=> kaufe(b.dataset.ware))));
-  box.querySelectorAll('button[data-tragen]').forEach(b =>
-    b.addEventListener('click', ()=> ladenTipp(()=> trage(b.dataset.tragen))));
+  box.querySelectorAll('button[data-garderobe]').forEach(b =>
+    b.addEventListener('click', ()=> ladenTipp(()=> ladenZurGarderobe(b.dataset.garderobe))));
   const vk = box.querySelector('button[data-videoleben]');
   if(vk && !vk.disabled) vk.addEventListener('click', werbungFuerLeben);
   // Beide direkt zum Kaufkasten, siehe vollKaufOeffnen(). 07.10.2026
@@ -166,7 +177,8 @@ function ladenTipp(tun){
 }
 /* Anziehen oder ausziehen. Aus jeder Gruppe sitzt hoechstens ein Stueck:
    eine zweite Muetze schiebt die erste herunter. Ein zweites Mal auf
-   dasselbe tippen nimmt es ab. */
+   dasselbe tippen nimmt es ab. Seit 14.12.2026 aus der Garderobe im Profil,
+   nicht mehr aus dem Laden. */
 function trage(id){
   if(!hatStueck(id) && !(istVollStueck(id) && unlimited())) return;
   const g = gruppeVon(id);
@@ -176,9 +188,10 @@ function trage(id){
   const rest = getragenRoh().filter(x => x !== id && gruppeVon(x) !== g);
   setzeGetragen(runter ? rest : rest.concat([id]));
   sound(runter ? 'ablegen' : 'anziehen');
-  const imLaden = ladenHatFokus();
-  renderLaden(); drachenNeu();
-  if(imLaden) ladenFokusAuf(id);
+  // Angezogen: der Drache in der Garderobe freut sich einmal
+  const gz = document.querySelector('#garderobeBuehne .zmaj-anim');
+  if(gz && !runter) gz.dataset.mood = 'cheer';
+  renderGarderobe(); renderLives(); drachenNeu();
   ansagen(esc(t(runter ? 'laden.abgenommen' : 'laden.angezogen')));
 }
 /* Nach Kaufen und Anziehen zeichnet renderLaden() die Warenliste neu, und
@@ -194,7 +207,7 @@ function ladenHatFokus(){
 }
 function ladenFokusAuf(id){
   const box = $('ladenWaren'); if(!box) return;
-  const knoepfe = [...box.querySelectorAll('button[data-tragen="'+id+'"], button[data-ware="'+id+'"]')];
+  const knoepfe = [...box.querySelectorAll('button[data-garderobe="'+id+'"], button[data-ware="'+id+'"]')];
   let ziel = knoepfe.find(b => !b.disabled);
   if(!ziel && knoepfe[0]) ziel = [...knoepfe[0].closest('.ware').querySelectorAll('button')].find(b => !b.disabled);
   if(!ziel) ziel = $('ladenKopf');
@@ -207,6 +220,132 @@ function drachenNeu(){
     if(el._anim){ try{ el._anim.destroy(); }catch(e){} el._anim = null; el._stand = null; el.innerHTML=''; }
     mountZmaj(el);
   });
+}
+/* ---- Garderobe (14.12.2026) ----
+   Ajdin: "Mach bei dem Benutzer teil auch unten eine Garderobe die skins
+   und Kleidung die man schon gekauft hat und beim laden kann man nur
+   kaufen". Unten im Profil steht alles, was man hat - gekauft, mit der
+   Vollversion dabei oder ueber den Schalter nur fuer uns (hautAlle, siehe
+   hatStueck) -, je Gruppe mit dem gemalten Bild wie im Laden. Ein Tipp
+   zieht an, ein zweiter aus (trage); aus jeder Gruppe sitzt hoechstens
+   eins. Bei den Farben steht vorn Blau, die Grundfarbe. Oben steht Zmaj im
+   Aufzug - ohne Festkostuem, hier soll man sehen, was man selbst gewaehlt
+   hat. Gespeichert wird wie bisher in getragen (zmaj_getragen), niemand
+   verliert also seinen Aufzug. */
+const GARDEROBE_FOLGE = ['farbe', 'kopf', 'brille', 'hals', 'effekt'];
+const garderobeHat = w => w.voll ? unlimited() : hatStueck(w.id);
+const garderobeVorgabe = () => ({ids: getrageneTeile(), farbe: getrageneFarbe()});
+/* Zmajs Kopf in der getragenen Farbe - fuer die Profilkarte und die
+   Kachel "Blau" (dort immer die Grundfarbe). */
+const kopfBild = farbe => 'maskottchen/' + (hautSatz(farbe) ? 'haut/' + hautSatz(farbe) + '/' : 'teile/') + 'kopf_froh.webp';
+function garderobeDrache(){
+  const b = $('garderobeBuehne'); if(!b) return;
+  let el = b.querySelector('.zmaj-anim');
+  if(!el){
+    if(b.firstChild) return;              // ohne Lottie: das Standbild steht schon
+    b.innerHTML = zmaj('happy');
+    el = b.querySelector('.zmaj-anim');
+    if(!el) return;
+    el._vorgabe = garderobeVorgabe;       // vor dem Beobachter, siehe mountZmaj()
+    mountZmaj(el);
+    return;
+  }
+  /* Anders angezogen, waehrend das Profil zu war (Abo gelaufen, Schalter) */
+  const v = garderobeVorgabe();
+  if(el._anim && !el._laedt && el._stand !== zierratSchluessel(v.ids, v.farbe)){
+    try{ el._anim.destroy(); }catch(e){}
+    el._anim = null; el._stand = null; el.innerHTML = '';
+    mountZmaj(el);
+  }
+}
+function renderGarderobe(){
+  const box = $('garderobeInhalt'); if(!box) return;
+  const pb = $('profilBild'), src = kopfBild(getrageneFarbe());
+  if(pb && pb.getAttribute('src') !== src) pb.setAttribute('src', src);
+  garderobeDrache();
+  // Der Fokus bleibt nach dem Neuzeichnen auf derselben Kachel (wie im Laden, 17.10.2026)
+  const vorher = box.contains(document.activeElement) ? document.activeElement.dataset.anziehen : null;
+  const da = ZIERRAT.filter(garderobeHat);
+  if(!da.length){
+    box.innerHTML = '<p class="gleer">' + esc(t('garderobe.leer')) + '</p>' +
+      '<button type="button" class="btn know gladen" id="garderobeLaden">' + esc(t('garderobe.zum_laden')) + '</button>';
+    $('garderobeLaden').addEventListener('click', ladenAusGarderobe);
+    return;
+  }
+  const kachel = (id, titel, bild, an, farbe) =>
+    '<button type="button" class="gstueck' + (an ? ' an' : '') + (farbe ? ' farbe' : '') + '" data-anziehen="' + id + '" aria-pressed="' + an + '">' +
+    '<span class="gbild"' + (bild ? ' style="--gbild:url(' + new URL(bild, document.baseURI).href + ')"' : '') + '></span>' +
+    '<span class="gname">' + esc(titel) + '</span></button>';
+  box.innerHTML = GARDEROBE_FOLGE.map(g => {
+    const teile = da.filter(w => w.gruppe === g);
+    if(!teile.length) return '';
+    const kacheln = teile.map(w => kachel(w.id, t(w.titel), wareBild(w), traegt(w.id), g === 'farbe'));
+    if(g === 'farbe') kacheln.unshift(kachel('', t('garderobe.blau'), kopfBild(''), !getrageneFarbe(), true));
+    return '<h3>' + esc(t(GRUPPEN.find(x => x.id === g).titel)) + '</h3><div class="graster">' + kacheln.join('') + '</div>';
+  }).join('') +
+  /* Zu Festen legt sich auf der Karte das Festkostuem darueber (festTracht) -
+     ohne diesen Satz saehe es aus, als haette der Tipp nicht gewirkt. */
+  (festHeute() ? '<p class="gfest">' + esc(t('garderobe.fest')) + '</p>' : '');
+  box.querySelectorAll('.gstueck').forEach(b => b.addEventListener('click', () => ladenTipp(() => {
+    const id = b.dataset.anziehen;
+    if(id) trage(id);
+    else if(getrageneFarbe()) trage(getrageneFarbe());   // Blau: die Farbe ablegen
+  })));
+  if(vorher !== null){
+    const z = box.querySelector('.gstueck[data-anziehen="' + vorher + '"]');
+    if(z) try{ z.focus({preventScroll: true}); }catch(e){}
+  }
+  namenEinpassen(box);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => namenEinpassen(box));
+}
+/* Lange Namen ("Ohrenschützer", schwedisch "Supporterhalsduk") passten in
+   die schmale Kachel nicht und brachen mitten im Wort um ("Landesfarbe" /
+   "n"). Jetzt wird ein Name, dessen laengstes Wort nicht in die Zeile
+   passt, etwas kleiner gesetzt - bis 9,5 px. Erst wenn auch das nicht
+   reicht, darf er im Wort umbrechen (.eng). */
+function namenEinpassen(box){
+  box.querySelectorAll('.gname').forEach(n => {
+    n.classList.remove('eng'); n.style.fontSize = '';
+    const gross = parseFloat(getComputedStyle(n).fontSize) || 12.5;
+    let g = gross;
+    for(let i = 0; i < 4 && n.scrollWidth > n.clientWidth + 0.5 && g > 9.5; i++){
+      g = Math.max(9.5, Math.floor(g * n.clientWidth / n.scrollWidth * 10) / 10);
+      n.style.fontSize = g + 'px';
+    }
+    if(n.scrollWidth > n.clientWidth + 0.5) n.classList.add('eng');
+  });
+}
+/* Vom Laden in die Garderobe (der Verweis an jeder gekauften Ware) und
+   zurueck: Zurueck fuehrt jeweils dorthin, woher man kam. */
+function zurGarderobe(id){
+  showKonto();
+  const g = $('garderobe'); if(!g) return;
+  /* Die Kopfknoepfe rollen im Profil mit weg (siehe einstellungen.css),
+     also reicht der Anfang der Karte mit etwas Luft */
+  window.scrollTo({top: Math.max(0, g.getBoundingClientRect().top + window.scrollY - 12), behavior: 'instant'});
+  const k = id && g.querySelector('.gstueck[data-anziehen="' + id + '"]');
+  if(k){
+    k.classList.remove('hervor'); void k.offsetWidth; k.classList.add('hervor'); setTimeout(() => k.classList.remove('hervor'), 2200);
+    // Der Knopf im Laden ist weg - der Fokus geht auf die Kachel, nicht verloren
+    try{ k.focus({preventScroll: true}); }catch(e){}
+  }
+}
+/* Aus dem Laden ("Zur Garderobe"): Zurueck fuehrt in denselben Reiter und
+   zu derselben Ware, und von dort weiter, wohin der Laden vorher fuehrte. */
+function ladenZurGarderobe(id){
+  const reiter = ladenReiter, vorher = backTarget, y = window.scrollY;
+  zurGarderobe(id);
+  setzeZurueck(t('btn.zurueck'), () => {
+    ladenReiter = reiter;
+    showLaden();
+    if(vorher) setzeZurueck(t('btn.zurueck'), vorher);
+    window.scrollTo({top: y, behavior: 'instant'});
+    ladenFokusAuf(id);
+  });
+}
+function ladenAusGarderobe(){
+  showLaden();
+  setzeZurueck(t('btn.zurueck'), () => zurGarderobe());
 }
 /* Ein Kauf ist ein Ereignis und muss den Abgleich ueberstehen (Serienschutz 06.11.2026,
    Herz 07.11.2026). Bisher blieb zeit stehen und ging bei vollem Vorrat auf 0. Gegen den
@@ -229,11 +368,11 @@ function kaufe(id){
     schutz.anzahl = Math.min(SCHUTZ_MAX, vorrat + 1);
     schutz.zeit = zeitNachKauf(schutz.zeit, schutz.anzahl >= SCHUTZ_MAX);
   } else {
-    // Gekauftes wird gleich getragen - und schiebt das alte Stueck derselben
-    // Gruppe herunter, nicht den ganzen uebrigen Zierrat.
+    /* Bis 14.12.2026 wurde Gekauftes gleich getragen. Seitdem wird im
+       Laden nur gekauft (Ajdin: "beim laden kann man nur kaufen"),
+       angezogen wird in der Garderobe im Profil - darauf weist die kurze
+       Meldung unten hin. */
     besitz.add(id);
-    const g = gruppeVon(id);
-    setzeGetragen(getragenRoh().filter(x => gruppeVon(x) !== g).concat([id]));
   }
   muenzenAus += w.preis;
   saveProgress(); sound('kauf');
@@ -245,8 +384,17 @@ function kaufe(id){
   if(imLaden) ladenFokusAuf(id);
   ansagen(esc(t('laden.gekauft')));   // die Notizzeile oben liest kein Screenreader von selbst vor
   renderLives();
-  if(ZIERRAT.some(x => x.id === id)) drachenNeu();
-  if($('setSchutz')) $('setSchutz').textContent = tp('serie.schutz', schutzNow());
+  if(ZIERRAT.some(x => x.id === id)){
+    /* Wo man es anzieht (14.12.2026): kurz unten eingeblendet, die Zeile
+       der Ware leuchtet auf und traegt jetzt den Verweis in die Garderobe. */
+    if(sichtbar('shopView')){
+      kurzMeldung(t('laden.anziehen_hinweis'));
+      const z = document.querySelector('#ladenWaren .ware[data-w="' + id + '"]');
+      if(z){ z.classList.remove('hervor'); void z.offsetWidth; z.classList.add('hervor'); setTimeout(() => z.classList.remove('hervor'), 2200); }
+    }
+    renderGarderobe();
+  }
+  profilZahlen();   // Schutz und Muenzen im Profil
 }
 /* Auswahl ändern: dasselbe Fenster noch einmal, mit der Antwort von
    vorhin gelöscht - sonst käme es gar nicht erst hoch. */
@@ -255,5 +403,7 @@ $('btnSettings').addEventListener('click', async ()=>{
   await saveProgress(); showSettings();
 });
 $('setLogout').addEventListener('click', abmelden);
+// Die Muenzen im Profil fuehren in den Laden, Zurueck ins Profil (14.12.2026)
+$('pzMuenzen').addEventListener('click', ()=>{ showLaden(); setzeZurueck(t('btn.zurueck'), showKonto); });
 
 var teileDa = (teileDa || 0) + 1;   // dieser Teil ist ganz gelaufen, siehe teileDa oben
