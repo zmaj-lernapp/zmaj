@@ -837,6 +837,12 @@
 <!-- Der Goldverlauf aller markierten Sterne (19.10.2026), einmal im Dokument.
      Nicht display:none: dann malt Chrome den Verlauf nicht. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="sternGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--stern-gold-hell)"/><stop offset="1" style="stop-color:var(--stern-gold-tief)"/></linearGradient></defs></svg>
+<!-- Die weisse Kontur um Zmajs Kopf im Profilknopf oben (14.12.2026, Ajdin:
+     "mach es einheitlich" - der Knopf ist jetzt Petrol wie die anderen,
+     siehe #profilKopf in css/karta.css). Rund und glatt: den Umriss
+     verbreitern, weichzeichnen und wieder hart schneiden, weiss fuellen,
+     den Kopf darueber. Ebenfalls nicht display:none. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="kopfKontur" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="0.6" result="breit"/><feGaussianBlur in="breit" stdDeviation="0.6" result="weich"/><feComponentTransfer in="weich" result="rand"><feFuncA type="linear" slope="4" intercept="-0.6"/></feComponentTransfer><feFlood flood-color="#fff"/><feComposite in2="rand" operator="in" result="weiss"/><feMerge><feMergeNode in="weiss"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
 
 <script>
 /* Bauwerte (20.11.2026): die Zeilen, die app_bauen.py (Android und --ios),
