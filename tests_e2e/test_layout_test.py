@@ -40,7 +40,9 @@ from conftest import Seite
 
 # Breite x Hoehe, Pixeldichte, erwartete Groesse des kleinen Drachen.
 FORMATE = [
-    pytest.param({"width": 412, "height": 915}, 2.625, 120, id="412x915"),
+    # Design 1.6, 13.12.2026: am Handy steht Zmaj links neben der Sprechblase,
+    # immer 100 px gross (vorher 120 px ueber 820 px Hoehe).
+    pytest.param({"width": 412, "height": 915}, 2.625, 100, id="412x915"),
     pytest.param({"width": 360, "height": 726}, 3.0, 100, id="360x726"),
     # Seit 30.10.2026 auch das 10-Zoll-Tablet hochkant (test_tablet.py):
     # alles mal 1,304, der Drache 190 Punkte, also 248 auf dem Bildschirm.

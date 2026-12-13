@@ -404,12 +404,15 @@ function buildLesson(){
    niemand einzeln vor: eine Fortschrittsanzeige hat keine Kinder. */
 function punkteStand(el, i, n){
   if(!el) return;
-  if(!n){ ['role', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-label'].forEach(a => el.removeAttribute(a)); return; }
+  if(!n){ ['role', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-label'].forEach(a => el.removeAttribute(a)); el.style.removeProperty('--fertig'); return; }
   el.setAttribute('role', 'progressbar');
   el.setAttribute('aria-valuemin', '0');
   el.setAttribute('aria-valuemax', String(n));
   el.setAttribute('aria-valuenow', String(Math.min(i, n)));
   el.setAttribute('aria-label', t('gesch.frage_n', {i: Math.min(i + 1, n), n}));
+  // Design 1.6 (13.12.2026): ein durchgehender Balken statt einzelner Punkte,
+  // so weit gefuellt wie --fertig (0 bis 1). Die Punkte bleiben im Dokument.
+  el.style.setProperty('--fertig', String(Math.min(i, n) / n));
 }
 function lessonBar(){
   $('lBar').innerHTML = Lx.queue.map((t,i)=>'<i class="'+(i<Lx.i ? (Lx.results[i]==='intro'?'intro':(Lx.results[i]==='skip'?'skip':(Lx.results[i]?'ok':'no'))) : (i===Lx.i?'cur':''))+'"></i>').join('');

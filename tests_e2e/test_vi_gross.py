@@ -31,7 +31,8 @@ def test_tippen_gross_oder_klein_egal(seite, heute_stand, ziel, eingabe):
     seite.js(EINGEBEN, [eingabe, 250])
     lage = seite.js(LAGE, "")
     assert lage["ergebnis"] is True and lage["leben"] == leben, (ziel, eingabe, lage)
-    assert lage["fb"] == "Tačno! ✓", (ziel, eingabe, lage)
+    # Design 1.6, 13.12.2026: "Tačno!" ohne ✓ - den Haken zeichnet der Kreis im Bogen
+    assert lage["fb"] == "Tačno!", (ziel, eingabe, lage)
     assert seite.fehler == []
 
 

@@ -266,9 +266,11 @@ def test_gezeichnete_zeichen(browser, basis, sprache, schema):
         # Lektion: "Lektion abbrechen" und Ueberspringen (Hoeraufgabe)
         seite.js("() => { openLevel(0); startLesson(); const w = CATEGORIES[0].words.find(x => hoerbar(x.bs));"
                  " Lx.queue = [{typ:'listen', w, pool: CATEGORIES[0].words}]; Lx.i = 0; Lx.total = 1; showLessonTask(); stilleBitte(); }")
+        # Design 1.6, 13.12.2026: Abbrechen ist das X oben links in der
+        # Kopfzeile, nur das Zeichen; der Text ist sein Name (aria-label)
         quit_ = seite.js(KNOPF, "#lQuit")
-        _zeichen(quit_, "zu")
-        assert quit_["text"] == t("lektion.abbrechen") and quit_["zeilen"] == 1 and quit_["ueber"] <= 0, quit_
+        _zeichen(quit_, "zu", mit_wort=False)
+        assert quit_["text"] == "" and quit_["label"] == t("lektion.abbrechen") and quit_["ueber"] <= 0, quit_
         skip = seite.js(KNOPF, "#xSkip")
         _zeichen(skip, "weiter")
         assert skip["text"] == t("task.hoeren_skip") and skip["ueber"] <= 0, skip
@@ -276,12 +278,12 @@ def test_gezeichnete_zeichen(browser, basis, sprache, schema):
         # Level-Test und Einstufung: "Test abbrechen", "Test beenden"
         seite.js("() => { stilleBitte(); CATEGORIES[0].words.forEach(w => known.add(w.id)); openLevel(0); startTest(); stilleBitte(); }")
         quit_ = seite.js(KNOPF, "#tQuit")
-        _zeichen(quit_, "zu")
-        assert quit_["text"] == t("test.abbrechen") and quit_["zeilen"] == 1 and quit_["ueber"] <= 0, quit_
+        _zeichen(quit_, "zu", mit_wort=False)
+        assert quit_["text"] == "" and quit_["label"] == t("test.abbrechen") and quit_["ueber"] <= 0, quit_
         seite.js("() => { stilleBitte(); baueEinstufung('etwas'); einstufungStarten(); stilleBitte(); }")
         quit_ = seite.js(KNOPF, "#eQuit")
-        _zeichen(quit_, "zu")
-        assert quit_["text"] == t("einst.abbrechen") and quit_["zeilen"] == 1 and quit_["ueber"] <= 0, quit_
+        _zeichen(quit_, "zu", mit_wort=False)
+        assert quit_["text"] == "" and quit_["label"] == t("einst.abbrechen") and quit_["ueber"] <= 0, quit_
 
         # Geschichte: Vorlesen -> Pause, daneben Stopp nur mit Zeichen
         seite.js("() => { stilleBitte(); Ex = null; homeMode = 'stories'; openStory(0); }")

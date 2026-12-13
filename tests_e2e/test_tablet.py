@@ -309,7 +309,11 @@ def test_handy_bleibt_wie_es_war(geraet, heute_stand, breite, hoehe):
         assert m["maxBreite"] == "540px", m
         assert m["minHoehe"] == "%dpx" % hoehe, m          # 100vh wie bisher
         assert s.js("() => rectFaktor()") == 1
-        assert s.js("() => getComputedStyle(document.getElementById('lBody')).display") == "block"
+        # Design 1.6, 13.12.2026: am Handy stehen Zmaj und die Sprechblase
+        # nebeneinander, dafuer ist das Aufgabenfeld display:contents (karta.css,
+        # "Lektion ohne Kasten") - nur in der Lektion, nicht auf der Startseite
+        lbody = s.js("() => getComputedStyle(document.getElementById('lBody')).display")
+        assert lbody == ("contents" if "startLesson" in ansicht else "block"), (ansicht, lbody)
     assert s.fehler == [] and s.fremd == []
 
 

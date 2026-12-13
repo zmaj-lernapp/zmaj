@@ -34,7 +34,8 @@ def test_v3_die_andere_antwort_kostet_kein_leben(seite, heute_stand):
     seite.starten(stand=heute_stand())
     for ziel, eingabe, leben, lage in _antworten(seite, V3):
         assert lage["ergebnis"] is True and lage["leben"] == leben, (ziel, eingabe, lage)
-        assert lage["fb"] == "Tačno! ✓" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
+        # Design 1.6, 13.12.2026: "Tačno!" ohne ✓ - den Haken zeichnet der Kreis im Bogen
+        assert lage["fb"] == "Tačno!" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
     assert seite.fehler == []
 
 
@@ -68,7 +69,7 @@ def test_b5_cao_kostet_bei_hallo_kein_leben(seite, heute_stand):
     seite.starten(stand=heute_stand())
     for ziel, eingabe, leben, lage in _antworten(seite, B5):
         assert lage["ergebnis"] is True and lage["leben"] == leben, (ziel, eingabe, lage)
-        assert lage["fb"] == "Tačno! ✓" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
+        assert lage["fb"] == "Tačno!" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
     assert seite.fehler == []
 
 
@@ -95,7 +96,7 @@ def test_b1_falis_kostet_auch_in_der_luecke_kein_leben(seite, heute_stand):
     seite.starten(stand=heute_stand())
     for ziel, eingabe, leben, lage in _antworten(seite, B1_LUECKE):
         assert lage["ergebnis"] is True and lage["leben"] == leben, (ziel, eingabe, lage)
-        assert lage["fb"] == "Tačno! ✓" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
+        assert lage["fb"] == "Tačno!" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
     assert seite.fehler == []
 
 
@@ -112,7 +113,7 @@ def test_v11_gdje_kostet_bei_wohin_kein_leben(seite, heute_stand):
     seite.starten(stand=heute_stand())
     for ziel, eingabe, leben, lage in _antworten(seite, V11):
         assert lage["ergebnis"] is True and lage["leben"] == leben, (ziel, eingabe, lage)
-        assert lage["fb"] == "Tačno! ✓" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
+        assert lage["fb"] == "Tačno!" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
     assert seite.fehler == []
 
 
@@ -123,7 +124,7 @@ def test_dritte_runde_gdje_auch_bei_wohin_allein(seite, heute_stand):
     for ziel, eingabe, leben, lage in _antworten(seite, [("type", "wohin?:Kuda?", "Gdje?"),
                                                          ("type", "wohin?:Kuda?", "Kuda?")]):
         assert lage["ergebnis"] is True and lage["leben"] == leben, (ziel, eingabe, lage)
-        assert lage["fb"] == "Tačno! ✓" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
+        assert lage["fb"] == "Tačno!" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
     erg = seite.js("""() => {
       const typ = (id, e) => matches(e, annehmbar(wortNachId(id).w).join(' / '));
       const geschw = (id, bs) => geschwister(wortNachId(id).w).some(x => x.bs === bs);
@@ -174,7 +175,7 @@ def test_b9_als_schreibaufgabe_loesbar(seite, heute_stand):
     assert "Antwort auf Selam alejkum" in seite.js("() => document.getElementById('lBody').innerText")
     seite.js(EINGEBEN, ["Alejkumu selam", 250])
     lage = seite.js(LAGE, "")
-    assert lage["ergebnis"] is True and lage["leben"] == leben and lage["fb"] == "Tačno! ✓", lage
+    assert lage["ergebnis"] is True and lage["leben"] == leben and lage["fb"] == "Tačno!", lage
     assert seite.fehler == []
 
 
@@ -239,7 +240,7 @@ def test_s2_kolegica_ist_richtig(seite, heute_stand):
     seite.starten(stand=heute_stand())
     for ziel, eingabe, leben, lage in _antworten(seite, S2):
         assert lage["ergebnis"] is True and lage["leben"] == leben, (ziel, eingabe, lage)
-        assert lage["fb"] == "Tačno! ✓" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
+        assert lage["fb"] == "Tačno!" and "ok" in lage["klasse"].split(), (ziel, eingabe, lage)
     erg = seite.js("""() => ({satz: SATZBAU.filter(s => s.bs.startsWith('Ovo je moja kol')).map(s => s.bs),
                               wort: audioDatei('kolegica'), ganz: audioDatei('Ovo je moja kolegica.')})""")
     assert erg == {"satz": ["Ovo je moja kolegica."], "wort": None, "ganz": None}, erg

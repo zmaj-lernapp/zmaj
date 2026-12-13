@@ -218,15 +218,16 @@ def test_lektion_kein_heller_knopf_nach_dem_tipp(motor, basis, heute_stand, sche
         # Wo Weiter und der kommende Knopf uebereinander liegen, dorthin tippt der Finger.
         links, oben = max(w[0], ecke[0]), max(w[1], ecke[1])
         rechts, unten = min(w[2], ecke[2]), min(w[3], ecke[3])
-        assert rechts - links >= 6 and unten - oben >= 6, (
-            "Weiter unter dem neuen Wort liegt nicht mehr ueber dem Knopf unten rechts der Frage danach"
-            " - der Fall vom iPhone kommt hier nicht mehr vor, Test anpassen", w, ecke)
-        x, y = (links + rechts) / 2, (oben + unten) / 2
+        # Design 1.6, 13.12.2026: Weiter steht fest unten ueber die ganze Breite,
+        # die Antworten oben unter Zmaj und der Sprechblase - der Fall vom
+        # iPhone (der Finger landet auf dem neuen Knopf) kommt so nicht mehr vor.
+        # Getippt wird rechts auf Weiter, wo der Daumen hinkommt; danach gilt
+        # dasselbe: kein Knopf hell, keiner mit Fokus.
+        assert not (rechts - links >= 6 and unten - oben >= 6), (
+            "Weiter liegt wieder ueber dem Knopf unten rechts der Frage danach - den Finger dort pruefen", w, ecke)
+        x, y = w[0] + 0.8 * (w[2] - w[0]), (w[1] + w[3]) / 2
         _tipp(s, x, y)
         s.page.wait_for_function("() => document.getElementById('lBody').dataset.i === '1'", timeout=8000)
-        unter = s.js("([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && !!e.closest('#lBody .opt'); }",
-                     [x, y])
-        assert unter, "der Finger liegt nicht auf einem neuen Antwortknopf"
         st = _alle_gleich(s, "#lBody .opt", "Frage nach dem neuen Wort")
         # Den Fokus hatte Weiter; er geht mit dem Knopf verloren, auf keinen neuen.
         assert not [k for k in st["knoepfe"] if k["fokus"]], st["knoepfe"]
@@ -240,13 +241,17 @@ def test_lektion_kein_heller_knopf_nach_dem_tipp(motor, basis, heute_stand, sche
         _tipp_auf(s, "#lBody .opt", soll, falsch=True)
         _bis_weiter(s, "lBody")
         st = s.js(STILE, "#lBody .opt")
-        gut = s.js(FARBE, ["#lBody", "var(--good)"])
-        schlecht = s.js(FARBE, ["#lBody", "var(--bad)"])
-        hell = s.js(FARBE, ["#lBody", "var(--primary-soft)"])
+        # Design 1.6, 13.12.2026: richtig und falsch in eigenen, gedeckten Toenen
+        # (--l-ok-*, --l-no-*): der falsche Knopf bekommt den hellen roten Grund
+        # von "falsch" - nicht den hellen von "richtig" und nicht den unter dem Finger.
+        gut = s.js(FARBE, ["#lBody", "var(--l-ok-rand)"])
+        schlecht = s.js(FARBE, ["#lBody", "var(--l-no-rand)"])
+        hell = s.js(FARBE, ["#lBody", "var(--l-ok-grund)"])
+        rot = s.js(FARBE, ["#lBody", "var(--l-no-grund)"])
         richtig = [k for k in st["knoepfe"] if k["t"] == soll][0]
         daneben = [k for k in st["knoepfe"] if k["t"] != soll and k["rand"] != st["frisch"]["rand"]]
         assert len(daneben) == 1, st
-        assert daneben[0]["grund"] == st["frisch"]["grund"] != hell, (daneben, st["frisch"])
+        assert daneben[0]["grund"] == rot != hell, (daneben, st["frisch"])
         assert daneben[0]["rand"] == " ".join([schlecht] * 4), daneben
         assert richtig["grund"] == hell and richtig["rand"] == " ".join([gut] * 4), richtig
         _weiter(s, "lBody")
@@ -410,8 +415,9 @@ def test_maus_leuchtet_weiter_finger_nicht(motor, basis, heute_stand):
             st = s.js(STILE, "#lBody .opt")
             ziel = [k for k in st["knoepfe"] if k["t"] == lage["t"]][0]
             assert ziel["unter"], ziel
-            hell = s.js(FARBE, ["#lBody", "var(--primary-soft)"])
-            blau = s.js(FARBE, ["#lBody", "var(--primary)"])
+            # Design 1.6, 13.12.2026: unter der Maus wie ausgewaehlt (--l-wahl-*)
+            hell = s.js(FARBE, ["#lBody", "var(--l-wahl-grund)"])
+            blau = s.js(FARBE, ["#lBody", "var(--l-wahl-rand)"])
             if touch:
                 assert (ziel["grund"], ziel["rand"]) == (st["frisch"]["grund"], st["frisch"]["rand"]), (ziel, st)
             else:
@@ -422,7 +428,9 @@ def test_maus_leuchtet_weiter_finger_nicht(motor, basis, heute_stand):
                 _bis_weiter(s, "lBody")
                 st = s.js(STILE, "#lBody .opt")
                 ziel = [k for k in st["knoepfe"] if k["t"] == lage["t"]][0]
-                assert ziel["aus"] and ziel["unter"] and ziel["grund"] == st["frisch"]["grund"] != hell, (ziel, st)
+                # (Design 1.6: der falsche Knopf hat den Grund von "falsch", nicht den unter der Maus)
+                rot = s.js(FARBE, ["#lBody", "var(--l-no-grund)"])
+                assert ziel["aus"] and ziel["unter"] and ziel["grund"] == rot != hell, (ziel, st)
             _ohne_fehler(s)
         finally:
             ctx.close()

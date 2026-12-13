@@ -68,7 +68,8 @@ def test_gegenstueck_beim_tippen_ist_fast_richtig(seite, heute_stand):
         _ist_hinweis(_eingeben(seite, partner), partner, leben, HINWEIS)
         lage = _eingeben(seite, richtig)
         assert lage["ergebnis"] is True and lage["leben"] == leben, (ziel, lage)
-        assert lage["fb"] == "Tačno! ✓", (ziel, lage)
+        # Design 1.6, 13.12.2026: "Tačno!" ohne ✓ - den Haken zeichnet der Kreis im Bogen
+        assert lage["fb"] == "Tačno!", (ziel, lage)
     assert seite.fehler == []
 
 

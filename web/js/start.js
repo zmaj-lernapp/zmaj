@@ -352,8 +352,12 @@ function weiterBeiTipp(feldId, weiter){
      Geschichtenkasten mit dem Text: ein Tipp auf dessen Rand blaetterte
      schon zur naechsten Frage, obwohl der Horcher dort bewusst nur am
      Fragenfeld sitzt (showStoryQ). Gefunden in der Pruefung am 30.10.2026. */
+  /* Seit Design 1.6 (13.12.2026) ist das Aufgabenfeld auch am Handy
+     display:contents (Zmaj und Sprechblase stehen nebeneinander im Raster
+     der Karte). Darum zaehlt, was der Stil wirklich sagt, nicht mehr nur
+     html.hoch. */
   const aufgeloest = (feldId === 'lBody' || feldId === 'tBody' || feldId === 'eBody') &&
-    document.documentElement.classList.contains('hoch');
+    getComputedStyle(feld).display === 'contents';
   const karte = aufgeloest ? feld.closest('.card') : null;
   const frei = e => { if(e.target === karte) los(e); };
   const ab = ()=>{
@@ -396,6 +400,39 @@ function weiterBeiTipp(feldId, weiter){
       feld.querySelectorAll(':scope > .feedback, :scope > .loesung').forEach(e => unten.appendChild(e));
       unten.appendChild(kasten);
       feld.appendChild(unten);
+      /* Design 1.6 (13.12.2026): steht unter "Richtig waere:" dasselbe wie
+         in der Loesung darunter (Schreiben, Luecke, Satzbau), zeigt der
+         Bogen es nur einmal - in der Loesung. Der Text bleibt stehen
+         (Ansage, innerText), karta.css macht ihn bei .ohnewort 0 px gross.
+         Bei "Fast richtig" ("Mit Sonderzeichen: X") verschwindet nur das X
+         (.doppelt). Mit falsch gewaehltem Wort (mc, mcrev, listen: "X, Punkt, Y = Z")
+         kaeme dessen Erklaerung so allein unter "Richtig waere:" - darum
+         steht "Y = Z" dann als eigene Zeile UNTER der Loesung (.wahlzeile,
+         nur zu sehen: aria-hidden, Text und Ansage im Feld bleiben). */
+      const rest = unten.querySelector(':scope > .feedback .rmrest'), lb = unten.querySelector(':scope > .loesung');
+      if(rest && lb){
+        const loes = [...lb.querySelectorAll('.lbs, .lde')].map(e => e.textContent.trim());
+        const g = rest.querySelector('.gewaehlt');
+        if(!g){
+          const wort = rest.textContent.trim();
+          if(wort && loes.includes(wort)) unten.classList.add('ohnewort');
+          else if(rest.closest('.almost')){
+            const w = rest.querySelector(':scope > [lang="bs"]');
+            if(w && loes.includes(w.textContent.trim())) w.classList.add('doppelt');
+          }
+        } else {
+          const ganz = rest.textContent;
+          const vorn = ganz.slice(0, ganz.lastIndexOf(g.textContent)).replace(/[\s\u00a0\u00b7]+$/, '').trim();
+          if(vorn && loes.includes(vorn)){
+            unten.classList.add('ohnewort');
+            const z = document.createElement('div');
+            z.className = 'wahlzeile';
+            z.setAttribute('aria-hidden', 'true');
+            z.innerHTML = g.innerHTML;
+            unten.insertBefore(z, kasten);
+          }
+        }
+      }
     } else {
       feld.appendChild(kasten);
     }

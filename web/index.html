@@ -564,9 +564,12 @@
            A". Davor neben dem Drachen, bis zum 26.10.2026 unten rechts in
            der Leiste. Ausserhalb von #lBody, damit der Weiter-Horcher aus
            weiterBeiTipp() ihn nicht greift. Name und Zustand setzt
-           sternKnopf(), siehe STERN. -->
-      <div class="card"><div class="kastenkopf"><div class="kastenherz" id="lHerz"></div><div class="tbar" id="lBar"></div><button type="button" class="stern v1" id="lStern" aria-pressed="false" hidden><svg class="sternsym" viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path style="stroke-width:1.9" d="M1.41 -9.701L3.403 -5.23A0.643 0.643 0 0 0 3.923 -4.853L8.791 -4.339A1.544 1.544 0 0 1 9.662 -1.657L6.026 1.62A0.643 0.643 0 0 0 5.827 2.231L6.843 7.02A1.544 1.544 0 0 1 4.561 8.677L0.321 6.232A0.643 0.643 0 0 0 -0.321 6.232L-4.561 8.677A1.544 1.544 0 0 1 -6.843 7.02L-5.827 2.231A0.643 0.643 0 0 0 -6.026 1.62L-9.662 -1.657A1.544 1.544 0 0 1 -8.791 -4.339L-3.923 -4.853A0.643 0.643 0 0 0 -3.403 -5.23L-1.41 -9.701A1.544 1.544 0 0 1 1.41 -9.701Z"/></svg></button></div><div class="zmaj mini idle" id="zmajLesson"></div><div id="lBody"></div></div>
-      <div class="nav"><button id="lQuit" data-t="lektion.abbrechen" data-zeichen="zu"></button><span></span></div>
+           sternKnopf(), siehe STERN.
+           Design 1.6 (13.12.2026): links in derselben Kopfzeile das X zum
+           Abbrechen (#lQuit, vorher "Lektion abbrechen" in einer Leiste
+           unter dem Kasten). Es traegt nur das Zeichen, der Text ist sein
+           Name (data-t-label, siehe applyTexts). -->
+      <div class="card"><div class="kastenkopf"><button type="button" class="kastenzu" id="lQuit" data-t-label="lektion.abbrechen" data-zeichen="zu"></button><div class="kastenherz" id="lHerz"></div><div class="tbar" id="lBar"></div><button type="button" class="stern v1" id="lStern" aria-pressed="false" hidden><svg class="sternsym" viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path style="stroke-width:1.9" d="M1.41 -9.701L3.403 -5.23A0.643 0.643 0 0 0 3.923 -4.853L8.791 -4.339A1.544 1.544 0 0 1 9.662 -1.657L6.026 1.62A0.643 0.643 0 0 0 5.827 2.231L6.843 7.02A1.544 1.544 0 0 1 4.561 8.677L0.321 6.232A0.643 0.643 0 0 0 -0.321 6.232L-4.561 8.677A1.544 1.544 0 0 1 -6.843 7.02L-5.827 2.231A0.643 0.643 0 0 0 -6.026 1.62L-9.662 -1.657A1.544 1.544 0 0 1 -8.791 -4.339L-3.923 -4.853A0.643 0.643 0 0 0 -3.403 -5.23L-1.41 -9.701A1.544 1.544 0 0 1 1.41 -9.701Z"/></svg></button></div><div class="zmaj mini idle" id="zmajLesson"></div><div id="lBody"></div></div>
     </section>
 
     <!-- Der Kasten ist gebaut wie der der Lektion, mit eigenem Herz und
@@ -576,8 +579,7 @@
          selben Tag entschied, dass der Test Leben kostet wie die Lektion,
          ist es echt (#tHerz). -->
     <section id="test" style="display:none">
-      <div class="card"><div class="kastenkopf"><div class="kastenherz" id="tHerz"></div><div class="tbar" id="tBar"></div><button type="button" class="stern v1" id="tStern" aria-pressed="false" hidden><svg class="sternsym" viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path style="stroke-width:1.9" d="M1.41 -9.701L3.403 -5.23A0.643 0.643 0 0 0 3.923 -4.853L8.791 -4.339A1.544 1.544 0 0 1 9.662 -1.657L6.026 1.62A0.643 0.643 0 0 0 5.827 2.231L6.843 7.02A1.544 1.544 0 0 1 4.561 8.677L0.321 6.232A0.643 0.643 0 0 0 -0.321 6.232L-4.561 8.677A1.544 1.544 0 0 1 -6.843 7.02L-5.827 2.231A0.643 0.643 0 0 0 -6.026 1.62L-9.662 -1.657A1.544 1.544 0 0 1 -8.791 -4.339L-3.923 -4.853A0.643 0.643 0 0 0 -3.403 -5.23L-1.41 -9.701A1.544 1.544 0 0 1 1.41 -9.701Z"/></svg></button></div><div class="zmaj mini idle" id="zmajTest"></div><div id="tBody"></div></div>
-      <div class="nav"><button id="tQuit" data-t="test.abbrechen" data-zeichen="zu"></button><span></span></div>
+      <div class="card"><div class="kastenkopf"><button type="button" class="kastenzu" id="tQuit" data-t-label="test.abbrechen" data-zeichen="zu"></button><div class="kastenherz" id="tHerz"></div><div class="tbar" id="tBar"></div><button type="button" class="stern v1" id="tStern" aria-pressed="false" hidden><svg class="sternsym" viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path style="stroke-width:1.9" d="M1.41 -9.701L3.403 -5.23A0.643 0.643 0 0 0 3.923 -4.853L8.791 -4.339A1.544 1.544 0 0 1 9.662 -1.657L6.026 1.62A0.643 0.643 0 0 0 5.827 2.231L6.843 7.02A1.544 1.544 0 0 1 4.561 8.677L0.321 6.232A0.643 0.643 0 0 0 -0.321 6.232L-4.561 8.677A1.544 1.544 0 0 1 -6.843 7.02L-5.827 2.231A0.643 0.643 0 0 0 -6.026 1.62L-9.662 -1.657A1.544 1.544 0 0 1 -8.791 -4.339L-3.923 -4.853A0.643 0.643 0 0 0 -3.403 -5.23L-1.41 -9.701A1.544 1.544 0 0 1 1.41 -9.701Z"/></svg></button></div><div class="zmaj mini idle" id="zmajTest"></div><div id="tBody"></div></div>
     </section>
   </div>
 
@@ -585,8 +587,7 @@
   <div id="einstufungView" style="display:none">
     <section>
       <!-- Derselbe Kasten wie in Lektion und Level-Test (19.10.2026) -->
-      <div class="card"><div class="kastenkopf"><div class="kastenherz platzhalter" id="eHerz" aria-hidden="true"></div><div class="tbar" id="eBar"></div></div><div class="zmaj mini idle" id="zmajEinst"></div><div id="eBody"></div></div>
-      <div class="nav"><button id="eQuit" data-t="einst.abbrechen" data-zeichen="zu"></button><span></span></div>
+      <div class="card"><div class="kastenkopf"><button type="button" class="kastenzu" id="eQuit" data-t-label="einst.abbrechen" data-zeichen="zu"></button><div class="kastenherz platzhalter" id="eHerz" aria-hidden="true"></div><div class="tbar" id="eBar"></div></div><div class="zmaj mini idle" id="zmajEinst"></div><div id="eBody"></div></div>
     </section>
   </div>
 

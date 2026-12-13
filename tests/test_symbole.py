@@ -228,8 +228,12 @@ def test_zeichen_selbst_gezeichnet(index_html):
     assert "'<button class=\"skip\" id=\"xSkip\">'+text+'<span class=\"amwort\">\\u00a0'+zeichen('weiter')+'</span></button>'" in code
     assert code.count("knopfVor.innerHTML = zeichen('pause') + ' ' + esc(t('gesch.pause'));") == 2
     assert "hidden>'+zeichen('stopp')+'</button>" in code
+    # Design 1.6, 13.12.2026: die drei Abbrechen-Knoepfe sind das X oben links
+    # in der Kopfzeile, nur mit dem Zeichen; der Text ist ihr Name (data-t-label)
     for k in ("lQuit", "tQuit", "eQuit"):
-        assert re.search(r'<button id="%s" data-t="[a-z.]+" data-zeichen="zu"></button>' % k, code), k
+        assert re.search(r'<button type="button" class="kastenzu" id="%s" data-t-label="[a-z.]+" data-zeichen="zu"></button>' % k, code), k
+    assert "el.setAttribute('aria-label', t(el.dataset.tLabel));" in code
+    assert "if(el.dataset.zeichen) el.innerHTML = zeichen(el.dataset.zeichen);" in code
     assert "(el.dataset.zeichen ? zeichen(el.dataset.zeichen) + '\\u00a0' : '') + t(el.dataset.t, vars)" in code
 
 

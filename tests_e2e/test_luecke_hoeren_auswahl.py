@@ -306,7 +306,8 @@ def test_richtige_wahl_ohne_zusatz(handy, typ, tippen):
     _antippen(s, tippen)
     s.page.wait_for_selector("#lBody .weiterbox")
     lage = s.js(AUSWAHL_LAGE)
-    assert lage["text"] == "Tačno! ✓" and not lage["gewaehlt"], lage
+    # Design 1.6, 13.12.2026: "Tačno!" ohne ✓ - den Haken zeichnet der Kreis im Bogen
+    assert lage["text"] == "Tačno!" and not lage["gewaehlt"], lage
     assert lage["ergebnis"] is True and lage["leben"] == a["leben"], lage
     assert s.fehler == []
 

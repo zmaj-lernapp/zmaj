@@ -101,6 +101,13 @@ function applyTexts(){
   });
   document.querySelectorAll('[data-t-title]').forEach(el=>{ el.title = t(el.dataset.tTitle); });
   document.querySelectorAll('[data-t-ph]').forEach(el=>{ el.placeholder = t(el.dataset.tPh); });
+  // data-t-label (Design 1.6, 13.12.2026): ein Knopf nur mit Zeichen, der Text
+  // ist sein Name - das X oben links in Lektion, Level-Test und Einstufung.
+  // Ohne vars: ein Name ist reiner Text, kein gemaltes Symbol.
+  document.querySelectorAll('[data-t-label]').forEach(el=>{
+    el.setAttribute('aria-label', t(el.dataset.tLabel));
+    if(el.dataset.zeichen) el.innerHTML = zeichen(el.dataset.zeichen);
+  });
 }
 /* Verweise in den Rechtstexten (28.10.2026). Mit Kontaktformular nennt das
    Impressum zmaj-lernapp.github.io/kontakt.html als Verweis. Angetippt

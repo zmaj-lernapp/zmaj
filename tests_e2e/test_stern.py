@@ -321,6 +321,7 @@ LAGE = """(id) => { const b = document.getElementById(id), sec = b.closest('sect
   return {imKopf: b.parentElement === kopf, hinterBar: b.previousElementSibling === barEl, letzter: kopf.lastElementChild === b,
           inKarte: card.contains(b), sichtbar: !b.hidden && !!b.offsetParent,
           w: s.width, h: s.height, rechtsInnen: innen - s.right, abstandBar: s.left - bar.right,
+          abstandHerz: s.left - herz.right, barVorHerz: bar.right <= herz.left,
           hoehe: (s.top + s.height / 2) - (herz.top + herz.height / 2), kopfH: k.height - herz.height,
           inKarteOben: t.top - (c.top + parseFloat(cs.borderTopWidth)), drache: d.height,
           ueberDrache: d.top - t.bottom, ueberAufgabe: Math.min(...teile.map(([e, r]) => r.top)) - t.bottom,
@@ -337,7 +338,10 @@ def _lage_ok(m, wo):
     # auf einer Linie mit der Herz-Pille, rechte Kante am Innenrand der
     # Karte, je +-2 px; zwischen Balken und Knopf der Abstand der Zeile
     assert abs(m["hoehe"]) <= 2 and abs(m["rechtsInnen"]) <= 2, (wo, m)
-    assert 8 <= m["abstandBar"] <= 12, (wo, m)
+    # Design 1.6, 13.12.2026: gezeigt wird X - Balken - Herz - Stern (order),
+    # im Dokument folgt der Stern weiter dem Balken. Zwischen Herz und Stern
+    # der Abstand der Zeile.
+    assert m["barVorHerz"] and 8 <= m["abstandHerz"] <= 12, (wo, m)
     # die Zeile bleibt so hoch wie die Herz-Pille - nichts darunter rutscht
     assert abs(m["kopfH"]) <= 0.5, (wo, m)
     # ueberdeckt nichts, auch nicht mit der Trefferflaeche, und bleibt in der Karte
@@ -347,8 +351,8 @@ def _lage_ok(m, wo):
 
 
 # Breite x Hoehe: 320 ist die engste Breite (der Balken am kuerzesten),
-# 320 x 900 hat dabei den grossen Drachen (120 px, erst unter 821 px Hoehe
-# 100 px).
+# 320 x 900 hatte dabei den grossen Drachen (120 px, erst unter 821 px Hoehe
+# 100 px). Design 1.6, 13.12.2026: am Handy immer 100 px neben der Blase.
 FORMATE = [(320, 640), (320, 900), (360, 726), (390, 844), (412, 915)]
 
 
@@ -366,7 +370,7 @@ def test_stern_in_der_kopfzeile_rechts_neben_den_punkten(browser, basis, heute_s
         _vorspann_weg(seite)
         m = seite.js(LAGE, knopf)
         _lage_ok(m, (knopf, breite, hoehe))
-        assert m["drache"] == (100 if hoehe <= 820 else 120), m
+        assert m["drache"] == 100, m
         # Vor der Antwort ganz im Bild, ohne zu scrollen
         assert seite.js("""(id) => { const r = document.getElementById(id).getBoundingClientRect();
                            return scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight; }""", knopf)
@@ -530,7 +534,11 @@ KNOPF_FARBEN = """([nr, an]) => {
   sternZeigen(b, an);
   const z = c => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
   const s = getComputedStyle(b), p = getComputedStyle(b.querySelector('path'));
-  return {grund: z(s.backgroundColor), strich: z(p.stroke), karte: z(getComputedStyle(document.querySelector('#lesson .card')).backgroundColor)}; }"""
+  // Design 1.6, 13.12.2026: die Karte hat keinen Grund mehr, der Stern steht
+  // in der Kopfzeile auf dem Grund der Seite (--k-grund) - dagegen messen
+  const probe = document.createElement('div'); probe.style.background = 'var(--k-grund)'; document.body.appendChild(probe);
+  const grundSeite = z(getComputedStyle(probe).backgroundColor); probe.remove();
+  return {grund: z(s.backgroundColor), strich: z(p.stroke), karte: grundSeite}; }"""
 
 
 def _kontrast(a, b):
@@ -569,30 +577,37 @@ def test_stern_gut_sichtbar_in_allen_sektionen(browser, basis, heute_stand, sche
 
 
 # ---------------------------------------------------------------------------
-# Die Leiste unter der Karte
+# Abbrechen: das X oben links in derselben Kopfzeile
 # ---------------------------------------------------------------------------
 
-LEISTE = """(id) => { const nav = document.getElementById(id).parentElement, q = nav.firstElementChild;
-  const n = nav.getBoundingClientRect(), r = q.getBoundingClientRect();
-  return {kinder: [...nav.children].map(e => e.tagName + (e.id ? '#' + e.id : '')), navH: n.height, quitH: r.height,
-          links: r.left - n.left, quitTop: r.top - n.top, sterne: nav.querySelectorAll('.stern').length}; }"""
+# Design 1.6, 13.12.2026: die Leiste unter der Karte ("Lektion abbrechen"
+# links, leerer Platzhalter rechts) ist weg. Abbrechen ist das X vorn in der
+# Kopfzeile, links vom Balken, 44 x 44 px, nur mit dem Zeichen; der Text ist
+# sein Name. Der Stern bleibt hinten.
+OBEN_LINKS = """(id) => { const q = document.getElementById(id), kopf = q.parentElement, sec = q.closest('section');
+  const r = q.getBoundingClientRect(), bar = kopf.querySelector('.tbar').getBoundingClientRect(),
+        card = sec.querySelector('.card').getBoundingClientRect();
+  return {imKopf: kopf.classList.contains('kastenkopf'), erster: kopf.firstElementChild === q, w: r.width, h: r.height,
+          linksVomBalken: r.right <= bar.left, links: r.left - card.left, name: q.getAttribute('aria-label'),
+          text: q.textContent.trim(), zeichen: !!q.querySelector('svg.zei-zu'), leisten: sec.querySelectorAll('.nav').length,
+          sterne: kopf.querySelectorAll('.stern').length}; }"""
 
 
 @pytest.mark.parametrize("quit", ["lQuit", "tQuit"])
-def test_leiste_nur_noch_abbrechen(seite, heute_stand, quit):
-    """Die Leiste hat wieder nur "abbrechen" links und den leeren Platzhalter
-    (wie vor dem 19.10.2026 und wie in der Einstufung) und ist so hoch wie
-    der Knopf: 39 px (Windows) bzw. 38 px (Linux-CI, Noto). Mit dem Stern war
-    sie genau so hoch - an ihr aendert sich nichts."""
+def test_abbrechen_oben_links(seite, heute_stand, quit):
     seite.starten(stand=heute_stand())
     if quit == "lQuit":
         seite.js(LEGEN, [{"typ": "mc"}])
     else:
         _test_starten(seite)
     _vorspann_weg(seite)
-    m = seite.js(LEISTE, quit)
-    assert m["kinder"] == ["BUTTON#" + quit, "SPAN"] and m["sterne"] == 0, m
-    assert abs(m["navH"] - 39) <= 1 and m["navH"] == m["quitH"] and m["quitTop"] == 0 and m["links"] == 0, m
+    m = seite.js(OBEN_LINKS, quit)
+    name = "Lektion abbrechen" if quit == "lQuit" else seite.js("() => t('test.abbrechen')")
+    assert m["imKopf"] and m["erster"] and m["linksVomBalken"] and m["zeichen"], m
+    assert (m["w"], m["h"]) == (44, 44) and m["name"] == name and m["text"] == "", m
+    # 10 px der Tippflaeche ragen in den Seitenrand, das Zeichen steht buendig
+    assert -12 <= m["links"] <= 0, m
+    assert m["leisten"] == 0 and m["sterne"] == 1, m
     assert seite.fehler == []
 
 

@@ -77,7 +77,8 @@ def test_ziffer_und_richtige_haekchen_bleiben_tacno(seite, heute_stand):
                           ("es regnet:Pada kiša", "Pada kiša")):
         leben = _legen(seite, "Lx", "type", ziel)
         lage = _eingeben(seite, getippt)
-        assert lage["ergebnis"] is True and lage["fb"] == "Tačno! ✓" and lage["leben"] == leben, (getippt, lage)
+        # Design 1.6, 13.12.2026: "Tačno!" ohne ✓ - den Haken zeichnet der Kreis im Bogen
+        assert lage["ergebnis"] is True and lage["fb"] == "Tačno!" and lage["leben"] == leben, (getippt, lage)
     assert seite.fehler == []
 
 

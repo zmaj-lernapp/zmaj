@@ -82,7 +82,7 @@ def verlangte_schluessel(html):
     def merke(schluessel, wie):
         verlangt.setdefault(schluessel, set()).add(wie)
 
-    for m in re.finditer(r'data-t(?:-title|-ph)?="([^"]+)"', html):
+    for m in re.finditer(r'data-t(?:-title|-ph|-label)?="([^"]+)"', html):
         merke(m.group(1), "data-t")
     for m in re.finditer(r"\bt\(\s*'([^']+)'", html):
         merke(m.group(1), "t()")

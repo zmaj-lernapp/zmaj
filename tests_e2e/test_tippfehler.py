@@ -175,7 +175,8 @@ def test_hinweis_bei_jeder_art_von_tippfehler(seite, heute_stand):
         _ist_hinweis(_eingeben(seite, vertippt, "jabuka"), vertippt, leben)
         lage = _eingeben(seite, "jabuka")
         assert lage["ergebnis"] is True and lage["leben"] == leben, (vertippt, lage)
-        assert lage["fb"] == "Tačno! ✓" and lage["toene"] == ["ok"] and not lage["offen"], (vertippt, lage)
+        # Design 1.6, 13.12.2026: "Tačno!" ohne ✓ - den Haken zeichnet der Kreis im Bogen
+        assert lage["fb"] == "Tačno!" and lage["toene"] == ["ok"] and not lage["offen"], (vertippt, lage)
     assert seite.fehler == []
 
 
@@ -256,7 +257,7 @@ def test_hinweis_auch_bei_einem_echten_wort(seite, heute_stand):
         leben = _legen(seite, "Lx", "type", "neun:devet")
         _ist_hinweis(_eingeben(seite, eingabe, "devet"), eingabe, leben)
         lage = _eingeben(seite, "devet")
-        assert lage["ergebnis"] is True and lage["fb"] == "Tačno! ✓" and lage["leben"] == leben, (eingabe, lage)
+        assert lage["ergebnis"] is True and lage["fb"] == "Tačno!" and lage["leben"] == leben, (eingabe, lage)
     assert seite.js("() => [fastRichtig('deset', 'devet'), fastRichtig('Deset!', 'devet'),"
                     " fastRichtig('devwt', 'devet'), fastRichtig('dvoje', 'devet')]") == [True, True, True, False]
     assert seite.fehler == []
@@ -347,7 +348,7 @@ def test_lueckensatz_genauso(seite, heute_stand):
         leben = _legen(seite, "Lx", "gap", satz)
         _ist_hinweis(_eingeben(seite, eingabe, richtig), eingabe, leben)
         lage = _eingeben(seite, richtig)
-        assert lage["ergebnis"] is True and lage["fb"] == "Tačno! ✓" and lage["leben"] == leben, (satz, lage)
+        assert lage["ergebnis"] is True and lage["fb"] == "Tačno!" and lage["leben"] == leben, (satz, lage)
     leben = _legen(seite, "Lx", "gap", "Kako ___?|ste")                               # unter 4
     lage = _eingeben(seite, "stw")
     assert lage["ergebnis"] is False and lage["fb"] == "Richtig wäre: ste", lage
@@ -547,7 +548,7 @@ def test_endung_im_lueckensatz_bekommt_den_hinweis(seite, heute_stand):
         _ist_hinweis(_eingeben(seite, eingabe, loesung), eingabe, leben)
         lage = _eingeben(seite, loesung)
         assert lage["ergebnis"] is True and lage["leben"] == leben, (satz, lage)
-        assert lage["fb"] == "Tačno! ✓" and lage["toene"] == ["ok"] and not lage["offen"], (satz, lage)
+        assert lage["fb"] == "Tačno!" and lage["toene"] == ["ok"] and not lage["offen"], (satz, lage)
     assert seite.js("() => [Lx.right, Lx.results.length, Lx.queue.filter(q => q.retry).length]") == [3, 3, 0]
     assert seite.fehler == []
 
@@ -581,7 +582,7 @@ def test_endung_zaehlt_wie_jeder_tippfehler(seite, heute_stand):
     leben = _legen(seite, "Lx", "gap", "Moj ___ je pčelar.|amidža")
     _ist_hinweis(_eingeben(seite, "strico", "amidža"), "strico", leben)
     lage = _eingeben(seite, "stric")
-    assert lage["ergebnis"] is True and lage["fb"] == "Tačno! ✓" and lage["leben"] == leben, lage
+    assert lage["ergebnis"] is True and lage["fb"] == "Tačno!" and lage["leben"] == leben, lage
     assert seite.js("() => [fastRichtig('nedjelji', 'nedjelja'), fastRichtig('Nedjelji!', 'nedjelja'),"
                     " fastRichtig('kahva', 'kahvu'), fastRichtig('striku', 'amidža / stric / striko / adžo'),"
                     " fastRichtig('konji', 'konj'), fastRichtig('sti', 'ste'), fastRichtig('sutraa', 'sutra'),"

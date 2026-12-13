@@ -18,6 +18,13 @@ Geprueft wird hier:
     stand: die Marke 6 px unter dem Drachen, die Aufgabe 8 px darunter,
     ohne Marke kein Platz fuer sie;
   - im Level-Test gilt dasselbe (gleiche Regeln, gleiches kick()).
+
+Design 1.6, 13.12.2026: der Titel der Aufgabe steht gross und links ueber
+Zmaj und der Sprechblase, die Marken als kleine Pillen links darueber
+(Zeilenabstand 6 px, nebeneinander 8 px). Mittig und "wie vorher unter dem
+Drachen" gilt nicht mehr; geprueft wird jetzt: links buendig, 6 px ueber
+dem Titel, ohne Marke kein Platz fuer sie, "Neues Wort" allein ist selbst
+der Titel.
 """
 import pytest
 from conftest import Seite
@@ -75,7 +82,9 @@ MESSEN = r"""async ([ort, art, kat]) => {
   return {
     label: lv.label,
     marken: [...k.querySelectorAll('.rep')].map(e => ({t: e.textContent, ...box(e)})),
-    kicker: box(k), innen,
+    kicker: box(k), innen, titel: k.querySelector('.atitel') ? box(k.querySelector('.atitel')) : null,
+    titelSchrift: parseFloat(getComputedStyle(k.querySelector('.atitel') || k.firstElementChild).fontSize),
+    neuGrund: k.querySelector('.rep.new') ? getComputedStyle(k.querySelector('.rep.new')).backgroundColor : null,
     drache: box(body.closest('section').querySelector('.zmaj.mini')),
     danach: box(k.nextElementSibling),
     quer: document.documentElement.scrollWidth > innerWidth,
@@ -105,12 +114,15 @@ def _pruefen(m, wo):
     assert getrennt, ("Marken ueberlappen", wo, marken)
     if b["y"] >= a["b"] - 0.5:                      # umgebrochen: untereinander
         assert b["y"] - a["b"] == pytest.approx(6, abs=0.6), ("Abstand untereinander", wo, marken)
-        mitte = (m["kicker"]["x"] + m["kicker"]["r"]) / 2
+        # Design 1.6, 13.12.2026: links buendig statt mittig
         for x in marken:
-            assert (x["x"] + x["r"]) / 2 == pytest.approx(mitte, abs=1), ("nicht mittig", wo, x, mitte)
+            assert x["x"] == pytest.approx(m["kicker"]["x"], abs=0.6), ("nicht links", wo, x, m["kicker"])
     else:                                            # nebeneinander
         assert a["y"] == pytest.approx(b["y"], abs=0.5), (wo, marken)
         assert b["x"] - a["r"] == pytest.approx(8, abs=0.6), ("Abstand nebeneinander", wo, marken)
+        assert a["x"] == pytest.approx(m["kicker"]["x"], abs=0.6), ("nicht links", wo, a, m["kicker"])
+    # der Titel darunter, 6 px unter der letzten Marke
+    assert m["titel"]["y"] - max(a["b"], b["b"]) == pytest.approx(6, abs=0.6), ("Titel", wo, m["titel"], marken)
     assert not m["quer"], ("rollt quer", wo)
 
 
@@ -131,29 +143,32 @@ def test_laengster_levelname_in_jeder_sprache(browser, basis, heute_stand, breit
 
 
 @pytest.mark.parametrize("gross", [False, True], ids=["normal", "grosse_schrift"])
-def test_eine_zeile_marken_steht_wie_vorher(browser, basis, heute_stand, gross):
-    """Die 6 px Rand je Marke heben die -6 px an der Zeile wieder auf: mit
-    einer Zeile Marken (auch "Neues Wort") steht alles, wo es vorher stand."""
+def test_eine_zeile_marken(browser, basis, heute_stand, gross):
+    """Design 1.6, 13.12.2026: ohne Marke steht nur der Titel da, ohne Platz
+    fuer eine Marke. Mit einer Marke steht sie links ueber dem Titel, 6 px
+    Abstand, und alles darunter (Zmaj mit der Blase) rueckt genau um Marke
+    plus 6 px nach unten. "Neues Wort" allein ist selbst der Titel: keine
+    Pille, so gross wie jeder Titel."""
     ctx, seite = _seite(browser, basis, heute_stand, 360, 780, gross)
     try:
         ohne = seite.js(MESSEN, ["lektion", "keine", "wetter"])
-        assert ohne["marken"] == [] and ohne["kicker"]["h"] == 0
+        assert ohne["marken"] == [] and ohne["titel"]["h"] > 0
+        assert ohne["kicker"]["h"] == pytest.approx(ohne["titel"]["h"], abs=0.5)
         assert "mitmarke" not in seite.js("() => document.querySelector('#lBody .kicker').className")
-        for art in ("rep", "nochmal", "intro"):
+        for art in ("rep", "nochmal"):
             m = seite.js(MESSEN, ["lektion", art, "wetter"])
             assert len(m["marken"]) == 1, (art, m["marken"])
             x = m["marken"][0]
-            assert x["y"] - m["drache"]["b"] == pytest.approx(ohne["kicker"]["y"] - ohne["drache"]["b"], abs=0.5), art
-            assert m["danach"]["y"] - x["b"] == pytest.approx(8, abs=0.5), art
-            if art != "intro":       # "Neues Wort" hat darunter eine andere Zeile
-                assert m["danach"]["y"] - ohne["danach"]["y"] == pytest.approx(x["h"], abs=0.5), art
-            mitte = (m["kicker"]["x"] + m["kicker"]["r"]) / 2
-            assert (x["x"] + x["r"]) / 2 == pytest.approx(mitte, abs=1), ("nicht mittig", art)
-        # Zwei Zeilen: genau 6 px dazwischen, und darunter wieder 8
+            assert x["y"] == pytest.approx(m["kicker"]["y"], abs=0.5) and x["x"] == pytest.approx(m["kicker"]["x"], abs=0.5), art
+            assert m["titel"]["y"] - x["b"] == pytest.approx(6, abs=0.5), art
+            assert m["drache"]["y"] - ohne["drache"]["y"] == pytest.approx(x["h"] + 6, abs=0.5), art
+        m = seite.js(MESSEN, ["lektion", "intro", "wetter"])
+        assert len(m["marken"]) == 1 and m["titel"] is None, m
+        assert m["neuGrund"] == "rgba(0, 0, 0, 0)" and m["titelSchrift"] == ohne["titelSchrift"], m
+        assert m["marken"][0]["x"] == pytest.approx(m["kicker"]["x"], abs=0.5), m
+        # Zwei Marken: dieselben Regeln wie oben
         m = seite.js(MESSEN, ["lektion", "beide", "wetter"])
-        a, b = m["marken"]
-        assert b["y"] - a["b"] == pytest.approx(6, abs=0.5)
-        assert m["danach"]["y"] - b["b"] == pytest.approx(8, abs=0.5)
+        _pruefen(m, ("beide", gross))
         assert seite.fehler == []
     finally:
         ctx.close()

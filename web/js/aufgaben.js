@@ -381,8 +381,23 @@ function rueckmeldungZeigen(feld, klasse, schluessel, wort, bosnisch, anhang, ge
   const W = '\u0001';
   const teile = esc(t(schluessel, {wort: W})).split(W);
   const wortHtml = bosnisch === false ? esc(wort) : '<span lang="bs">'+esc(wort)+'</span>';
-  feld.innerHTML = (schluessel === 'task.richtig' ? '<span lang="bs">'+teile.join('')+'</span>' : teile.join(wortHtml))
-                 + (anhang ? esc(' ('+anhang+')') : '') + gewaehltHtml(gewaehlt);
+  /* Design 1.6 (13.12.2026): oben im Bogen steht nur eine kurze Zeile gross
+     ("Richtig waere:", "Richtig!"), der Rest klein darunter - vorher stand
+     "Richtig waere: X - Y = Z" ganz in 24 px da. Geteilt wird hinter dem
+     ersten "!" oder vor dem Wort. Text und Ansage bleiben Zeichen fuer
+     Zeichen gleich: die Zeile ist ein inline-block ueber die ganze Breite
+     (kein block, sonst kaeme in innerText ein Zeilenumbruch dazu). */
+  const kopfRest = (vorne, hinten)=>{
+    const ausruf = vorne.indexOf('!');
+    const kopf = (ausruf >= 0 ? vorne.slice(0, ausruf + 1) : vorne).replace(/\s+$/, '');
+    if(!kopf) return vorne + hinten;
+    const nach = vorne.slice(kopf.length), luecke = nach.match(/^\s*/)[0];
+    return '<span class="rmkopf">'+kopf+'</span>'+luecke+'<span class="rmrest">'+nach.slice(luecke.length)+hinten+'</span>';
+  };
+  const dahinter = (anhang ? esc(' ('+anhang+')') : '') + gewaehltHtml(gewaehlt);
+  feld.innerHTML = schluessel === 'task.richtig'
+    ? '<span class="rmkopf" lang="bs">'+teile.join('')+'</span>' + dahinter
+    : kopfRest(teile[0], (teile.length > 1 ? wortHtml + teile.slice(1).join(wortHtml) : '') + dahinter);
   feld.className = 'feedback '+klasse;
   ansagen(feld.innerHTML, WEITER_NACH + 80);
 }
@@ -454,7 +469,35 @@ window.addEventListener('click', e => {
 function renderTask(task, body, done, opts={}){
   const f = frisch = {feld: body, bis: performance.now() + FRISCH_MS, inhalt: null};
   aufgabeZeichnen(task, body, done, opts);
+  blaseBauen(body);
   f.inhalt = [...body.children];
+}
+
+/* Design 1.6 (13.12.2026): Wort oder Satz der Aufgabe stehen in einer
+   Sprechblase neben Zmaj (wie im ersten Entwurf, a_karta.html). Die Teile
+   direkt unter dem Titel - Wort, Bedeutung, Satz, Hoerknopf - kommen in ein
+   div.blase. Nur verschoben: Kennungen und Horcher bleiben dran, und alle
+   Aufgaben suchen ihre Knoepfe ohnehin im ganzen Feld. */
+const BLASE_TEILE = '.prompt, .big, .de, .sentence, .translation, .ex-q, .listen:not(.satzton)';
+function blaseBauen(body){
+  const kinder = [...body.children];
+  let i = kinder.findIndex(k => k.matches(BLASE_TEILE));
+  if(i < 0) return;
+  const blase = document.createElement('div');
+  blase.className = 'blase';
+  const fokus = document.activeElement;   // das Lueckenfeld hat ihn schon (inp.focus)
+  body.insertBefore(blase, kinder[i]);
+  while(i < kinder.length && kinder[i].matches(BLASE_TEILE)) blase.appendChild(kinder[i++]);
+  // Verschieben nimmt den Fokus mit - zurueckgeben, sonst muss man erst ins Feld tippen
+  if(fokus && fokus !== document.activeElement && blase.contains(fokus)) try{ fokus.focus({preventScroll:true}); }catch(e){}
+  // Der kleine Hoerknopf in der Blase zeigt nur den Lautsprecher. Sein Text
+  // ("Hoeren") bleibt sein Name, unsichtbar in span.nurname (karta.css).
+  blase.querySelectorAll('.listen:not(.bigplay)').forEach(b => [...b.childNodes].forEach(n => {
+    if(n.nodeType !== 3 || !n.textContent.trim()) return;
+    const s = document.createElement('span');
+    s.className = 'nurname'; s.textContent = n.textContent;
+    n.replaceWith(s);
+  }));
 }
 
 function aufgabeZeichnen(task, body, done, opts={}){
@@ -476,7 +519,11 @@ function aufgabeZeichnen(task, body, done, opts={}){
      und kommt mit derselben Zahl. */
   if(task.s && task.s.zahl && task.v === undefined) task.v = zahlZiehen(task.s);
   woerterVorladen(task);               // ihr Wort und das der naechsten Aufgabe dekodieren (26.10.2026)
-  const kick = (text)=> '<div class="kicker aufgabe'+(task.rep||task.retry?' mitmarke':'')+'">'+text+(task.rep?' · <span class="rep">'+t('task.wiederholung',{label:esc(task.rep)})+'</span>':'')+(task.retry?' · <span class="rep">'+t('task.nochmal')+'</span>':'')+'</div>';
+  /* Design 1.6 (13.12.2026): der Titel steht sichtbar und gross da, die
+     Marken als kleine Pillen dahinter. Der Text ist derselbe wie vorher,
+     nur der Punkt dazwischen (.trenner) ist auf dem Schirm ausgeblendet. */
+  const marke = (text)=> '<span class="trenner"> · </span><span class="rep">'+text+'</span>';
+  const kick = (text)=> '<div class="kicker aufgabe'+(task.rep||task.retry?' mitmarke':'')+'"><span class="atitel">'+text+'</span>'+(task.rep?marke(t('task.wiederholung',{label:esc(task.rep)})):'')+(task.retry?marke(t('task.nochmal')):'')+'</div>';
   const rueckmeldung = (klasse, schluessel, wort, bosnisch, anhang, gewaehlt)=>
     rueckmeldungZeigen($$('xFb'), klasse, schluessel, wort, bosnisch, anhang, gewaehlt);
   // gewaehlt: nur bei den Wort-Auswahlen mc, mcrev und listen (siehe gewaehltHtml)

@@ -174,7 +174,8 @@ def test_richtig_getippte_andere_form_bleibt_wie_sie_war(seite, heute_stand):
     seite.js(STARTEN["Lx"])
     leben = _legen(seite, "Lx", "type", "vielen dank:Hvala puno")
     lage = _eingeben(seite, "Mnogo hvala")
-    assert lage["ergebnis"] is True and lage["leben"] == leben and lage["fb"] == "Tačno! ✓", lage
+    # Design 1.6, 13.12.2026: "Tačno!" ohne ✓ - den Haken zeichnet der Kreis im Bogen
+    assert lage["ergebnis"] is True and lage["leben"] == leben and lage["fb"] == "Tačno!", lage
     assert seite.js(LOESUNG)["auch"] is None
     assert seite.fehler == []
 

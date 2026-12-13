@@ -151,22 +151,29 @@ def test_stern_knopf_steht_in_der_kopfzeile(index_html):
     eine Aufgabe stellt. Die Huelle um den Drachen (.zmajreihe, neben dem
     Drachen am 26.10.2026) ist wieder weg: der Drache steht wie in der
     Einstufung direkt in der Karte. Die Leiste darunter hat nur "abbrechen"
-    und den leeren Platzhalter, genau wie vor dem 19.10.2026."""
-    for ort, herz, bar, drache, knopf, body in (("l", "lHerz", "lBar", "zmajLesson", "lStern", "lBody"),
-                                                ("t", "tHerz", "tBar", "zmajTest", "tStern", "tBody")):
-        karte = ('<div class="card"><div class="kastenkopf"><div class="kastenherz" id="%s"></div>'
+    und den leeren Platzhalter, genau wie vor dem 19.10.2026.
+    Design 1.6, 13.12.2026: die Leiste ist weg, das X zum Abbrechen steht
+    vorn in derselben Kopfzeile (nur das Zeichen, der Text ist sein Name).
+    Der Stern folgt weiter direkt dem Balken."""
+    for ort, quit_, text, herz, bar, drache, knopf, body in (
+            ("l", "lQuit", "lektion.abbrechen", "lHerz", "lBar", "zmajLesson", "lStern", "lBody"),
+            ("t", "tQuit", "test.abbrechen", "tHerz", "tBar", "zmajTest", "tStern", "tBody")):
+        karte = ('<div class="card"><div class="kastenkopf">'
+                 '<button type="button" class="kastenzu" id="%s" data-t-label="%s" data-zeichen="zu"></button>'
+                 '<div class="kastenherz" id="%s"></div>'
                  '<div class="tbar" id="%s"></div>'
                  '<button type="button" class="stern v1" id="%s" aria-pressed="false" hidden>%s</button></div>'
                  '<div class="zmaj mini idle" id="%s"></div><div id="%s"></div></div>'
-                 % (herz, bar, knopf, SVG_LEER, drache, body))
+                 % (quit_, text, herz, bar, knopf, SVG_LEER, drache, body))
         assert karte in index_html, knopf
     # id="eHerz" seit 13.11.2026: im Sprung-Test, der dieselbe Ansicht nutzt, ist das Herz echt
-    assert ('<div class="card"><div class="kastenkopf"><div class="kastenherz platzhalter" id="eHerz" aria-hidden="true"></div>'
+    assert ('<div class="card"><div class="kastenkopf">'
+            '<button type="button" class="kastenzu" id="eQuit" data-t-label="einst.abbrechen" data-zeichen="zu"></button>'
+            '<div class="kastenherz platzhalter" id="eHerz" aria-hidden="true"></div>'
             '<div class="tbar" id="eBar"></div></div><div class="zmaj mini idle" id="zmajEinst"></div>'
             '<div id="eBody"></div></div>') in index_html, "die Einstufung bekommt keinen Stern"
-    assert '<div class="nav"><button id="lQuit" data-t="lektion.abbrechen" data-zeichen="zu"></button><span></span></div>' in index_html
-    assert '<div class="nav"><button id="tQuit" data-t="test.abbrechen" data-zeichen="zu"></button><span></span></div>' in index_html
-    assert '<div class="nav"><button id="eQuit" data-t="einst.abbrechen" data-zeichen="zu"></button><span></span></div>' in index_html
+    for q in ("lQuit", "tQuit", "eQuit"):
+        assert '<div class="nav"><button id="%s"' % q not in index_html, q
     assert index_html.count('class="stern v1"') == 2
     assert 'class="zmajreihe"' not in index_html
     regeln = [z for z in index_html.splitlines() if "{" in z and not z.lstrip().startswith(("/*", "-", "*"))]

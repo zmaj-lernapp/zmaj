@@ -71,7 +71,8 @@ def test_weibliche_und_saechliche_form_zaehlen(seite, heute_stand):
         leben = seite.js(LEGEN, ["Lx", "type", ziel])
         lage = _eingeben(seite, getippt)
         assert lage["ergebnis"] is True and lage["leben"] == leben, (ziel, getippt, lage)
-        assert lage["fb"] == "Tačno! ✓", (ziel, lage)
+        # Design 1.6, 13.12.2026: "Tačno!" ohne ✓ - den Haken zeichnet der Kreis im Bogen
+        assert lage["fb"] == "Tačno!", (ziel, lage)
     assert seite.fehler == []
 
 
