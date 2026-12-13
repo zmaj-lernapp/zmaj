@@ -342,7 +342,9 @@ function standLeeren(){
 }
 function kontoSeiteCloud(){
   const m = cloudMerker() || {};
-  $('setProfilMail').innerHTML = m.email ? mitSymbol('brief', esc(m.email)) : '';
+  // Ohne Briefumschlag davor (14.12.2026, Design 1.6: sah aus wie ein Emoji)
+  $('setProfilMail').textContent = m.email || '';
+  $('setProfilMail').hidden = !m.email;
   $('setProfilSub').hidden = true;
   const g = $('setGesichert');
   g.hidden = false;

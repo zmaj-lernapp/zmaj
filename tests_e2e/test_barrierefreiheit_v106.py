@@ -43,6 +43,9 @@ FOKUS = """() => {
     return {ort: p ? p.id : '', index: p ? [...p.children].indexOf(a) : -1,
             text: a === document.body ? '(body)' : (a.textContent || '').trim().slice(0, 80), platz: a.classList.contains('platz'),
             tragen: a.dataset ? (a.dataset.tragen || '') : '', ware: a.dataset ? (a.dataset.ware || '') : '',
+            garderobe: a.dataset ? (a.dataset.garderobe || '') : '',
+            anziehen: a.dataset && a.dataset.anziehen !== undefined ? a.dataset.anziehen : null,
+            gedrueckt: a.getAttribute('aria-pressed'),
             id: a.id || '', label: a.getAttribute('aria-label') || ''};
 }"""
 
@@ -373,19 +376,26 @@ def _laden(seite, heute_stand, reiter="kopf"):
     seite.js("(r) => { festHeute = () => ''; showLaden(); ladenReiter = r; renderLaden(); }", reiter)
 
 
-def test_laden_fokus_und_ansage_nach_anziehen_und_ablegen(seite, heute_stand):
+def test_garderobe_fokus_und_ansage_nach_anziehen_und_ablegen(seite, heute_stand):
+    """Seit 14.12.2026 wird in der Garderobe im Profil angezogen, nicht mehr
+    im Laden (Ajdin: "beim laden kann man nur kaufen"). Jede Kachel ist ein
+    Umschalter mit aria-pressed; nach dem Tipp bleibt der Fokus auf ihr, und
+    die Ansage sagt, was geschah."""
     _laden(seite, heute_stand)
-    seite.page.locator('#ladenWaren button[data-tragen="hut"]').click()
+    seite.js("() => showKonto()")
+    name = seite.js("() => t(ZIERRAT.find(w => w.id === 'hut').titel)")
+    kachel = seite.page.locator('#garderobe .gstueck[data-anziehen="hut"]')
+    assert kachel.get_attribute("aria-pressed") == "false"
+    kachel.click()
     f = seite.js(FOKUS)
-    assert f["tragen"] == "hut", "der Fokus ist nach dem Anziehen weg: %s" % f
-    assert f["text"] == "Abnehmen"
-    assert f["label"].startswith("Abnehmen") and "Mütze" in f["label"], f["label"]
+    assert (f["anziehen"], f["gedrueckt"], f["text"]) == ("hut", "true", name), \
+        "der Fokus ist nach dem Anziehen weg: %s" % f
     _ansage_abwarten(seite, "Angezogen.")
 
     seite.page.wait_for_timeout(450)                       # sonst zaehlt es als Doppeltipp, siehe ladenTipp()
-    seite.page.locator('#ladenWaren button[data-tragen="hut"]').click()
+    kachel.click()
     f = seite.js(FOKUS)
-    assert (f["tragen"], f["text"]) == ("hut", "Tragen"), f
+    assert (f["anziehen"], f["gedrueckt"]) == ("hut", "false"), f
     _ansage_abwarten(seite, "Abgenommen.")
     assert seite.fehler == []
 
@@ -394,7 +404,9 @@ def test_laden_fokus_und_ansage_nach_kaufen(seite, heute_stand):
     _laden(seite, heute_stand)
     seite.page.locator('#ladenWaren button[data-ware="fes"]').click()
     f = seite.js(FOKUS)
-    assert f["tragen"] == "fes", "nach dem Kauf steht der Fokus nicht auf dem gekauften Stueck: %s" % f
+    # Seit 14.12.2026 auf dem Weg in die Garderobe (der Laden zieht nichts mehr an)
+    assert f["garderobe"] == "fes", "nach dem Kauf steht der Fokus nicht auf dem gekauften Stueck: %s" % f
+    assert f["label"].startswith(f["text"].rstrip(" \u203a").strip()), f
     _ansage_abwarten(seite, "Gekauft.")
     # Serienschutz: nach dem Kauf ist das Hoechste erreicht, der Knopf aus -
     # dann bleibt der Fokus in der Nahe, auf der Reiterwahl
@@ -408,7 +420,7 @@ def test_laden_fokus_und_ansage_nach_kaufen(seite, heute_stand):
 
 
 def test_laden_jeder_knopf_nennt_seinen_artikel(seite, heute_stand):
-    """Tragen, Abnehmen, Preis und Vollversion - in jedem Reiter steht der Name
+    """Zur Garderobe, Preis und Vollversion - in jedem Reiter steht der Name
     des Artikels im Namen des Knopfes, und der sichtbare Text vorn (WCAG 2.5.3)."""
     _laden(seite, heute_stand)
     probleme = seite.js("""() => {
@@ -417,9 +429,9 @@ def test_laden_jeder_knopf_nennt_seinen_artikel(seite, heute_stand):
             ladenReiter = g.id; renderLaden();
             document.querySelectorAll('#ladenWaren .ware').forEach(z => {
                 const titel = z.querySelector('.wt').textContent.trim();
-                z.querySelectorAll('button[data-tragen], button[data-ware], button[data-vollstueck], button.kauf:not([data-videoleben]):not(#ladenVoll)').forEach(b => {
+                z.querySelectorAll('button[data-garderobe], button[data-ware], button[data-vollstueck], button.kauf:not([data-videoleben]):not(#ladenVoll)').forEach(b => {
                     const name = b.getAttribute('aria-label') || '';
-                    const sicht = b.textContent.trim();
+                    const sicht = b.textContent.replace('\u203a', '').trim();
                     if(!name.startsWith(sicht) || name.indexOf(titel) < 0) out.push(g.id + ': "' + sicht + '" heisst "' + name + '" (Artikel ' + titel + ')');
                 });
             });

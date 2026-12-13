@@ -170,11 +170,12 @@ def test_gemalt_statt_emoji(browser, basis, sprache):
         assert note == {"bilder": [_bild("herzblau")], "text": t("bew.danke") + " MAIL"}, note
         seite.page.click("#bwZu")
 
-        # Profil mit Konto: der Brief vor der Adresse
+        # Profil mit Konto: die Adresse allein. Den Brief davor gibt es seit
+        # dem Profil im Design 1.6 (14.12.2026) nicht mehr - er sah aus wie
+        # ein Emoji.
         seite.js("() => { kontoMail = 'ich@probe.example'; showKonto(); }")
-        seite.page.wait_for_function("() => [...document.querySelectorAll('#setProfilMail img.sym')].every(i => i.complete)")
         mail = seite.js(BILDER_IN, "#setProfilMail")
-        assert mail == {"bilder": [_bild("brief")], "text": "ich@probe.example"}, mail
+        assert mail == {"bilder": [], "text": "ich@probe.example"}, mail
 
         for k in ("level.test", "bew.bewerten", "bew.danke"):
             assert not [e for e in GEMALT_WEG if e in t(k)], (k, t(k))

@@ -177,13 +177,15 @@ def test_index_ohne_gemalte_emojis_und_mit_bild(wurzel, index_html):
     """Im Quelltext der App (ohne Kommentare) steht keines dieser Emojis
     mehr. Stattdessen: Zielflagge vor dem Level-Test, Stern vor "Zmaj
     bewerten", blaues Herz nach "Danke!", Funken an der goldenen Flamme
-    (oben im Kopf und in flammeHtml), Brief vor der E-Mail im Profil."""
+    (oben im Kopf und in flammeHtml). Den Brief vor der E-Mail im Profil
+    gibt es seit dem Profil im Design 1.6 (14.12.2026) nicht mehr: die
+    Adresse steht allein, der Umschlag sah aus wie ein Emoji."""
     code = _ohne_kommentare(index_html)
     assert not [e for e in GEMALT_WEG if e in code]
     assert "bt.innerHTML = mitSymbol('ziel', esc(t('level.test')));" in code
     assert "#bwJa').innerHTML = mitSymbol('stern', esc(t('bew.bewerten')));" in code
     assert "note.insertAdjacentHTML('afterbegin', esc(t('bew.danke')) + ' ' + symbol('herzblau') + ' ');" in code
-    assert code.count("mitSymbol('brief', esc(") == 2
+    assert code.count("mitSymbol('brief'") == 0
     assert code.count('<span class="funke f') == 6
     assert code.count('<img class="sym sym-funken" src="symbole/funken.webp" alt="" aria-hidden="true">') == 3
     assert code.count("symbol('funken')") == 3

@@ -32,3 +32,114 @@
   .err{background:var(--accent-soft); color:var(--ink); padding:12px 16px; border-radius:12px; font-size:14px; margin-bottom:14px; display:none; text-align:left; line-height:1.6}
   @media (prefers-reduced-motion: reduce){*{animation:none!important; transition:none!important}}
 
+  /* ---------- Design 1.6: Profil und Garderobe (14.12.2026) ----------
+     Ajdin am 14.12.2026: "Mach bei dem Benutzer teil auch unten eine
+     Garderobe die skins und Kleidung die man schon gekauft hat und beim
+     laden kann man nur kaufen". Dazu das ganze Profil im Stil von Laden und
+     Wiederholen (v16g): weisse Karten mit Tiefe, gemalte Bilder, Knoepfe
+     mit Unterkante, oben eine dunkle Petrol-Karte mit Zmajs Kopf. Keine
+     Personen- und Briefsymbole mehr - sie sahen aus wie Emojis.
+     Die Kopfknoepfe rollen hier mit weg: sie stehen frei ueber der Seite
+     (ohne Leiste, karta.css), und beim Rollen lagen die Karten sonst unter
+     ihnen ("ueberlappen die Karte Erfolge"). Ohne Herzen und Muenzen oben
+     braucht das Profil sie nicht stehend. */
+  body:not(.vorAnmeldung):has(#kontoView[style*="block"]) header{position:relative; top:auto}
+  body:not(.vorAnmeldung) #kontoView .section{position:relative; margin:0 0 14px; padding:16px; border:0; border-radius:20px; background:var(--k-karte);
+    box-shadow:0 4px 0 hsl(230 20% 50% / .14), 0 8px 18px hsl(230 30% 10% / .10)}
+  body:not(.vorAnmeldung) #kontoView .section > h2{margin:0 0 12px; font:800 20px/1.2 var(--k-titel); color:var(--k-text)}
+  body:not(.vorAnmeldung) #kontoView .section h3{margin:16px 2px 8px; font:800 13px var(--font-ui); letter-spacing:.04em; text-transform:uppercase; color:var(--k-text2)}
+  body:not(.vorAnmeldung) #kontoView .setting{border-top-color:var(--k-linie)}
+  body:not(.vorAnmeldung) #kontoView .setting .st{font:800 15px var(--font-ui); color:var(--k-text); overflow-wrap:anywhere}
+  body:not(.vorAnmeldung) #kontoView .setting .sd{font:600 13px/1.4 var(--font-ui); color:var(--k-text2)}
+  body:not(.vorAnmeldung) #kontoView .btn.ghost{flex:none; min-height:44px; padding:0 16px; border:0; border-radius:14px; background:var(--k-erhaben); color:var(--k-text);
+    font:800 15px var(--k-titel); box-shadow:0 3px 0 hsl(230 15% 50% / .25)}
+  body:not(.vorAnmeldung) #kontoView .btn.ghost:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 hsl(230 15% 50% / .25)}
+  body:not(.vorAnmeldung) #kontoView #kontoKasten .row .btn.ghost{flex:1}
+  body:not(.vorAnmeldung) #kontoView #setKontoWeg{color:var(--k-falsch-klein)}
+
+  /* Die Profilkarte: dunkles Petrol wie die Vollversion im Laden, Zmajs
+     Kopf in der Farbe, die er traegt, auf einem hellen Kreis */
+  body:not(.vorAnmeldung) #kontoView .profilkarte{display:flex; align-items:center; gap:14px; margin:0 0 14px; padding:16px 18px; border-radius:22px; color:#fff;
+    background:linear-gradient(140deg, hsl(199 40% 34%), hsl(205 50% 22%));
+    box-shadow:0 4px 0 hsl(205 55% 14%), 0 10px 22px hsl(205 50% 10% / .25)}
+  body:not(.vorAnmeldung) #kontoView .profilkarte[hidden]{display:none}
+  body:not(.vorAnmeldung) #kontoView .pkbild{flex:none; display:grid; place-items:center; width:76px; height:76px; border-radius:50%;
+    background:radial-gradient(circle at 50% 38%, hsl(199 45% 88%), hsl(199 35% 72%));
+    box-shadow:0 0 0 3px hsl(0 0% 100% / .85), 0 4px 0 3px hsl(205 55% 14% / .6)}
+  body:not(.vorAnmeldung) #kontoView .pkbild img{width:60px; height:60px; object-fit:contain; margin-top:4px}
+  body:not(.vorAnmeldung) #kontoView .pktext{flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:6px}
+  body:not(.vorAnmeldung) #kontoView .pkname{margin:0; font:800 24px/1.15 var(--k-titel); color:#fff; overflow-wrap:anywhere; text-shadow:0 1.5px 0 hsl(204 60% 12% / .5)}
+  body:not(.vorAnmeldung) #kontoView .pkvoll{display:inline-flex; align-items:center; gap:5px; padding:4px 11px 4px 7px; border-radius:99px;
+    background:var(--k-gelb); color:var(--k-gelb-text); font:800 13px var(--k-titel); box-shadow:0 2px 0 hsl(40 70% 30%)}
+  body:not(.vorAnmeldung) #kontoView .pkvoll[hidden]{display:none}
+  body:not(.vorAnmeldung) #kontoView .pkvoll .sym{--sg:1.4em}
+
+  /* Erfolge: dieselbe Karte wie alle anderen */
+  body:not(.vorAnmeldung) #kontoView .erfolgleiste{margin:0 0 14px; padding:12px 14px; border:0; border-radius:20px; background:var(--k-karte);
+    box-shadow:0 4px 0 hsl(230 20% 50% / .14), 0 8px 18px hsl(230 30% 10% / .10)}
+  body:not(.vorAnmeldung) #kontoView .erfolgleiste:active{transform:translateY(2px); box-shadow:0 2px 0 hsl(230 20% 50% / .14), 0 4px 10px hsl(230 30% 10% / .10)}
+  body:not(.vorAnmeldung) #kontoView .erfolgleiste .elkopf{font:800 13px var(--font-ui); color:var(--k-text2)}
+  body:not(.vorAnmeldung) #kontoView .erfolgleiste .elstand{font:800 18px var(--k-titel); color:var(--k-text)}
+  body:not(.vorAnmeldung) #kontoView .erfolgleiste .elpfeil{color:var(--k-text3)}
+
+  /* Lernserie: drei Kacheln, je ein gemaltes Bild, die Zahl gross */
+  body:not(.vorAnmeldung) #kontoView .pzahlen{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px}
+  body:not(.vorAnmeldung) #kontoView .pzahl{display:flex; flex-direction:column; align-items:center; gap:1px; min-width:0; margin:0; padding:12px 6px 11px; border:0; border-radius:16px;
+    background:var(--k-flaeche2, var(--k-erhaben)); color:var(--k-text); font:inherit; text-align:center}
+  body:not(.vorAnmeldung) #kontoView button.pzahl{cursor:pointer; box-shadow:0 3px 0 hsl(40 70% 38% / .55); background:hsl(48 95% 55% / .22)}
+  body:not(.vorAnmeldung) #kontoView button.pzahl:active{transform:translateY(2px); box-shadow:0 1px 0 hsl(40 70% 38% / .55)}
+  body:not(.vorAnmeldung) #kontoView .pzbild{display:grid; place-items:center; width:44px; height:44px; margin-bottom:4px}
+  body:not(.vorAnmeldung) #kontoView .pzbild img{width:40px; height:40px; object-fit:contain}
+  body:not(.vorAnmeldung) #kontoView .pzahl b{font:800 26px/1.05 var(--k-titel); color:var(--k-text)}
+  /* Lange Woerter ("reeksbeschermingen", "rekkebeskyttelser") brachen hier
+     mitten im Wort um. Jetzt trennt ein weiches Trennzeichen in sprachen.py
+     an der Fuge, und was dann noch nicht passt, setzt namenEinpassen()
+     etwas kleiner - wie die Namen in der Garderobe (Pruefung 14.12.2026). */
+  body:not(.vorAnmeldung) #kontoView .pzname{display:block; width:100%; font:700 12.5px/1.25 var(--font-ui); color:var(--k-text2); overflow-wrap:normal; hyphens:manual}
+  body:not(.vorAnmeldung) #kontoView .pzname.eng{overflow-wrap:anywhere}
+  body:not(.vorAnmeldung) #kontoView .pzneben{font:800 11.5px/1.25 var(--font-ui); color:var(--k-petrol-text)}
+  body:not(.vorAnmeldung) #kontoView .pzneben:empty{display:none}
+  body:not(.vorAnmeldung) #kontoView .pzinfo{margin:12px 2px 0; font:600 12.5px/1.45 var(--font-ui) !important; color:var(--k-text2) !important; padding:0 !important}
+
+  /* Die Garderobe: oben Zmaj im Aufzug auf einer kleinen Buehne, darunter
+     je Gruppe die Stuecke als Kacheln. Getragen: Petrol-Rand und Haken. */
+  body:not(.vorAnmeldung) #kontoView .gbuehne{position:relative; height:176px; margin:0 0 4px; border-radius:18px; overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 18%, hsl(199 45% 90%), hsl(199 32% 78%) 70%, hsl(200 30% 70%))}
+  body:not(.vorAnmeldung) #kontoView .gbuehne::after{content:""; position:absolute; left:50%; bottom:14px; width:120px; height:16px; margin-left:-60px; border-radius:50%;
+    background:radial-gradient(closest-side, hsl(205 50% 18% / .28), transparent)}
+  body:not(.vorAnmeldung) #kontoView .gbuehne .zmaj-anim, body:not(.vorAnmeldung) #kontoView .gbuehne > img, body:not(.vorAnmeldung) #kontoView .gbuehne > svg{position:relative; z-index:1; width:160px; height:160px; margin:8px auto 0}
+  body:not(.vorAnmeldung) #kontoView .graster{display:grid; grid-template-columns:repeat(auto-fill, minmax(86px, 1fr)); gap:10px}
+  body:not(.vorAnmeldung) #kontoView .gstueck{position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; margin:0; padding:10px 4px 9px;
+    border:0; border-radius:16px; background:var(--k-flaeche2, var(--k-erhaben)); color:var(--k-text); font:inherit; cursor:pointer;
+    box-shadow:0 3px 0 hsl(230 15% 50% / .22); -webkit-tap-highlight-color:transparent}
+  body:not(.vorAnmeldung) #kontoView .gstueck:active{transform:translateY(2px); box-shadow:0 1px 0 hsl(230 15% 50% / .22)}
+  body:not(.vorAnmeldung) #kontoView .gbild{display:block; width:58px; height:58px; background:var(--gbild, none) center / contain no-repeat}
+  body:not(.vorAnmeldung) #kontoView .gstueck.farbe .gbild{width:54px; height:62px}
+  body:not(.vorAnmeldung) #kontoView .gname{display:block; width:100%; font:800 12.5px/1.2 var(--font-ui); text-align:center; overflow-wrap:normal; hyphens:manual}
+  body:not(.vorAnmeldung) #kontoView .gname.eng{overflow-wrap:anywhere}
+  body:not(.vorAnmeldung) #kontoView .gstueck.an{background:var(--k-karte); box-shadow:inset 0 0 0 3px var(--k-petrol), 0 3px 0 hsl(204 48% 20%)}
+  body:not(.vorAnmeldung) #kontoView .gstueck.an .gname{color:var(--k-petrol-text)}
+  body:not(.vorAnmeldung) #kontoView .gstueck.an::after{content:""; position:absolute; top:-6px; right:-6px; width:24px; height:24px; border-radius:50%;
+    background:var(--k-petrol); box-shadow:0 0 0 2px var(--k-karte)}
+  body:not(.vorAnmeldung) #kontoView .gstueck.an::before{content:""; position:absolute; z-index:1; top:0; right:2px; width:6px; height:11px;
+    border:solid #fff; border-width:0 3px 3px 0; transform:rotate(45deg)}
+  body:not(.vorAnmeldung) #kontoView .gstueck.hervor{animation:wareHervor 1.1s ease-out 2}
+  body:not(.vorAnmeldung) #kontoView .gleer{margin:12px 2px 12px; font:700 14px/1.45 var(--font-ui); color:var(--k-text2); text-align:center}
+  body:not(.vorAnmeldung) #kontoView .gladen{display:flex; justify-content:center; width:100%; min-height:50px; border:0; border-radius:16px; background:var(--k-gelb); color:var(--k-gelb-text);
+    font:800 17px var(--k-titel); box-shadow:0 4px 0 hsl(40 70% 38%)}
+  body:not(.vorAnmeldung) #kontoView .gladen:active{transform:translateY(3px); box-shadow:0 1px 0 hsl(40 70% 38%)}
+  body:not(.vorAnmeldung) #kontoView .gfest{margin:14px 2px 2px; font:600 12.5px/1.45 var(--font-ui); color:var(--k-text2)}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) body:not(.vorAnmeldung) #kontoView .gbuehne{background:radial-gradient(120% 90% at 50% 18%, hsl(200 30% 32%), hsl(203 30% 22%) 70%, hsl(205 32% 17%))}
+    :root:not([data-theme="light"]) body:not(.vorAnmeldung) #kontoView .pkbild{background:radial-gradient(circle at 50% 38%, hsl(199 35% 62%), hsl(200 32% 42%))}
+    :root:not([data-theme="light"]) body:not(.vorAnmeldung) #kontoView button.pzahl{background:var(--k-erhaben); box-shadow:inset 0 0 0 2px hsl(45 85% 55% / .6), 0 3px 0 hsl(40 60% 28%)}
+    :root:not([data-theme="light"]) body:not(.vorAnmeldung) #kontoView .gbild{background:var(--gbild, none) center / contain no-repeat, radial-gradient(closest-side, hsl(199 30% 62% / .42), transparent)}
+  }
+  :root[data-theme="dark"] body:not(.vorAnmeldung) #kontoView .gbuehne{background:radial-gradient(120% 90% at 50% 18%, hsl(200 30% 32%), hsl(203 30% 22%) 70%, hsl(205 32% 17%))}
+  :root[data-theme="dark"] body:not(.vorAnmeldung) #kontoView .pkbild{background:radial-gradient(circle at 50% 38%, hsl(199 35% 62%), hsl(200 32% 42%))}
+  :root[data-theme="dark"] body:not(.vorAnmeldung) #kontoView button.pzahl{background:var(--k-erhaben); box-shadow:inset 0 0 0 2px hsl(45 85% 55% / .6), 0 3px 0 hsl(40 60% 28%)}
+  :root[data-theme="dark"] body:not(.vorAnmeldung) #kontoView .gbild{background:var(--gbild, none) center / contain no-repeat, radial-gradient(closest-side, hsl(199 30% 62% / .42), transparent)}
+  /* Tastatur und Bildschirmleser: ein klarer Ring um die Kachel mit dem Fokus */
+  body:not(.vorAnmeldung) #kontoView .gstueck:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
+  body:not(.vorAnmeldung) #kontoView button.pzahl:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
+  body:not(.vorAnmeldung) #kontoView .gladen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}

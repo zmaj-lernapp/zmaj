@@ -3,7 +3,8 @@
 
 Pruefbericht 1.3, G9. Ein schneller Doppeltipp auf Herz kostete 200 statt 100
 Muenzen und gab zwei Leben, beim Serienschutz ebenso. Beim Zierrat wurde
-gekauft und mit dem zweiten Tipp sofort wieder abgenommen. Die Sperre sitzt in
+gekauft und mit dem zweiten Tipp sofort wieder abgenommen (seit 14.12.2026
+zieht der Laden nichts mehr an, das geht in der Garderobe im Profil). Die Sperre sitzt in
 den Klick-Horchern, nicht in kaufe() und trage(), denn die rufen andere Stellen
 direkt und bewusst nacheinander auf (test_haut_alle.py). Geklickt wird deshalb
 mit der Maus an dieselbe Stelle, wie ein Finger es taete: renderLaden() zeichnet
@@ -57,7 +58,11 @@ def test_doppeltipp_auf_serienschutz_kauft_einmal(seite, heute_stand):
     assert seite.fehler == []
 
 
-def test_doppeltipp_auf_zierrat_kauft_und_laesst_ihn_an(seite, heute_stand):
+def test_doppeltipp_auf_zierrat_kauft_einmal_und_zieht_nicht_an(seite, heute_stand):
+    """Ajdin 14.12.2026: "beim laden kann man nur kaufen". Der Doppeltipp
+    kauft einmal und zieht nichts an; wo der Preis stand, steht die Marke
+    "Gekauft" (kein Knopf), darunter der Weg in die Garderobe. Dort zieht
+    auch ein Doppeltipp nur einmal an, ein Tipp mit Absicht wieder aus."""
     _laden(seite, heute_stand)
     ware = seite.js("""() => { ladenReiter = GRUPPEN.find(g => g.id !== 'vorrat').id; renderLaden();
         return document.querySelector('#ladenWaren button[data-ware]').dataset.ware; }""")
@@ -66,10 +71,28 @@ def test_doppeltipp_auf_zierrat_kauft_und_laesst_ihn_an(seite, heute_stand):
     _doppeltipp(seite, '#ladenWaren button[data-ware="%s"]' % ware)
     z = seite.js(ZUSTAND)
     assert z["m"] == vorher["m"] - preis, (vorher, z)
-    assert ware in z["besitz"] and ware in z["getragen"], z
-    # Ein Tipp mit Absicht nimmt es ab
+    assert ware in z["besitz"] and ware not in z["getragen"], z
+    zeile = seite.js("""(id) => { const w = document.querySelector('#ladenWaren .ware[data-w="' + id + '"]');
+        return [w.querySelector('.kaufmarke').textContent, [...w.querySelectorAll('button')].map(b => b.dataset.garderobe),
+                document.querySelector('.kurznote') && document.querySelector('.kurznote').textContent]; }""", ware)
+    assert zeile == [seite.js("() => t('laden.gekauft_kurz')"), [ware],
+                     seite.js("() => t('laden.anziehen_hinweis')")], zeile
+
+    # Zur Garderobe: das Profil geht auf, die Kachel steht da, noch nicht an
     seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
-    seite.page.locator('#ladenWaren button[data-tragen="%s"]' % ware).click()
+    seite.page.locator('#ladenWaren button[data-garderobe="%s"]' % ware).click()
+    seite.page.wait_for_function("() => sichtbar('kontoView')")
+    kachel = '#garderobe .gstueck[data-anziehen="%s"]' % ware
+    seite.page.locator(kachel).scroll_into_view_if_needed()
+    assert seite.page.locator(kachel).get_attribute("aria-pressed") == "false"
+    seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
+    _doppeltipp(seite, kachel)
+    z = seite.js(ZUSTAND)
+    assert ware in z["getragen"] and z["m"] == vorher["m"] - preis, z
+    assert seite.page.locator(kachel).get_attribute("aria-pressed") == "true"
+    # Ein Tipp mit Absicht zieht es aus
+    seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
+    seite.page.locator(kachel).click()
     z = seite.js(ZUSTAND)
     assert ware in z["besitz"] and ware not in z["getragen"], z
     assert seite.fehler == []
