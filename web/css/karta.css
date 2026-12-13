@@ -932,7 +932,7 @@
   #lesson .card:has(> #lBody > .row > :is(#xCheck, #xNext)), #test .card:has(> #tBody > .row > :is(#xCheck, #xNext)), #einstufungView .card:has(> #eBody > .row > :is(#xCheck, #xNext)){--l-boden:82px}
   #lesson .card:has(> #lBody > .blase), #test .card:has(> #tBody > .blase), #einstufungView .card:has(> #eBody > .blase){display:flex; flex-direction:column; align-items:stretch;
     padding:6px 16px calc(18px + var(--bogen-hoch, 0px)); border-radius:26px; background:var(--k-karte); box-shadow:0 4px 0 var(--l-karte-kante), var(--l-karte-schatten);
-    margin-bottom:calc(82px - 48px + var(--bogen-platz, 0px));
+    margin-bottom:calc(82px - 48px);   /* --bogen-platz nur, solange der Bogen steht (unten) - sonst rollte die naechste Aufgabe um den alten Wert */
     min-height:calc(100vh - var(--k-kopf-oben) - var(--l-boden) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     min-height:calc(100dvh - var(--k-kopf-oben) - var(--l-boden) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
   /* In der Lektion ist die Update-Leiste aus (nurHerz), ihr Platz unter der
@@ -942,7 +942,7 @@
   #lesson .card:has(> #lBody > .blase) > #lBody, #test .card:has(> #tBody > .blase) > #tBody, #einstufungView .card:has(> #eBody > .blase) > #eBody{display:contents}
   #lesson .card:has(> #lBody > .blase) > .kastenkopf, #test .card:has(> #tBody > .blase) > .kastenkopf, #einstufungView .card:has(> #eBody > .blase) > .kastenkopf{order:0}
   #lBody > .kicker, #tBody > .kicker, #eBody > .kicker{order:1}
-  #lesson .card:has(> #lBody > .blase) > .zmaj.mini, #test .card:has(> #tBody > .blase) > .zmaj.mini, #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{order:2; flex:none; align-self:center; width:var(--zm); height:var(--zm); margin:auto 0 0}
+  #lesson .card:has(> #lBody > .blase) > .zmaj.mini, #test .card:has(> #tBody > .blase) > .zmaj.mini, #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{order:2; flex:none; align-self:center; width:calc(var(--zm) - var(--zm-weg, 0px)); height:calc(var(--zm) - var(--zm-weg, 0px)); margin:auto 0 0}   /* --zm-weg: bogenPlatz() (start.js), solange der Bogen steht */
   #lBody > .blase, #tBody > .blase, #eBody > .blase{order:3}
   #lBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic), #tBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic), #eBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic){order:4}
   #lBody > :is(.kachelbank, .heard), #tBody > :is(.kachelbank, .heard), #eBody > :is(.kachelbank, .heard){order:5}
@@ -1052,6 +1052,24 @@
   #lesson .opt.kachel.platz, #test .opt.kachel.platz, #einstufungView .opt.kachel.platz{color:transparent; background:var(--k-erhaben); border-color:transparent; box-shadow:none; transform:none}
   #lesson .kachelzeile.ok .opt.kachel, #test .kachelzeile.ok .opt.kachel, #einstufungView .kachelzeile.ok .opt.kachel{box-shadow:0 3px 0 var(--l-ok-rand)}
   #lesson .kachelzeile.no .opt.kachel, #test .kachelzeile.no .opt.kachel, #einstufungView .kachelzeile.no .opt.kachel{box-shadow:0 3px 0 var(--l-no-rand)}
+  /* Satzbau auf kleinen Handys (Pruefung 14.12.2026): Zmaj ueber der Blase,
+     zwei Reihen Satzzeile und drei Reihen Wortvorrat passten bei 780 und
+     weniger Punkten Hoehe nicht mehr ueber Pruefen - die Seite rollte, und
+     Pruefen lag ueber den letzten Kacheln (bei 360x780 in jeder achten
+     Satzbau-Aufgabe, bei 360x726 in fast jeder dritten). Bis 900 Punkte
+     Hoehe ist Zmaj beim Satzbau darum kleiner, und bei langen Saetzen (ab
+     acht Kacheln im Vorrat) steht er wie am Tablet quer links neben der
+     Blase, der Zipfel zeigt zu ihm. Bei kurzen Saetzen bleibt er darueber -
+     links daneben stuende die Aufgabe dort wieder in viel leerer Flaeche.
+     Die Zahl der Kacheln aendert sich beim Legen nicht (im Vorrat bleibt
+     ein Platzhalter), die Anordnung springt also nicht. */
+  @media (max-height:900px){
+    html:not(.gross) #lesson .card:has(> #lBody > .kachelbank), html:not(.gross) #test .card:has(> #tBody > .kachelbank), html:not(.gross) #einstufungView .card:has(> #eBody > .kachelbank){--zm:clamp(88px, calc(var(--lh) * .34 - 160px), 150px)}
+    html:not(.gross) #lesson .card:has(> #lBody > .kachelbank > .opt:nth-child(8)), html:not(.gross) #test .card:has(> #tBody > .kachelbank > .opt:nth-child(8)), html:not(.gross) #einstufungView .card:has(> #eBody > .kachelbank > .opt:nth-child(8)){--zm:clamp(80px, calc(var(--lh) * .2 - 60px), 100px)}
+    html:not(.gross) #lesson .card:has(> #lBody > .kachelbank > .opt:nth-child(8)) > .zmaj.mini, html:not(.gross) #test .card:has(> #tBody > .kachelbank > .opt:nth-child(8)) > .zmaj.mini, html:not(.gross) #einstufungView .card:has(> #eBody > .kachelbank > .opt:nth-child(8)) > .zmaj.mini{align-self:flex-start; width:var(--zm); height:var(--zm); margin-bottom:calc(-1 * var(--zm))}
+    html:not(.gross) :is(#lBody, #tBody, #eBody):has(> .kachelbank > .opt:nth-child(8)) > .blase{display:flex; flex-direction:column; justify-content:center; align-self:flex-start; min-width:0; min-height:var(--zm); max-width:calc(100% - var(--zm) - 14px); margin:0 0 0 calc(var(--zm) + 14px)}
+    html:not(.gross) :is(#lBody, #tBody, #eBody):has(> .kachelbank > .opt:nth-child(8)) > .blase::before{left:-10px; top:calc(var(--zm) / 2); margin:-9px 0 0; border-width:0 0 2px 2px; border-radius:0 0 0 4px}
+  }
   /* Schreiben: ein grosses Feld in Kartenfarbe, petrol, solange man tippt */
   #lBody > .type-input, #tBody > .type-input, #eBody > .type-input{display:block; width:100%; max-width:none; min-height:58px; margin:16px 0 0; padding:12px 16px; border:2px solid var(--l-fokus-rand, var(--k-erhaben)); border-radius:16px; background:var(--k-karte); color:var(--k-text); font:700 21px/1.25 var(--k-titel); text-align:left; box-shadow:var(--l-fokus-ring, inset 0 3px 0 hsl(30 30% 25% / .05))}
   input.type-input:focus{outline:none; --l-fokus-rand:var(--l-wahl-rand); --l-fokus-ring:0 0 0 3px hsl(200 45% 50% / .22)}
@@ -1202,9 +1220,20 @@
   #lBody:has(.weiterbox) > .skip, #tBody:has(.weiterbox) > .skip, #eBody:has(.weiterbox) > .skip{display:block; visibility:hidden}
   /* Ist der Bogen hoeher als der Platz darunter, gibt bogenPlatz()
      (start.js) der Karte so lange unten Rand dazu (--bogen-platz, im
-     margin-bottom der Karte oben) */
+     margin-bottom der Karte gleich hier unten) */
+  /* Pruefung 14.12.2026: bogenPlatz() rechnet damit, dass die Seite bis
+     zum unteren Rand reicht - jedes Pixel --bogen-platz ist dann ein Pixel
+     zum Rollen. Seit die Karte ueber dem Boden von 200 px endet, war das
+     nicht mehr so: der Rand fiel in die leere Flaeche darunter, die Seite
+     rollte nicht, und am kleinen Handy (360x780, Grammatik falsch mit
+     Erklaerung) lag die richtige Antwort unter dem Bogen. Solange der Bogen
+     steht, reicht die Seite darum bis zum Rand (Boden minus die 48 px der
+     Seite) - zu sehen ist davon nichts, der Bogen liegt darueber, und
+     gerollt wird nur, wenn bogenPlatz() es will. */
+  #lesson .card:has(> #lBody > .blase):has(> #lBody > .antwortfeld), #test .card:has(> #tBody > .blase):has(> #tBody > .antwortfeld), #einstufungView .card:has(> #eBody > .blase):has(> #eBody > .antwortfeld){margin-bottom:calc(var(--l-boden) - 48px + var(--bogen-platz, 0px))}
   /* 13.12.2026: vorher nimmt der Bogen die Luft ueber den Antworten (--bogen-hoch), die gleiten mit ihm hoch */
   #lesson .card.bogenhoch, #test .card.bogenhoch, #einstufungView .card.bogenhoch{transition:padding-bottom .26s cubic-bezier(.2,.8,.3,1)}
+  #lesson .card.bogenhoch > .zmaj.mini, #test .card.bogenhoch > .zmaj.mini, #einstufungView .card.bogenhoch > .zmaj.mini{transition:width .26s cubic-bezier(.2,.8,.3,1), height .26s cubic-bezier(.2,.8,.3,1)}
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-rand:hsl(150 30% 26%); --rm-text:hsl(140 55% 76%)}
     :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-rand:hsl(4 30% 28%); --rm-text:hsl(4 85% 80%)}

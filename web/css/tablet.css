@@ -49,7 +49,7 @@
      Zmaj steht hier links neben der Blase statt darueber, drei Antworten
      nebeneinander - so passt alles ueber den Bogen, und nach dem Tippen
      rollt nichts (test_tablet). Die Blase zeigt mit dem Zipfel nach links. */
-  html.gross:not(.hoch) #lesson .card:has(> #lBody > .blase) > .zmaj.mini, html.gross:not(.hoch) #test .card:has(> #tBody > .blase) > .zmaj.mini, html.gross:not(.hoch) #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{align-self:flex-start; margin-bottom:calc(-1 * var(--zm))}
+  html.gross:not(.hoch) #lesson .card:has(> #lBody > .blase) > .zmaj.mini, html.gross:not(.hoch) #test .card:has(> #tBody > .blase) > .zmaj.mini, html.gross:not(.hoch) #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{align-self:flex-start; width:var(--zm); height:var(--zm); margin-bottom:calc(-1 * var(--zm))}
   html.gross:not(.hoch) #lBody > .blase, html.gross:not(.hoch) #tBody > .blase, html.gross:not(.hoch) #eBody > .blase{display:flex; flex-direction:column; justify-content:center; align-self:flex-start; min-height:var(--zm); max-width:calc(100% - var(--zm) - 18px); margin:0 0 0 calc(var(--zm) + 18px)}
   html.gross:not(.hoch) #lBody > .blase::before, html.gross:not(.hoch) #tBody > .blase::before, html.gross:not(.hoch) #eBody > .blase::before{left:-10px; top:50%; margin:-9px 0 0; border-width:0 0 2px 2px; border-radius:0 0 0 4px}
   html.gross:not(.hoch) #lBody > .options:has(> .opt:nth-child(3):last-child), html.gross:not(.hoch) #tBody > .options:has(> .opt:nth-child(3):last-child), html.gross:not(.hoch) #eBody > .options:has(> .opt:nth-child(3):last-child){grid-template-columns:repeat(3, 1fr)}

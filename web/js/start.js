@@ -399,6 +399,7 @@ function bogenHochWeg(karte){
   if(!karte) return;
   karte.classList.remove('bogenhoch');
   karte.style.removeProperty('--bogen-hoch');
+  karte.style.removeProperty('--zm-weg');
 }
 function bogenPlatz(feld, unten){
   const karte = feld.closest('.card');
@@ -418,7 +419,26 @@ function bogenPlatz(feld, unten){
      hochkommt (beim Satzbau gar nicht - dort bleibt es beim Rollen). */
   const h0 = karte.getBoundingClientRect().height, b0 = ziel.getBoundingClientRect().bottom;
   karte.style.setProperty('--bogen-hoch', Math.ceil(ueber) + 'px');
-  const hoch = Math.max(0, Math.floor(ueber - Math.max(0, karte.getBoundingClientRect().height - h0)));
+  let zuViel = Math.max(0, karte.getBoundingClientRect().height - h0);
+  /* Pruefung 14.12.2026: seit Zmaj und die Kacheln mit der Hoehe des
+     Handys wachsen ("sieht irgendwie leer aus"), ist die Karte meist voll -
+     bei langen Grammatik- und Satzantworten fehlte die Luft, und der Bogen
+     lag auch bei 412x915 bis zu 67 px ueber der roten bzw. gruenen Antwort.
+     Dann gibt Zmaj Platz ab: er wird um hoechstens 45 % kleiner (--zm-weg,
+     karta.css), die Antworten gleiten hoch, Titel und Kopfzeile bleiben
+     stehen. Steht er neben der Blase (Tablet quer, langer Satzbau),
+     bringt das nichts - dann bleibt er, wie er ist. */
+  const drache = zuViel > 0 ? karte.querySelector(':scope > .zmaj.mini') : null;
+  let weg = 0;
+  if(drache && drache.offsetHeight){
+    const f = drache.getBoundingClientRect().height / drache.offsetHeight || 1;   // Tablet: zoom
+    weg = Math.min(Math.ceil(zuViel / f), Math.floor(drache.offsetHeight * .45));
+    karte.style.setProperty('--zm-weg', weg + 'px');
+    const rest = Math.max(0, karte.getBoundingClientRect().height - h0);
+    if(rest >= zuViel - 1){ karte.style.removeProperty('--zm-weg'); weg = 0; }
+    else zuViel = rest;
+  }
+  const hoch = Math.max(0, Math.floor(ueber - zuViel));
   karte.style.setProperty('--bogen-hoch', hoch + 'px');
   const gehoben = b0 - ziel.getBoundingClientRect().bottom;
   if(gehoben < 1) bogenHochWeg(karte);
@@ -426,12 +446,14 @@ function bogenPlatz(feld, unten){
     ueber -= gehoben;
     if(!ruhig){   // weich, im Takt des Bogens (rmHoch 260 ms)
       karte.style.setProperty('--bogen-hoch', '0px');
+      if(weg) karte.style.setProperty('--zm-weg', '0px');
       void karte.offsetHeight;
       karte.classList.add('bogenhoch');
       karte.style.setProperty('--bogen-hoch', hoch + 'px');
+      if(weg) karte.style.setProperty('--zm-weg', weg + 'px');
     }
   }
-  if(ueber <= 0) return;
+  if(ueber < 1) return;   // Bruchteile eines Pixels nicht rollen (14.12.2026)
   const frei = document.documentElement.scrollHeight - innerHeight - scrollY;
   if(frei < ueber) karte.style.setProperty('--bogen-platz', Math.ceil(ueber - frei) + 'px');   // karta.css: margin-bottom, nur solange der Bogen da ist
   try{ scrollBy({top: ueber, behavior: ruhig ? 'auto' : 'smooth'}); }catch(e){ scrollBy(0, ueber); }
