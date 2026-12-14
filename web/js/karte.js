@@ -449,13 +449,13 @@ function karteZeichnen(){
        Rand hin dunkler, damit "Zurueck zu A1" sich abhebt. A1 hat keinen
        Reiter davor: dort endet die Karte mit ihrem untersten Stueck, das
        Schild steht ueber Weitermachen (kgrenze.ende, weltVonOhneBoden). */
+    /* v16j (Ajdin zu v16i: "Mach wie beim weiter gehen also von A2 zu B1
+       auch so ein weissen Uebergang bei B1 zu A2"): unten wie oben. Die
+       Karte laeuft nach unten weich ins Helle aus (karta.css), darunter
+       steht "Zurueck zu A2" auf hellem Grund - ohne das Bild des Reiters
+       davor. */
     let boden = '';
-    if(z === 0 && zurueck){
-      const kd = stufeRandStueck(davor, true), sd = kd != null ? ((WELT.stuecke['c' + kd] || {}).seite || 1.78) : 0;
-      boden = '<div class="kboden' + (kd == null ? ' ohnebild' : '') + '">' +
-        (kd != null ? '<div class="kboden-bild" aria-hidden="true" style="aspect-ratio:1 / ' + sd + '"><div class="kbilder">' + weltBilder(kd) + '</div></div>' : '') +
-        zurueck + '</div>';
-    }
+    if(z === 0 && zurueck) boden = '<div class="kboden ohnebild">' + zurueck + '</div>';
     return stueck + (tl.j === 0 ? weltSchild(tl.x, z === 0, z === 0 && !zurueck) : '') + boden;
   });
   /* Ganz oben: der naechste Reiter, ein Tipp oeffnet seine Karte */

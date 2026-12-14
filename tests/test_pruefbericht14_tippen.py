@@ -184,7 +184,7 @@ B1 = {
     "ich brauche eine bescheinigung:Trebam potvrdu": ["Treba mi potvrda"],    # d
     "ich vermisse dich:Nedostaješ mi": ["Fališ mi"],                          # e
     "wie heißt du?:Kako se zoveš?": ["Kako ti je ime?"],                      # f
-    "mach dir keine sorgen:Ne brini": ["Ne brini se"],                        # g
+    "mach dir keine sorgen:Ne brini se": ["Ne brini"],                        # g (seit 14.12.2026 getauscht)
     "ich werde arbeiten:Radit ću": ["Ja ću raditi"],                          # h
     "das auto des vaters:auto oca": ["očev auto"],                            # i
 }

@@ -75,7 +75,8 @@ def test_jedes_wort_findet_seine_aufnahme(grunddaten, index):
     ohne = [w["bs"] for k in grunddaten["kategorien"] for w in k["words"]
             if not de.ton_datei(w["bs"], toene)
             and ton_bauen.schluessel(w["bs"]) not in offen_p1020.TON      # Ton-Schritt, 07.11.2026
-            and ton_bauen.schluessel(w["bs"]) not in k2_einbau.TON_OFFEN]  # Ton-Schritt K2, 27.11.2026
+            and ton_bauen.schluessel(w["bs"]) not in k2_einbau.TON_OFFEN   # Ton-Schritt K2, 27.11.2026
+            and not de.ton_datei(w.get("ton") or "", toene)]               # Vertretung, 14.12.2026
     assert not ohne, ohne[:20]
 
 

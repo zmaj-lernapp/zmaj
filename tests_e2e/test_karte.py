@@ -376,9 +376,9 @@ def test_naehte_zmaj_zurueck(browser, basis, heute_stand, groesse):
                     return {schild: w.top - s.bottom, level1: s.top - k.bottom, karte: f.bottom - w.bottom}; }""")
                 assert 4 <= ende["schild"] <= 40 and ende["level1"] >= 0 and ende["karte"] >= 0, ende
                 continue
-            # Unter dem untersten Stueck das obere Ende der Stufe davor, angesetzt
-            oben_davor = {"A2": "/c5.", "B1": "/c12.", "B2": "/c30."}[st]
-            assert boden and oben_davor in boden["bild"] and abs(boden["naht"]) <= 2, (st, boden)   # die Stuecke greifen 1 Punkt ineinander
+            # Seit v16j (14.12.2026) unten wie oben ein weisser Uebergang:
+            # kein Bild der Stufe davor, der Boden schliesst an das unterste Stueck an
+            assert boden and boden["bild"] is None and abs(boden["naht"]) <= 2, (st, boden)
             assert zurueck["stufe"] == davor[st] and zurueck["frei"], (st, zurueck)
             assert 4 <= zurueck["luft"] <= 60 and zurueck["hoch"] >= 48, (st, zurueck)
             if st == "B1":

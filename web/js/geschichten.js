@@ -370,8 +370,20 @@ function showStoryQ(s, qi, right){
     const questLob = questZeilen();
     if(questLob) setTimeout(()=>sound('quest'), 850);   // nach der Fanfare, nicht darueber
     const hasNext = rIdx+1 < STORIES.length;
-    box.innerHTML='<div class="ergebnis-titel">'+t('gesch.fragen')+'</div>'+(all?'<div class="celebrate"><div class="zmaj cheer">'+zmaj('cheer')+'</div></div>':'')+
-      '<div class="feedback '+(all?'ok':'no')+'" style="text-align:center">'+t('gesch.ergebnis',{r:right, n:fragen.length})+(all?mitKonfetti(t('gesch.geschafft')):t('gesch.nochmal_lesen'))+'</div>'+erfolgLob+
+    /* Design 2.0 (14.12.2026, Ajdin zu v16i: "Beim Lesen ist noch das
+       vorherige geschafft Bildschirm und nicht das neue"): derselbe
+       Ergebnisschirm wie nach der Lektion - Titel mit Konfetti, Zmaj,
+       "Ohne Fehler", die Zahl gross mit "Richtig" darunter (karta.css,
+       auch fuer #rQ). Daneben gibt es keine Zahlenkacheln: Lesen bringt
+       keine neuen Woerter und kostet kein Leben. */
+    /* "gesch.geschafft" ist der Schluss eines Satzes (" – Geschichte
+       geschafft!" hinter "3 von 3 richtig"); als Titel ohne Strich vorn */
+    const geschafftTitel = ()=>{ const x = t('gesch.geschafft').replace(/^\s*[–—-]\s*/, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
+    box.innerHTML='<div class="ergebnis-titel">'+(all?mitKonfetti(geschafftTitel()):esc(t('gesch.fragen')))+'</div>'+
+      '<div class="celebrate"><div class="zmaj '+(all?'cheer':'sad')+'">'+zmaj(all?'cheer':'cry')+'</div></div>'+
+      (all ? '<div class="ergebnis-lob">'+esc(t('lektion.fehlerfrei'))+'</div>' : '')+
+      '<div class="result-big'+(all?'':' fail')+'" data-label="'+esc(t('stat.richtig'))+'">'+right+' / '+fragen.length+'</div>'+
+      (all ? '' : '<div class="feedback no">'+t('gesch.nochmal_lesen')+'</div>')+erfolgLob+
       '<div class="row"><button class="btn ghost" id="rAgain">'+t('gesch.fragen_nochmal')+'</button>'+(all && hasNext ? '<button class="btn know" id="rGoNext">'+t('gesch.naechste')+'</button>' : '')+'</div>'+
       /* Wie beim Vokabeltest: eine leise Reihe mit dem Weg heraus. Hier
          gab es bisher gar keinen - nur "nochmal" und "naechste". */

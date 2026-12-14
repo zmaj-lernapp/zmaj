@@ -55,6 +55,7 @@
   html.gross:not(.hoch) #lBody > .blase, html.gross:not(.hoch) #tBody > .blase, html.gross:not(.hoch) #eBody > .blase{display:flex; flex-direction:column; justify-content:center; align-self:flex-start; min-height:var(--zm); max-width:calc(100% - var(--zm) - 18px); margin:0 0 0 calc(var(--zm) + 18px)}
   html.gross:not(.hoch) #lBody > .blase::before, html.gross:not(.hoch) #tBody > .blase::before, html.gross:not(.hoch) #eBody > .blase::before{left:-10px; top:50%; margin:-9px 0 0; border-width:0 0 2px 2px; border-radius:0 0 0 4px}
   html.gross:not(.hoch) #lBody > .options:has(> .opt:nth-child(3):last-child), html.gross:not(.hoch) #tBody > .options:has(> .opt:nth-child(3):last-child), html.gross:not(.hoch) #eBody > .options:has(> .opt:nth-child(3):last-child){grid-template-columns:repeat(3, 1fr)}
+  html.gross:not(.hoch) #lBody > .options > .opt:nth-child(3):last-child, html.gross:not(.hoch) #tBody > .options > .opt:nth-child(3):last-child, html.gross:not(.hoch) #eBody > .options > .opt:nth-child(3):last-child{grid-column:auto}
   /* Geschafft-Schirm (13.12.2026): am Handy steht der Inhalt oben und der
      Knopf unten. Am Tablet blieb dazwischen die halbe Seite leer - dort
      steht der Inhalt in der Mitte zwischen Kopf und Knopf. */

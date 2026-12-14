@@ -4158,9 +4158,9 @@
    <tuv xml:lang="da"><seg>Intet problem</seg></tuv>
    <tuv xml:lang="fr"><seg>Pas de problème</seg></tuv>
   </tu>
-  <tu tuid="mach dir keine sorgen:Ne brini" segtype="phrase">
+  <tu tuid="mach dir keine sorgen:Ne brini se" segtype="phrase">
    <prop type="x-kind">word</prop>
-   <tuv xml:lang="bs"><seg>Ne brini</seg></tuv>
+   <tuv xml:lang="bs"><seg>Ne brini se</seg></tuv>
    <tuv xml:lang="de"><seg>Mach dir keine Sorgen</seg></tuv>
    <tuv xml:lang="en"><seg>Do not worry</seg></tuv>
    <tuv xml:lang="tr"><seg>Merak etme</seg></tuv>

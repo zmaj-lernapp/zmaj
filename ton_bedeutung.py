@@ -63,6 +63,16 @@ TABELLE = os.path.join(ORDNER, "ton_bedeutung.json")
 ABSCHNITTE = ("woerter", "vorgemerkt", "grammatik", "geschichten", "saetze")
 
 
+def vertretung(pfad=None):
+    """{Wort-ID: Ton-Schluessel} fuer Vokabeln, deren eigene Aufnahme noch
+    fehlt und die bis dahin die eines anderen Worts spielen (14.12.2026)."""
+    pfad = pfad or TABELLE
+    if not os.path.exists(pfad):
+        return {}
+    with io.open(pfad, encoding="utf-8") as f:
+        return dict(json.load(f).get("vertretung") or {})
+
+
 def lade(pfad=None):
     """Die Tabelle, bei jedem Aufruf frisch gelesen (wie lade_daten() die
     Inhaltsdateien). Fehlt die Datei, sind alle Abschnitte leer."""
@@ -71,7 +81,9 @@ def lade(pfad=None):
         return {k: {} for k in ABSCHNITTE}
     with io.open(pfad, encoding="utf-8") as f:
         daten = json.load(f)
-    return {k: dict(daten.get(k) or {}) for k in ABSCHNITTE}
+    raus = {k: dict(daten.get(k) or {}) for k in ABSCHNITTE}
+    raus["vertretung"] = dict(daten.get("vertretung") or {})   # 14.12.2026, kein Teil von ABSCHNITTE
+    return raus
 
 
 def wort_von(schluessel):
@@ -167,6 +179,7 @@ def anwenden(daten, tabelle=None):
     je_id = dict(t["woerter"])
     je_id.update(t["vorgemerkt"])
     je_id = {i: k for i, k in je_id.items() if eigen(k)}
+    je_id.update(t.get("vertretung") or {})
     je_satz = {i: w for i, w in t["saetze"].items() if w}
     neu = dict(daten)
 

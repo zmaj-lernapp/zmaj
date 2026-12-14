@@ -383,10 +383,11 @@ def test_konfetti_und_play_gemalt(browser, basis, sprache):
         # Alle Fragen einer Geschichte richtig
         seite.js("() => { stilleBitte(); homeMode = 'stories'; openStory(0); stilleBitte();"
                  " const s = STORIES[0]; showStoryQ(s, s.fragen.length, s.fragen.length); }")
-        k = _geladen(seite, "#rQ .feedback.ok")
-        n = seite.js("() => STORIES[0].fragen.length")
-        erwartet = " ".join((seite.js("(n) => t('gesch.ergebnis', {r: n, n})", n) + seite.js("() => t('gesch.geschafft')")).split())
-        assert k == {"bilder": [_bild("konfetti")], "inZeile": True, "text": erwartet}, k
+        # Seit v16j (14.12.2026) derselbe Ergebnisschirm wie nach der Lektion:
+        # das Konfetti steht im Titel
+        k = _geladen(seite, "#rQ .ergebnis-titel")
+        titel = t("gesch.geschafft").strip().lstrip("–—-").strip()
+        assert k == {"bilder": [_bild("konfetti")], "inZeile": True, "text": titel[:1].upper() + titel[1:]}, k
 
         for key in ("btn.weitermachen", "level.lektion", "gesch.weiterlesen", "lektion.geschafft", "test.bestanden",
                     "test.sektion_fertig", "topf.fertig", "gesch.geschafft"):
