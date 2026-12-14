@@ -600,7 +600,7 @@ function weiterBeiTipp(feldId, weiter){
     const kasten = document.createElement('div');
     kasten.className = 'row weiterbox';
     kasten.innerHTML = '<button type="button" class="btn know">'+esc(t('task.weiter'))+'</button>';
-    if(feldId === 'lBody' || feldId === 'tBody' || feldId === 'eBody'){
+    if(feldId === 'lBody' || feldId === 'tBody' || feldId === 'eBody' || feldId === 'rQ'){   /* rQ: Lesen-Fragen mit demselben Bogen (Foto 13, v16j) */
       /* Rueckmeldung, Loesung und Weiter zusammen unter die Aufgabe - bei
          Schreib- und Lueckenaufgaben stand sonst der leere Pruefen-Platz
          dazwischen. Es sind dieselben Knoten (#xFb), spaetere Aenderungen

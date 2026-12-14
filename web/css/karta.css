@@ -1043,6 +1043,9 @@
   #lBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)), #tBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)), #eBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)){flex-flow:row wrap; align-items:center; justify-content:center; column-gap:12px; row-gap:2px; padding-left:16px; padding-right:12px}
   #lBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay), #tBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay), #eBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay){position:relative; right:auto; top:auto; flex:0 0 44px; margin:0; order:2}
   #lBody > .blase:has(> .big:not(.long)) > .big, #tBody > .blase:has(> .big:not(.long)) > .big, #eBody > .blase:has(> .big:not(.long)) > .big{order:1; flex:0 1 auto; min-width:0}
+  /* Foto 11 (v16j): das Wort selbst steht in der Kastenmitte. Links ein
+     unsichtbarer Ausgleich so breit wie Knopf + Abstand (44 + 12 px). */
+  #lBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big, #tBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big, #eBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big{margin-left:56px}
   #lBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #tBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #eBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen){order:3; flex:0 0 100%}
   #lBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #tBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #eBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big){flex:0 0 100%}
   #lBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
@@ -1182,79 +1185,80 @@
      Faehrt in 0,26 s weich herein. Seit dem 13.12.2026 ueber die ganze
      Breite und auch am Tablet unten (dort stand er vorher im Kasten), der
      Inhalt in der Spalte der Aufgabe (--l-rand). ---- */
-  :is(#lBody, #tBody, #eBody) .antwortfeld{position:fixed; z-index:60; left:0; right:0; bottom:0; max-width:none; margin:0;
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld{position:fixed; z-index:60; left:0; right:0; bottom:0; max-width:none; margin:0;
     padding:12px var(--l-rand) calc(12px + env(safe-area-inset-bottom, 0px)); border-radius:20px 20px 0 0;
     background:var(--rm-grund); box-shadow:0 -2px 0 var(--rm-rand);
     animation:rmHoch .26s cubic-bezier(.2,.8,.3,1); text-align:left;
     --rm-grund:hsl(135 52% 89%); --rm-rand:hsl(140 40% 78%); --rm-text:hsl(146 62% 23%); --rm-knopf:hsl(146 55% 32%); --rm-kante:hsl(148 60% 22%)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(5 82% 93%); --rm-rand:hsl(5 60% 84%); --rm-text:hsl(2 64% 36%); --rm-knopf:hsl(3 66% 49%); --rm-kante:hsl(2 62% 33%)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(42 92% 88%); --rm-rand:hsl(40 70% 76%); --rm-text:hsl(30 74% 25%); --rm-knopf:hsl(32 80% 36%); --rm-kante:hsl(30 75% 26%)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(5 82% 93%); --rm-rand:hsl(5 60% 84%); --rm-text:hsl(2 64% 36%); --rm-knopf:hsl(3 66% 49%); --rm-kante:hsl(2 62% 33%)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(42 92% 88%); --rm-rand:hsl(40 70% 76%); --rm-text:hsl(30 74% 25%); --rm-knopf:hsl(32 80% 36%); --rm-kante:hsl(30 75% 26%)}
   @keyframes rmHoch{from{transform:translateY(100%)} to{transform:none}}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback{margin:0; padding:0 0 0 46px; min-height:34px; position:relative; display:block;
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback{margin:0; padding:0 0 0 46px; min-height:34px; position:relative; display:block;
     font:700 16px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback::before{content:""; position:absolute; left:0; top:0; width:34px; height:34px; margin:0; border-radius:50%;
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback::before{content:""; position:absolute; left:0; top:0; width:34px; height:34px; margin:0; border-radius:50%;
     background:var(--rm-knopf) center / 19px no-repeat; box-shadow:0 2px 0 var(--rm-kante);
     background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E");
     animation:rmPlopp .42s .12s cubic-bezier(.3,1.6,.5,1) backwards}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.no::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M7 7l10 10M17 7L7 17%27/%3E%3C/svg%3E")}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.almost::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 6v8M12 18.5v.5%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback.no::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M7 7l10 10M17 7L7 17%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback.almost::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 6v8M12 18.5v.5%27/%3E%3C/svg%3E")}
   @keyframes rmPlopp{from{transform:scale(.3); opacity:0}}
   /* Fragen zur Geschichte: "Tacno!" hat seit dem Bogen keinen Haken mehr im
      Text (sprachen.py) - hier zeichnet ihn ein kleiner Kreis davor (13.12.2026) */
-  #rFb.ok > .rmkopf::before{content:""; display:inline-block; width:22px; height:22px; margin:0 7px 0 0; vertical-align:-5px; border-radius:50%;
+  #rQ > #rFb.ok > .rmkopf::before{content:""; display:inline-block; width:22px; height:22px; margin:0 7px 0 0; vertical-align:-5px; border-radius:50%;
     background:currentColor url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E") center / 14px no-repeat}
   /* Die grosse Zeile ist ein inline-block ueber die ganze Breite: der Rest
      beginnt darunter, und innerText bleibt derselbe Satz (kein block).
      Bricht sie doch um (lange Sprachen), dann in zwei gleich lange Teile. */
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmkopf{display:inline-block; width:100%; min-height:34px; padding-top:2px; font:800 22px/30px var(--k-titel); vertical-align:top; text-wrap:balance}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmrest{font:700 16px/1.4 var(--font-ui)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback .rmkopf{display:inline-block; width:100%; min-height:34px; padding-top:2px; font:800 22px/30px var(--k-titel); vertical-align:top; text-wrap:balance}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback .rmrest{font:700 16px/1.4 var(--font-ui)}
   /* Dasselbe Wort wie in der Loesung (start.js, .ohnewort): der Rest ist
      0 px gross, seine Zeile faellt weg - der Text bleibt fuer die Ansage. */
-  :is(#lBody, #tBody, #eBody) .antwortfeld.ohnewort > .feedback{line-height:0}
-  :is(#lBody, #tBody, #eBody) .antwortfeld.ohnewort > .feedback .rmrest{font-size:0}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmrest > .doppelt{font-size:0}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld.ohnewort > .feedback{line-height:0}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld.ohnewort > .feedback .rmrest{font-size:0}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback .rmrest > .doppelt{font-size:0}
   /* Was man selbst gewaehlt hat ("Deine Wahl: jezero = See", start.js):
      klein unter der Loesung, umgebrochen mit haengendem Einzug */
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .wahlzeile{margin:4px 0 0 46px; padding-left:1em; text-indent:-1em; font:600 15px/1.35 var(--font-ui); color:var(--rm-text); opacity:.9}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .wahlzeile .wahl [lang]{font-weight:800}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .wahlzeile{margin:4px 0 0 46px; padding-left:1em; text-indent:-1em; font:600 15px/1.35 var(--font-ui); color:var(--rm-text); opacity:.9}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .wahlzeile .wahl [lang]{font-weight:800}
   /* Die Loesung: ein Wort mit seiner Bedeutung in einer Zeile
      ("Merhaba = Hallo"), ein Satz ueber seiner Uebersetzung (.satz). Bei
      "Was bedeutet ...?" (.rev) steht die Bedeutung vorn. Hoeren rechts
      daneben als runder Knopf mit dem Lautsprecher, 44 px. */
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung{display:block; position:relative; margin:4px 0 0 46px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; text-align:left; color:var(--rm-text)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung{display:block; position:relative; margin:4px 0 0 46px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; text-align:left; color:var(--rm-text)}
   /* (align-items: ab 560 px setzt level.css fuer das alte Raster center - am Tablet stand die Loesung dann mittig) */
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung:has(> .satzton){min-height:44px; padding-right:56px; display:flex; flex-direction:column; justify-content:center; align-items:stretch}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung :is(.lbs, .lde, .lauch){color:var(--rm-text)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lauch{font:800 12.5px/1.3 var(--font-ui); opacity:.85}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lbs{font:800 20px/1.35 var(--k-titel)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lde{margin-top:1px; font:700 16px/1.35 var(--font-ui); opacity:.9}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung:not(.satz) :is(.lbs, .lde){display:inline}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung:not(.satz):not(.rev) .lde::before{content:" = "}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev:not(.satz){display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.3em}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev:not(.satz) .lauch{flex:0 0 100%}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev:not(.satz) .lde{order:-1; margin:0; font:800 20px/1.35 var(--k-titel); opacity:1}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev:not(.satz) .lbs{font:700 16px/1.35 var(--font-ui)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev:not(.satz) .lbs::before{content:"= "}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:has(> .satzton){min-height:44px; padding-right:56px; display:flex; flex-direction:column; justify-content:center; align-items:stretch}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung :is(.lbs, .lde, .lauch){color:var(--rm-text)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lauch{font:800 12.5px/1.3 var(--font-ui); opacity:.85}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lbs{font:800 20px/1.35 var(--k-titel)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lde{margin-top:1px; font:700 16px/1.35 var(--font-ui); opacity:.9}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:not(.satz) :is(.lbs, .lde){display:inline}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:not(.satz):not(.rev) .lde::before{content:" = "}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev:not(.satz){display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.3em}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev:not(.satz) .lauch{flex:0 0 100%}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev:not(.satz) .lde{order:-1; margin:0; font:800 20px/1.35 var(--k-titel); opacity:1}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev:not(.satz) .lbs{font:700 16px/1.35 var(--font-ui)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev:not(.satz) .lbs::before{content:"= "}
   /* "Was bedeutet ...?" mit einem Satz: auch hier die gesuchte Bedeutung gross oben */
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev.satz{display:flex; flex-direction:column}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev.satz .lde{order:-1; margin:0; font:800 20px/1.35 var(--k-titel); opacity:1}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung.rev.satz .lbs{font:700 16px/1.35 var(--font-ui)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lbs .lwort{font-weight:800; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton{position:absolute; right:0; top:50%; display:flex; align-items:center; justify-content:center; width:44px; height:44px; min-height:0; margin:-22px 0 0; padding:0; gap:0; border:0; border-radius:50%; background:hsl(0 0% 100% / .6); box-shadow:0 3px 0 var(--rm-rand); color:var(--rm-text); font-size:19px}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton:active{transform:translateY(2px); box-shadow:0 1px 0 var(--rm-rand)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton .nurname{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev.satz{display:flex; flex-direction:column}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev.satz .lde{order:-1; margin:0; font:800 20px/1.35 var(--k-titel); opacity:1}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev.satz .lbs{font:700 16px/1.35 var(--font-ui)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lbs .lwort{font-weight:800; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .satzton{position:absolute; right:0; top:50%; display:flex; align-items:center; justify-content:center; width:44px; height:44px; min-height:0; margin:-22px 0 0; padding:0; gap:0; border:0; border-radius:50%; background:hsl(0 0% 100% / .6); box-shadow:0 3px 0 var(--rm-rand); color:var(--rm-text); font-size:19px}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .satzton:active{transform:translateY(2px); box-shadow:0 1px 0 var(--rm-rand)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .satzton .nurname{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
   /* Die Grammatik-Erklaerung nach einer falschen Antwort (start.js holt
      sie in den Bogen): eine helle Notiz */
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .ex-tipp{min-height:0; margin:8px 0 0 46px; padding:8px 12px; border-radius:12px; background:hsl(0 0% 100% / .55); font:600 15px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .weiterbox{margin:12px 0 0}
-  #lBody .antwortfeld > .weiterbox .btn.know, #tBody .antwortfeld > .weiterbox .btn.know, #eBody .antwortfeld > .weiterbox .btn.know{width:100%; height:52px; margin:0; border:0; border-radius:16px; animation:none;
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .ex-tipp{min-height:0; margin:8px 0 0 46px; padding:8px 12px; border-radius:12px; background:hsl(0 0% 100% / .55); font:600 15px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .weiterbox{margin:12px 0 0}
+  #lBody .antwortfeld > .weiterbox .btn.know, #tBody .antwortfeld > .weiterbox .btn.know, #eBody .antwortfeld > .weiterbox .btn.know, #rQ .antwortfeld > .weiterbox .btn.know{width:100%; height:52px; margin:0; border:0; border-radius:16px; animation:none;
     background:var(--rm-knopf); color:#fff; font:800 18px var(--k-titel); letter-spacing:.01em; box-shadow:0 4px 0 var(--rm-kante); -webkit-tap-highlight-color:transparent}
-  #lBody .antwortfeld > .weiterbox .btn.know:active, #tBody .antwortfeld > .weiterbox .btn.know:active, #eBody .antwortfeld > .weiterbox .btn.know:active{transform:translateY(3px); box-shadow:0 1px 0 var(--rm-kante)}
+  #lBody .antwortfeld > .weiterbox .btn.know:active, #tBody .antwortfeld > .weiterbox .btn.know:active, #eBody .antwortfeld > .weiterbox .btn.know:active, #rQ .antwortfeld > .weiterbox .btn.know:active{transform:translateY(3px); box-shadow:0 1px 0 var(--rm-kante)}
   /* Fokus mit der Tastatur: ein Rahmen in der Schrift des Bogens, nicht der
      dunkle des Browsers. Nach einem Tipp keiner (.leiserfokus, oben). */
   #lBody .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
   #tBody .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
   #eBody .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
+  #rQ .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
   #lBody .antwortfeld > .loesung .satzton:focus-visible{outline:3px solid var(--rm-text); outline-offset:2px}
   #tBody .antwortfeld > .loesung .satzton:focus-visible{outline:3px solid var(--rm-text); outline-offset:2px}
   #eBody .antwortfeld > .loesung .satzton:focus-visible{outline:3px solid var(--rm-text); outline-offset:2px}
@@ -1285,19 +1289,19 @@
   #lesson .card.bogenhoch, #test .card.bogenhoch, #einstufungView .card.bogenhoch{transition:padding-bottom .26s cubic-bezier(.2,.8,.3,1)}
   #lesson .card.bogenhoch > .zmaj.mini, #test .card.bogenhoch > .zmaj.mini, #einstufungView .card.bogenhoch > .zmaj.mini{transition:width .26s cubic-bezier(.2,.8,.3,1), height .26s cubic-bezier(.2,.8,.3,1)}
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-rand:hsl(150 30% 26%); --rm-text:hsl(140 55% 76%)}
-    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-rand:hsl(4 30% 28%); --rm-text:hsl(4 85% 80%)}
-    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-rand:hsl(36 30% 27%); --rm-text:hsl(40 85% 72%)}
-    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld :is(.loesung > .satzton, .ex-tipp){background:hsl(0 0% 100% / .09)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-rand:hsl(150 30% 26%); --rm-text:hsl(140 55% 76%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-rand:hsl(4 30% 28%); --rm-text:hsl(4 85% 80%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-rand:hsl(36 30% 27%); --rm-text:hsl(40 85% 72%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld :is(.loesung > .satzton, .ex-tipp){background:hsl(0 0% 100% / .09)}
     :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.almost) :is(.type-input, .blank-input){border-color:hsl(38 60% 48%); background:hsl(36 30% 17%); color:hsl(40 85% 72%)}
   }
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-rand:hsl(150 30% 26%); --rm-text:hsl(140 55% 76%)}
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-rand:hsl(4 30% 28%); --rm-text:hsl(4 85% 80%)}
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-rand:hsl(36 30% 27%); --rm-text:hsl(40 85% 72%)}
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld :is(.loesung > .satzton, .ex-tipp){background:hsl(0 0% 100% / .09)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-rand:hsl(150 30% 26%); --rm-text:hsl(140 55% 76%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-rand:hsl(4 30% 28%); --rm-text:hsl(4 85% 80%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-rand:hsl(36 30% 27%); --rm-text:hsl(40 85% 72%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld :is(.loesung > .satzton, .ex-tipp){background:hsl(0 0% 100% / .09)}
   :root[data-theme="dark"] :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.almost) :is(.type-input, .blank-input){border-color:hsl(38 60% 48%); background:hsl(36 30% 17%); color:hsl(40 85% 72%)}
   @media (prefers-reduced-motion:reduce){
-    :is(#lBody, #tBody, #eBody) .antwortfeld, :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback::before{animation:none}
+    :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld, :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback::before{animation:none}
     #lesson .kastenkopf .tbar::before, #test .kastenkopf .tbar::before, #einstufungView .kastenkopf .tbar::before, #lesson .kastenkopf .tbar::after, #test .kastenkopf .tbar::after, #einstufungView .kastenkopf .tbar::after, #lesson .opt, #test .opt, #einstufungView .opt{transition:none}
   }
   /* ---- Ende Lektion ohne Kasten ---- */
@@ -1603,3 +1607,6 @@
   .kschild:has(.kschild-sprung){flex-wrap:wrap}
   .kschild-name{white-space:normal; line-height:1.15; text-align:center; overflow-wrap:anywhere}
   .kschild{border-radius:22px}
+  /* Lesen (Foto 13, v16j): derselbe Bogen wie in der Lektion, mit derselben Spalte */
+  #rQ{--l-spalte:540px; --l-rand:max(16px, calc((100vw - var(--l-spalte)) / 2))}
+  #rQ:has(> .antwortfeld){padding-bottom:170px}

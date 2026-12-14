@@ -400,7 +400,7 @@ function showStoryQ(s, qi, right){
   const q=fragen[qi];
   box.innerHTML='<div class="kicker" style="text-align:center">'+t('gesch.frage_n',{i:qi+1, n:fragen.length})+'</div><div class="ex-q" style="text-align:center">'+esc(q.frage)+'</div>'+
     '<div class="options '+(q.optionen.every(o=>o.length<=14) ? 'waagrecht' : 'one')+'" id="rOpts"></div>'+
-    '<div class="feedback" id="rFb" style="text-align:center"></div>';
+    '<div class="feedback" id="rFb"></div>';
   // Kein eigener Weiter-Knopf mehr: nach der Antwort bringt ein Tippen
   // irgendwo im Fragenfeld die nächste Frage – genau wie in der Lektion.
   // Der Horcher sitzt nur auf dem Fragenfeld, damit das Nachschlagen eines
@@ -413,6 +413,8 @@ function showStoryQ(s, qi, right){
     rueckmeldungZeigen($('rFb'), r?'ok':'no', r?'task.richtig':'task.falsch', q.richtig, false);
     uhrTakt(true); zaehle('auf'); if(r) zaehle('ric');
     weiterBeiTipp('rQ', ()=> showStoryQ(s, qi+1, right+(r?1:0)));
+    /* Der Bogen liegt unten fest: die Antworten darueber sichtbar halten */
+    try{ $('rOpts').scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){}
   });
 }
 
