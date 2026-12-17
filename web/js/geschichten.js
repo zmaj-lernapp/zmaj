@@ -227,9 +227,10 @@ function showStory(){
      hat jede Geschichte ihre Aufnahme; das hier faengt die naechste ab, die
      vor ihrem Ton in die App kommt. Am PC gilt dasselbe, auch mit Stimme. */
   const mitTon = !!audioDatei(s.text);
-  html += '<div class="row"><button class="btn ghost" id="rTrans">'+t('gesch.zeigen')+'</button>'+
+  html += '<div class="row">'+
           (mitTon ? '<button class="btn again" id="rListen">'+mitSymbol('lautsprecher', t('gesch.vorlesen'))+'</button>'+
-          '<button class="btn ghost" id="rStop" style="flex:0 0 54px" aria-label="'+esc(nurWort(t('gesch.stopp')))+'" hidden>'+zeichen('stopp')+'</button>' : '')+'</div>';
+          '<button class="btn ghost" id="rStop" style="flex:0 0 54px" aria-label="'+esc(nurWort(t('gesch.stopp')))+'" hidden>'+zeichen('stopp')+'</button>' : '')+
+          '<button class="btn ghost" id="rTrans">'+t('gesch.zeigen')+'</button></div>';
   if(mitTon) html += '<div class="tempo" id="rTempo"></div>';
   html += '<div class="trans" id="rTransText" hidden>'+esc(s.uebersetzung||'')+'</div>';
   html += '<div class="fragenblock" id="rQ"></div>';

@@ -676,11 +676,14 @@
     pointer-events:none; filter:drop-shadow(0 4px 5px hsl(0 0% 0% / .3))}
   /* Der letzte Schneehaufen ueber der unteren Leiste ist auch weg (12.12. nachts) */
   .festseite .verweht{display:none}
-  /* Geschichte: die Knoepfe bleiben auf einer Zeile, auch wenn Stopp dazukommt
-     und "Weiter" statt "Vorlesen" dasteht (Ajdin 12.12.: "alles verschieben") */
+  /* Geschichte: nichts verschiebt sich, wenn Stopp dazukommt und "Weiter" statt
+     "Vorlesen" dasteht (Ajdin 12.12.: "alles verschieben"). Seit 17.12.2026
+     steht die Uebersetzung in eigener Zeile, daneben war sie auf 360 px
+     abgeschnitten ("Übersetzung zei…"). */
+  .row:has(> #rTrans){flex-wrap:wrap}
   #rTrans, #rListen{white-space:nowrap; min-width:0; padding-inline:10px; font-size:15px; overflow:hidden; text-overflow:ellipsis}
-  #rListen{flex:0 0 auto; min-width:118px}
-  #rTrans{flex:1 1 0}
+  #rListen{flex:1 1 0; min-width:118px; border:2px solid transparent}   /* so hoch wie Stopp */
+  #rTrans{flex:1 1 100%}
   /* Festband: ausgeschrieben statt zwei raetselhafter Kaesten (12.12. nachts) */
   body.karta #pfad .festgruss{flex-wrap:wrap}
   body.karta #pfad .festgruss .fchips{flex:1 1 100%; display:flex; flex-direction:column; gap:6px; margin-top:2px}

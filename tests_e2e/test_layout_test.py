@@ -301,3 +301,17 @@ def test_wort_steht_mittig_auch_wenn_der_lautsprecher_darunter_rutscht(seite, he
           return {schief: schief.slice(0, 8), zahl: schief.length, unten, alle: alle.length}; }""")
         assert weg["zahl"] == 0, (breite, weg)
         assert weg["unten"] > 0 or breite > 400, (breite, weg)
+
+
+def test_uebersetzung_zeigen_passt_in_allen_sprachen(seite, heute_stand):
+    """17.12.2026: Auf 360 px stand „Übersetzung zei…“ auf dem Knopf."""
+    seite.page.set_viewport_size({"width": 320, "height": 740})
+    seite.starten(stand=heute_stand())
+    for code in ("de", "en", "tr", "sv", "nl", "no", "da", "fr"):
+        seite.js("async c => { if(c !== SPRACHE) await setzeSprache(c); }", code)
+        mass = seite.js("""() => { openStory(1); return ['rTrans', 'rListen'].flatMap(id => [0, 1].map(() => { const b = document.getElementById(id);
+            const m = [b.textContent, b.scrollWidth - b.clientWidth, b.scrollHeight - b.clientHeight]; if(id === 'rTrans') b.click(); return m; })); }""")
+        assert all(m[1] <= 0 and m[2] <= 0 for m in mass), (code, mass)
+        hoehen = seite.js("""() => { const r = document.getElementById('rTrans').parentElement, a = r.offsetHeight;
+            document.getElementById('rStop').hidden = false; return [a, r.offsetHeight]; }""")
+        assert hoehen[0] == hoehen[1], (code, hoehen)
