@@ -280,3 +280,24 @@ def test_kleine_drachen_laufen_nicht_unsichtbar(seite, heute_stand):
     seite.js("() => einstufungEnde()")
     pruefen("Einstufungsergebnis")
     assert seite.fehler == [], seite.fehler
+
+
+def test_wort_steht_mittig_auch_wenn_der_lautsprecher_darunter_rutscht(seite, heute_stand):
+    """17.12.2026: „kahva / kafa“ stand auf 360 px 28 px zu weit rechts, weil
+    der Ausgleich für den Knopf daneben blieb, obwohl der darunter stand."""
+    seite.starten(stand=heute_stand())
+    for breite in (320, 360, 412):
+        seite.page.set_viewport_size({"width": breite, "height": 740})
+        weg = seite.js("""() => { openLevel(CATEGORIES.findIndex(c => c.id === 'essen')); startLesson();
+          const schief = []; let unten = 0;
+          const alle = CATEGORIES.slice(0, 40).flatMap(c => c.words).filter(w => w.bs.length <= 16 && w.bs.length > 1);
+          for(const w of alle.filter((w, i) => w.bs.length > 8 || i % 9 === 0)) for(const typ of ['intro']){
+            Lx.queue = [{typ, w}]; Lx.i = 0; Lx.total = 1; renderTask(Lx.queue[0], document.getElementById('lBody'), () => {});
+            const b = document.querySelector('#lBody > .blase'), g = b.querySelector('.big'), r = document.createRange(); r.selectNodeContents(g);
+            const a = b.getBoundingClientRect(), t = r.getBoundingClientRect(), k = b.querySelector('.listen').getBoundingClientRect();
+            if(b.classList.contains('tonunten')) unten++;
+            if(Math.abs((a.left + a.right) / 2 - (t.left + t.right) / 2) > 4 || k.right > a.right || t.left < a.left) schief.push([w.bs, Math.round((t.left + t.right - a.left - a.right) / 2)]);
+          }
+          return {schief: schief.slice(0, 8), zahl: schief.length, unten, alle: alle.length}; }""")
+        assert weg["zahl"] == 0, (breite, weg)
+        assert weg["unten"] > 0 or breite > 400, (breite, weg)

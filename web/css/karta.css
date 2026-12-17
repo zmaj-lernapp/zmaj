@@ -1046,6 +1046,9 @@
   /* Foto 11 (v16j): das Wort selbst steht in der Kastenmitte. Links ein
      unsichtbarer Ausgleich so breit wie Knopf + Abstand (44 + 12 px). */
   #lBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big, #tBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big, #eBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big{margin-left:56px}
+  /* Kein Platz daneben: Knopf in eigener Zeile, beide mittig (blaseTonUnten) */
+  :is(#lBody, #tBody, #eBody) > .blase.tonunten:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big{margin-left:0}
+  :is(#lBody, #tBody, #eBody) > .blase.tonunten:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .listen:not(.bigplay){margin:2px calc(50% - 22px) 0}
   #lBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #tBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #eBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen){order:3; flex:0 0 100%}
   #lBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #tBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #eBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big){flex:0 0 100%}
   #lBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
@@ -1117,6 +1120,7 @@
   #lBody > .type-input, #tBody > .type-input, #eBody > .type-input{display:block; width:100%; max-width:none; min-height:52px; margin:12px 0 0; padding:10px 14px; border:2px solid var(--l-fokus-rand, var(--k-erhaben)); border-radius:14px; background:var(--k-karte); color:var(--k-text); font:700 20px/1.25 var(--k-titel); text-align:left; box-shadow:var(--l-fokus-ring, inset 0 3px 0 hsl(30 30% 25% / .05))}
   input.type-input:focus{outline:none; --l-fokus-rand:var(--l-wahl-rand); --l-fokus-ring:0 0 0 3px hsl(200 45% 50% / .22)}
   #lBody > .type-input::placeholder, #tBody > .type-input::placeholder, #eBody > .type-input::placeholder{color:var(--k-text3); font:700 17px var(--font-ui)}
+  input.field::placeholder, textarea.field::placeholder{color:var(--k-text3); opacity:1}   /* vorher die Vorgabe des Browsers, im Dunkeln zu blass (17.12.2026) */
   /* Offene Tastatur (14.12.2026, body.tastatur aus start.js): Ajdins Foto
      zu v16h - Pruefen lag ueber der Haelfte von "Deine Antwort". Zmaj wird
      klein, bei sehr wenig Hoehe (unter 480 px) faellt er ganz weg, die

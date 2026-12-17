@@ -555,7 +555,21 @@ function blaseBauen(body){
     s.className = 'nurname'; s.textContent = n.textContent;
     n.replaceWith(s);
   }));
+  blaseTonUnten(blase);
 }
+/* Passt der Hoerknopf nicht mehr neben das Wort ("kahva / kafa" auf 360 px),
+   rutscht er in die naechste Zeile. Der unsichtbare Ausgleich links vom Wort
+   (karta.css, Foto 11) schob es dann 28 px nach rechts. Mit .tonunten steht
+   der Knopf fest darunter, und beide stehen mittig (17.12.2026). */
+function blaseTonUnten(blase){
+  const wort = blase && blase.querySelector(':scope > .big:not(.long)'), knopf = blase && blase.querySelector(':scope > .listen:not(.bigplay)');
+  if(!wort || !knopf) return;
+  blase.classList.remove('tonunten');
+  const a = wort.getBoundingClientRect(), b = knopf.getBoundingClientRect();
+  const zweizeilig = a.height > 1.7 * parseFloat(getComputedStyle(wort).lineHeight);
+  blase.classList.toggle('tonunten', a.height > 0 && (b.top >= a.bottom - 1 || zweizeilig));
+}
+window.addEventListener('resize', ()=> document.querySelectorAll('.blase').forEach(blaseTonUnten));
 
 function aufgabeZeichnen(task, body, done, opts={}){
   /* NUR innerhalb dieser Aufgabe suchen. Lektion und Test benutzen dieselben
@@ -580,7 +594,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
      Marken als kleine Pillen dahinter. Der Text ist derselbe wie vorher,
      nur der Punkt dazwischen (.trenner) ist auf dem Schirm ausgeblendet. */
   const marke = (text)=> '<span class="trenner"> · </span><span class="rep">'+text+'</span>';
-  const kick = (text)=> '<div class="kicker aufgabe'+(task.rep||task.retry?' mitmarke':'')+'"><span class="atitel">'+text+'</span>'+(task.rep?marke(t('task.wiederholung',{label:esc(task.rep)})):'')+(task.retry?marke(t('task.nochmal')):'')+'</div>';
+  const kick = (text)=> '<div class="kicker aufgabe'+(task.rep||task.wdh||task.retry?' mitmarke':'')+'"><span class="atitel">'+text+'</span>'+(task.rep?marke(t('task.wiederholung',{label:esc(task.rep)})):(task.wdh?marke(t('task.wiederholung_hier')):''))+(task.retry?marke(t('task.nochmal')):'')+'</div>';
   const rueckmeldung = (klasse, schluessel, wort, bosnisch, anhang, gewaehlt)=>
     rueckmeldungZeigen($$('xFb'), klasse, schluessel, wort, bosnisch, anhang, gewaehlt);
   // gewaehlt: nur bei den Wort-Auswahlen mc, mcrev und listen (siehe gewaehltHtml)

@@ -536,6 +536,7 @@ TEXTE = {
 "task.kacheln_vorrat": "Wörter",
 "task.grammatik": "Grammatik",
 "task.wiederholung": "Wiederholung: {label}",
+"task.wiederholung_hier": "Wiederholung",
 "task.nochmal": "Noch einmal",
 
 # ---- Lektion --------------------------------------------------------------
@@ -1345,6 +1346,7 @@ TEXTE = {
 "task.kacheln_vorrat": "Words",
 "task.grammatik": "Grammar",
 "task.wiederholung": "Review: {label}",
+"task.wiederholung_hier": "Review",
 "task.nochmal": "Try again",
 
 "lektion.abbrechen": "Stop lesson",
@@ -2114,6 +2116,7 @@ TEXTE = {
 "task.kacheln_vorrat": "Kelimeler",
 "task.grammatik": "Dilbilgisi",
 "task.wiederholung": "Tekrar: {label}",
+"task.wiederholung_hier": "Tekrar",
 "task.nochmal": "Bir daha",
 
 "lektion.abbrechen": "Dersten çık",
@@ -2881,6 +2884,7 @@ TEXTE = {
 "task.kacheln_vorrat": "Ord",
 "task.grammatik": "Grammatik",
 "task.wiederholung": "Repetition: {label}",
+"task.wiederholung_hier": "Repetition",
 "task.nochmal": "En gång till",
 
 "lektion.abbrechen": "Avbryt lektionen",
@@ -3645,6 +3649,7 @@ TEXTE = {
     "task.kacheln_vorrat": "Woorden",
     "task.grammatik": "Grammatica",
     "task.wiederholung": "Herhaling: {label}",
+    "task.wiederholung_hier": "Herhaling",
     "task.nochmal": "Nog een keer",
     "lektion.abbrechen": "Les afbreken",
     "lektion.abbrechen_frage": "Les afbreken?",
@@ -4410,6 +4415,7 @@ TEXTE = {
     "task.kacheln_vorrat": "Ord",
     "task.grammatik": "Grammatikk",
     "task.wiederholung": "Repetisjon: {label}",
+    "task.wiederholung_hier": "Repetisjon",
     "task.nochmal": "Prøv igjen",
     "lektion.abbrechen": "Avbryt leksjonen",
     "lektion.abbrechen_frage": "Avbryte leksjonen?",
@@ -5176,6 +5182,7 @@ TEXTE = {
     "task.kacheln_vorrat": "Ord",
     "task.grammatik": "Grammatik",
     "task.wiederholung": "Repetition: {label}",
+    "task.wiederholung_hier": "Repetition",
     "task.nochmal": "Prøv igen",
     "lektion.abbrechen": "Afbryd lektionen",
     "lektion.abbrechen_frage": "Afbryde lektionen?",
@@ -5941,6 +5948,7 @@ TEXTE = {
     "task.kacheln_vorrat": "Mots",
     "task.grammatik": "Grammaire",
     "task.wiederholung": "Révision : {label}",
+    "task.wiederholung_hier": "Révision",
     "task.nochmal": "Réessayer",
     "lektion.abbrechen": "Arrêter la leçon",
     "lektion.abbrechen_frage": "Arrêter la leçon ?",

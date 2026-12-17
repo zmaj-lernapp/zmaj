@@ -295,11 +295,22 @@ function kachelnFuerLektion(ids, belegt){
 }
 /* Die Aufgabenart eines Wortes reihum, ab einer zufaelligen Stelle;
    Schreiben nur bei Woertern, die sich tippen lassen. Seit 19.10.2026 ein
-   eigenes Stueck: die Markiert-Runde (sternRunde) waehlt genauso. */
+   eigenes Stueck: die Markiert-Runde (sternRunde) waehlt genauso.
+   Schreiben auch nur bei Woertern, die schon einmal richtig beantwortet
+   wurden (known). Vorher wurde ein ganz neues Wort manchmal gleich getippt,
+   und die Leben waren schnell weg (Nutzer-Mail vom 12.12.2026). Erst
+   erkennen, spaeter tippen, wie bei Duolingo (Ajdin am 13.12.2026). */
 function artenReihum(types){
   let ti = Math.floor(Math.random()*types.length);
-  return w => { for(let k=0;k<types.length;k++){ const t=types[(ti+k)%types.length]; if(t==='type' && !typable(w)) continue; ti=(ti+k+1)%types.length; return t; } return 'mc'; };
+  return w => { for(let k=0;k<types.length;k++){ const t=types[(ti+k)%types.length]; if(t==='type' && (!typable(w) || !known.has(w.id))) continue; ti=(ti+k+1)%types.length; return t; } return 'mc'; };
 }
+/* Der Tag, an dem ein Wort zuletzt dran war (Lernkartei), -1 ohne Eintrag.
+   Danach zieht buildLesson() die Wiederholung: was am laengsten nicht dran
+   war, kommt zuerst, gleich alte bleiben gemischt. Vorher zog nur der Zufall,
+   manche Woerter kamen oft und manche kaum. Ajdin am 13.12.2026: "es muss
+   auch eine balance geben sodass jedes wort ungefaehr gleich abgefragt
+   wird". Gespeichert wird nichts Neues. */
+function zuletztDran(w){ const e = karteiEintrag(kartei.w, w.id); return e ? e[2] : -1; }
 /* Ein neues Wort hat in der Lektion seine Einfuehrung und genau eine
    Aufgabe, die zaehlt. War das Hoeren oder Sprechen und wurde sie
    uebersprungen - oder nahm sprechAufgabenRaus() sie heraus -, blieb das
@@ -307,15 +318,16 @@ function artenReihum(types){
    am 12.12.2026 aus Level 15 Smalltalk: "25 von 26 Woertern sitzen",
    obwohl er alles richtig beantwortete, und "Šta radiš?" war in jeder
    Lektion neu. Der Level-Test (TEST_FREI_AB = 100) ging so nie auf.
-   Jetzt bekommt so ein Wort eine Ersatzaufgabe zum selben Wort: Auswahl
-   oder Schreiben, reihum wie in buildLesson(), hinten angehaengt wie die
+   Jetzt bekommt so ein Wort eine Ersatzaufgabe zum selben Wort: eine
+   Auswahl (bis 17.12.2026 auch Schreiben, siehe artenReihum), reihum wie in
+   buildLesson(), hinten angehaengt wie die
    Wiederholung nach einer falschen Antwort (sie bekommt also ihren Punkt
    in der Leiste). Sie hat keinen Ueberspringen-Knopf. Das Ueberspringen
    selbst zaehlt weiter wie bisher (Lx.skipped, "ohne Fehler"). Nur fuer
    neue Woerter der Lektion (task.neu): Runden und faellige Woerter
    bleiben, wie sie waren. */
 function ersatzAufgabe(task){
-  return {...task, typ: artenReihum(['mc', 'mcrev', 'type'])(task.w), ersatz: true};
+  return {...task, typ: artenReihum(['mc', 'mcrev'])(task.w), ersatz: true};
 }
 const ersatzNoetig = task => !!(task && task.neu && task.w && !task.ersatz && !known.has(task.w.id));
 function buildLesson(){
@@ -366,7 +378,8 @@ function buildLesson(){
   // Die Wiederholung bleibt gemischt, auch bei "reihenfolge" - sonst kaemen
   // in zahlen nur jedan, dva ... dran und spaetere Zahlen nie wieder
   // (26.10.2026, tests_e2e/test_reihenfolge.py: test_wiederholung_bleibt_gemischt).
-  const knownW = shuffle(c.words.filter(w=>known.has(w.id)));
+  // Seit 17.12.2026 zuerst, was am laengsten nicht dran war (zuletztDran).
+  const knownW = shuffle(c.words.filter(w=>known.has(w.id))).sort((a, b) => zuletztDran(a) - zuletztDran(b));
   let nNew = Math.min(LEKTION_NEU_MAX, unknown.length);
   let nRev = Math.min(LEKTION_WOERTER - nNew, knownW.length);
   if(nRev < LEKTION_WOERTER - nNew) nNew = Math.min(unknown.length, Math.max(nNew, Math.min(8, LEKTION_WOERTER - nRev)));
@@ -387,20 +400,31 @@ function buildLesson(){
   const types = ['mc','mcrev','type']; if(canListen) types.push('listen'); if(canSpeak) types.push('speak');
   const pick = artenReihum(types);
   const tasks = [];
-  [...newW, ...revW].forEach(w=> tasks.push({typ:pick(w), w, neu:!known.has(w.id)}));
+  /* Bekannte Woerter aus frueheren Lektionen dieses Levels tragen die Marke
+     "Wiederholung" (wdh), Saetze aus einem frueheren Level wie die faelligen
+     Woerter "Wiederholung: <Level>" (rep). Ajdin am 13.12.2026: "es kommen
+     andere fragen von vorherigen lektionen ohne das es markiert wurde".
+     Ohne neue Woerter ist die ganze Lektion eine Wiederholung, dann steht
+     die Marke nicht an jeder Aufgabe. */
+  const wdh = nNew > 0 ? {wdh:true} : {};
+  const ausLevel = s => {
+    const k = s.kat && s.kat !== c.id ? CATEGORIES.find(x => x.id === s.kat) : null;
+    return k ? {rep:k.label} : {};
+  };
+  [...newW, ...revW].forEach(w=> tasks.push(Object.assign({typ:pick(w), w, neu:!known.has(w.id)}, known.has(w.id) ? wdh : {})));
   /* Faellige Woerter ohne Sprechen, wie in karteiRunde() und sternRunde():
      Sprechen laesst sich ueberspringen, dann zaehlt die Antwort nicht, und
      das Wort belegte einen der KARTEI_IN_LEKTION Plaetze umsonst
      (29.10.2026, Pruefung). */
   const pickF = artenReihum(types.filter(x => x !== 'speak'));
   faellig.forEach(f => tasks.push(Object.assign({typ:pickF(f.w), w:f.w, neu:false, faellig:true},
-    f.c.id === c.id ? {} : {pool:f.c.words, rep:f.c.label})));
+    f.c.id === c.id ? wdh : {pool:f.c.words, rep:f.c.label})));
   const gesehenIds = new Set([...known, ...newW.map(w=>w.id)]);
   const luecken = lueckenFuerLektion(gesehenIds);
-  luecken.forEach(s=> tasks.push({typ:'gap', s}));
+  luecken.forEach(s=> tasks.push(Object.assign({typ:'gap', s}, ausLevel(s))));
   // Ohne w: showLessonTask() traegt task.w als gewusst ein, ein Satz ist kein Wort.
   // Die Luecken zuerst: ihre Saetze kommen nicht noch einmal als Kacheln.
-  kachelnFuerLektion(gesehenIds, new Set(luecken.flatMap(lueckeFertig))).forEach(s=> tasks.push({typ:'kacheln', s}));
+  kachelnFuerLektion(gesehenIds, new Set(luecken.flatMap(lueckeFertig))).forEach(s=> tasks.push(Object.assign({typ:'kacheln', s}, ausLevel(s))));
   shuffle(((GRAMMAR[c.id]||{}).uebungen||[]).slice()).slice(0, LEKTION_GRAMMATIK).forEach(g=> tasks.push({typ:'gram', g}));
   shuffle(tasks);
   const intros = newW.map(w=>({typ:'intro', w}));
