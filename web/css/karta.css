@@ -506,6 +506,7 @@
   .level .tipp{font-size:14px; color:var(--k-text2)}
   .level .basis span{border:0; background:var(--k-erhaben); color:var(--k-text2)}
   #levelHome .row .btn{min-height:56px; border-radius:16px; font:800 16px var(--k-titel); border:0}
+  #levelHome .row .btn.ghost{border:2px solid var(--line)}   /* „Herz für 100“ hatte nur noch den Schattenbogen (17.12.2026) */
   #levelHome .btn.know{background:var(--k-petrol); color:#fff; box-shadow:0 4px 0 hsl(200 38% 22%)}
   #levelHome .btn.know img:is(.sym){filter:brightness(0) invert(1)}
   #levelHome .btn.again{background:var(--k-gelb); color:var(--k-gelb-text); box-shadow:0 4px 0 hsl(40 80% 38%)}
