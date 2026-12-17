@@ -484,3 +484,26 @@ def test_flamme_herz_heute(browser, basis, heute_stand, dunkel):
         assert seite.fehler == []
     finally:
         ctx.close()
+
+
+@pytest.mark.parametrize("fest, dunkel", [("weihnachten", False), ("", False), ("", True)], ids=["winter", "tag", "nacht"])
+def test_schilder_frei_auf_allen_breiten(browser, basis, heute_stand, fest, dunkel):
+    """Jede Kartenfassung hat ihren eigenen Wegverlauf, jede Breite andere
+    Abstaende: nie ein Schild oder Zmaj auf einem Kreis (17.12.2026: in A2
+    lag auf 360 Punkten im Winter ein Schild auf Level 34)."""
+    fehler = []
+    for breite in (320, 360, 393, 412, 600):
+        ctx, seite = _seite(browser, basis, breite, 800, dunkel)
+        try:
+            seite.starten(stand=heute_stand())
+            ids = _ids(seite)
+            seite.starten(stand=heute_stand(bestanden=ids[:14]))
+            seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
+            seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
+            seite.js("(f) => { festHeute = () => f; SANDBOX = true; homeMode = 'words'; showHome(); }", fest)
+            for st in ["A1", "A2", "B1", "B2"]:
+                seite.js("(st) => karteOeffnen(weltSektionen().find(x => x.st === st).s.id)", st)
+                fehler += [(breite, st, f) for f in seite.js(UEBERLAPP)]
+        finally:
+            ctx.close()
+    assert fehler == []

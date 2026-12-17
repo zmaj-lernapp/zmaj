@@ -607,8 +607,8 @@
   /* Mittig ueber left/right und auto-Raender statt left:50%: so bekam das
      Schild nur die halbe Breite und brach schon bei "Dinge zum Anfassen 0/4"
      in zwei Zeilen um (14.12.2026). --kschild-dy rueckt es von einem Kreis
-     weg (weltSchilderRuecken). */
-  .kschild{position:absolute; left:0; right:0; top:0; width:max-content; margin:-4.5% auto 0; transform:translateY(calc(-50% + var(--kschild-dy, 0px)));
+     weg, auf schmalen Geraeten auch --kschild-dx zur Seite (weltSchilderPlan). */
+  .kschild{position:absolute; left:0; right:0; top:0; width:max-content; margin:-4.5% auto 0; transform:translate(var(--kschild-dx, 0px), calc(-50% + var(--kschild-dy, 0px)));
     display:flex; align-items:center; gap:8px; max-width:calc(100% - 40px); padding:8px 10px 8px 16px; border:0; border-radius:999px;
     background:var(--k-karte); color:var(--k-text); box-shadow:var(--k-schatten), 0 0 0 3px hsl(0 0% 100% / .55);
     font:800 15px var(--k-titel); white-space:nowrap; cursor:pointer}
@@ -1599,7 +1599,7 @@
     bottom:var(--k-kartenende)}
   /* A1 ohne Boden: das unterste Schild steht ganz hinuntergerollt 16 Punkte
      ueber Weitermachen, die Stationen darueber (weltVonOhneBoden) */
-  .kgrenze.ende .kschild{top:auto; bottom:var(--k-kartenende); margin:0 auto; transform:translateY(var(--kschild-dy, 0px))}
+  .kgrenze.ende .kschild{top:auto; bottom:var(--k-kartenende); margin:0 auto; transform:translate(var(--kschild-dx, 0px), var(--kschild-dy, 0px))}
   .kzurueck-stufe b{flex:1; min-width:0; font:800 18px/1.2 var(--k-titel); color:var(--k-petrol-dunkel)}
   /* Der Sprung-Test auf der Startseite: die Regel klein darunter, ohne
      Leben der Hinweis und die Wege zu einem Leben (sprungStarten) */

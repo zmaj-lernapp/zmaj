@@ -505,9 +505,9 @@ function weltNachLayout(){
   const feld = $('karteFeld');
   const st = weltDracheSetzen();
   if(!feld || !feld.offsetParent) return;
-  feld.querySelectorAll('.kschild').forEach(s => s.style.removeProperty('--kschild-dy'));
+  feld.querySelectorAll('.kschild').forEach(s => { s.style.removeProperty('--kschild-dy'); s.style.removeProperty('--kschild-dx'); });
   const mass = weltMessen(feld);
-  if(!st){ weltSchilderSetzen(mass, weltSchilderPlan(mass, [])); return; }
+  if(!st){ weltSchilderSetzen(mass, weltSchilderPlan(mass, [], true)); return; }
   /* Die groesste Form, bei der kein Kreis verdeckt ist und jedes Schild
      einen freien Platz findet (so viele wie ohne Zmaj - auf 320 Punkten
      Breite findet "Grundbegriffe" in B1 zwischen 71 und 72 auch ohne ihn
@@ -522,18 +522,18 @@ function weltNachLayout(){
       if(!w || !w.drin || w.stoert.length) continue;
       if(!erste) erste = w;
       const plan = weltSchilderPlan(mass, w.flaechen);
-      if(plan.filter(dy => dy === null).length <= ohne){ weltDracheStellen(st, w); weltSchilderSetzen(mass, plan); return; }
+      if(plan.filter(dy => dy === null).length <= ohne){ weltDracheStellen(st, w); weltSchilderSetzen(mass, weltSchilderPlan(mass, w.flaechen, true)); return; }
     }
   const w = erste || weltDracheForm(st, mass, 64, 0);
   weltDracheStellen(st, w);
-  weltSchilderSetzen(mass, weltSchilderPlan(mass, w ? w.flaechen : []));
+  weltSchilderSetzen(mass, weltSchilderPlan(mass, w ? w.flaechen : [], true));
   if(!erste && w) w.stoert.forEach(b => b.classList.add('vorzmaj'));
 }
 /* Einmal messen (wie getBoundingClientRect): Kreise, Schilder, die festen
    Karten oben und unten */
 function weltMessen(feld){
   const rects = q => [...feld.querySelectorAll(q)].map(b => ({b, r: b.getBoundingClientRect()}));
-  return {kreise: rects('.station'), schilder: rects('.kschild'), karten: rects('.kweiter-stufe, .kbald'), f: rectFaktor()};
+  return {kreise: rects('.station'), schilder: rects('.kschild'), karten: rects('.kweiter-stufe, .kbald'), f: rectFaktor(), feld: feld.getBoundingClientRect()};
 }
 /* Schild und Kreis duerfen sich nie ueberdecken (14.12.2026: in A1 lag
    "Dinge zum Anfassen 0/4" ueber dem grossen gelben Kreis von Level 15).
@@ -541,24 +541,36 @@ function weltMessen(feld){
    (flaechen: seine Umrisse), rueckt es so wenig wie moeglich nach oben oder
    unten, bis 12 Punkte Luft sind (der weisse Ring um den Kreis liegt
    ausserhalb seines Rechtecks). Je Schild der Versatz, null wenn keiner
-   frei ist. */
-function weltSchilderPlan(mass, flaechen){
+   frei ist. knapp: findet sich auf schmalen Geraeten kein Platz mit 12
+   Punkten, darf es auch zur Seite ruecken, dann reichen 8 und 5 Punkte -
+   blieb das Schild liegen, verdeckte es den Kreis (17.12.2026: A2 auf 360
+   Punkten im Winter, B1 "Grundbegriffe" auf 320 Punkten nachts). Je Schild
+   [dx, dy] oder null. */
+function weltSchilderPlan(mass, flaechen, knapp){
   const hindernisse = mass.kreise.map(k => k.r).concat(flaechen);
-  const f = mass.f, luft = 12 / f * GROSS, schritt = 2 / f * GROSS;
+  const f = mass.f, schritt = 2 / f * GROSS;
   return mass.schilder.map(({r}) => {
-    if(!r.width) return 0;
-    const trifft = dy => hindernisse.some(k => k.left < r.right + luft && k.right > r.left - luft &&
-                                             k.top < r.bottom + dy + luft && k.bottom > r.top + dy - luft);
-    if(!trifft(0)) return 0;
-    for(let n = 1; n <= 60; n++)
-      for(const dy of [n * schritt, -n * schritt]) if(!trifft(dy)) return dy;
+    if(!r.width) return [0, 0];
+    const rand = 6 / f * GROSS, seit = [0];
+    for(let n = 1; n <= 20; n++) for(const dx of [-n * 8 * schritt, n * 8 * schritt])
+      if(r.left + dx >= mass.feld.left + rand && r.right + dx <= mass.feld.right - rand) seit.push(dx);
+    for(const punkte of knapp ? [12, 8, 5] : [12])
+      for(const dx of knapp ? seit : [0]){
+        const luft = punkte / f * GROSS;
+        const trifft = dy => hindernisse.some(k => k.left < r.right + dx + luft && k.right > r.left + dx - luft &&
+                                                 k.top < r.bottom + dy + luft && k.bottom > r.top + dy - luft);
+        if(!trifft(0)) return [dx, 0];
+        for(let n = 1; n <= 60; n++)
+          for(const dy of [n * schritt, -n * schritt]) if(!trifft(dy)) return [dx, dy];
+      }
     return null;
   });
 }
 function weltSchilderSetzen(mass, plan){
   mass.schilder.forEach(({b}, n) => {
-    const dy = plan[n];
+    const [dx, dy] = plan[n] || [0, 0];
     if(dy) b.style.setProperty('--kschild-dy', (dy * mass.f / GROSS).toFixed(1) + 'px');
+    if(dx) b.style.setProperty('--kschild-dx', (dx * mass.f / GROSS).toFixed(1) + 'px');
   });
 }
 /* Zmaj steht wie eine Spielfigur auf der Station, die dran ist - mit Haut
