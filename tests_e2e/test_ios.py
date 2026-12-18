@@ -416,7 +416,8 @@ def test_zahnarzt_sterne_aus_dem_konto_auf_ios(seite, heute_stand, plattform):
     assert seite.js("() => Object.keys(stern).sort()") == bleibt
     assert seite.js("() => [sternAnzahl(), sternRunde().length]") == ([0, 0] if ios else [1, 1])
     seite.js("() => { homeMode = 'topf'; showHome(); }")
-    assert seite.js("() => !!document.querySelector('#sternBox .topfzahl')") is not ios
+    # seit 2.0 (18.12.2026) steht die Zahl immer in der Kachel, auch 0
+    assert seite.js("() => document.querySelector('#sternBox .topfzahl').textContent") == ("0" if ios else "1")
     seite.js("async () => { await saveProgress(); }")
     assert sorted(seite.js("() => JSON.parse(localStorage.getItem('zmaj_stand')).stern")) == bleibt
     # Zusammengefuehrt mit einem Konto ohne Sterne: sie bleiben (Vereinigung)

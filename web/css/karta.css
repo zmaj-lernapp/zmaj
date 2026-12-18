@@ -544,27 +544,6 @@
   /* Karte oeffnen: erst das Bild, dann ploppen die Level nacheinander auf */
   @keyframes stationPlopp{0%{scale:0; opacity:0} 70%{scale:1.18; opacity:1} 100%{scale:1}}
 
-  /* ---- Reiter Wiederholen und Geschichten im Karta-Stil (Stufe 3) ----
-     Ajdin 11.12.: die Kaesten "haben noch das alte design". Jeder Kasten
-     eine Karte wie die Sektionen: gemaltes Symbol links neben dem Titel,
-     die Zahl im gelben Kreis rechts oben, der Knopf petrol. */
-  body.karta #topfHome .section{position:relative; margin:0 0 12px; padding:16px 16px 14px; border:0; border-radius:18px;
-    background:var(--k-karte); box-shadow:var(--k-schatten)}
-  body.karta #topfHome h2{display:flex; align-items:center; gap:10px; margin:0 64px 6px 0; font:800 20px var(--k-titel); color:var(--k-text)}
-  body.karta #topfHome :is(#karteiBox, #topfBox) h2::before{content:""; flex:none; width:38px; height:38px; border-radius:12px;
-    background:url(../symbole/funken.webp) center / 26px no-repeat, var(--k-petrol-hell)}
-  /* "Heute faellig" hatte die Zielflagge wie "Ziele" (Ajdin 12.12.) */
-  body.karta #topfHome #karteiBox h2::before{background-image:url(../symbole/wiederholen.webp)}
-  body.karta #topfHome #topfBox h2::before{background-image:url(../symbole/funken.webp)}
-  body.karta #topfHome #sternBox h2 .sternsym{box-sizing:content-box; width:22px; height:22px; padding:8px; border-radius:12px; background:var(--k-petrol-hell); top:0}
-  body.karta #topfHome .desc{font:600 14px/1.45 var(--font-ui); color:var(--k-text2)}
-  body.karta #topfHome .topfzahl{position:absolute; top:12px; right:14px; width:52px; height:52px; margin:0; border-radius:50%;
-    display:flex; align-items:center; justify-content:center; background:var(--k-gelb); color:hsl(30 40% 18%);
-    font:800 22px var(--k-titel); letter-spacing:0; box-shadow:0 2px 0 hsl(40 70% 38% / .35)}
-  body.karta #topfHome .topfwort{text-align:left; margin:8px 0 0; font:800 13px var(--font-ui); color:var(--k-text2)}
-  body.karta #topfHome .topfleer{margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--k-flaeche2, var(--k-erhaben)); color:var(--k-text2); font:700 14px/1.45 var(--font-ui)}
-  body.karta #topfHome .row{margin-top:12px}
-  body.karta #topfHome .btn.know{background:var(--k-petrol); color:#fff; border:0; border-radius:14px; box-shadow:none; font:800 17px var(--k-titel)}
   /* Ohne Weitermachen (nichts offen) traegt "Ziele" die ganze Zeile */
   body.karta .kzeile:has(> #weiterKnopf[style*="none"]) .kheute-knopf:not([hidden]){flex:1; max-width:none; flex-direction:row; gap:14px; height:48px}
   body[data-fest="weihnachten"].karta:not(.kartaKarte) .kzeile:has(> #weiterKnopf[style*="none"])::after{display:none}
@@ -654,7 +633,6 @@
   body.karta:not(.kartaKarte) #pfad .festgruss{margin-bottom:18px}
   body.karta:not(.kartaKarte) .kzeile{margin-bottom:18px}
   body.karta .kstufen, body.karta #storiesHome .reiterleiste{margin-bottom:18px}
-  body.karta #topfHome .section{margin-bottom:18px}
   body.karta #storyList .node{margin-bottom:18px}
   /* Leere Kopfleiste (Profil, Einstellungen, Laden): kein weisser Balken
      ohne Inhalt, nur die Knoepfe rechts (12.12.2026) */
@@ -778,32 +756,121 @@
   body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym{--sg:min(1.5em, 30px)}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{transform:translateY(2px)}
   body[data-fest] header::after{display:none !important}
-  /* ---- Wiederholen neu (Ajdin 12.12.: "heute faellig und markiert ... sehen
-     billig aus ... vielleicht so mit 3 bildern"): jede Karte hat oben einen
-     Bildkopf in eigener gedeckter Farbe mit dem grossen gemalten Symbol,
-     die Zahl sitzt als Plakette auf der Kante. ---- */
-  body.karta #topfHome .section{padding:0 18px 18px; overflow:hidden; border-radius:22px}
-  body.karta #topfHome .section::before{content:""; display:block; height:118px; margin:0 -18px 16px;
-    background:var(--kopfbild) center 52% / 92px no-repeat, radial-gradient(circle at 50% 58%, hsl(0 0% 100% / .32), hsl(0 0% 100% / 0) 46%), var(--kopffarbe);
+  /* ---- Wiederholen 2.0 (Ajdin 15.12.2026: "die 3 jetzigen etwas kleiner
+     machen", am 18.12.2026 Fassung B aus Release/Design_1.6/meine_woerter):
+     die drei Kaesten sind drei Kacheln nebeneinander, die ganze Kachel ist
+     der Knopf. Bildkopf, Farben und Bilder wie bei den grossen Karten vom
+     12.12.2026 ("vielleicht so mit 3 bildern"), nur kleiner. Darunter ueber
+     die ganze Breite einmal der Hinweis ohne Leben und "Meine Woerter".
+     Kein :is() in den Zeilen mit dem Stern (alte WebViews, tests/test_stern.py). ---- */
+  body.karta #topfHome{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); column-gap:10px; row-gap:18px; align-items:stretch}
+  body.karta #topfHome > .lebenkasten, body.karta #topfHome > .mw{grid-column:1 / -1; min-width:0}
+  body.karta #topfHome > .section{min-width:0; margin:0; padding:0; border:0; background:none; box-shadow:none}
+  body.karta #topfHome .kachel{display:flex; flex-direction:column; align-items:stretch; width:100%; height:100%; margin:0; padding:0 0 10px;
+    border:0; border-radius:18px; overflow:hidden; background:var(--k-karte); box-shadow:var(--k-schatten); color:var(--k-text);
+    font:inherit; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s}
+  body.karta #topfHome .kachel:active{transform:scale(.97)}
+  body.karta #topfHome .kachel:focus-visible{outline:3px solid var(--k-petrol); outline-offset:3px}
+  body.karta #topfHome .kachelbild{display:block; flex:none; height:68px; margin:0 0 6px;
+    background:var(--kopfbild) center 56% / 48px no-repeat, radial-gradient(circle at 50% 58%, hsl(0 0% 100% / .32), hsl(0 0% 100% / 0) 50%), var(--kopffarbe);
     box-shadow:inset 0 -1px 0 hsl(0 0% 0% / .06)}
-  body.karta #topfHome #karteiBox{--kopfbild:url(../symbole/wiederholen.webp); --kopffarbe:linear-gradient(135deg, hsl(199 38% 46%), hsl(204 44% 32%))}
-  body.karta #topfHome #topfBox{--kopfbild:url(../symbole/funken.webp); --kopffarbe:linear-gradient(135deg, hsl(22 52% 62%), hsl(14 46% 46%))}
+  body.karta #topfHome #karteiBox{--kopfbild:url(../symbole/faellig.webp); --kopffarbe:linear-gradient(135deg, hsl(199 38% 46%), hsl(204 44% 32%))}
+  body.karta #topfHome #topfBox{--kopfbild:url(../symbole/fehler.webp); --kopffarbe:linear-gradient(135deg, hsl(22 52% 62%), hsl(14 46% 46%))}
   body.karta #topfHome #sternBox{--kopfbild:url(../symbole/stern.webp); --kopffarbe:linear-gradient(135deg, hsl(42 62% 60%), hsl(32 54% 46%))}
-  body.karta #topfHome #karteiBox::before{height:138px; background-size:110px auto, auto, auto}
-  body.karta #topfHome :is(#karteiBox, #topfBox) h2::before{content:none}
-  body.karta #topfHome #sternBox h2 .sternsym{display:none}
-  body.karta #topfHome h2{margin:0 76px 6px 0; font:800 21px/1.15 var(--k-titel)}
-  body.karta #topfHome .topfzahl{top:auto; right:16px; margin-top:0; position:absolute; top:94px; width:auto; min-width:52px; height:48px; padding:0 14px;
-    border-radius:99px; background:var(--k-karte); color:var(--k-text); font:800 24px var(--k-titel);
-    box-shadow:0 0 0 4px var(--k-karte), 0 4px 10px hsl(230 30% 10% / .18)}
-  body.karta #topfHome #karteiBox .topfzahl{top:114px; background:var(--k-gelb); color:hsl(30 40% 18%); box-shadow:0 0 0 4px var(--k-karte), 0 4px 10px hsl(40 60% 30% / .25)}
-  body.karta #topfHome .topfleer{display:flex; align-items:center; gap:10px; background:none; padding:0; margin-top:12px; font:700 14px/1.45 var(--font-ui)}
-  body.karta #topfHome .topfleer::before{content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--k-petrol-hell, hsl(199 30% 80%))}
-  body.karta #topfHome .btn.know{height:52px; border-radius:16px; box-shadow:0 4px 0 hsl(204 48% 22%); font:800 18px var(--k-titel)}
-  body.karta #topfHome .btn.know:active{transform:translateY(3px); box-shadow:0 1px 0 hsl(204 48% 22%)}
-  body.karta #topfHome #karteiBox .btn.know{background:var(--k-gelb); color:hsl(30 40% 18%); box-shadow:0 4px 0 hsl(40 70% 38%)}
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.karta #topfHome .section::before{filter:brightness(.82) saturate(.9)} }
-  :root[data-theme="dark"] body.karta #topfHome .section::before{filter:brightness(.82) saturate(.9)}
+  body.karta #topfHome .kachel .topfzahl{margin:0; padding:0 6px; font:800 23px/1.1 var(--k-titel); letter-spacing:0; color:var(--k-text)}
+  /* Lange Namen ("Vandaag aan de beurt", "Bugünün tekrarları") brechen um,
+     die Kacheln einer Reihe bleiben gleich hoch */
+  body.karta #topfHome .kachel .topfwort{margin:2px 0 0; padding:0 6px; font:800 12.5px/1.25 var(--font-ui); color:var(--k-text2);
+    overflow-wrap:anywhere; -webkit-hyphens:auto; hyphens:auto}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.karta #topfHome .kachelbild{filter:brightness(.82) saturate(.9)} }
+  :root[data-theme="dark"] body.karta #topfHome .kachelbild{filter:brightness(.82) saturate(.9)}
+  /* Der leere Stern im Satz der kurzen Meldung (sternLeerMelden) */
+  .kurznote .sternsym{display:inline-block; vertical-align:-3.5px; margin:0 1px; color:var(--k-text2, var(--muted))}
+  body.karta #topfHome .lebenkasten{padding:14px 16px; border-radius:18px; background:var(--k-karte); box-shadow:var(--k-schatten)}
+  body.karta #topfHome .lebenkasten .note{margin:0; font:700 14px/1.45 var(--font-ui); color:var(--k-text2)}
+  body.karta #topfHome .lebenkasten .row{margin-top:10px}
+
+  /* ---- Meine Woerter (2.0, Fassung B vom 18.12.2026) ----
+     Karte mit Bild, Titel, Zahl und Suchfeld; darunter die Reiter der
+     Stufen wie im Lernpfad (.kstufen) und ein Blatt mit den Themen. Jede
+     Zeile: Lautsprecher, Bosnisch gross, Uebersetzung, Stern. Alles darf
+     umbrechen, nichts laeuft ueber (lange Woerter, franzoesische und
+     niederlaendische Uebersetzungen ab 320 px). */
+  body.karta .mw .mwkarte{margin:0 0 18px; padding:16px 16px 14px; border-radius:22px; background:var(--k-karte); box-shadow:var(--k-schatten)}
+  body.karta .mw .mwtitel{display:flex; align-items:center; gap:12px}
+  body.karta .mw .mwbild{flex:none; width:46px; height:46px; object-fit:contain}
+  body.karta .mw .mwtitelz{min-width:0}
+  body.karta .mw h2{margin:0; font:800 23px/1.15 var(--k-titel); color:var(--k-text); overflow-wrap:anywhere}
+  body.karta .mw #mwGelernt{margin:2px 0 0; font:700 15px/1.3 var(--font-ui); color:var(--k-text2)}
+  body.karta .mw .mwleer{margin:12px 0 2px; font:700 15px/1.45 var(--font-ui); color:var(--k-text2)}
+  body.karta .mw .mwsuche{display:flex; align-items:center; margin-top:14px; min-height:52px; border-radius:16px;
+    background:var(--k-flaeche2); box-shadow:inset 0 0 0 2px var(--k-linie); color:var(--k-text2)}
+  body.karta .mw .mwsuche:focus-within{box-shadow:inset 0 0 0 2px var(--k-petrol)}
+  body.karta .mw .mwlupe{flex:none; margin:0 0 0 15px}
+  /* 16 px Schrift: darunter vergroessert iOS die Seite beim Antippen */
+  body.karta .mw #mwSuche{flex:1 1 auto; min-width:0; height:50px; margin:0; padding:0 12px 0 10px; border:0; border-radius:0; background:transparent; outline:0;
+    font:700 16px var(--font-ui); color:var(--k-text); text-overflow:ellipsis; -webkit-appearance:none; appearance:none}
+  body.karta .mw #mwSuche::placeholder{color:var(--k-text3); opacity:1}
+  body.karta .mw #mwSuche::-webkit-search-cancel-button{-webkit-appearance:none; appearance:none; display:none}
+  body.karta .mw #mwSuche::-webkit-search-decoration{-webkit-appearance:none; appearance:none}
+  body.karta .mw .mwweg{flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin-right:4px; padding:0;
+    border:0; border-radius:50%; background:transparent; color:var(--k-text2); cursor:pointer}
+  body.karta .mw .mwfilter{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  body.karta .mw .mwfilter button{display:inline-flex; align-items:center; gap:6px; min-height:44px; max-width:100%; padding:0 16px; border:0; border-radius:99px;
+    background:var(--k-erhaben); color:var(--k-text); font:800 15px/1.2 var(--font-ui); cursor:pointer; -webkit-tap-highlight-color:transparent}
+  body.karta .mw .mwfilter button[aria-pressed="true"]{background:var(--k-petrol); color:#fff}
+  body.karta .mw .mwfilter b{font-weight:800; color:var(--k-text2)}
+  body.karta .mw .mwfilter button[aria-pressed="true"] b{color:hsl(0 0% 100% / .85)}
+  body.karta .mw .mwfstern{display:inline-flex; color:var(--k-text2)}
+  body.karta .mw .mwfstern .sternsym{display:block}
+  body.karta .mw .mwfilter button[aria-pressed="true"] .mwfstern{color:#fff}
+  body.karta .mw .mwfname{min-width:0; overflow-wrap:anywhere}
+  body.karta .mw button:focus-visible{outline:3px solid var(--k-petrol); outline-offset:2px}
+  /* Eine Stufe ohne Gelerntes: gestrichelt, nicht waehlbar */
+  body.karta .mwstufen .bald{border:2px dashed var(--k-text3)}
+  body.karta .mwstufen button:disabled{cursor:default}
+  body.karta .mw .mwblatt{border-radius:22px; background:var(--k-karte); box-shadow:var(--k-schatten); overflow:hidden}
+  body.karta .mw .mwthemen, body.karta .mw .mwliste{list-style:none; margin:0; padding:0}
+  body.karta .mw .mwthema + .mwthema{border-top:1px solid var(--k-linie)}
+  body.karta .mw .mwkopf{display:flex; align-items:center; gap:12px; width:100%; min-height:64px; margin:0; padding:10px 16px; border:0; background:none;
+    color:var(--k-text); font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent}
+  body.karta .mw .mwkopf:focus-visible{outline-offset:-4px; border-radius:20px}
+  body.karta .mw .mwnr{flex:none; display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%;
+    background:var(--k-petrol-hell); color:var(--k-petrol-text); font:800 16px var(--k-titel)}
+  body.karta .mw .auf .mwnr{background:var(--k-gelb); color:var(--k-gelb-text, hsl(35 60% 22%)); box-shadow:0 2px 0 hsl(40 70% 38% / .35)}
+  body.karta .mw .mwname{flex:1 1 auto; min-width:0; font:800 18px/1.25 var(--k-titel); overflow-wrap:anywhere}
+  body.karta .mw .mwzahl{flex:0 1 auto; max-width:40%; font:700 14px/1.3 var(--font-ui); color:var(--k-text2); text-align:right}
+  body.karta .mw .mwpfeil{flex:none; color:var(--k-text2); transition:transform .2s}
+  body.karta .mw .auf .mwpfeil{transform:rotate(180deg)}
+  body.karta .mw .mwthema .mwliste{padding:0 16px 4px}
+  body.karta .mw .mwwort{display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 0; border-top:1px solid var(--k-linie)}
+  body.karta .mw .mwflach .mwwort:first-child{border-top:0}
+  body.karta .mw .mwton{flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; border-radius:50%;
+    background:var(--k-petrol-hell); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s}
+  body.karta .mw .mwton:active{transform:scale(.92)}
+  body.karta .mw .mwton .sym{--sg:min(1.6em, 25px)}
+  body.karta .mw .mwton.leer{background:none}
+  body.karta .mw .mwtext{flex:1 1 auto; min-width:0; display:flex; flex-direction:column}
+  body.karta .mw .mwtext .bs{font:800 18px/1.25 var(--k-titel); color:var(--k-text); overflow-wrap:anywhere}
+  body.karta .mw .mwtext .de{margin-top:1px; font:600 14.5px/1.35 var(--font-ui); color:var(--k-text2); overflow-wrap:anywhere}
+  /* --k-text2 statt --k-text3: mit --k-text3 nur 4,42 : 1 bei 12,5 px (axe, 18.12.2026) */
+  body.karta .mw .mwtext .wo{margin-top:2px; font:700 12.5px/1.3 var(--font-ui); color:var(--k-text2); overflow-wrap:anywhere}
+  body.karta .mw .mwstern{flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; border-radius:50%;
+    background:none; color:var(--k-text3); cursor:pointer; -webkit-tap-highlight-color:transparent}
+  body.karta .mw .mwstern svg{display:block; overflow:visible; pointer-events:none}
+  body.karta .mw .mwstern.pop svg{animation:sternPop .28s ease-out}
+  @media (prefers-reduced-motion: reduce){ body.karta .mw .mwstern.pop svg{animation:none} }
+  /* Die Fundstelle in der Schriftfarbe der Bosnisch-Zeile: im Dunkeln hatte
+     die graue Uebersetzung auf dem Gelb nur 3,6 : 1 (axe, 18.12.2026) */
+  body.karta .mw mark{padding:0 1px; border-radius:4px; background:hsl(48 95% 55% / .55); color:var(--k-text)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.karta .mw mark{background:hsl(48 95% 55% / .3)} }
+  :root[data-theme="dark"] body.karta .mw mark{background:hsl(48 95% 55% / .3)}
+  body.karta .mw .mwflach{padding:2px 16px 8px}
+  body.karta .mw .mwtreffer{margin:12px 0 4px; font:800 14px var(--font-ui); color:var(--k-text2)}
+  body.karta .mw .mwmehr{display:block; width:100%; min-height:48px; margin:6px 0 6px; border:0; border-radius:14px;
+    background:var(--k-petrol-hell); color:var(--k-petrol-text); font:800 16px var(--k-titel); cursor:pointer}
+  body.karta .mw .mwnichts{padding:20px 18px}
+  body.karta .mw .mwhinweis{margin:0; font:700 15px/1.45 var(--font-ui); color:var(--k-text2); text-align:center}
   /* ---- Laden neu (Ajdin 12.12.: "der einkaufsladen ist immernoch billig"):
      jede Ware eine eigene Karte mit Tiefe, grosses gemaltes Symbol links,
      der Preis als dicker Knopf mit Unterkante. Die Vollversion als
@@ -1523,13 +1590,6 @@
   body:not(.vorAnmeldung) .hbtns :is(.back.nursymbol, #btnBack):active{background:linear-gradient(180deg, var(--k-knopf-unten), var(--k-knopf-druck));
     box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .5), 0 1px 0 var(--k-knopf-kante)}
 
-  /* Wiederholen: gemalte Bilder im Stil des Sterns statt Emoji-Zeichen
-     (Ajdin 12.12.: "das markiert design ist gut die anderen muessen wir
-     andere zeichen nehmen") */
-  body.karta #topfHome #karteiBox{--kopfbild:url(../symbole/faellig.webp)}
-  body.karta #topfHome #topfBox{--kopfbild:url(../symbole/fehler.webp)}
-  body.karta #topfHome #karteiBox::before{background-size:112px auto, auto, auto}
-  body.karta #topfHome #topfBox::before{background-size:100px auto, auto, auto}
   /* Flamme vor den Muenzen (Ajdin 13.12.2026: "Tausche den Platz von Streak
      und Muenzen"). Seit dem 14.12.2026 auf jeder Seite, siehe oben bei
      .kopfflamme. */

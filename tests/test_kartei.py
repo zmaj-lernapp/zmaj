@@ -42,21 +42,34 @@ def test_kartei_texte_deutsch_wie_entschieden():
 def test_kasten_ganz_oben_ueber_den_beiden_alten(index_html):
     """Im Reiter Wiederholen seit dem 20.11.2026 ganz oben, ueber
     "Wiederholen" und "Markiert" (O10, Ajdin: "ja mach die heute fällig ganz
-    nach oben"); bis dahin der dritte darunter. Eine schlichte .section,
-    gebaut mit denselben Klassen."""
+    nach oben"); bis dahin der dritte darunter.
+    Seit 2.0 (18.12.2026, "Meine Woerter" Fassung B) sind die drei Kaesten
+    Kacheln nebeneinander, "Heute faellig" bleibt die erste. Gebaut werden
+    alle drei von kachelZeigen(); der Hinweis ohne Leben steht einmal
+    darunter (lebenBox), danach "Meine Woerter" (woerterBox)."""
     html = index_html.replace("\r\n", "\n")
     assert ('    <div id="topfHome" style="display:none">\n'
             '      <div class="section" id="karteiBox"></div>\n'
             '      <div class="section" id="topfBox"></div>\n'
-            '      <div class="section" id="sternBox"></div>\n'
+            '      <div class="section" id="sternBox"></div>\n') in html
+    assert ('      <div class="lebenkasten" id="lebenBox" hidden></div>\n'
+            '      <div class="mw" id="woerterBox"></div>\n'
             '    </div>\n') in html
     assert html.count('id="karteiBox"') == 1
     rumpf = html.split("function karteiKasten(){")[1].split("\n}\n")[0]
-    for klasse in ('<div class="desc">', '<div class="topfzahl">', '<div class="topfwort">',
-                   '<div class="topfleer">', '<div class="row"><button class="btn know" id="karteiLos"',
-                   '<div class="note">', '<div class="row schmal">'):
-        assert klasse in rumpf, klasse
-    assert "function showTopf(){\n  karteiKasten();\n  topfKasten();\n  sternKasten();\n}" in html
+    assert ("kachelZeigen(box, n, t('kartei.titel'), tp('kartei.anzahl', n), 'karteiLos', startKartei, "
+            "() => kurzMeldung(t('kartei.leer')));") in rumpf
+    kachel = html.split("function kachelZeigen(box, n, name, wort, losId, start, leer){")[1].split("\n}\n")[0]
+    for teil in ('<button type="button" class="kachel"', "(los ? ' id=\"' + losId + '\"' : '')",
+                 '<span class="kachelbild" aria-hidden="true"></span>', '<span class="topfzahl" aria-hidden="true">',
+                 '<span class="topfwort" aria-hidden="true">', "const los = n > 0 && livesNow() > 0;"):
+        assert teil in kachel, teil
+    leben = html.split("function lebenKasten(){")[1].split("\n}\n")[0]
+    for teil in ('<div class="note">', '<div class="row schmal">', 'id="karteiAd"', 'id="karteiCoin"',
+                 "vollZeileLeben('karteiVoll')"):
+        assert teil in leben, teil
+    assert ("function showTopf(){\n  karteiKasten();\n  topfKasten();\n  sternKasten();\n"
+            "  lebenKasten();\n  meineWoerter();\n}") in html
 
 
 def test_roter_zaehler_am_reiter(index_html, sprachcodes):
@@ -100,13 +113,14 @@ def test_nachbesserung_nach_der_pruefung(index_html):
     lektion = html.split("function buildLesson(){")[1].split("\n}\n")[0]
     assert "const pickF = artenReihum(types.filter(x => x !== 'speak'));" in lektion
     assert "faellig.forEach(f => tasks.push(Object.assign({typ:pickF(f.w)," in lektion
-    # Der Hinweis ohne Leben nur einmal: seit "Heute faellig" ganz oben steht
-    # (O10, 20.11.2026), zeigt er ihn, und die zwei darunter lassen ihn weg.
+    # Der Hinweis ohne Leben nur einmal: seit 2.0 (18.12.2026) steht er im
+    # eigenen lebenBox, die drei Kacheln bauen nur kachelZeigen() und
+    # zeigen ihn nicht selbst.
     kasten = html.split("function karteiKasten(){")[1].split("\n}\n")[0]
     assert "if(topfAnzahl() || sternAnzahl())" not in kasten
     for name in ("topfKasten", "sternKasten"):
         rumpf = html.split("function %s(){" % name)[1].split("\n}\n")[0]
-        assert "if(karteiHeute().length){ box.innerHTML = html; return; }" in rumpf, name
+        assert "kachelZeigen(box, n, " in rumpf and 'class="note"' not in rumpf, name
 
 
 def test_eigenes_feld_ueberall_dabei(index_html):

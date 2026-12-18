@@ -13,10 +13,12 @@ Verfahren A "feste Abstaende"). Geprueft wird im echten Browser:
     naechsten Wochen, die aeltesten Level zuerst, nie am ersten Tag;
   - die Lektion: bis zu 3 der 10 Wortplaetze mit "Wiederholung: <Level>",
     gleich viele neue Woerter wie ohne;
-  - der Kasten "Heute faellig" im Reiter Wiederholen, gebaut wie
-    "Markiert", seit dem 20.11.2026 ganz oben (O10, bis dahin der dritte),
-    die alten Kaesten sonst unveraendert, leer und ohne Leben (den roten
-    Zaehler am Reiter prueft test_heute_faellig_zaehler.py);
+  - "Heute faellig" im Reiter Wiederholen, seit dem 20.11.2026 ganz oben
+    (O10, bis dahin der dritte Kasten), seit 2.0 (18.12.2026, "Meine
+    Woerter" Fassung B) die erste von drei Kacheln nebeneinander, gebaut
+    wie "Fehler" und "Markiert"; leer und ohne Leben, der Hinweis ohne Leben
+    einmal unter den Kacheln (den roten Zaehler am Reiter prueft
+    test_heute_faellig_zaehler.py, "Meine Woerter" test_meine_woerter.py);
   - die Runde: Leben, Fehler-Topf, Serie, Tagesaufgaben, Ergebnis;
   - die Tagesgrenze von 30, der Rest kommt an den naechsten Tagen; zuerst,
     was gemessen am Abstand seiner Stufe am weitesten ueber der Zeit ist;
@@ -56,19 +58,31 @@ ANTWORT = r"""async (richtig) => {
   return q.w.id;
 }"""
 
-KASTEN = """(id) => {
-  const b = document.getElementById(id);
+# Eine Kachel im Reiter Wiederholen (seit 2.0, 18.12.2026): die ganze Kachel
+# ist der Knopf, mit der Kennung karteiLos/topfLos/sternLos nur, wenn sie
+# eine Runde startet; vorgelesen wird der Name (aria-label).
+KACHEL = """(id) => {
+  const b = document.getElementById(id), k = b.querySelector('.kachel');
   const txt = s => { const e = b.querySelector(s); return e ? e.textContent.trim() : null; };
-  const bau = box => [...box.children].map(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect();
-    return [e.tagName, e.className, +r.height.toFixed(2), s.fontSize, s.fontWeight, s.color,
-            s.marginTop, s.marginBottom, s.textAlign]; });
-  const los = b.querySelector('.btn.know');
-  return {klasse: b.className, sichtbar: b.offsetParent !== null, titel: txt('h2'), desc: txt('.desc'),
-          zahl: txt('.topfzahl'), wort: txt('.topfwort'), leer: txt('.topfleer'), note: txt('.note'),
-          knopf: los && los.textContent, knopfId: los && los.id,
-          beschrieben: los && los.getAttribute('aria-describedby'), bau: bau(b),
-          h: +b.getBoundingClientRect().height.toFixed(2)};
+  const r = k.getBoundingClientRect();
+  return {klasse: b.className, sichtbar: k.offsetParent !== null, knopf: k.tagName + ':' + k.type, id: k.id || null,
+          name: k.getAttribute('aria-label'), zahl: txt('.topfzahl'), wort: txt('.topfwort'),
+          kinder: [...k.children].map(e => [e.tagName, e.className, e.getAttribute('aria-hidden')]),
+          h: +r.height.toFixed(2), b: +r.width.toFixed(2), oben: +r.top.toFixed(2), links: +r.left.toFixed(2)};
 }"""
+
+# Der Hinweis ohne Leben, einmal unter den drei Kacheln (lebenKasten), oder None
+LEBEN = """() => { const b = document.getElementById('lebenBox');
+  return b.hidden ? null : b.querySelector('.note').textContent.trim(); }"""
+
+
+def _antippen(seite, box):
+    """Eine Kachel antippen und die kurze Meldung lesen, die sie dann zeigt
+    (kurzMeldung): leer den Satz des alten leeren Kastens, ohne Leben den
+    Hinweis."""
+    seite.js("() => { const k = document.querySelector('.kurznote'); if(k) k.remove(); }")
+    seite.page.click("#%s .kachel" % box)
+    return seite.js("() => { const k = document.querySelector('.kurznote'); return k && k.textContent; }")
 
 
 def _tag(d):
@@ -359,17 +373,8 @@ def test_lektion_faellige_ohne_sprechen(seite, heute_stand):
 
 
 # ---------------------------------------------------------------------------
-# Der Kasten "Heute faellig"
+# Die Kachel "Heute faellig"
 # ---------------------------------------------------------------------------
-
-TOPF_ALT = """() => {
-  const n = Object.keys(topf).length;
-  let html = '<h2>' + esc(t('topf.titel')) + '</h2><div class="desc">' + esc(t('topf.desc')) + '</div>';
-  if(!n) return html + '<div class="topfleer">' + esc(t('topf.leer')) + '</div>';
-  return html + '<div class="topfzahl">' + n + '</div><div class="topfwort">' + esc(tp('topf.anzahl', n)) + '</div>'
-              + '<div class="row"><button class="btn know" id="topfLos">' + esc(t('topf.start')) + '</button></div>';
-}"""
-
 
 def _faellig_stand(seite, heute_stand, n, gesamt=None, **mehr):
     ids = _ids(seite, heute_stand, gesamt or n)
@@ -380,7 +385,11 @@ def _faellig_stand(seite, heute_stand, n, gesamt=None, **mehr):
 
 
 @pytest.mark.parametrize("breite", [412, 360])
-def test_kasten_ganz_oben_im_selben_aufbau(browser, basis, heute_stand, breite):
+def test_kachel_ganz_vorn_im_selben_aufbau(browser, basis, heute_stand, breite):
+    """Seit 2.0 (18.12.2026) drei Kacheln nebeneinander statt drei Kaesten
+    untereinander (Ajdin 15.12.2026: "die 3 jetzigen etwas kleiner machen",
+    Fassung B). "Heute faellig" bleibt vorn (O10), alle drei gleich gebaut
+    und gleich gross."""
     ctx = browser.new_context(viewport={"width": breite, "height": 915}, locale="de-DE", service_workers="block")
     seite = Seite(ctx.new_page(), basis)
     try:
@@ -389,87 +398,85 @@ def test_kasten_ganz_oben_im_selben_aufbau(browser, basis, heute_stand, breite):
             ids.slice(0, 3).forEach((id, i) => { topf['w:' + id] = {typ: 'mc', n: 0, z: 1000 + i}; });
             ids.slice(3, 5).forEach((id, i) => { stern['w:' + id] = {z: 2000 + i, r: 0}; });
             homeMode = 'topf'; showHome(); }""", ids)
-        # Seit dem 20.11.2026 ganz oben (O10), bis dahin der dritte Kasten
         reihe = seite.js("""() => [...document.getElementById('topfHome').children].map(e => e.id)""")
-        assert reihe == ["karteiBox", "topfBox", "sternBox"]
-        assert seite.js("() => document.getElementById('topfBox').innerHTML") == seite.js(TOPF_ALT)
-        k, s = seite.js(KASTEN, "karteiBox"), seite.js(KASTEN, "sternBox")
-        assert k["klasse"] == "section" and k["sichtbar"]
-        assert k["titel"] == "Heute fällig"
-        assert k["desc"] == ("Gelernte Wörter kommen wieder, bevor du sie vergisst. "
-                             "Erst nach einem Tag, dann immer seltener.")
-        assert k["zahl"] == "12" and k["wort"] == "Wörter warten"
-        assert k["knopf"] == "Runde starten" and k["knopfId"] == "karteiLos"
-        assert k["beschrieben"] == "karteiTitel" and s["beschrieben"] == "sternTitel"
-        assert s["knopf"] == "Runde starten" and s["zahl"] == "2"
-        # gleicher Aufbau wie "Markiert", Kind fuer Kind. Nur die Hoehe der
-        # Beschreibung darf abweichen - ihr Text ist ein anderer und kann
-        # eine Zeile mehr oder weniger brauchen.
-        assert len(k["bau"]) == len(s["bau"]) == 5
-        for a, b in zip(k["bau"], s["bau"]):
-            if a[1] == "desc":
-                a, b = a[:2] + a[3:], b[:2] + b[3:]
-            # Design 1.6 Stufe 5: jede Karte hat ihre eigene Bildfarbe, auch die Zahl
-            if a[1] == "topfzahl":
-                a, b = a[:5] + a[6:], b[:5] + b[6:]
-            assert a == b, (a, b)
-        # Design 1.6 Stufe 5: "Heute faellig" hat das groessere Bild oben (138 statt 118 px)
-        assert k["h"] - k["bau"][1][2] == s["h"] - s["bau"][1][2] + 20, (k["h"], s["h"])
+        assert reihe == ["karteiBox", "topfBox", "sternBox", "lebenBox", "woerterBox"]
+        # alle drei in einem Aufruf messen, sonst kann sich die Seite
+        # zwischen zwei Messungen noch verschieben (Bilder laden nach)
+        k, f, s = seite.js("(ids) => ids.map(" + KACHEL + ")", ["karteiBox", "topfBox", "sternBox"])
+        assert k["klasse"] == f["klasse"] == s["klasse"] == "section" and k["sichtbar"]
+        assert k["knopf"] == "BUTTON:button" and k["id"] == "karteiLos"
+        assert k["zahl"] == "12" and k["wort"] == "Heute fällig"
+        assert k["name"] == "Heute fällig: 12 Wörter warten"
+        assert (f["id"], f["zahl"], f["wort"]) == ("topfLos", "3", "Fehler")
+        assert (s["id"], s["zahl"], s["wort"]) == ("sternLos", "2", "Markiert")
+        # gleicher Aufbau: Bild, Zahl, Name - alles nur fuers Auge, vorgelesen
+        # wird der Name der Kachel
+        bau = [["SPAN", "kachelbild", "true"], ["SPAN", "topfzahl", "true"], ["SPAN", "topfwort", "true"]]
+        assert k["kinder"] == f["kinder"] == s["kinder"] == bau
+        # in einer Reihe, gleich gross, und kleiner als die Kaesten bis 1.5
+        assert k["oben"] == f["oben"] == s["oben"] and k["links"] < f["links"] < s["links"]
+        assert k["h"] == f["h"] == s["h"] and abs(k["b"] - f["b"]) < 1 and abs(f["b"] - s["b"]) < 1
+        assert 44 <= k["h"] < 170, k["h"]
+        assert seite.js(LEBEN) is None
         # Weitermachen bleibt, wie es war: nur der Topf, nie die Kartei
         assert seite.js("() => document.getElementById('weiterKnopf').textContent.trim()") == "Weitermachen · Wiederholen"
         seite.js("() => { topf = {}; homeMode = 'topf'; showHome(); }")
         assert seite.js("() => document.getElementById('weiterKnopf').style.display") == "none"
-        # Einzahl
+        # Einzahl, im Namen
         seite.js("""(ids) => { ids.slice(1, 12).forEach(id => { kartei.w[id][1] = karteiTag() + 3; }); showTopf(); }""", ids)
-        assert seite.js(KASTEN, "karteiBox")["wort"] == "Wort wartet"
+        assert seite.js(KACHEL, "karteiBox")["name"] == "Heute fällig: 1 Wort wartet"
         assert seite.fehler == []
     finally:
         ctx.close()
 
 
-def test_kasten_leer_und_ohne_leben(seite, heute_stand):
+def test_kachel_leer_und_ohne_leben(seite, heute_stand):
     seite.starten(stand=heute_stand())
     seite.js("() => { homeMode = 'topf'; showHome(); }")
-    k = seite.js(KASTEN, "karteiBox")
-    assert k["leer"] == "Heute ist nichts fällig." and k["knopf"] is None and k["zahl"] is None
-    assert [x[:2] for x in k["bau"]] == [["H2", ""], ["DIV", "desc"], ["DIV", "topfleer"]]
-    # Ohne Leben: Hinweis wie in den Kaesten darunter, kein "Runde starten"
+    k = seite.js(KACHEL, "karteiBox")
+    assert k["zahl"] == "0" and k["id"] is None and k["name"] == "Heute fällig: 0 Wörter warten"
+    # Leer sagt sie beim Antippen kurz, warum nichts kommt
+    assert _antippen(seite, "karteiBox") == "Heute ist nichts fällig."
+    assert seite.js("() => !Lx || Lx.quelle !== 'kartei'")
+    # Ohne Leben: kein "Runde starten", der Hinweis steht unter den Kacheln
+    # und kommt auch beim Antippen
     _faellig_stand(seite, heute_stand, 4, leben={"anzahl": 0, "zeit": 4102444800000})
     seite.js("() => { homeMode = 'topf'; showHome(); }")
-    k = seite.js(KASTEN, "karteiBox")
-    assert k["zahl"] == "4" and k["knopf"] is None
-    assert k["note"] == seite.js("() => t('level.keine_leben', {zeit: fmtMin(nextLifeIn())})")
+    note = seite.js("() => t('level.keine_leben', {zeit: fmtMin(nextLifeIn())})")
+    k = seite.js(KACHEL, "karteiBox")
+    assert k["zahl"] == "4" and k["id"] is None
+    assert seite.js(LEBEN) == note
+    assert _antippen(seite, "karteiBox") == note
     seite.js("() => startKartei()")
     assert seite.js("() => !Lx || Lx.quelle !== 'kartei'"), "ohne Leben keine Runde"
-    # Den Hinweis zeigt nur einer, sonst stand derselbe lange Text dreimal da
-    # (Pruefung vom 29.10.2026). Bis zum 20.11.2026 liess ihn "Heute faellig"
-    # als dritter Kasten weg; seit er oben steht (O10), zeigt er ihn, und die
-    # zwei darunter behalten nur Zahl und Wort.
-    note = k["note"]
+    # Den Hinweis gibt es nur einmal, sonst stand derselbe lange Text dreimal
+    # da (Pruefung vom 29.10.2026). Bis 1.5 stand er in einem der Kaesten,
+    # seit 2.0 einmal ueber die ganze Breite unter den Kacheln.
     for mit_topf, mit_stern in ((True, False), (False, True), (True, True)):
         seite.js("""([t, s]) => { topf = {}; stern = {}; const ids = Object.keys(kartei.w);
             if(t) topf['w:' + ids[0]] = {typ: 'mc', n: 0, z: 1000};
             if(s) stern['w:' + ids[1]] = {z: 2000, r: 0};
             showTopf(); }""", [mit_topf, mit_stern])
-        k = seite.js(KASTEN, "karteiBox")
-        assert k["zahl"] == "4" and k["wort"] == "Wörter warten" and k["note"] == note and k["knopf"] is None
-        for box, mit in (("topfBox", mit_topf), ("sternBox", mit_stern)):
-            b = seite.js(KASTEN, box)
-            assert b["note"] is None and b["knopf"] is None, box
-            if mit:
-                assert [x[:2] for x in b["bau"]] == [["H2", ""], ["DIV", "desc"], ["DIV", "topfzahl"], ["DIV", "topfwort"]], box
-        assert seite.js("() => !document.querySelector('#topfBox button') && !document.querySelector('#sternBox button')")
+        assert seite.js(LEBEN) == note
+        for box in ("karteiBox", "topfBox", "sternBox"):
+            assert seite.js(KACHEL, box)["id"] is None, box
+        assert seite.js("() => document.querySelectorAll('#topfHome .note').length") == 1
         assert seite.js("(n) => document.getElementById('topfHome').textContent.split(n).length - 1", note) == 1
-    # Ist heute nichts faellig, zeigen die zwei alten Kaesten den Hinweis wie
-    # vor O10 selbst
+    # Ist heute nichts faellig, steht der Hinweis trotzdem, solange Fehler
+    # oder Markiertes warten
     seite.js("""() => { const ids = Object.keys(kartei.w); ids.forEach(id => { kartei.w[id][1] = karteiTag() + 2; });
         topf = {}; stern = {}; topf['w:' + ids[0]] = {typ: 'mc', n: 0, z: 1000}; stern['w:' + ids[1]] = {z: 2000, r: 0};
         showTopf(); }""")
-    assert seite.js(KASTEN, "karteiBox")["leer"] == "Heute ist nichts fällig."
-    assert seite.js(KASTEN, "topfBox")["note"] == note and seite.js(KASTEN, "sternBox")["note"] == note
+    assert seite.js(KACHEL, "karteiBox")["zahl"] == "0"
+    assert seite.js(LEBEN) == note
+    # Alle drei leer: kein Hinweis
+    seite.js("() => { topf = {}; stern = {}; showTopf(); }")
+    assert seite.js(LEBEN) is None
+    # Wachsen Leben nach, zeichnet topfNachziehen() neu: "Runde starten" ist zurueck
     seite.js("""() => { const ids = Object.keys(kartei.w); ids.forEach(id => { kartei.w[id][1] = karteiTag(); });
         lives = {anzahl: 3, zeit: Date.now()}; topfNachziehen(); }""")
     assert seite.js("() => !!document.getElementById('karteiLos')")
+    assert seite.js(LEBEN) is None
     assert seite.fehler == []
 
 
@@ -533,7 +540,7 @@ def test_hoechstens_30_am_tag_rest_an_den_naechsten_tagen(seite, heute_stand):
     _uhr(seite, tag)
     ids = _faellig_stand(seite, heute_stand, 50)
     seite.js("() => { homeMode = 'topf'; showHome(); }")
-    assert seite.js(KASTEN, "karteiBox")["zahl"] == "30"
+    assert seite.js(KACHEL, "karteiBox")["zahl"] == "30"
     heute = seite.js("() => karteiHeute()")
     f = seite.js("() => kartei.w")
     termine = [f[x][1] for x in heute]
@@ -542,10 +549,11 @@ def test_hoechstens_30_am_tag_rest_an_den_naechsten_tagen(seite, heute_stand):
     # 25 faellige geuebt (egal wo): noch 5 fuer heute
     seite.js("""(ids) => ids.forEach(id => karteiAntwort({typ: 'mc', w: wortNachId(id).w}, true))""", heute[:25])
     seite.js("() => showTopf()")
-    assert seite.js(KASTEN, "karteiBox")["zahl"] == "5"
+    assert seite.js(KACHEL, "karteiBox")["zahl"] == "5"
     seite.js("""(ids) => ids.forEach(id => karteiAntwort({typ: 'mc', w: wortNachId(id).w}, true))""", heute[25:])
     seite.js("() => showTopf()")
-    assert seite.js(KASTEN, "karteiBox")["leer"] == "Heute ist nichts fällig."
+    k = seite.js(KACHEL, "karteiBox")
+    assert k["zahl"] == "0" and k["id"] is None
     rest = seite.js("() => Object.keys(kartei.w).filter(id => kartei.w[id][1] <= karteiTag())")
     assert len(rest) == 20, "der Rest bleibt faellig"
     # Am naechsten Tag kommt der Rest zuerst, wieder hoechstens 30

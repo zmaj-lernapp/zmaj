@@ -709,7 +709,9 @@ function wortzeilen(c){
       const f = wortform(String(w.bs).split(' / ')[0]);
       if(gesehen.has(f)) return;
       gesehen.add(f);
-      zeilen.push({de: w.de, bs: w.bs, ton: w.ton, kann});
+      /* id seit 2.0 (18.12.2026): "Meine Woerter" markiert die Zeile mit
+         dem Stern der Aufgaben ('w:' + id, meineWoerter in wiederholen.js) */
+      zeilen.push({de: w.de, bs: w.bs, ton: w.ton, kann, id: w.id});
       return;
     }
     const vorher = zeilen.length;
