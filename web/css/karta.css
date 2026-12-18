@@ -84,6 +84,13 @@
   body:not(.vorAnmeldung) .kopfflamme.aus{color:var(--k-text3)}
   .kopfflamme .mitschutz{position:relative; display:inline-flex}
   .kopfflamme .kfl{width:24px; height:24px; object-fit:contain}
+  /* Glut, Asche und Kohle fuellen nur die untere Haelfte ihres Bildes
+     (gemessen: Inhalt ab 50 bzw. 54 % der Hoehe). Klein neben einer Zahl
+     sassen sie dadurch etwa 6 px zu tief, und die Zahl wirkte hoeher als
+     die am Herz (Ajdin 18.12.2026: "die zahl von der streak ist hoeher als
+     die zahl vom herz"). Das Bild ruecken wir um ein Viertel hoch, die
+     Zahl bleibt auf Herzhoehe. Die grosse Flamme (.flammenbild) bleibt. */
+  :is(.kopfflamme .kfl, #pzFlamme, .kbl-kopf img):is([src$="glut.webp"], [src$="aus.webp"], [src$="kohle.webp"]){transform:translateY(-25%)}
   .kopfflamme.aus .kfl{filter:grayscale(1)}
   /* Das Schild beruehrte die Zahl (18.12.2026). Es ragt nur noch 2 px
      heraus statt 6, die Luecke (gap 4 px) bleibt frei; mehr Breite gaebe
