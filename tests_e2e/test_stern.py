@@ -27,8 +27,9 @@ Was hier im echten Browser nachgeprueft wird:
   - wo er steht und wo nicht: Level-Test ja; Einstufung, Ergebnis und
     Schirm ohne Leben (Lektion und Test) nein;
   - die Obergrenze von 300 - voll heisst: nichts wird still geloescht;
-  - der Reiter Wiederholen: der alte Kasten genau wie vorher, darunter
-    "Markiert" im selben Aufbau und gleich hoch, leer, ohne Leben;
+  - der Reiter Wiederholen: "Markiert" im selben Aufbau und gleich gross
+    wie "Fehler", seit 2.0 (18.12.2026) als Kacheln nebeneinander; leer,
+    ohne Leben;
   - die Markiert-Runde: bis zu zehn, die am laengsten nicht geuebten
     zuerst, der Stern bleibt nach einer richtigen Antwort, r wird gesetzt,
     eine falsche Antwort kostet ein Leben und landet im Fehler-Topf;
@@ -852,15 +853,6 @@ def test_obergrenze_beim_laden(seite, heute_stand):
 # Reiter Wiederholen
 # ---------------------------------------------------------------------------
 
-# Der alte Kasten, wie showTopf() ihn bis zum 19.10.2026 baute - Zeichen fuer Zeichen.
-TOPF_ALT = """() => {
-  const n = Object.keys(topf).length;
-  let html = '<h2>' + esc(t('topf.titel')) + '</h2><div class="desc">' + esc(t('topf.desc')) + '</div>';
-  if(!n) return html + '<div class="topfleer">' + esc(t('topf.leer')) + '</div>';
-  return html + '<div class="topfzahl">' + n + '</div><div class="topfwort">' + esc(tp('topf.anzahl', n)) + '</div>'
-              + '<div class="row"><button class="btn know" id="topfLos">' + esc(t('topf.start')) + '</button></div>';
-}"""
-
 FUELLEN = """([nTopf, nStern]) => {
   const ids = [...new Map(CATEGORIES.flatMap(c => c.words).map(w => [w.id, w])).keys()];
   topf = {}; stern = {};
@@ -869,60 +861,52 @@ FUELLEN = """([nTopf, nStern]) => {
   saveProgress(); homeMode = 'topf'; showHome();
 }"""
 
-KAESTEN = """() => {
-  const tb = document.getElementById('topfBox'), sb = document.getElementById('sternBox');
-  const txt = s => { const e = sb.querySelector(s); return e ? e.textContent.trim() : null; };
-  // der Aufbau: je Kind Tag, Klasse, Hoehe, Schrift und Abstaende
-  const bau = box => [...box.children].map(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect();
-    return [e.tagName, e.className, +r.height.toFixed(2), s.fontSize, s.fontWeight, s.fontFamily, s.color,
-            s.marginTop, s.marginBottom, s.textAlign]; });
-  const leer = sb.querySelector('.topfleer');
-  const titelStern = sb.querySelector('h2 > svg.sternsym');
-  const w = document.getElementById('weiterKnopf');
-  return {topfHtml: tb.innerHTML, topfKlasse: tb.className,
-          reihenfolge: tb.nextElementSibling === sb,
-          sternKlasse: sb.className, sichtbar: sb.offsetParent !== null,
-          topfBau: bau(tb), sternBau: bau(sb),
-          topfH: +tb.getBoundingClientRect().height.toFixed(2), sternH: +sb.getBoundingClientRect().height.toFixed(2),
-          titel: txt('h2'), desc: txt('.desc'), zahl: txt('.topfzahl'), wort: txt('.topfwort'),
-          knopf: txt('#sternLos'), knopfKlasse: sb.querySelector('#sternLos') && sb.querySelector('#sternLos').className,
-          titelStern: titelStern && {gold: titelStern.classList.contains('an'), w: titelStern.getAttribute('width'),
-                                      versteckt: titelStern.getAttribute('aria-hidden')},
-          leer: leer && [...leer.childNodes].map(n => n.nodeType === 3 ? n.textContent : '[' + n.getAttribute('aria-label') + ']').join(''),
-          leerStern: leer && leer.querySelector('svg') && {rolle: leer.querySelector('svg').getAttribute('role'),
-                                                          w: leer.querySelector('svg').getAttribute('width')},
+# Seit 2.0 (18.12.2026, "Meine Woerter" Fassung B) sind "Fehler" und
+# "Markiert" zwei von drei Kacheln nebeneinander (kachelZeigen): die ganze
+# Kachel ist der Knopf, sternLos/topfLos nur, wenn sie eine Runde startet.
+KACHELN = """() => {
+  const kachel = id => { const b = document.getElementById(id), k = b.querySelector('.kachel'), r = k.getBoundingClientRect();
+    return {klasse: b.className, id: k.id || null, name: k.getAttribute('aria-label'),
+            zahl: b.querySelector('.topfzahl').textContent, wort: b.querySelector('.topfwort').textContent,
+            kinder: [...k.children].map(e => e.className),
+            h: +r.height.toFixed(2), b: +r.width.toFixed(2), oben: +r.top.toFixed(2)}; };
+  const w = document.getElementById('weiterKnopf'), leben = document.getElementById('lebenBox');
+  return {topf: kachel('topfBox'), stern: kachel('sternBox'),
+          reihenfolge: document.getElementById('topfBox').nextElementSibling === document.getElementById('sternBox'),
+          bild: getComputedStyle(document.querySelector('#sternBox .kachelbild')).backgroundImage,
           notizen: document.querySelectorAll('#topfHome .note').length,
+          leben: leben.hidden ? null : leben.querySelector('.note').textContent.trim(),
           weiter: w.style.display, weiterText: w.textContent.trim()};
 }"""
 
+# Was die kurze Meldung nach dem Antippen sagt; der Stern darin als [Name]
+MELDUNG = """() => { const k = document.querySelector('.kurznote'), s = k && k.querySelector('svg');
+  return k && {text: [...k.childNodes].map(n => n.nodeType === 3 ? n.textContent : '[' + n.getAttribute('aria-label') + ']').join(''),
+               rolle: k.getAttribute('role'), stern: s && {rolle: s.getAttribute('role'), w: s.getAttribute('width')}}; }"""
+
 
 @pytest.mark.parametrize("breite", [412, 360])
-def test_reiter_wiederholen_zeigt_beide_kaesten_im_selben_aufbau(browser, basis, heute_stand, breite):
+def test_reiter_wiederholen_zeigt_beide_kacheln_im_selben_aufbau(browser, basis, heute_stand, breite):
     ctx = browser.new_context(viewport={"width": breite, "height": 915}, locale="de-DE", service_workers="block")
     seite = Seite(ctx.new_page(), basis)
     try:
         seite.starten(stand=heute_stand())
         seite.js(FUELLEN, [3, 8])
-        k = seite.js(KAESTEN)
-        assert k["topfHtml"] == seite.js(TOPF_ALT), "der Kasten fuer Fehler hat sich veraendert"
-        assert k["topfKlasse"] == "section"
-        assert k["reihenfolge"], "Markiert gehoert direkt unter den alten Kasten"
-        assert k["sichtbar"] and k["sternKlasse"] == "section"
-        assert k["titel"] == "Markiert"
-        assert k["desc"] == ("Hier landen Aufgaben, die du mit dem Stern markierst. "
-                             "Sie bleiben, bis du den Stern wieder wegnimmst.")
-        assert k["zahl"] == "8" and k["wort"] == "Aufgaben markiert"
-        assert k["knopf"] == "Runde starten" and k["knopfKlasse"] == "btn know"
-        assert k["titelStern"] == {"gold": True, "w": "22", "versteckt": "true"}
-        assert k["leer"] is None
-        # gleicher Aufbau, gleiche Masse - Kind fuer Kind und als Ganzes
-        assert len(k["topfBau"]) == len(k["sternBau"]) == 5
-        for a, b in zip(k["topfBau"], k["sternBau"]):
-            assert a[1:] == b[1:] and a[0] == b[0], (a, b)
-        assert k["topfH"] == k["sternH"], (k["topfH"], k["sternH"])
-        # Einzahl
+        k = seite.js(KACHELN)
+        assert k["reihenfolge"], "Markiert steht direkt neben Fehler"
+        assert k["topf"]["klasse"] == k["stern"]["klasse"] == "section"
+        assert (k["topf"]["id"], k["topf"]["zahl"], k["topf"]["wort"]) == ("topfLos", "3", "Fehler")
+        assert (k["stern"]["id"], k["stern"]["zahl"], k["stern"]["wort"]) == ("sternLos", "8", "Markiert")
+        assert k["stern"]["name"] == "Markiert: 8 Aufgaben markiert"
+        assert "symbole/stern.webp" in k["bild"]
+        # gleicher Aufbau, gleiche Masse, in einer Reihe
+        assert k["topf"]["kinder"] == k["stern"]["kinder"] == ["kachelbild", "topfzahl", "topfwort"]
+        for m in ("h", "b", "oben"):
+            assert abs(k["topf"][m] - k["stern"][m]) < 0.5, (m, k["topf"][m], k["stern"][m])
+        assert k["leben"] is None and k["notizen"] == 0
+        # Einzahl, im Namen
         seite.js(FUELLEN, [3, 1])
-        assert seite.js(KAESTEN)["wort"] == "Aufgabe markiert"
+        assert seite.js(KACHELN)["stern"]["name"] == "Markiert: 1 Aufgabe markiert"
         assert seite.fehler == []
     finally:
         ctx.close()
@@ -931,49 +915,53 @@ def test_reiter_wiederholen_zeigt_beide_kaesten_im_selben_aufbau(browser, basis,
 def test_reiter_wiederholen_leer(seite, heute_stand):
     seite.starten(stand=heute_stand())
     seite.js(FUELLEN, [0, 0])
-    k = seite.js(KAESTEN)
-    assert k["topfHtml"] == seite.js(TOPF_ALT)
-    assert k["sternKlasse"] == "section"
-    assert k["leer"] == "Noch nichts markiert. Tippe in einer Aufgabe oben rechts auf [Stern]."
-    assert k["leerStern"] == {"rolle": "img", "w": "17"}
-    assert k["titelStern"] == {"gold": False, "w": "22", "versteckt": "true"}
-    assert k["knopf"] is None and k["zahl"] is None
-    # Aufbau wie der leere alte Kasten: h2, .desc, .topfleer
-    assert [x[:2] for x in k["sternBau"]] == [x[:2] for x in k["topfBau"]] == \
-        [["H2", ""], ["DIV", "desc"], ["DIV", "topfleer"]]
+    k = seite.js(KACHELN)
+    assert k["stern"]["zahl"] == k["topf"]["zahl"] == "0"
+    assert k["stern"]["id"] is None and k["topf"]["id"] is None
+    assert k["stern"]["name"] == "Markiert: 0 Aufgaben markiert"
+    # Antippen sagt den Satz des alten leeren Kastens, der Stern als Bild darin
+    seite.page.click("#sternBox .kachel")
+    assert seite.js(MELDUNG) == {"text": "Noch nichts markiert. Tippe in einer Aufgabe oben rechts auf [Stern].",
+                                 "rolle": "status", "stern": {"rolle": "img", "w": "17"}}
+    assert seite.js("() => !Lx || Lx.quelle !== 'stern'")
+    seite.page.click("#topfBox .kachel")
+    assert seite.js(MELDUNG)["text"] == seite.js("() => t('topf.leer')")
+    assert k["leben"] is None
     assert seite.fehler == []
 
 
 def test_reiter_wiederholen_ohne_leben(seite, heute_stand):
-    """Ohne Leben keine Runde, auch nicht aus "Markiert": der Kasten zeigt
-    dann wie der darueber den Hinweis und die Wege zu einem Leben. Wachsen
-    Leben nach, kommt "Runde starten" in beiden zurueck."""
+    """Ohne Leben keine Runde, auch nicht aus "Markiert": unter den Kacheln
+    steht einmal der Hinweis mit den Wegen zu einem Leben, und die Kacheln
+    sagen ihn beim Antippen. Wachsen Leben nach, starten beide wieder."""
     seite.starten(stand=heute_stand(leben={"anzahl": 0, "zeit": 4102444800000}))
     seite.js(FUELLEN, [3, 2])
-    k = seite.js(KAESTEN)
-    assert k["knopf"] is None and seite.js("() => !document.getElementById('topfLos')")
-    assert k["zahl"] == "2"
-    assert k["notizen"] == 2
-    assert seite.js("() => document.querySelector('#sternBox .note').textContent === "
-                    "document.querySelector('#topfBox .note').textContent")
+    note = seite.js("() => t('level.keine_leben', {zeit: fmtMin(nextLifeIn())})")
+    k = seite.js(KACHELN)
+    assert k["stern"]["id"] is None and k["topf"]["id"] is None
+    assert k["stern"]["zahl"] == "2" and k["topf"]["zahl"] == "3"
+    assert k["notizen"] == 1 and k["leben"] == note
+    seite.page.click("#sternBox .kachel")
+    assert seite.js(MELDUNG)["text"] == note
     seite.js(FUELLEN, [0, 2])
-    k = seite.js(KAESTEN)
-    assert k["knopf"] is None
-    assert k["notizen"] == 1 and seite.js("() => !!document.querySelector('#sternBox .note')")
+    k = seite.js(KACHELN)
+    assert k["stern"]["id"] is None and k["notizen"] == 1 and k["leben"] == note
     seite.js("() => startStern()")
     assert seite.js("() => !Lx || Lx.quelle !== 'stern'"), "ohne Leben darf keine Runde starten"
     seite.js(FUELLEN, [3, 2])
     seite.js("() => { lives = {anzahl: 3, zeit: Date.now()}; topfNachziehen(); }")
     assert seite.js("() => !!document.getElementById('sternLos') && !!document.getElementById('topfLos')")
+    k = seite.js(KACHELN)
+    assert k["leben"] is None and k["notizen"] == 0
     assert seite.fehler == []
 
 
 def test_weitermachen_knopf_unveraendert(seite, heute_stand):
     seite.starten(stand=heute_stand())
     seite.js(FUELLEN, [0, 4])
-    assert seite.js(KAESTEN)["weiter"] == "none", "nur Sterne: Weitermachen startet keine Markiert-Runde"
+    assert seite.js(KACHELN)["weiter"] == "none", "nur Sterne: Weitermachen startet keine Markiert-Runde"
     seite.js(FUELLEN, [3, 4])
-    k = seite.js(KAESTEN)
+    k = seite.js(KACHELN)
     assert k["weiter"] == "" and k["weiterText"] == "Weitermachen · Wiederholen"
     seite.page.click("#weiterKnopf")
     lage = seite.js("() => ({quelle: Lx.quelle, alleImTopf: Lx.queue.every(a => topfSchluessel(a) in topf)})")

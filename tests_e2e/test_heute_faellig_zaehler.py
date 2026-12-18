@@ -119,9 +119,10 @@ def test_zaehler_am_reiter(motor, basis, heute_stand, schema):
         # Im Reiter Wiederholen: "Heute faellig" oben, der Zaehler bleibt
         seite.page.click("#modeTopf")
         reihe = seite.js("""() => [...document.getElementById('topfHome').children]
-            .map(e => [e.id, Math.round(e.getBoundingClientRect().top)])""")
-        assert [x[0] for x in reihe] == ["karteiBox", "topfBox", "sternBox"]
-        assert reihe[0][1] < reihe[1][1] < reihe[2][1]
+            .map(e => [e.id, Math.round(e.getBoundingClientRect().top), Math.round(e.getBoundingClientRect().left)])""")
+        assert [x[0] for x in reihe] == ["karteiBox", "topfBox", "sternBox", "lebenBox", "woerterBox"]
+        # Seit 2.0 (18.12.2026) drei Kacheln in einer Reihe, "Heute faellig" vorn
+        assert reihe[0][1] == reihe[1][1] == reihe[2][1] and reihe[0][2] < reihe[1][2] < reihe[2][2]
         assert seite.js("() => document.querySelector('#karteiBox .topfzahl').textContent") == "12"
         m = seite.js(LAGE)
         assert m["zahl"] == "12" and m["sichtbar"]
@@ -183,7 +184,9 @@ def test_zaehlt_nach_einer_runde_neu(seite, heute_stand):
             assert seite.js("() => document.querySelector('#karteiBox .topfzahl').textContent") == "2"
         else:
             assert m["versteckt"] and m["name"] is None
-            assert seite.js("() => document.querySelector('#karteiBox .topfleer').textContent") == "Heute ist nichts fällig."
+            # seit 2.0 eine Kachel mit 0, die nichts startet
+            assert seite.js("() => [document.querySelector('#karteiBox .topfzahl').textContent, "
+                            "!!document.getElementById('karteiLos')]") == ["0", False]
     assert seite.fehler == []
 
 
@@ -210,7 +213,7 @@ def test_wechsel_des_kartei_tags_um_vier(motor, basis, heute_stand):
         _uhr(seite, tag + datetime.timedelta(days=1), 3, 59)
         seite.js(zurueck)
         assert seite.js(LAGE)["versteckt"]
-        assert seite.js("() => document.querySelector('#karteiBox .topfleer') !== null")
+        assert seite.js("() => document.querySelector('#karteiBox .topfzahl').textContent") == "0"
         # 4 Uhr: neuer Kartei-Tag, Zaehler und Kasten ziehen nach, die Stelle bleibt
         seite.js("() => window.scrollTo(0, 120)")
         stelle = seite.js("() => window.scrollY")

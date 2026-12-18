@@ -20,7 +20,9 @@ function showHome(){
   $('modeTopf').setAttribute('aria-selected', homeMode==='topf');
   $('wordsHome').style.display = homeMode==='words' ? 'block' : 'none';
   $('storiesHome').style.display = homeMode==='stories' ? 'block' : 'none';
-  $('topfHome').style.display = homeMode==='topf' ? 'block' : 'none';
+  /* '' statt 'block' seit 2.0 (18.12.2026): der Stil legt die drei Kacheln
+     in ein Raster (karta.css, #topfHome), das 'block' ueberschriebe */
+  $('topfHome').style.display = homeMode==='topf' ? '' : 'none';
   erfolgeNachreichen();   // Erfolge (13.11.2026): still nachtragen, vor der Leiste in renderHero()
   renderHero(); renderLives();
   if(homeMode==='words') showPath(); else if(homeMode==='topf') showTopf(); else showStoryPath();
