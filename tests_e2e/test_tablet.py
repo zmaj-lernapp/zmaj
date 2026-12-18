@@ -15,9 +15,10 @@ Seitdem (siehe GROSS im Kopf von web/index.html und "Tablets" im Stil):
   - Lektion, Level-Test und Einstufung fuellen den Bildschirm; Zmaj
     steht mittig ueber der Sprechblase wie am Handy (Design 1.6,
     14.12.2026, "Aufbau wie im Store"; am 13.12.2026 links daneben,
-    davor mittig ueber einer Blase in voller Breite), die Antworten
-    unten, Pruefen und Weiter ganz unten, und nach der Antwort springt
-    nichts,
+    davor mittig ueber einer Blase in voller Breite), Pruefen und Weiter
+    ganz unten, die Karte seit dem 18.12.2026 wie am Handy direkt darueber
+    (Daumenhoehe); nach der Antwort gleitet sie mit dem Bogen hoch, bis
+    die Antworten ueber ihm stehen (bis dahin sprang nichts),
   - am Handy aendert sich nichts.
 
 Geprueft wird hier in den Massen echter Geraete, alle mit Touch wie im
@@ -162,7 +163,7 @@ async ([typ, seed]) => {
   const karte = body.closest('.card');
   const drache = document.getElementById('zmajLesson');
   const svg = drache.querySelector('svg');
-  const vor = {erste: r(erste()), knoepfe: knoepfe(), karte: r(karte), pruef: r(q('#xCheck') || q('#xNext')), skip: r(q('.skip')), blase: r(q('.blase')),
+  const vor = {erste: r(erste()), knoepfe: knoepfe(), karte: r(karte), seite: r(karte.parentElement), pruef: r(q('#xCheck') || q('#xNext')), skip: r(q('.skip')), blase: r(q('.blase')),
                drache: r(drache), svg: r(svg), seiteH: document.documentElement.scrollHeight,
                seiteB: document.documentElement.scrollWidth};
   if(typ === 'intro') return {vor, nach: null};
@@ -184,7 +185,11 @@ async ([typ, seed]) => {
   const ende = Date.now() + 6000;
   while(!q('.weiterbox')){ if(Date.now() > ende) throw new Error('kein Weiter bei ' + typ); await warte(20); }
   await warte(1100);   // sanftes Scrollen von weiterBeiTipp abwarten
+  // was ueber dem Bogen stehen muss (bogenPlatz in start.js, Daumenhoehe 18.12.2026)
+  const wahl = q('.opt.right');
+  const ziel = wahl ? wahl.closest('.options') : q('.kachelzeile, #xIn');
   const nach = {erste: r(erste()), weiter: r(q('.weiterbox .btn')), karte: r(karte), scrollY,
+                bogen: r(q('.antwortfeld')), ziel: r(ziel),
                 seiteH: document.documentElement.scrollHeight};
   stilleBitte(); q('.weiterbox .btn').click(); await warte(200); stilleBitte();
   return {vor, nach};
@@ -231,10 +236,17 @@ def test_lektion_karte_kompakt(geraet, heute_stand, breite, hoehe, massstab, hoc
         # diesem kasten". Unter dem letzten Teil liegt nur der Innenrand
         # (14 Punkte). Bis dahin reichte er bis zum Boden fuer Pruefen und
         # Weiter (82 Punkte) bzw. fuer den Bogen (200 Punkte, --l-boden).
+        # Seit dem 18.12.2026 steht er unten, direkt ueber Pruefen bzw.
+        # Weiter (82 Punkte ueber dem Rand), ausser er ist hoeher als der
+        # Platz - dann oben wie bisher (Ajdin: "es sollte schon daumen hoehe
+        # sein").
         innen = [b for b in v["knoepfe"] + [bl] if b and b["u"] <= ka["u"] + 1]
         luft = ka["u"] - max(b["u"] for b in innen)
         if luft > 16 * massstab:
             fehler("Luft im Kasten unter dem Inhalt (%.0f)" % luft)
+        oben = abs(ka["o"] - v["seite"]["o"]) <= 1
+        if not oben and abs(ka["u"] - (hoehe - 82 * massstab)) > 2:
+            fehler("Kasten nicht auf Daumenhoehe (Unterkante %.0f ueber dem Rand)" % (hoehe - ka["u"]))
         if hoehe >= 740 and v["seiteH"] > hoehe + 1:
             # die Seite ist hoechstens so hoch wie der Bildschirm, nichts rollt
             fehler("Seite hoeher als der Bildschirm (%d)" % v["seiteH"])
@@ -251,8 +263,11 @@ def test_lektion_karte_kompakt(geraet, heute_stand, breite, hoehe, massstab, hoc
         # Weiter sichtbar, ohne zu scrollen, und die getippten Antworten bleiben stehen
         if na["weiter"]["u"] > hoehe + 0.5 or na["scrollY"] > 0:
             fehler("Weiter nicht ohne Scrollen sichtbar (%s, scrollY %s)" % (na["weiter"], na["scrollY"]))
-        if typ in ("mc", "mcrev", "listen", "gram") and abs(na["erste"]["o"] - v["erste"]["o"]) > 1:
-            fehler("Antworten springen nach der Antwort um %.1f" % (na["erste"]["o"] - v["erste"]["o"]))
+        # Bis zum 18.12.2026 blieben die Antworten nach dem Tippen stehen.
+        # Seit die Karte unten steht, gleitet sie mit dem Bogen hoch: alle
+        # Antworten bzw. das Feld oder die Satzzeile stehen ueber ihm.
+        if na["bogen"] is None or na["ziel"] is None or na["ziel"]["u"] > na["bogen"]["o"] - 6 * massstab:
+            fehler("Bogen deckt die Antworten (%s / %s)" % (na["ziel"], na["bogen"]))
         if hoch and abs(na["weiter"]["u"] - (v["pruef"] or na["weiter"])["u"]) > 1 and typ in ("type", "gap", "kacheln"):
             fehler("Weiter steht nicht, wo Pruefen stand")
     assert probleme == [], "\n".join(probleme)

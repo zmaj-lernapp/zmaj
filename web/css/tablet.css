@@ -27,7 +27,9 @@
      Punkten der vergroesserten Seite, Zmaj, Kacheln und Schrift wachsen
      damit wie auf einem Handy dieser Hoehe. Die Spalte ist --spalte breit;
      Pruefen, Weiter und der Bogen stehen wie am Handy fest unten in
-     derselben Spalte, nach dem Tippen steht alles still (test_tablet).
+     derselben Spalte. Seit dem 18.12.2026 steht die Karte auch hier unten
+     direkt ueber Pruefen (Daumenhoehe, karta.css) und gleitet nach dem
+     Tippen mit dem Bogen hoch (bis dahin stand alles still, test_tablet).
      Bis zum 13.12.2026 stand der Drache hier links neben der Blase, davor
      mittig ueber einer Blase in voller Breite mit dem Inhalt senkrecht
      gemittelt (der Titel sprang je Aufgabe). */
