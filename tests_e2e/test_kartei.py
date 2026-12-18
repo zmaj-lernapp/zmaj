@@ -396,8 +396,8 @@ def test_kasten_ganz_oben_im_selben_aufbau(browser, basis, heute_stand, breite):
         k, s = seite.js(KASTEN, "karteiBox"), seite.js(KASTEN, "sternBox")
         assert k["klasse"] == "section" and k["sichtbar"]
         assert k["titel"] == "Heute fällig"
-        assert k["desc"] == ("Gelernte Wörter kommen wieder, bevor du sie vergisst – "
-                             "erst nach einem Tag, dann immer seltener.")
+        assert k["desc"] == ("Gelernte Wörter kommen wieder, bevor du sie vergisst. "
+                             "Erst nach einem Tag, dann immer seltener.")
         assert k["zahl"] == "12" and k["wort"] == "Wörter warten"
         assert k["knopf"] == "Runde starten" and k["knopfId"] == "karteiLos"
         assert k["beschrieben"] == "karteiTitel" and s["beschrieben"] == "sternTitel"

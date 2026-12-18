@@ -16,7 +16,10 @@ let ladenZiel = null;
    Vollversion bekommen ihr Bild aus dem Stil. Ohne Bild steht keins da. */
 function wareBild(w){
   const z = 'maskottchen/zierrat/' + w.id + '/';
-  if(w.gruppe === 'kopf' || w.gruppe === 'brille') return z + 'vorne.webp';
+  /* Kopf und Brille als Zmajs Kopf mit dem Teil (vorschau.webp, 18.12.2026):
+     die Vorderebene allein hat Loecher fuer die Hoerner, der Fes sah darin
+     wie eine rote Hose aus. */
+  if(w.gruppe === 'kopf' || w.gruppe === 'brille') return z + 'vorschau.webp';
   if(w.gruppe === 'hals') return z + (w.id === 'umhang' ? 'mantel.webp' : 'rumpf.webp');
   if(w.gruppe === 'farbe') return hautSatz(w.id) ? 'maskottchen/haut/' + w.id + '/kopf_froh.webp' : '';
   if(w.id === 'funkeln') return z + 'stern_1.webp';
@@ -65,7 +68,7 @@ function renderLaden(){
   const tupfer = w => FARBEN[w.id] && !wareBild(w)
     ? '<span class="farbtupfer" style="background:#'+FARBEN[w.id][0]+'"></span>' : '';
   const zeile = (w, knopf, extra, unten) =>
-    '<div class="ware'+(extra ? ' '+extra : '')+(w.gruppe && w.gruppe !== 'farbe' ? ' stueck' : '')+'" data-w="'+w.id+'"'+
+    '<div class="ware'+(extra ? ' '+extra : '')+(w.gruppe && w.gruppe !== 'farbe' ? ' stueck' : '')+(w.gruppe === 'kopf' || w.gruppe === 'brille' ? ' kopfteil' : '')+'" data-w="'+w.id+'"'+
     /* Voller Pfad: ein url() in einer CSS-Variable loest der Browser relativ
        zur Datei auf, die sie benutzt (css/karta.css) - dort gibt es kein
        maskottchen/. */
@@ -288,7 +291,7 @@ function renderGarderobe(){
     if(!teile.length) return '';
     const kacheln = teile.map(w => kachel(w.id, t(w.titel), wareBild(w), traegt(w.id), g === 'farbe'));
     if(g === 'farbe') kacheln.unshift(kachel('', t('garderobe.blau'), kopfBild(''), !getrageneFarbe(), true));
-    return '<h3>' + esc(t(GRUPPEN.find(x => x.id === g).titel)) + '</h3><div class="graster">' + kacheln.join('') + '</div>';
+    return '<h3>' + esc(t(GRUPPEN.find(x => x.id === g).titel)) + '</h3><div class="graster" data-g="' + g + '">' + kacheln.join('') + '</div>';
   }).join('') +
   /* Zu Festen legt sich auf der Karte das Festkostuem darueber (festTracht) -
      ohne diesen Satz saehe es aus, als haette der Tipp nicht gewirkt. */

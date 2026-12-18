@@ -983,7 +983,7 @@ function lessonEnd(){
     '<div class="ergebnis-titel">'+mitKonfetti(t('lektion.geschafft'))+'</div><div class="celebrate"><div class="zmaj cheer">'+zmaj('cheer')+'</div></div>'+
     (fehlerfrei ? '<div class="ergebnis-lob">'+esc(t('lektion.fehlerfrei'))+'</div>' : '')+
     '<div class="result-big" data-label="'+esc(t('stat.richtig'))+'">'+Lx.right+' / '+scored+'</div>'+
-    '<div class="stats"><div class="stat st-neu"><b>+'+Lx.newWords.size+'</b>'+tp('stat.neue_woerter', Lx.newWords.size)+'</div><div class="stat st-pct" style="--pct:'+pct+'"><b>'+pct+' %</b>'+t('stat.fortschritt')+'</div><div class="stat st-serie"><b>'+flammeHtml()+' '+streak()+'</b>'+tp('stat.tage_folge', streak())+'</div><div class="stat st-leben"><b>'+herzSymbol()+' '+(unlimited()?'∞':livesNow())+'</b>'+t('stat.leben')+'</div></div>'+
+    '<div class="stats">'+(Lx.newWords.size ? '<div class="stat st-neu"><b>+'+Lx.newWords.size+'</b>'+tp('stat.neue_woerter', Lx.newWords.size)+'</div>' : '')+'<div class="stat st-pct" style="--pct:'+pct+'"><b>'+pct+' %</b>'+t('stat.fortschritt')+'</div><div class="stat st-serie"><b>'+flammeHtml()+' '+streak()+'</b>'+tp('stat.tage_folge', streak())+'</div><div class="stat st-leben"><b>'+herzSymbol()+' '+(unlimited()?'∞':livesNow())+'</b>'+t('stat.leben')+'</div></div>'+
     (nowAllowed && !wasAllowed && !passed.has(c.id) ? '<div class="feedback ok">'+t('lektion.test_frei')+'</div>' : '')+
     (newDay ? '<div class="feedback ok">'+t('lektion.heute_geuebt')+'</div>' : '')+
     questLob+erfolgLob+
@@ -1132,8 +1132,8 @@ function lebenWege(){
     kasten.style.display = 'none'; kasten.innerHTML = ''; return;
   }
   kasten.innerHTML =
-      (perVideo   ? '<button class="btn ghost" id="lvAd">'+mitSymbol('herz', t('werbung.leben_holen'))+'</button>' : '')
-    + (perMuenzen ? '<button class="btn ghost" id="lvCoin">'+t('lektion.leben_muenzen', symbolTexte({n:herz.preis}))+'</button>' : '')
+      (perVideo   ? '<button class="btn know" id="lvAd">'+mitSymbol('herz', t('werbung.leben_holen'))+'</button>' : '')
+    + (perMuenzen ? '<button class="btn '+(perVideo ? 'ghost' : 'know')+'" id="lvCoin">'+t('lektion.leben_muenzen', symbolTexte({n:herz.preis}))+'</button>' : '')
     + vollZeile;
   kasten.style.display = 'flex';
   if($('lvAd'))   $('lvAd').addEventListener('click', werbungFuerLeben);

@@ -30,8 +30,8 @@ def test_kartei_texte_deutsch_wie_entschieden():
     de = sprachen.TEXTE["de"]
     assert {k: de[k] for k in KARTEI_TEXTE} == {
         "kartei.titel": "Heute fällig",
-        "kartei.desc": "Gelernte Wörter kommen wieder, bevor du sie vergisst – "
-                       "erst nach einem Tag, dann immer seltener.",
+        "kartei.desc": "Gelernte Wörter kommen wieder, bevor du sie vergisst. "
+                       "Erst nach einem Tag, dann immer seltener.",
         "kartei.anzahl": "Wort wartet|Wörter warten",
         "kartei.leer": "Heute ist nichts fällig.",
         "kartei.rest": "noch fällig",

@@ -132,7 +132,7 @@ function loseLife(){
   if(lives.anzahl === 0) benPlanen();
 }
 function nextLifeIn(){ if(unlimited() || lives.anzahl >= LEBEN_MAX) return 0; return Math.max(0, lives.zeit + REFILL_MS - Date.now()); }
-const fmtMin = ms => { const m=Math.ceil(ms/60000); return m>=60 ? t('zeit.stunden',{h:Math.floor(m/60), m:m%60}) : t('zeit.minuten',{m:m}); };
+const fmtMin = ms => { const m=Math.ceil(ms/60000); return m>=60 ? (m%60 ? t('zeit.stunden',{h:Math.floor(m/60), m:m%60}) : t('zeit.stunden_voll',{h:m/60})) : t('zeit.minuten',{m:m}); };
 const fmtTage = ms => { const tg=Math.floor(ms/86400000); return tg>=1 ? tp('zeit.tage', tg) : fmtMin(ms); };
 /* Ein Herz mit einer Zahl, mehr nicht. Fünf einzelne Herzen plus ein Satz
    daneben brauchten eine ganze Leiste; jetzt passt es in eine Ecke.

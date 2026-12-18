@@ -32,7 +32,7 @@
       --k-richtig:hsl(148 55% 58%); --k-falsch-klein:hsl(3 90% 72%);
       --k-flamme-text:hsl(25 90% 66%); --k-flamme-tag:hsl(25 40% 22%); --k-schutz-tag:hsl(215 40% 24%);
       --k-schutz-leer:hsl(215 40% 34%);
-      --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
+      --k-petrol:hsl(200 36% 37%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 26% 28%);
       --k-schatten:0 3px 10px hsl(230 40% 3% / .45);
       --k-knopf-oben:hsl(198 42% 84%); --k-knopf-unten:hsl(200 34% 71%); --k-knopf-druck:hsl(200 32% 66%); --k-knopf-kante:hsl(204 40% 36% / .9);
     }
@@ -44,7 +44,7 @@
     --k-richtig:hsl(148 55% 58%); --k-falsch-klein:hsl(3 90% 72%);
     --k-flamme-text:hsl(25 90% 66%); --k-flamme-tag:hsl(25 40% 22%); --k-schutz-tag:hsl(215 40% 24%);
     --k-schutz-leer:hsl(215 40% 34%);
-    --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
+    --k-petrol:hsl(200 36% 37%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 26% 28%);
     --k-schatten:0 3px 10px hsl(230 40% 3% / .45);
     --k-knopf-oben:hsl(198 42% 84%); --k-knopf-unten:hsl(200 34% 71%); --k-knopf-druck:hsl(200 32% 66%); --k-knopf-kante:hsl(204 40% 36% / .9);
   }
@@ -86,6 +86,7 @@
   .kopfflamme .kfl{width:24px; height:24px; object-fit:contain}
   .kopfflamme.aus .kfl{filter:grayscale(1)}
   .kopfflamme .kschutz{position:absolute; right:-6px; bottom:-4px; width:15px; height:15px}
+  .kopfflamme .mitschutz:has(.kschutz){margin-right:4px}   /* das Schild beruehrte die Zahl (18.12.2026) */
   body:not(.vorAnmeldung) header .hbtns{grid-column:4}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol{border:0; background:none; box-shadow:none; border-radius:10px}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{background:var(--k-erhaben)}
@@ -407,7 +408,7 @@
     --k-grund:hsl(230 25% 11%); --k-karte:hsl(230 20% 17%); --k-erhaben:hsl(230 18% 24%);
     --k-text:hsl(40 30% 94%); --k-text2:hsl(40 12% 76%); --k-text3:hsl(40 8% 64%); --k-linie:hsl(0 0% 100% / .10);
     --k-flamme-text:hsl(25 90% 66%); --k-schutz-tag:hsl(215 40% 24%);
-    --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
+    --k-petrol:hsl(200 36% 37%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 26% 28%);
     --k-schatten:0 3px 10px hsl(230 40% 3% / .45); color:var(--k-text)}
   body[data-fest="halloween"].karta:not(.kartaKarte) .ksbild{filter:saturate(.4) brightness(.62)}
   body[data-fest="halloween"].karta:not(.kartaKarte) .ksbild.tag{display:none}
@@ -511,8 +512,12 @@
   #levelHome .btn.know img:is(.sym){filter:brightness(0) invert(1)}
   #levelHome .btn.again{background:var(--k-gelb); color:var(--k-gelb-text); box-shadow:0 4px 0 hsl(40 80% 38%)}
   #levelHome .btn.again:disabled{background:var(--k-erhaben); color:var(--k-text3); box-shadow:none; opacity:1}
+  /* Ohne Leben: die gesperrten Knoepfe flach, der Weg zum Herz ist der Hauptknopf (lebenWege, 18.12.2026) */
+  #levelHome .btn.know:disabled{background:var(--k-erhaben); color:var(--k-text3); box-shadow:none; opacity:1}
+  #levelHome .btn.know:disabled img:is(.sym){filter:grayscale(1); opacity:.6}
+  #levelHome #lvLeben .btn.know img:is(.sym){filter:none}
   #levelHome .note{color:var(--k-text2); font-size:12px}
-  #levelHome .progress .bar{background:var(--k-erhaben); border-radius:99px}
+  #levelHome .progress .bar{background:var(--k-erhaben); border-radius:99px; box-shadow:inset 0 0 0 1px var(--k-linie)}
   #levelHome .progress .fill{background:var(--k-gelb)}
   #levelHome details{background:var(--k-karte); border:0}
   #levelHome .nav button, #storyView .nav button{background:var(--k-karte); border-color:transparent; box-shadow:var(--k-schatten); color:var(--k-text)}
@@ -683,6 +688,11 @@
   .row:has(> #rTrans){flex-wrap:wrap}
   #rTrans, #rListen{white-space:nowrap; min-width:0; padding-inline:10px; font-size:15px; overflow:hidden; text-overflow:ellipsis}
   #rListen{flex:1 1 0; min-width:118px; border:2px solid transparent}   /* so hoch wie Stopp */
+  /* Vorlesen ist der Hauptknopf der Geschichte und steht deshalb in Petrol wie
+     die anderen Hauptknoepfe; Gelb bleibt fuer Zweitknoepfe. Ajdin 18.12.2026:
+     "mach es einheitlich". */
+  #rListen.btn.again{background:var(--k-petrol); color:#fff; box-shadow:0 4px 0 hsl(200 38% 22%)}
+  #rListen.btn.again img:is(.sym){filter:brightness(0) invert(1)}
   #rTrans{flex:1 1 100%}
   /* Festband: ausgeschrieben statt zwei raetselhafter Kaesten (12.12. nachts) */
   body.karta #pfad .festgruss{flex-wrap:wrap}
@@ -804,6 +814,9 @@
   body:not(.vorAnmeldung) #ladenWaren .ware > div:first-child{flex:1 1 auto; min-width:0; overflow-wrap:anywhere; hyphens:auto}
   body:not(.vorAnmeldung) #ladenWaren .ware::before{content:""; flex:none; align-self:center; width:58px; height:58px; border-radius:16px;
     background:var(--wbild, none) center / 42px no-repeat, var(--k-petrol-hell, hsl(199 30% 90%))}
+  /* Kopf und Brille zeigen Zmajs Kopf mit dem Teil (vorschau.webp), samt Hut
+     darueber - groesser, damit der Kopf so gross wirkt wie bei den Farben */
+  body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil::before{background-size:56px, auto}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="herz"]{--wbild:url(../symbole/herz.webp)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="schutz"]{--wbild:url(../symbole/serienschutz.webp)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"]{--wbild:url(../symbole/herzgold.webp)}
@@ -835,6 +848,7 @@
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege .btn.kauf{min-width:0; white-space:normal; line-height:1.15}
   @media (max-width:359px){
     body:not(.vorAnmeldung) #ladenWaren .ware::before{width:48px; height:48px; background-size:34px 34px, auto}
+    body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil::before{background-size:46px 46px, auto}
     body:not(.vorAnmeldung) #ladenWaren .ware .wt{font-size:15px}
   }
   /* ---------- Design 1.6, Stufe 6 (13.12.2026): Lektion ohne Kasten ----------
@@ -982,6 +996,8 @@
   #lBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic), #tBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic), #eBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic){order:4}
   #lBody > :is(.kachelbank, .heard), #tBody > :is(.kachelbank, .heard), #eBody > :is(.kachelbank, .heard){order:5}
   #lBody > .feedback, #tBody > .feedback, #eBody > .feedback{order:6}
+  /* Auf dem Ergebnis gilt die Reihenfolge im Code: "Bestanden! Bravo" stand sonst unter den Knoepfen (18.12.2026) */
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .feedback{order:0}
   #lBody > .ex-tipp, #tBody > .ex-tipp, #eBody > .ex-tipp{order:7}
   #lBody > .skip, #tBody > .skip, #eBody > .skip{order:8}
   #lBody > .ex-tipp:empty, #tBody > .ex-tipp:empty, #eBody > .ex-tipp:empty{display:none}
@@ -1342,6 +1358,9 @@
   :is(#lBody, #tBody, #eBody, #rQ) > .celebrate{position:relative; isolation:isolate; margin:2px 0 4px}
   :is(#lBody, #tBody, #eBody, #rQ) > .celebrate::before{content:""; position:absolute; z-index:-1; left:50%; top:50%; width:240px; height:240px; margin:-120px 0 0 -120px; border-radius:50%; pointer-events:none;
     background:radial-gradient(closest-side, hsl(46 96% 64% / .5), hsl(46 96% 64% / .18) 60%, hsl(46 96% 64% / 0))}
+  /* Im Dunkeln wurde das Gelb zu einem olivbraunen Fleck mit Rand (18.12.2026): dort nur ein Hauch */
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) > .celebrate:not(:has(> .sad))::before{background:radial-gradient(closest-side, hsl(46 90% 62% / .16), hsl(46 90% 62% / .06) 60%, hsl(46 90% 62% / 0))} }
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) > .celebrate:not(:has(> .sad))::before{background:radial-gradient(closest-side, hsl(46 90% 62% / .16), hsl(46 90% 62% / .06) 60%, hsl(46 90% 62% / 0))}
   :is(#lBody, #tBody, #eBody, #rQ) > .celebrate:has(> .sad)::before{background:radial-gradient(closest-side, hsl(200 40% 62% / .25), hsl(200 40% 62% / 0))}
   :is(#lBody, #tBody, #eBody, #rQ) > .celebrate .zmaj{animation:ergSprung .9s cubic-bezier(.3,1.5,.5,1) backwards}
   @keyframes ergSprung{0%{transform:translateY(60px) scale(.6); opacity:0} 55%{transform:translateY(-14px) scale(1.04); opacity:1} 100%{transform:none}}
@@ -1542,6 +1561,8 @@
      rechts auf der Karte. */
   .kheute-karte[hidden]{display:none}
   body.karta:not(.kartaKarte) .kziele{margin-top:74px}
+  /* Steht der Drache (noch) nicht auf den Zielen, kein leerer Platz fuer ihn (18.12.2026) */
+  body.karta:not(.kartaKarte):not(.zmajImFest) .kziele:not(:has(#zmajPlatz > #zmajHome)){margin-top:12px}
   body.karta:not(.kartaKarte) .kziele .kheute-karte:not([hidden]){display:block; position:relative; padding:12px 14px 14px; border-radius:18px;
     background:var(--k-karte); box-shadow:var(--k-schatten); color:var(--k-text)}
   .kheute-karte .kz-kopf{display:flex; align-items:center; gap:8px; min-height:34px; padding-right:92px}
