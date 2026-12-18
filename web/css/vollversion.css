@@ -60,7 +60,6 @@
      ausdrücklich auf einem Einstellungsbildschirm. */
   .abolink{background:none; border:0; padding:0; cursor:pointer; font:inherit;
     color:var(--primary); text-decoration:underline; text-underline-offset:2px}
-  /* Groessere Tippflaeche, ohne dass sich die Zeile verschiebt (18.12.2026) */
   .abowahl{display:flex; flex-direction:column; gap:10px; margin:14px 0 4px}
   /* flex-wrap und margin-left:auto am Preis: bei grosser Systemschrift
      rutscht der Preis in eine eigene Zeile, statt ueber den Kasten
