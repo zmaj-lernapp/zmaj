@@ -85,8 +85,10 @@
   .kopfflamme .mitschutz{position:relative; display:inline-flex}
   .kopfflamme .kfl{width:24px; height:24px; object-fit:contain}
   .kopfflamme.aus .kfl{filter:grayscale(1)}
-  .kopfflamme .kschutz{position:absolute; right:-6px; bottom:-4px; width:15px; height:15px}
-  .kopfflamme .mitschutz:has(.kschutz){margin-right:4px}   /* das Schild beruehrte die Zahl (18.12.2026) */
+  /* Das Schild beruehrte die Zahl (18.12.2026). Es ragt nur noch 2 px
+     heraus statt 6, die Luecke (gap 4 px) bleibt frei; mehr Breite gaebe
+     es nicht, sonst passt die Kopfleiste mit Zuruecktaste auf 360 nicht. */
+  .kopfflamme .kschutz{position:absolute; right:-2px; bottom:-4px; width:15px; height:15px}
   body:not(.vorAnmeldung) header .hbtns{grid-column:4}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol{border:0; background:none; box-shadow:none; border-radius:10px}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{background:var(--k-erhaben)}

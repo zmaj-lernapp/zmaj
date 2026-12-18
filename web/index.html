@@ -641,6 +641,20 @@
       </div>
       <div class="sd pzinfo" id="setSchutzInfo"></div>
     </div>
+    <!-- Fortschritt (18.12.2026): wie weit man insgesamt ist. Stand frueher
+         als Zeile auf der Startseite und flog dort raus ("das braucht keiner",
+         26.09.2026). Ajdin am 18.12.2026: "wenn dann soll es ins profil" -
+         Busuu und Babbel zeigen das ebenso im Profil bzw. im Fortschritt.
+         Inhalt aus profilZahlen() in einstellungen.js. -->
+    <div class="section" id="fortschrittKasten">
+      <h2 data-t="profil.fortschritt"></h2>
+      <div class="pzahlen zwei">
+        <div class="pzahl"><span class="pzbild" aria-hidden="true"><img src="symbole/lernpfad.webp" alt=""></span>
+          <b id="pzLevels">0</b><span class="pzname" id="pzLevelsName"></span></div>
+        <div class="pzahl"><span class="pzbild" aria-hidden="true"><img src="symbole/geschichten.webp" alt=""></span>
+          <b id="pzWoerter">0</b><span class="pzname" id="pzWoerterName"></span></div>
+      </div>
+    </div>
     <!-- Die Garderobe (14.12.2026): alles, was man hat, mit Bild. Ein Tipp
          zieht an oder aus, oben steht Zmaj im Aufzug. Inhalt aus
          renderGarderobe() in laden.js. -->

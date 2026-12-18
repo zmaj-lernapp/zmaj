@@ -53,12 +53,19 @@ function profilZahlen(){
   $('pzMuenzName').textContent = tp('profil.muenzen', m);
   /* Ein Tipp auf die Muenzen fuehrt in den Laden, Zurueck wieder hierher */
   $('pzMuenzen').setAttribute('aria-label', m + ' ' + tp('profil.muenzen', m) + ', ' + t('laden.titel'));
+  /* Fortschritt: geschaffte Levels und sitzende Woerter von allen, wie
+     frueher die Zeile auf der Startseite (pfad.summary) */
+  const zahl = x => typeof zahlText === 'function' ? zahlText(x) : String(x);
+  $('pzLevels').textContent = zahl(CATEGORIES.filter(c => passed.has(c.id)).length);
+  $('pzLevelsName').textContent = t('profil.levels_von', {n: zahl(CATEGORIES.length)});
+  $('pzWoerter').textContent = zahl(ohneZa(known));
+  $('pzWoerterName').textContent = t('profil.woerter_von', {n: zahl(CATEGORIES.reduce((s, c) => s + c.words.length, 0))});
   /* Lange Namen etwas kleiner statt mitten im Wort umzubrechen, siehe
      namenEinpassen() in laden.js (Pruefung 14.12.2026) */
   if(typeof namenEinpassen === 'function'){
-    const k = $('serieKasten');
-    namenEinpassen(k, '.pzname');
-    if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => namenEinpassen(k, '.pzname'));
+    const k = $('serieKasten'), f = $('fortschrittKasten');
+    namenEinpassen(k, '.pzname'); if(f) namenEinpassen(f, '.pzname');
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { namenEinpassen(k, '.pzname'); if(f) namenEinpassen(f, '.pzname'); });
   }
 }
 /* Die ganze Wand der Erfolge, nach einem Tipp auf die Leiste im Profil

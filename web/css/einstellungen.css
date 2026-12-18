@@ -85,6 +85,7 @@
 
   /* Lernserie: drei Kacheln, je ein gemaltes Bild, die Zahl gross */
   body:not(.vorAnmeldung) #kontoView .pzahlen{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px}
+  body:not(.vorAnmeldung) #kontoView .pzahlen.zwei{grid-template-columns:repeat(2, minmax(0, 1fr))}
   body:not(.vorAnmeldung) #kontoView .pzahl{display:flex; flex-direction:column; align-items:center; gap:1px; min-width:0; margin:0; padding:12px 6px 11px; border:0; border-radius:16px;
     background:var(--k-flaeche2, var(--k-erhaben)); color:var(--k-text); font:inherit; text-align:center}
   body:not(.vorAnmeldung) #kontoView button.pzahl{cursor:pointer; box-shadow:0 3px 0 hsl(40 70% 38% / .55); background:hsl(48 95% 55% / .22)}
