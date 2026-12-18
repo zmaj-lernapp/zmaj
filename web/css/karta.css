@@ -973,19 +973,41 @@
      die Kante 2 px, Kacheln 50 bis 56 px, Zmaj 84 bis 130 px (Neues Wort,
      Schreiben, Luecke bis 150). Der Boden darunter bleibt frei fuer Pruefen
      und den Bogen - die Antworten stehen meist hoch genug, dass er sie nicht
-     erreicht; sonst gibt bogenPlatz() (start.js) wie bisher Platz. */
-  #lesson, #test, #einstufungView{--lh:100vh; --l-boden:200px; --l-spalte:540px; --l-rand:max(16px, calc((100% - var(--l-spalte)) / 2));
+     erreicht; sonst gibt bogenPlatz() (start.js) wie bisher Platz.
+     Seit dem 18.12.2026 steht die Karte unten (Daumenhoehe, gleich unten),
+     der Boden fuer den Bogen (--l-boden, 200 px) ist weg. */
+  #lesson, #test, #einstufungView{--lh:100vh; --l-spalte:540px; --l-rand:max(16px, calc((100% - var(--l-spalte)) / 2));
     --zm:clamp(84px, calc(var(--lh) * .2 - 40px), 130px);
     --l-kachel:clamp(50px, calc(var(--lh) * .02 + 36px), 56px)}
   @supports (height:100svh){ #lesson, #test, #einstufungView{--lh:100svh} }
-  /* Pruefen bzw. Weiter (neues Wort) fest unten: dann reicht der Boden fuer
-     den Knopf (12 Rand + 52 Knopf + 18 Luft). Nach dem Pruefen bleibt die
-     Zeile im Dokument (hidden), der Boden also gleich. */
-  #lesson .card:has(> #lBody > .row > :is(#xCheck, #xNext)), #test .card:has(> #tBody > .row > :is(#xCheck, #xNext)), #einstufungView .card:has(> #eBody > .row > :is(#xCheck, #xNext)){--l-boden:82px}
   #lesson .card:has(> #lBody > .blase), #test .card:has(> #tBody > .blase), #einstufungView .card:has(> #eBody > .blase){display:flex; flex-direction:column; align-items:stretch;
     padding:4px 14px calc(14px + var(--bogen-hoch, 0px)); border-radius:22px; background:var(--k-karte); box-shadow:0 2px 0 var(--l-karte-kante), var(--l-karte-schatten);
     margin-bottom:calc(82px - 48px);   /* --bogen-platz nur, solange der Bogen steht (unten) - sonst rollte die naechste Aufgabe um den alten Wert */
     min-height:0}   /* 14.12.2026: nur so hoch wie der Inhalt (vorher bis zum Boden, "viel zu viel Platz in diesem kasten") */
+  /* ---- Daumenhoehe (18.12.2026) ----
+     Ajdin am 18.12.2026 zu Frage 4 (Karte und Antworten sassen oben,
+     darunter viel Platz frei): "versuch doch mal das dieser Kasten sich
+     verschiebt je nach dem ob die tastatur kommt oder nicht es sollte schon
+     daumen hoehe sein". Die Karte bleibt so knapp wie oben ("zu dick",
+     14.12.2026), sie wandert nur als Ganzes nach unten: die Seite der
+     Aufgabe ist mindestens so hoch wie der sichtbare Bereich, und ihr
+     Inhalt steht unten (align-content:end - die Seite bleibt ein Block,
+     lektion.js zeigt sie mit display:block). Die Unterkante der Karte
+     liegt so bei jeder Aufgabe an derselben Stelle, 82 px ueber dem Rand
+     (12 Rand + 52 Knopf + 18 Luft) direkt ueber Pruefen bzw. Weiter; der
+     freie Platz liegt darueber. Waechst die Karte (zweite Reihe im Satzbau,
+     "Fast richtig!"), waechst sie nach oben.
+     --l-sicht: die sichtbare Hoehe aus start.js (tastatur). Geht die
+     Tastatur auf, wird sie kleiner, und die Karte rueckt mit Pruefen ueber
+     die Tastatur; geht sie zu, wandert die Karte zurueck nach unten. Ist
+     die Karte hoeher als der Platz (kleines Handy, langer Satzbau), steht
+     sie oben wie bisher. Kommt der Bogen, gleitet sie mit ihm hoch
+     (bogenPlatz, --bogen-hoch), bis alle Antworten ueber ihm stehen.
+     Ergebnis und "Keine Leben" haben keine Blase und bleiben, wie sie sind.
+     align-content an einem Block kennen Chrome ab 123 und Safari ab 17.4;
+     auf aelteren iPhones steht die Karte oben wie bis zum 18.12.2026. */
+  #lesson:has(> .card > #lBody > .blase), #test:has(> .card > #tBody > .blase), #einstufungView > section:has(> .card > #eBody > .blase){
+    min-height:calc(var(--l-sicht, var(--lh)) - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); align-content:end}
   /* In der Lektion ist die Update-Leiste aus (nurHerz), ihr Platz unter der
      Seite also auch - sonst liesse sich die volle Karte ein Stueck schieben */
   body.updDa.nurHerz{padding-bottom:48px}
@@ -1305,8 +1327,9 @@
      Platz, sonst rueckten die Antworten um seine Hoehe nach unten */
   #lBody:has(.weiterbox) > .skip, #tBody:has(.weiterbox) > .skip, #eBody:has(.weiterbox) > .skip{display:block; visibility:hidden}
   /* Ist der Bogen hoeher als der Platz darunter, gibt bogenPlatz()
-     (start.js) der Karte so lange unten Rand dazu (--bogen-platz, im
-     margin-bottom der Karte gleich hier unten) */
+     (start.js) so lange unten Rand dazu (--bogen-platz, margin-bottom
+     gleich hier unten; seit dem 18.12.2026 an der Seite der Aufgabe statt
+     an der Karte, siehe unten) */
   /* Pruefung 14.12.2026: bogenPlatz() rechnet damit, dass die Seite bis
      zum unteren Rand reicht - jedes Pixel --bogen-platz ist dann ein Pixel
      zum Rollen. Seit die Karte ueber dem Boden von 200 px endet, war das
@@ -1315,8 +1338,15 @@
      Erklaerung) lag die richtige Antwort unter dem Bogen. Solange der Bogen
      steht, reicht die Seite darum bis zum Rand (Boden minus die 48 px der
      Seite) - zu sehen ist davon nichts, der Bogen liegt darueber, und
-     gerollt wird nur, wenn bogenPlatz() es will. */
-  #lesson .card:has(> #lBody > .blase):has(> #lBody > .antwortfeld), #test .card:has(> #tBody > .blase):has(> #tBody > .antwortfeld), #einstufungView .card:has(> #eBody > .blase):has(> #eBody > .antwortfeld){margin-bottom:calc(var(--l-boden) - 48px + var(--bogen-platz, 0px))}
+     gerollt wird nur, wenn bogenPlatz() es will.
+     Seit dem 18.12.2026 (Daumenhoehe) reicht die Seite immer bis zum Rand
+     und die Karte steht unten. Rand an der Karte schoebe sie jetzt nach
+     oben, statt die Seite laenger zu machen, und am 320er-Handy lag die
+     falsche Grammatik-Antwort 38 px unter dem Bogen (die Seite war noch zu
+     kurz, als sie rollen sollte). --bogen-platz ist darum der Rand unter
+     der Seite der Aufgabe (bogenPlatz setzt ihn dort): der verlaengert sie
+     sofort, wo die Karte auch steht. */
+  #lesson:has(> .card > #lBody > .antwortfeld), #test:has(> .card > #tBody > .antwortfeld), #einstufungView > section:has(> .card > #eBody > .antwortfeld){margin-bottom:var(--bogen-platz, 0px)}
   /* 13.12.2026: vorher nimmt der Bogen die Luft ueber den Antworten (--bogen-hoch), die gleiten mit ihm hoch */
   #lesson .card.bogenhoch, #test .card.bogenhoch, #einstufungView .card.bogenhoch{transition:padding-bottom .26s cubic-bezier(.2,.8,.3,1)}
   #lesson .card.bogenhoch > .zmaj.mini, #test .card.bogenhoch > .zmaj.mini, #einstufungView .card.bogenhoch > .zmaj.mini{transition:width .26s cubic-bezier(.2,.8,.3,1), height .26s cubic-bezier(.2,.8,.3,1)}

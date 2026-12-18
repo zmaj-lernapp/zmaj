@@ -399,32 +399,54 @@ function bogenKuerzen(unten){
    Platz in diesem kasten"): die Luft liegt jetzt unter der Karte, und dort
    faehrt der Bogen meist herein, ohne dass hier etwas passiert. Reicht sie
    nicht, waechst die Karte um den ganzen Rand (zuViel = alles), und Zmaj
-   gibt wie unten Platz ab. */
+   gibt wie unten Platz ab.
+   Seit dem 18.12.2026 steht die Karte unten, auf Daumenhoehe (karta.css),
+   und die Luft liegt ueber ihr. Kommt der Bogen, gleitet die Karte im Takt
+   des Bogens (260 ms, dieselbe Kurve) so weit hoch, dass die Antworten
+   (alle, mit der gewaehlten) bzw. das Feld ueber ihm stehen; bei
+   reduzierter Bewegung springt sie. Das ist ruhiger, als sie von Anfang an
+   hoch zu stellen: der Bogen ist je nach Loesung 150 bis ueber 300 px hoch, ein
+   fester Abstand fuer ihn naehme die Daumenhoehe wieder weg und reichte bei
+   langen Loesungen trotzdem nicht. So bewegt sich nur, was der Tipp
+   ausloest, in einer Bewegung mit dem Bogen. Die naechste Aufgabe steht
+   wieder unten (renderTask, bogenHochWeg - ohne Zurueckgleiten).
+   sofort: neu messen ohne Gleiten (die Tastatur ging zu, tastatur unten). */
 function bogenHochWeg(karte){
   if(!karte) return;
   karte.classList.remove('bogenhoch');
   karte.style.removeProperty('--bogen-hoch');
   karte.style.removeProperty('--zm-weg');
 }
-function bogenPlatz(feld, unten){
+function bogenPlatz(feld, unten, sofort){
   const karte = feld.closest('.card');
   if(!karte || getComputedStyle(unten).position !== 'fixed') return;
-  karte.style.removeProperty('--bogen-platz');
+  const seite = karte.parentElement;
+  seite.style.removeProperty('--bogen-platz');
   bogenHochWeg(karte);
   const oben = innerHeight - unten.getBoundingClientRect().height;
   const unterste = [...feld.querySelectorAll('.opt.wrong, .opt.right')].sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
-  const ziel = unterste ||
+  /* Daumenhoehe (18.12.2026): in Lektion, Test und Einstufung alle
+     Antworten ueber dem Bogen, nicht nur die gewaehlte. Seit die Karte
+     unten steht, lag nach einer richtigen Antwort in der oberen Reihe
+     sonst die untere Reihe unter dem Bogen. */
+  const alle = unterste && /^(l|t|e)Body$/.test(feld.id) ? unterste.closest('.options') : null;
+  const ziel = alle || unterste ||
                feld.querySelector('.kachelzeile, .type-input, .blank-input, .mic') || feld.querySelector('.blase');
   if(!ziel) return;
   let ueber = ziel.getBoundingClientRect().bottom + 12 - oben;
   if(ueber <= 0) return;
-  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('no-anim');
-  /* Wie viel Luft hat die Karte? Probeweise den ganzen Rand geben: was sie
-     dabei waechst, ist zu viel. Dann pruefen, wie weit das Ziel wirklich
-     hochkommt (beim Satzbau gar nicht - dort bleibt es beim Rollen). */
-  const h0 = karte.getBoundingClientRect().height, b0 = ziel.getBoundingClientRect().bottom;
-  karte.style.setProperty('--bogen-hoch', Math.ceil(ueber) + 'px');
-  let zuViel = Math.max(0, karte.getBoundingClientRect().height - h0);
+  const ruhig = sofort || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('no-anim');
+  /* Wie viel Luft hat die Karte? Probeweise den ganzen Rand geben: was das
+     Ziel dabei nicht hochkommt, ist zu viel. Seit dem 18.12.2026 steht die
+     Karte unten (Daumenhoehe, karta.css): der Rand laesst sie dann nach
+     oben wachsen, in den freien Platz darueber, und die Antworten gleiten
+     mit dem Bogen hoch. Vorher wuchs sie nach unten, und gemessen wurde,
+     wie viel sie waechst - bei einer Karte oben ist das dasselbe. */
+  const b0 = ziel.getBoundingClientRect().bottom;
+  const zuHoch = () => Math.max(0, ueber - (b0 - ziel.getBoundingClientRect().bottom));
+  const fz = GROSS / rectFaktor();   // Tablet: von getBoundingClientRect zu Punkten der Seite (zustand.js), am Handy 1 (18.12.2026)
+  karte.style.setProperty('--bogen-hoch', Math.ceil(ueber / fz) + 'px');
+  let zuViel = zuHoch();
   /* Pruefung 14.12.2026: seit Zmaj und die Kacheln mit der Hoehe des
      Handys wachsen ("sieht irgendwie leer aus"), ist die Karte meist voll -
      bei langen Grammatik- und Satzantworten fehlte die Luft, und der Bogen
@@ -439,11 +461,11 @@ function bogenPlatz(feld, unten){
     const f = drache.getBoundingClientRect().height / drache.offsetHeight || 1;   // Tablet: zoom
     weg = Math.min(Math.ceil(zuViel / f), Math.floor(drache.offsetHeight * .45));
     karte.style.setProperty('--zm-weg', weg + 'px');
-    const rest = Math.max(0, karte.getBoundingClientRect().height - h0);
+    const rest = zuHoch();
     if(rest >= zuViel - 1){ karte.style.removeProperty('--zm-weg'); weg = 0; }
     else zuViel = rest;
   }
-  const hoch = Math.max(0, Math.floor(ueber - zuViel));
+  const hoch = Math.max(0, Math.floor((ueber - zuViel) / fz * 100) / 100);   // Hundertstel: am Tablet blieb sonst 1 px zum Rollen
   karte.style.setProperty('--bogen-hoch', hoch + 'px');
   const gehoben = b0 - ziel.getBoundingClientRect().bottom;
   if(gehoben < 1) bogenHochWeg(karte);
@@ -460,7 +482,7 @@ function bogenPlatz(feld, unten){
   }
   if(ueber < 1) return;   // Bruchteile eines Pixels nicht rollen (14.12.2026)
   const frei = document.documentElement.scrollHeight - innerHeight - scrollY;
-  if(frei < ueber) karte.style.setProperty('--bogen-platz', Math.ceil(ueber - frei) + 'px');   // karta.css: margin-bottom, nur solange der Bogen da ist
+  if(frei < ueber) seite.style.setProperty('--bogen-platz', Math.ceil((ueber - frei) / fz) + 'px');   // karta.css: Rand unter der Seite der Aufgabe, nur solange der Bogen da ist
   try{ scrollBy({top: ueber, behavior: ruhig ? 'auto' : 'smooth'}); }catch(e){ scrollBy(0, ueber); }
 }
 /* Offene Tastatur beim Schreiben (auch ganzer Saetze) und in der Luecke
@@ -481,13 +503,38 @@ function bogenPlatz(feld, unten){
    - Was dann noch fehlt, wird gerollt. Unter der Karte ist dafuer immer
      Platz: 34 px Rand und 48 px unter der Seite gegen 64 px fuer Pruefen.
    Die Tastatur geht in Schritten auf (Samsung: rund 0,3 s), darum nach
-   jedem Schritt und noch zweimal kurz danach. */
+   jedem Schritt und noch zweimal kurz danach.
+   Daumenhoehe (18.12.2026, karta.css): die Karte steht unten, ihre Seite
+   ist so hoch wie --l-sicht, der sichtbare Bereich. Ajdin: "dieser Kasten
+   sich verschiebt je nach dem ob die tastatur kommt oder nicht". Den Wert
+   setzt sicht() bei jeder Groessenaenderung sofort, ohne zu warten - auch
+   wenn nur visualViewport kleiner wird (Android ohne adjustResize, iOS) -
+   und so rueckt die Karte mit der Tastatur hoch und wieder herunter.
+   Steht dabei der Bogen (die Tastatur geht nach Pruefen zu), misst
+   bogenPlatz() noch einmal, ohne Gleiten: sonst laege das Feld nach dem
+   Zurueckwandern unter dem Bogen. */
 const tastatur = (function(){
   const FELD = ':is(#lBody, #tBody, #eBody) :is(input.type-input, input.blank-input)';
-  let breite = innerWidth, hoechste = innerHeight, uhren = [];
+  let breite = innerWidth, hoechste = innerHeight, uhren = [], zuletzt = '', bogenNeu = false;
   const feld = () => { const a = document.activeElement; return a && a.matches && a.matches(FELD) && !a.disabled && a.offsetParent ? a : null; };
   const vv = () => window.visualViewport;
   const hoehe = () => vv() ? Math.min(innerHeight, vv().height) : innerHeight;
+  /* In Punkten der Seite (Tablet: zoom, wie --hoehe im Kopf von index.html);
+     scale: zwei Finger vergroessern im Browser, das ist keine Tastatur */
+  function sicht(){
+    const b = document.body, v = vv();
+    if(!b) return false;
+    const h = v ? Math.min(innerHeight, v.height * (v.scale || 1)) : innerHeight;
+    const wert = Math.round(h / (window.GROSS || 1) * 100) / 100 + 'px';
+    if(wert === zuletzt) return false;
+    zuletzt = wert;
+    b.style.setProperty('--l-sicht', wert);
+    return true;
+  }
+  function bogenNachmessen(){
+    const unten = [...document.querySelectorAll(':is(#lBody, #tBody, #eBody) > .antwortfeld')].find(e => e.getClientRects().length);
+    if(unten) bogenPlatz(unten.parentElement, unten, true);
+  }
   // Unterkante des freien Bereichs: Pruefen bzw. die Tastatur, wenn sie nur ueber der Seite liegt
   function grenze(f){
     const v = vv();
@@ -503,6 +550,10 @@ const tastatur = (function(){
   const ziel = f => f.closest('.blase') || f;
   const passt = f => ziel(f).getBoundingClientRect().bottom + scrollY + 10 <= grenze(f) + 0.5;
   function anpassen(){
+    einpassen();
+    if(bogenNeu) bogenNachmessen();   // erst nach den Klassen: Zmaj waechst zurueck
+  }
+  function einpassen(){
     const b = document.body, f = feld();
     if(!b) return;
     const offen = hoehe() < hoechste - 120 && (!!f || b.classList.contains('tastatur') || b.classList.contains('tastatur-eng'));
@@ -523,11 +574,13 @@ const tastatur = (function(){
     const w = innerWidth, h = hoehe();
     if(w !== breite){ breite = w; hoechste = h; }
     hoechste = Math.max(hoechste, h);
+    if(sicht()) bogenNeu = true;
     /* erst nach dem Zeichnen: beim Fokus aus aufgabeZeichnen() steht die
        Blase noch nicht (blaseBauen) */
     uhren.forEach(clearTimeout);
-    uhren = [setTimeout(anpassen, 30), setTimeout(anpassen, 150), setTimeout(anpassen, 400)];
+    uhren = [setTimeout(anpassen, 30), setTimeout(anpassen, 150), setTimeout(() => { anpassen(); bogenNeu = false; }, 400)];
   }
+  sicht();
   window.addEventListener('resize', setzen);
   if(window.visualViewport) visualViewport.addEventListener('resize', setzen);
   document.addEventListener('focusin', e => { if(e.target && e.target.matches && e.target.matches(FELD)) setzen(); });
