@@ -798,10 +798,10 @@
      dunkle Petrol-Karte oben, die einzige mit Farbe. ---- */
   body:not(.vorAnmeldung) #shopView > .section{background:none; box-shadow:none; border:0; padding:0}
   body:not(.vorAnmeldung) #shopView h2{font:800 26px var(--k-titel); margin:4px 2px 12px; color:var(--k-text)}
-  body:not(.vorAnmeldung) #ladenWaren{display:grid; gap:12px}
+  body:not(.vorAnmeldung) #ladenWaren{display:grid; grid-template-columns:minmax(0, 1fr); gap:12px}
   body:not(.vorAnmeldung) #ladenWaren .ware{border:0; margin:0; padding:14px 14px 14px 12px; border-radius:20px; background:var(--k-karte);
     box-shadow:0 4px 0 hsl(230 20% 50% / .14), 0 8px 18px hsl(230 30% 10% / .10); gap:12px; justify-content:flex-start}
-  body:not(.vorAnmeldung) #ladenWaren .ware > div:first-child{flex:1 1 auto}
+  body:not(.vorAnmeldung) #ladenWaren .ware > div:first-child{flex:1 1 auto; min-width:0; overflow-wrap:anywhere; hyphens:auto}
   body:not(.vorAnmeldung) #ladenWaren .ware::before{content:""; flex:none; align-self:center; width:58px; height:58px; border-radius:16px;
     background:var(--wbild, none) center / 42px no-repeat, var(--k-petrol-hell, hsl(199 30% 90%))}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="herz"]{--wbild:url(../symbole/herz.webp)}
@@ -830,7 +830,13 @@
   body:not(.vorAnmeldung) #ladenWahl .sprachkopf{border-radius:14px; border:0; box-shadow:0 3px 0 hsl(230 20% 50% / .14); background:var(--k-karte); font:800 16px var(--k-titel)}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege{display:grid; grid-template-columns:58px 1fr; align-items:center; column-gap:12px; row-gap:12px}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege::before{align-self:center}
-  body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege{grid-column:1 / -1; margin:0; display:grid; grid-template-columns:1fr 1.4fr; gap:10px; width:100%}
+  body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege{grid-column:1 / -1; margin:0; display:grid; grid-template-columns:minmax(96px, auto) minmax(0, 1fr); gap:10px; width:100%}
+  /* 18.12.2026: auf 320 Punkten lief der Laden in nl 39 Punkte ueber den Rand ("Reeksbescherming" ohne Trennstelle); lange Woerter trennen, Knopftext notfalls zweizeilig */
+  body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege .btn.kauf{min-width:0; white-space:normal; line-height:1.15}
+  @media (max-width:359px){
+    body:not(.vorAnmeldung) #ladenWaren .ware::before{width:48px; height:48px; background-size:34px 34px, auto}
+    body:not(.vorAnmeldung) #ladenWaren .ware .wt{font-size:15px}
+  }
   /* ---------- Design 1.6, Stufe 6 (13.12.2026): Lektion ohne Kasten ----------
      Rueckmeldung vom 13.12.2026: "Wenn man eine Lektion macht sieht es noch
      sehr fehlerhaft und haesslich aus guck wie es andere gemacht haben" -
