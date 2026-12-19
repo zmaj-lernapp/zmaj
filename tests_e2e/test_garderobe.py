@@ -212,9 +212,11 @@ def test_lange_namen_und_kaufhinweis_decken_nichts_zu(seite, heute_stand):
     _profil(seite, heute_stand, muenzen_ges=9000)
     # seit dem 19.12.2026 alles auf einer Seite: die letzte Muetze der Gruppe
     # Kopf in die untere Haelfte rollen (die letzte Ware ueberhaupt ist der
-    # Serienschutz, der zeigt keine Meldung). Nicht ganz an den Rand: dort
-    # liegt die Leiste unten ueber dem Knopf, und der Klick rollte die Kachel
-    # dann selbst nach oben.
+    # Serienschutz, der zeigt keine Meldung). Vorher den Vorspann weg: er
+    # lag noch ueber dem Knopf, und der Klick rollte die Kachel dann selbst
+    # nach oben (voller Lauf v16m).
+    seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
+    seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
     ware = seite.js("""() => { showLaden();
         return [...document.querySelectorAll('#ladenWaren .ladenraster[data-gruppe="kopf"] button[data-ware]')].pop().dataset.ware; }""")
     seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
