@@ -370,18 +370,16 @@ def _drache_soll(hoehe, art="normal"):
     # viel Platz in diesem kasten") alle kleiner, Sprechen wie normal
     # (vorher normal .34/120/100/220, tippen .44/130/140/290,
     # mikro .36/140/100/220, lang .26/110/90/160).
-    a, b, unten, oben = {"normal": (.2, 40, 84, 130), "tippen": (.22, 40, 96, 150),
-                         "mikro": (.2, 40, 84, 130), "lang": (.14, 10, 76, 110)}[art]
-    # Seit dem 19.12.2026 ist das die Groesse aus der Regel (--zm): Zmaj
-    # waechst in den freien Platz, bis die Antworten etwa in der Mitte
-    # beginnen, hoechstens auf das 1,8-fache (start.js zmajGroesse, Ajdin:
-    # "mach zmaj größer"). Geprueft wird darum der Bereich (_drache_ok).
-    return min(oben, max(unten, a * hoehe - b))
+    # Am 19.12.2026 morgens wuchs Zmaj in den freien Platz (bis zum
+    # 1,8-fachen). Seit mittags ist er wie in 1.5 in jeder Aufgabe gleich
+    # gross (Ajdin: "das springt mir zu viel"): 0,11 x Hoehe, zwischen 80
+    # und 100 px, fuer jede Art (bis dahin normal .2/40/84/130,
+    # tippen .22/40/96/150, mikro wie normal, lang .14/10/76/110).
+    return min(100, max(80, .11 * hoehe))
 
 
 def _drache_ok(ist, hoehe, art):
-    soll = _drache_soll(hoehe, art)
-    return soll - 0.5 <= ist <= soll * 1.8 + 0.5
+    return abs(ist - _drache_soll(hoehe, art)) <= 0.5
 
 
 # Welche Art hat die Aufgabe? Im Level-Test kommt sie zufaellig, und in der

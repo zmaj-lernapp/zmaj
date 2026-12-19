@@ -509,11 +509,9 @@
       <!-- id fuer hautAlleVerdrahten(); ohne Tippfarbe, damit die
            Ueberschrift beim Antippen nicht aufleuchtet. 19.10.2026 -->
       <h2 id="ladenTitel" data-t="laden.titel" style="-webkit-tap-highlight-color:transparent"></h2>
-      <!-- Die Muenzzahl steht oben in der Kopfleiste, nicht mehr als Satz. -->
-      <div class="sprachwahl" id="ladenWahl" style="margin-bottom:12px">
-        <button type="button" class="field sprachkopf" id="ladenKopf" aria-expanded="false"></button>
-        <div class="sprachliste" id="ladenListe" hidden></div>
-      </div>
+      <!-- Die Muenzzahl steht oben in der Kopfleiste, nicht mehr als Satz.
+           Bis zum 19.12.2026 stand hier die Aufklappliste der Gruppen,
+           seitdem steht alles auf einer Seite (laden.js renderLaden). -->
       <div id="ladenWaren"></div>
       <div class="note" id="ladenNote"></div>
     </div>

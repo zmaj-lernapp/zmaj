@@ -949,6 +949,31 @@
     body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil.brillenteil{--wkopf:60px}
     body:not(.vorAnmeldung) #ladenWaren .ware .wt{font-size:15px}
   }
+  /* ---- Laden auf einer Seite (19.12.2026) ----
+     Ajdin: seine Frau haette die Kleidung "niemals" gefunden, sie lag in der
+     Aufklappliste hinter "Auffuellen". Jetzt (laden.js renderLaden): oben
+     die Vollversion, dann "Kleidung fuer Zmaj" mit Kopf, Brillen und
+     Koerper, dann Farben und Effekte - jeweils Kacheln mit grossem Bild,
+     zwei nebeneinander -, zuletzt "Auffuellen" als breite Zeilen. In den
+     Kacheln steht das Bild oben (96 statt 58 px), der Name darunter, der
+     Preis ueber die ganze Breite unten; die Beschreibung entfaellt dort.
+     Die Lage der Koepfe rechnet --wkopf weiter mit (oben, 58er-Kasten mit
+     44 px Inhalt: 63 bzw. 72 px; hier 72 px Inhalt: 96 bzw. 110 - mit 103
+     stiessen Kopfhoerer und Ohrenschuetzer an den Rand des Kastens). */
+  body:not(.vorAnmeldung) #ladenWaren > .ladenteil{margin:10px 2px -2px; font:800 21px/1.2 var(--k-titel); color:var(--k-text); -webkit-tap-highlight-color:transparent}
+  body:not(.vorAnmeldung) #ladenWaren > .ladengruppe{margin:0 2px -4px; font:800 15px/1.2 var(--font-ui); color:var(--k-text2)}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware{flex-direction:column; align-items:stretch; justify-content:flex-start; gap:8px; padding:12px; text-align:center}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware::before{align-self:center; width:96px; height:96px; border-radius:20px}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware[style*="--wbild"]:not(.stueck)::before{background-size:80px 80px, auto}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.stueck[style*="--wbild"]::before{padding:12px}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.kopfteil{--wkopf:96px}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.kopfteil.brillenteil{--wkopf:116px}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware > div:first-child{flex:1 1 auto; display:flex; flex-direction:column; align-items:center}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware .wt{justify-content:center; font-size:16px}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware .wd{display:none}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware > .btn.kauf{width:100%; min-width:0; white-space:normal; line-height:1.15}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware > .kaufmarke{align-self:center}
   /* ---------- Design 1.6, Stufe 6 (13.12.2026): Lektion ohne Kasten ----------
      Rueckmeldung vom 13.12.2026: "Wenn man eine Lektion macht sieht es noch
      sehr fehlerhaft und haesslich aus guck wie es andere gemacht haben" -
@@ -1073,7 +1098,7 @@
      Seit dem 18.12.2026 steht die Karte unten (Daumenhoehe, gleich unten),
      der Boden fuer den Bogen (--l-boden, 200 px) ist weg. */
   #lesson, #test, #einstufungView{--lh:100vh; --l-spalte:540px; --l-rand:max(16px, calc((100% - var(--l-spalte)) / 2));
-    --zm:clamp(84px, calc(var(--lh) * .2 - 40px), 130px);
+    --zm:clamp(80px, calc(var(--lh) * .11), 100px);   /* 19.12.2026 mittags: in jeder Aufgabe gleich, wie in 1.5 (vorher 84 bis 130 und je Aufgabe anders) */
     --l-kachel:clamp(50px, calc(var(--lh) * .02 + 36px), 56px)}
   @supports (height:100svh){ #lesson, #test, #einstufungView{--lh:100svh} }
   #lesson .card:has(> #lBody > .blase), #test .card:has(> #tBody > .blase), #einstufungView .card:has(> #eBody > .blase){display:flex; flex-direction:column; align-items:stretch;
@@ -1098,7 +1123,14 @@
      rueckt mit hoch (Ajdin am 18.12.2026: "dieser Kasten sich verschiebt je
      nach dem ob die tastatur kommt oder nicht"); geht sie zu, waechst er
      wieder. Ergebnis und "Keine Leben" haben keine Blase, dort waechst
-     nichts. */
+     nichts.
+     ---- Wie in 1.5 (19.12.2026, mittags) ----
+     Ajdin zu v16l: "mach es doch so wie beim jetzigen Update das springt
+     mir zu viel und da ist noch zu fett". Zmaj ist in jeder Aufgabe
+     gleich gross (--zm, rund 100 px), er waechst und schrumpft nicht
+     mehr (zmajGroesse, bogenPlatz). Pruefen bzw. Weiter steht in der
+     Karte direkt unter den Antworten, darunter Ueberspringen. Der Rest
+     der Hoehe bleibt unter der Karte frei, dort faehrt der Bogen herein. */
   /* In der Lektion ist die Update-Leiste aus (nurHerz), ihr Platz unter der
      Seite also auch - sonst liesse sich die volle Karte ein Stueck schieben */
   body.updDa.nurHerz{padding-bottom:48px}
@@ -1114,7 +1146,7 @@
   /* Auf dem Ergebnis gilt die Reihenfolge im Code: "Bestanden! Bravo" stand sonst unter den Knoepfen (18.12.2026) */
   :is(#lBody, #tBody, #eBody):has(> .result-big) > .feedback{order:0}
   #lBody > .ex-tipp, #tBody > .ex-tipp, #eBody > .ex-tipp{order:7}
-  #lBody > .skip, #tBody > .skip, #eBody > .skip{order:8}
+  #lBody > .skip, #tBody > .skip, #eBody > .skip{order:9}
   #lBody > .ex-tipp:empty, #tBody > .ex-tipp:empty, #eBody > .ex-tipp:empty{display:none}
   /* Bis zum 14.12.2026 stand hier ein Platzhalter (::after, margin-top
      auto), der in der bildschirmhohen Karte den freien Platz unter der
@@ -1159,8 +1191,7 @@
      groesser, das Wort steht wie in 1.5 gross im Mittelpunkt. Seit der
      kompakten Karte (14.12.2026, "zu dick") hoechstens 150 px statt 330
      bzw. 290. Bei offener Tastatur gilt body.tastatur weiter unten. */
-  #lesson .card:has(> #lBody > .row > #xNext){--zm:clamp(110px, calc(var(--lh) * .25 - 50px), 150px)}
-  #lesson .card:has(> #lBody > .type-input, > #lBody > .blase .blank-input), #test .card:has(> #tBody > .type-input, > #tBody > .blase .blank-input), #einstufungView .card:has(> #eBody > .type-input, > #eBody > .blase .blank-input){--zm:clamp(96px, calc(var(--lh) * .22 - 40px), 150px)}
+  /* Zmaj war hier bis zum 19.12.2026 (mittags) groesser (110 bis 150 px) - das sprang von Aufgabe zu Aufgabe */
   #lBody > .blase:has(> .big + .de), #tBody > .blase:has(> .big + .de), #eBody > .blase:has(> .big + .de),
   #lBody > .blase:has(> .de + .big), #tBody > .blase:has(> .de + .big), #eBody > .blase:has(> .de + .big){min-width:min(100%, 230px); padding-top:12px; padding-bottom:12px; border-radius:20px}
   #lBody > .blase:has(> .de + .big) > .big, #tBody > .blase:has(> .de + .big) > .big, #eBody > .blase:has(> .de + .big) > .big,
@@ -1173,7 +1204,7 @@
      werden Zmaj und die Kacheln etwas kleiner, damit alles ueber dem
      Bogen Platz hat und nach dem Tippen nichts rollt (14.12.2026: Zmaj
      76 bis 110 px statt bis 160, Kacheln 48 bis 52 statt bis 64) */
-  html:not(.gross) #lesson .card:has(> #lBody > .options > .opt.long), html:not(.gross) #test .card:has(> #tBody > .options > .opt.long), html:not(.gross) #einstufungView .card:has(> #eBody > .options > .opt.long){--zm:clamp(76px, calc(var(--lh) * .14 - 10px), 110px); --l-kachel:clamp(48px, calc(var(--lh) * .015 + 36px), 52px)}
+  html:not(.gross) #lesson .card:has(> #lBody > .options > .opt.long), html:not(.gross) #test .card:has(> #tBody > .options > .opt.long), html:not(.gross) #einstufungView .card:has(> #eBody > .options > .opt.long){--l-kachel:clamp(48px, calc(var(--lh) * .015 + 36px), 52px)}
   /* Lange Woerter: bis zum 14.12.2026 links nur 20 px Rand, damit sie
      nicht umbrechen. Ajdins Foto 13 (v16i): Text und Uebersetzung sassen
      dadurch links vom Lautsprecher statt mittig. Jetzt links und rechts
@@ -1251,7 +1282,6 @@
      Die Zahl der Kacheln aendert sich beim Legen nicht (im Vorrat bleibt
      ein Platzhalter), die Anordnung springt also nicht. */
   @media (max-height:900px){
-    html:not(.gross) #lesson .card:has(> #lBody > .kachelbank), html:not(.gross) #test .card:has(> #tBody > .kachelbank), html:not(.gross) #einstufungView .card:has(> #eBody > .kachelbank){--zm:clamp(80px, calc(var(--lh) * .16 - 20px), 116px)}
     html:not(.gross) #lesson .card:has(> #lBody > .kachelbank > .opt:nth-child(8)), html:not(.gross) #test .card:has(> #tBody > .kachelbank > .opt:nth-child(8)), html:not(.gross) #einstufungView .card:has(> #eBody > .kachelbank > .opt:nth-child(8)){--zm:clamp(80px, calc(var(--lh) * .2 - 60px), 100px)}
     html:not(.gross) #lesson .card:has(> #lBody > .kachelbank > .opt:nth-child(8)) > .zmaj.mini, html:not(.gross) #test .card:has(> #tBody > .kachelbank > .opt:nth-child(8)) > .zmaj.mini, html:not(.gross) #einstufungView .card:has(> #eBody > .kachelbank > .opt:nth-child(8)) > .zmaj.mini{align-self:flex-start; width:var(--zm); height:var(--zm); margin-bottom:calc(-1 * var(--zm))}
     html:not(.gross) :is(#lBody, #tBody, #eBody):has(> .kachelbank > .opt:nth-child(8)) > .blase{display:flex; flex-direction:column; justify-content:center; align-self:flex-start; min-width:0; min-height:var(--zm); max-width:calc(100% - var(--zm) - 14px); margin:0 0 0 calc(var(--zm) + 14px)}
@@ -1323,7 +1353,7 @@
   #lBody .leiserfokus:focus-visible{outline:none}
   #tBody .leiserfokus:focus-visible{outline:none}
   #eBody .leiserfokus:focus-visible{outline:none}
-  #lBody > .row:has(> #xCheck), #tBody > .row:has(> #xCheck), #eBody > .row:has(> #xCheck), #lBody > .row:has(> #xNext), #tBody > .row:has(> #xNext), #eBody > .row:has(> #xNext){position:fixed; z-index:40; left:var(--l-rand); right:var(--l-rand); bottom:calc(12px + env(safe-area-inset-bottom, 0px)); display:flex; justify-content:center; margin:0; padding:0; background:none}
+  #lBody > .row:has(> #xCheck), #tBody > .row:has(> #xCheck), #eBody > .row:has(> #xCheck), #lBody > .row:has(> #xNext), #tBody > .row:has(> #xNext), #eBody > .row:has(> #xNext){order:8; display:flex; justify-content:center; margin:14px 0 0; padding:0; background:none}   /* 19.12.2026 mittags: in der Karte unter den Antworten wie in 1.5 (vorher fest unten) */
   /* ---- Rueckmeldung nach der Antwort: der Bogen von unten (Entwurf
      .bogen-unten). Gruen bei richtig, rot bei falsch, warm bei fast. Oben
      eine kurze grosse Zeile mit dem gezeichneten Kreis davor (.rmkopf aus

@@ -259,9 +259,11 @@ def test_lektion_karte_kompakt(geraet, heute_stand, breite, hoehe, massstab, hoc
             # die Seite ist hoechstens so hoch wie der Bildschirm, nichts rollt
             fehler("Seite hoeher als der Bildschirm (%d)" % v["seiteH"])
         if hoch and v["pruef"]:
-            # Pruefen/Weiter fest ganz unten in der Spalte, 12 Punkte ueber dem Rand
-            if abs(hoehe - 12 * massstab - v["pruef"]["u"]) > 2:
-                fehler("Pruefen/Weiter nicht unten (%.0f ueber dem Rand)" % (hoehe - v["pruef"]["u"]))
+            # Pruefen/Weiter stand vom 13.12.2026 an fest ganz unten in der
+            # Spalte; seit dem 19.12.2026 mittags wie in 1.5 wieder im Kasten
+            # unter den Antworten
+            if not (ka["o"] <= v["pruef"]["o"] and v["pruef"]["u"] <= ka["u"] + 1):
+                fehler("Pruefen/Weiter nicht im Kasten (%s / %s)" % (v["pruef"], ka))
             # Antworten direkt unter der Blase (bis 14.12.2026: in der
             # unteren Haelfte, die Luft dazwischen war "viel zu viel Platz")
             if typ in ("mc", "mcrev", "listen", "gram", "type") and not 0 <= v["erste"]["o"] - bl["u"] <= 30 * massstab:
@@ -277,8 +279,9 @@ def test_lektion_karte_kompakt(geraet, heute_stand, breite, hoehe, massstab, hoc
         # steht ueber dem Bogen, und nichts rollt (oben geprueft).
         if na["bogen"] is None or na["ziel"] is None or na["ziel"]["u"] > na["bogen"]["o"] - 6 * massstab:
             fehler("Bogen deckt die Karte (%s / %s)" % (na["ziel"], na["bogen"]))
-        if hoch and abs(na["weiter"]["u"] - (v["pruef"] or na["weiter"])["u"]) > 1 and typ in ("type", "gap", "kacheln"):
-            fehler("Weiter steht nicht, wo Pruefen stand")
+        # Bis zum 19.12.2026 mittags stand Weiter im Bogen dort, wo Pruefen
+        # stand (beide fest unten). Seitdem steht Pruefen wieder im Kasten,
+        # Weiter im Bogen unten - das gilt nicht mehr.
     assert probleme == [], "\n".join(probleme)
     assert s.fehler == [] and s.fremd == []
 

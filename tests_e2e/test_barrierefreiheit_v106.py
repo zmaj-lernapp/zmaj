@@ -409,12 +409,14 @@ def test_laden_fokus_und_ansage_nach_kaufen(seite, heute_stand):
     assert f["label"].startswith(f["text"].rstrip(" \u203a").strip()), f
     _ansage_abwarten(seite, "Gekauft.")
     # Serienschutz: nach dem Kauf ist das Hoechste erreicht, der Knopf aus -
-    # dann bleibt der Fokus in der Nahe, auf der Reiterwahl
+    # dann bleibt der Fokus in der Nahe: bis zum 19.12.2026 auf der
+    # Reiterwahl, seitdem (alles auf einer Seite) auf "Auffuellen"
     seite.js("() => { ladenReiter = 'vorrat'; renderLaden(); }")
     seite.page.wait_for_timeout(450)                       # sonst zaehlt es als Doppeltipp, siehe ladenTipp()
     seite.page.locator('#ladenWaren button[data-ware="schutz"]').click()
     assert seite.page.locator('#ladenWaren button[data-ware="schutz"]').is_disabled()
-    assert seite.js(FOKUS)["id"] == "ladenKopf"
+    assert seite.js("() => [document.activeElement.dataset.teil, document.activeElement.textContent]") == \
+        ["vorrat", seite.js("() => t('laden.verbrauch')")]
     _ansage_abwarten(seite, "Gekauft.")
     assert seite.fehler == []
 
@@ -441,13 +443,9 @@ def test_laden_jeder_knopf_nennt_seinen_artikel(seite, heute_stand):
     assert seite.fehler == []
 
 
-def test_laden_reiterwahl_gibt_den_fokus_zurueck(seite, heute_stand):
-    _laden(seite, heute_stand, "vorrat")
-    seite.page.locator("#ladenKopf").click()
-    seite.page.locator('#ladenListe .sprachzeile[data-gruppe="brille"]').click()
-    assert seite.js(FOKUS)["id"] == "ladenKopf"
-    assert seite.js("() => ladenReiter") == "brille"
-    assert seite.fehler == []
+# test_laden_reiterwahl_gibt_den_fokus_zurueck: die Reiterwahl gibt es seit
+# dem 19.12.2026 nicht mehr (alles auf einer Seite, test_laden.py
+# test_kleidung_steht_zuerst_auf_einer_seite).
 
 
 @pytest.mark.parametrize("schema", ["light", "dark"])

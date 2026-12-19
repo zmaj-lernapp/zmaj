@@ -40,27 +40,14 @@ function renderLaden(){
      direkt nach dem Kauf, siehe kaufe(). */
   if($('ladenNote')) $('ladenNote').textContent = '';
   renderLives();                      // die Muenzzahl oben stimmt sonst nach einem Kauf nicht
-  /* Fuenf Reiter nebeneinander brachen auf schmalen Geraeten in zwei Zeilen
-     um und sahen zerfasert aus. Jetzt dieselbe Aufklappliste wie bei der
-     Sprachwahl: eine Zeile, egal wie viele Gruppen es gibt.
-     Ajdin am 18.09.2026. */
-  const kopf = $('ladenKopf'), liste = $('ladenListe');
-  if(kopf && liste){
-    const jetzt = GRUPPEN.find(g => g.id === ladenReiter) || GRUPPEN[0];
-    kopf.innerHTML = '<span>'+esc(t(jetzt.titel))+'</span><span class="pfeil" aria-hidden="true">\u25be</span>';
-    kopf.setAttribute('aria-expanded', ladenOffen);
-    liste.hidden = !ladenOffen;
-    liste.innerHTML = GRUPPEN.map(g =>
-        '<button type="button" class="sprachzeile'+(g.id===ladenReiter?' jetzt':'')+'" data-gruppe="'+g.id+'">'
-      + esc(t(g.titel)) + (g.id===ladenReiter ? ' <span class="haken">\u2713</span>' : '') + '</button>').join('');
-    kopf.onclick = ()=>{ ladenOffen = !ladenOffen; renderLaden(); };
-    // Die Zeile, auf der der Fokus lag, gibt es nach dem Neuzeichnen nicht
-    // mehr - er geht zurueck auf die Reiterwahl (17.10.2026).
-    liste.querySelectorAll('.sprachzeile').forEach(b => b.onclick = ()=>{
-      ladenOffen = false; ladenReiter = b.dataset.gruppe; renderLaden();
-      try{ kopf.focus({preventScroll:true}); }catch(e){}
-    });
-  }
+  /* Bis zum 19.12.2026 stand hier eine Aufklappliste (seit 18.09.2026, vorher
+     fuenf Reiter), und der Laden oeffnete mit "Auffuellen". Die Kleidung lag
+     versteckt in der Liste: Ajdin am 19.12.2026, nachdem er die App seiner
+     Frau gezeigt hatte: "sie findet den laden noch zu unübersichtlich hätte
+     ich jetzt nicht gesagt das man Kleidung kaufen kann hätte sie niemals es
+     gefunden". Jetzt steht alles auf einer Seite untereinander (unten);
+     die Liste ist aus index.html entfernt. ladenReiter bleibt als
+     Variable, wirkt aber nicht mehr auf die Anzeige. */
   /* Bei den Farben ein Tupfer neben dem Namen: sonst muesste man kaufen, um
      zu sehen, wovon die Rede ist. */
   /* Seit 13.12.2026 steht dort Zmajs Kopf in der Farbe (wareBild) - der
@@ -153,9 +140,27 @@ function renderLaden(){
          + '<button class="btn kauf know" id="ladenVoll">' + esc(t('laden.voll_knopf'))
          + '</button></div>';
   };
-  box.innerHTML = ladenReiter === 'vorrat'
-    ? vollZeileLaden() + VERBRAUCH.map(w => zeile(w, knoepfe(w), w.id === 'herz' ? 'zweiwege' : '')).join('')
-    : ZIERRAT.filter(w => w.gruppe === ladenReiter).map(zierratZeile).join('');
+  /* Eine Seite (19.12.2026): oben die Vollversion (die einzige Einnahme,
+     darum weiter ganz oben), dann "Kleidung fuer Zmaj" mit Kopf, Brillen
+     und Koerper als Kacheln mit grossem Bild, zwei nebeneinander, dann
+     Farben und Effekte ebenso, zuletzt "Auffuellen" (Herz, Serienschutz)
+     als breite Zeilen wie bisher. Aus den Blaettern von Herz und Flamme
+     springt ladenHinZiel() wie bisher zur Ware. */
+  const KLEIDUNG = ['kopf', 'brille', 'hals'];
+  const raster = id => {
+    const waren = ZIERRAT.filter(w => w.gruppe === id);
+    return waren.length ? '<div class="ladenraster" data-gruppe="'+id+'">'+waren.map(zierratZeile).join('')+'</div>' : '';
+  };
+  /* tabindex -1: ist nach einem Kauf kein Knopf der Zeile mehr an, geht der
+     Fokus auf die Ueberschrift davor (ladenFokusAuf) */
+  const titel = (tag, cls, teil, text) => '<'+tag+' class="'+cls+'" data-teil="'+teil+'" tabindex="-1">'+esc(text)+'</'+tag+'>';
+  const gruppe = g => { const r = raster(g.id); return r ? titel('h3', 'ladenteil', g.id, t(g.titel)) + r : ''; };
+  box.innerHTML = vollZeileLaden()
+    + titel('h3', 'ladenteil', 'kleidung', t('laden.kleidung'))
+    + KLEIDUNG.map(id => { const g = GRUPPEN.find(x => x.id === id), r = raster(id); return g && r ? titel('h4', 'ladengruppe', id, t(g.titel)) + r : ''; }).join('')
+    + GRUPPEN.filter(g => g.id !== 'vorrat' && KLEIDUNG.indexOf(g.id) < 0).map(gruppe).join('')
+    + titel('h3', 'ladenteil', 'vorrat', t('laden.verbrauch'))
+    + VERBRAUCH.map(w => zeile(w, knoepfe(w), w.id === 'herz' ? 'zweiwege' : '')).join('');
   box.querySelectorAll('button[data-ware]').forEach(b =>
     b.addEventListener('click', ()=> ladenTipp(()=> kaufe(b.dataset.ware))));
   box.querySelectorAll('button[data-garderobe]').forEach(b =>
@@ -208,7 +213,8 @@ function trage(id){
    Screenreader stand man danach am Seitenanfang (17.10.2026). Jetzt geht
    der Fokus auf den Knopf desselben Artikels zurueck; ist der aus (Geld
    reicht nicht mehr, Serienschutz voll), auf einen anderen Knopf derselben
-   Zeile, sonst auf die Reiterwahl. Nur, wenn er vorher im Laden lag: wer
+   Zeile, sonst auf die Ueberschrift davor (bis zum 19.12.2026 auf die
+   Reiterwahl, die es nicht mehr gibt). Nur, wenn er vorher im Laden lag: wer
    vom Bildschirm ohne Leben aus kauft, dem wird nichts verschoben. */
 function ladenHatFokus(){
   const box = $('ladenWaren');
@@ -219,7 +225,13 @@ function ladenFokusAuf(id){
   const knoepfe = [...box.querySelectorAll('button[data-garderobe="'+id+'"], button[data-ware="'+id+'"]')];
   let ziel = knoepfe.find(b => !b.disabled);
   if(!ziel && knoepfe[0]) ziel = [...knoepfe[0].closest('.ware').querySelectorAll('button')].find(b => !b.disabled);
-  if(!ziel) ziel = $('ladenKopf');
+  if(!ziel && knoepfe[0]){
+    let e = knoepfe[0].closest('.ware');
+    if(e.parentElement !== box) e = e.parentElement;          // Kachel im Raster
+    while(e && !e.matches('.ladenteil, .ladengruppe')) e = e.previousElementSibling;
+    ziel = e;
+  }
+  if(!ziel) ziel = $('ladenTitel');
   if(ziel) try{ ziel.focus({preventScroll:true}); }catch(e){}
 }
 /* Nach dem Wechsel muss die Animation neu geladen werden - jedes Stueck

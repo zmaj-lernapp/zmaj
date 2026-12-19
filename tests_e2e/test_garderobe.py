@@ -210,9 +210,12 @@ def test_lange_namen_und_kaufhinweis_decken_nichts_zu(seite, heute_stand):
                            '#ladenWaren .ware[data-w="kappe"] .garderobeverweis')
         assert verweis == [[], True], (sprache, verweis)
     _profil(seite, heute_stand, muenzen_ges=9000)
-    ware = seite.js("""() => { ladenReiter = 'kopf'; showLaden();
-        const k = [...document.querySelectorAll('#ladenWaren button[data-ware]')].pop();
-        window.scrollTo(0, document.documentElement.scrollHeight); return k.dataset.ware; }""")
+    # seit dem 19.12.2026 alles auf einer Seite: die letzte Muetze der Gruppe
+    # Kopf an den unteren Rand rollen (die letzte Ware ueberhaupt ist der
+    # Serienschutz, der zeigt keine Meldung)
+    ware = seite.js("""() => { showLaden();
+        const k = [...document.querySelectorAll('#ladenWaren .ladenraster[data-gruppe="kopf"] button[data-ware]')].pop();
+        k.closest('.ware').scrollIntoView({block: 'end'}); return k.dataset.ware; }""")
     seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
     seite.page.locator('#ladenWaren button[data-ware="%s"]' % ware).click()
     seite.page.wait_for_selector(".kurznote")
@@ -326,10 +329,13 @@ GARDEROBE_KACHELN = """(g) => [...document.querySelectorAll('#garderobe .graster
         ty = new DOMMatrix(getComputedStyle(b).transform).m42;
   // waagerecht die Kachel, senkrecht der Bildplatz ohne die Verschiebung
   return {id: k.dataset.anziehen, x: r.left, y: rb.top - ty, w: r.width, h: rb.height}; })"""
-LADEN_KAESTEN = """() => [...document.querySelectorAll('#ladenWaren .ware')].map(z => {
+# Seit dem 19.12.2026 steht der Laden auf einer Seite, jede Gruppe als
+# Kacheln: das Bild oben in der Mitte (bis dahin links in der Zeile,
+# senkrecht mittig)
+LADEN_KAESTEN = """(g) => [...document.querySelectorAll('#ladenWaren .ladenraster[data-gruppe="' + g + '"] .ware')].map(z => {
   const cs = getComputedStyle(z), b = getComputedStyle(z, '::before'), r = z.getBoundingClientRect(),
-        w = parseFloat(b.width), h = parseFloat(b.height), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
-  return {id: z.dataset.w, x: r.left + parseFloat(cs.paddingLeft), y: r.top + pt + (r.height - pt - pb - h) / 2, w: w, h: h}; })"""
+        w = parseFloat(b.width), h = parseFloat(b.height), pt = parseFloat(cs.paddingTop);
+  return {id: z.dataset.w, x: r.left + (r.width - w) / 2, y: r.top + pt, w: w, h: h}; })"""
 # Je Kachel: sichtbare Pixel (Bild) und Zmajs blaue Haut. Kopfmitte
 # waagerecht = Median der Zeilenmitten der Haut - so zaehlen weder Hoerner
 # noch Ohrenschuetzer, schiefe Krone, Doktorhut-Quaste oder Kopfhoerer mit.
@@ -399,9 +405,11 @@ def test_koepfe_mittig_in_garderobe_und_laden(browser, basis, heute_stand, schem
             schief += ["Garderobe %s senkrecht: %+.1f" % (i, k["dy"]) for i, k in m.items() if i in OHNE_HUT and abs(k["dy"]) > 1.5]
         hoehe = {}
         for reiter, ids in (("kopf", KOPF_TEILE), ("brille", BRILLEN), ("farbe", None)):
-            s.js("(r) => { ladenReiter = r; showLaden(); window.scrollTo(0, 0); }", reiter)
+            s.js("""(r) => { showLaden(); window.scrollTo(0, 0);
+                const k = document.querySelector('#ladenWaren .ladenraster[data-gruppe="' + r + '"]');
+                window.scrollBy(0, k.getBoundingClientRect().top - 100); }""", reiter)
             s.page.wait_for_timeout(300)
-            m = _koepfe_messen(s, s.js(LADEN_KAESTEN))
+            m = _koepfe_messen(s, s.js(LADEN_KAESTEN, reiter))
             hoehe[reiter] = max(k["hoehe"] for k in m.values())
             if reiter == "farbe":
                 continue

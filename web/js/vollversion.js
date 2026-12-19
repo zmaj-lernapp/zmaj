@@ -359,9 +359,11 @@ function dauerVollVerdrahten(){
    sie zu kaufen - nur fuer sich. Am 20.10.2026 dazu auch Huete, Brillen
    und Halsstuecke ("gib alle skins"), siehe hatStueck(). Dasselbe Wort wie beim Dauerschalter
    (derselbe Pruefwert, dauerWortStimmt), aber eine andere Stelle: siebenmal
-   auf die Ueberschrift "Laden", waehrend der Reiter Farben gewaehlt ist,
-   hoechstens zwei Sekunden zwischen zwei Tipps. Nochmal so schaltet aus.
-   Warum dort: die Ueberschrift ist kein Knopf und tut sonst nichts, der
+   auf die Ueberschrift "Farben" im Laden, hoechstens zwei Sekunden
+   zwischen zwei Tipps. Nochmal so schaltet aus. (Bis zum 19.12.2026 war es
+   die Ueberschrift "Laden", waehrend der Reiter Farben gewaehlt war - die
+   Reiterwahl gibt es seitdem nicht mehr, alles steht auf einer Seite.)
+   Warum dort: eine Ueberschrift ist kein Knopf und tut sonst nichts, der
    Zaehler stoert also keine Bedienung, und siebenmal schnell tippt dort
    niemand. Die Muenzanzeige fuehrte damals in den Laden, der Reiterkopf klappt die
    Liste auf - beide fielen deshalb weg. Und die Wirkung steht gleich
@@ -374,10 +376,10 @@ function hautAlleSetzen(an){
   try{ localStorage.setItem(HAUT_ALLE_SCHLUESSEL, an ? '1' : '0'); }catch(e){}
 }
 function hautAlleVerdrahten(){
-  const z = $('ladenTitel'); if(!z) return;
+  const box = $('ladenWaren'); if(!box) return;
   let n = 0, uhr = 0;
-  z.addEventListener('click', async ()=>{
-    if(ladenReiter !== 'farbe'){ n = 0; return; }
+  box.addEventListener('click', async (e)=>{
+    if(!e.target.closest('.ladenteil[data-teil="farbe"]')){ n = 0; return; }
     clearTimeout(uhr); uhr = setTimeout(()=>{ n = 0; }, 2000);
     if(++n < 7) return;
     n = 0; clearTimeout(uhr);

@@ -461,47 +461,18 @@ function bogenZiel(karte, oben){
      unten.getBoundingClientRect().bottom - antw.getBoundingClientRect().top + 20 > oben) return antw;
   return unten;
 }
-/* ---- Zmaj fuellt den Platz (19.12.2026) ----
-   Ajdin zu v16k: "bitte mach den Kasten weiter oben das ist zu niedrig ...
-   du kannst den Kasten nach oben schieben mach zmaj größer", und auf die
-   Frage, ob die Antworten dann noch auf Daumenhoehe stehen: "nicht ganz
-   unten sondern so mittig vom handy da kommt man ohne probleme noch mit
-   dem daumen hin nimm ein beispiel bei duolingo". Die Karte steht oben
-   (karta.css), und Zmaj waechst, bis die Antworten - Auswahl, Satzzeile,
-   Feld oder Mikrofon, beim neuen Wort und im Lueckensatz die Blase - bei
-   ANTW_ZIEL der sichtbaren Hoehe beginnen, wie bei Duolingo etwa in der
-   Mitte. Hoechstens auf ZM_MAX seiner Groesse aus der Regel (--zm), und nie
-   so weit, dass die Aufgabe naeher als 18 px an Pruefen bzw. Weiter kommt.
-   Steht er neben der Blase (Tablet quer, langer Satzbau am kleinen Handy)
-   oder ist die Tastatur so knapp, dass er klein wird (body.tastatur),
-   waechst er nicht. Die sichtbare Hoehe ist die ueber der Tastatur: geht
-   sie auf, wird er wieder so gross wie in der Regel, geht sie zu, waechst
-   er zurueck (tastatur.anpassen). --zm-frei in Punkten der Seite. */
-const ANTW_ZIEL = .44, ZM_MAX = 1.8;
+/* ---- Zmaj bleibt gleich gross (19.12.2026, mittags) ----
+   Am Morgen des 19.12.2026 wuchs Zmaj noch in den freien Platz, bis die
+   Antworten etwa in der Mitte begannen (Ajdin zu v16k: "mach zmaj
+   größer", "so mittig vom handy"). Ajdin zu v16l: "mach es doch so wie
+   beim jetzigen Update das springt mir zu viel und da ist noch zu fett".
+   Jetzt wie in 1.5: Zmaj hat in jeder Aufgabe dieselbe Groesse (--zm,
+   karta.css), Pruefen steht in der Karte direkt unter den Antworten, und
+   was an Hoehe uebrig ist, bleibt unter der Karte frei. Nur die offene
+   Tastatur macht ihn kleiner (body.tastatur). Die Funktion raeumt nur
+   noch ab, was die fruehere Fassung gesetzt hat. */
 function zmajGroesse(karte){
-  if(!karte) return;
-  karte.style.removeProperty('--zm-frei');
-  const body = karte.querySelector(':scope > :is(#lBody, #tBody, #eBody)');
-  const drache = karte.querySelector(':scope > .zmaj.mini');
-  if(!body || !drache || !body.querySelector(':scope > .blase') || !drache.offsetHeight) return;
-  const kl = document.body.classList;
-  if(kl.contains('tastatur') || kl.contains('tastatur-eng')) return;
-  const cs = getComputedStyle(drache);
-  if(parseFloat(cs.marginBottom) < 0 || cs.visibility === 'hidden') return;
-  const f = drache.getBoundingClientRect().height / drache.offsetHeight || 1;   // Tablet: zoom
-  const v = window.visualViewport, sy = scrollY, rf = rectFaktor();   // rf: innerHeight in Massen von getBoundingClientRect (zustand.js)
-  const sicht = (v ? Math.min(innerHeight, v.offsetTop + v.height) : innerHeight) / rf;
-  const knopf = body.querySelector(':scope > .row:not([hidden]) > :is(#xCheck, #xNext)');
-  const grenze = knopf && knopf.getClientRects().length && getComputedStyle(knopf.parentElement).position === 'fixed'
-    ? Math.min(sicht, knopf.getBoundingClientRect().top) : sicht - 82 * f;   // ohne Knopf (der Bogen steht): sein Platz
-  const antw = antwortBlock(karte);
-  const unten = aufgabeUnten(karte);
-  if(!antw || !unten) return;
-  // gemessen, als stuende die Seite oben (renderTask rollt nach oben)
-  const plus = Math.min(sicht * ANTW_ZIEL - (antw.getBoundingClientRect().top + sy),
-                        grenze - 18 * f - (unten.getBoundingClientRect().bottom + sy),
-                        drache.offsetHeight * (ZM_MAX - 1) * f);
-  if(plus >= 2) karte.style.setProperty('--zm-frei', Math.floor(plus / f) + 'px');
+  if(karte) karte.style.removeProperty('--zm-frei');
 }
 /* Waechst oder schrumpft die Karte ohne neue Aufgabe (zweite Reihe im
    Satzbau, "Fast richtig!", das Gehoerte beim Sprechen, spaet geladene
@@ -544,29 +515,9 @@ function bogenPlatz(feld, unten, sofort){
   const ruhig = sofort || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('no-anim');
   const fz = GROSS / rectFaktor();   // Tablet: von getBoundingClientRect zu Punkten der Seite (zustand.js), am Handy 1 (18.12.2026)
   karte._bogenBis = performance.now() + (ruhig ? 50 : 700);   // so lange gleitet es (zmajBeobachter)
-  /* Zmaj gibt Platz ab: was er gewachsen ist (--zm-frei) und bis zu 45 %
-     seiner Groesse aus der Regel. Steht er neben der Blase, bringt das
-     nichts - dann bleibt er, wie er ist. */
-  const drache = karte.querySelector(':scope > .zmaj.mini');
-  let weg = 0;
-  if(drache && drache.offsetHeight){
-    const f = drache.getBoundingClientRect().height / drache.offsetHeight || 1;   // Tablet: zoom
-    const frei = parseFloat(karte.style.getPropertyValue('--zm-frei')) || 0;
-    const b0 = ziel.getBoundingClientRect().bottom;
-    weg = Math.min(Math.ceil(ueber / f), Math.floor(frei + (drache.offsetHeight - frei) * .45));
-    karte.style.setProperty('--zm-weg', weg + 'px');
-    const gehoben = b0 - ziel.getBoundingClientRect().bottom;
-    if(gehoben < 1){ karte.style.removeProperty('--zm-weg'); weg = 0; }
-    else{
-      ueber -= gehoben;
-      if(!ruhig){   // weich, im Takt des Bogens (rmHoch 260 ms)
-        karte.style.setProperty('--zm-weg', '0px');
-        void karte.offsetHeight;
-        karte.classList.add('bogenhoch');
-        karte.style.setProperty('--zm-weg', weg + 'px');
-      }
-    }
-  }
+  /* Bis zum 19.12.2026 (mittags) gab Zmaj hier zuerst Platz ab (--zm-weg)
+     und schrumpfte im Takt des Bogens. Das sprang (Ajdin zu v16l). Jetzt
+     bleibt er, wie er ist, und nur was fehlt, wird gerollt. */
   if(ueber < 1) return;   // Bruchteile eines Pixels nicht rollen (14.12.2026)
   /* Rollen geht nur, wenn die Seite lang genug ist. --bogen-platz ist der
      Rand unter der Seite der Aufgabe (karta.css), nur solange der Bogen da
@@ -650,7 +601,13 @@ const tastatur = (function(){
   /* Was ganz zu sehen sein soll: das Feld, beim Lueckensatz die ganze
      Blase (Satz und Uebersetzung, die Luecke steht darin). Passt es
      hinein, wenn die Seite oben steht? */
-  const ziel = f => f.closest('.blase') || f;
+  const ziel = f => {
+    /* Seit dem 19.12.2026 (mittags) steht Pruefen wieder in der Karte unter
+       dem Feld (wie in 1.5): dann soll es mit ueber der Tastatur stehen */
+    const k = f.closest('.card'), row = k && k.querySelector(':scope > :is(#lBody, #tBody, #eBody) > .row:not([hidden])');
+    if(row && row.getClientRects().length && getComputedStyle(row).position !== 'fixed') return row;
+    return f.closest('.blase') || f;
+  };
   const passt = f => ziel(f).getBoundingClientRect().bottom + scrollY + 10 <= grenze(f) + 0.5;
   function anpassen(){
     einpassen();

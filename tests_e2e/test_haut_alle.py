@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Alle Muenz-Farben fuer uns (19.10.2026): siebenmal auf die Ueberschrift
-"Laden", waehrend der Reiter Farben gewaehlt ist, dann das Wort des
-Dauerschalters. Siehe hautAlleVerdrahten() in index.html.
+"Farben" im Laden, dann das Wort des Dauerschalters (bis zum 19.12.2026 die
+Ueberschrift "Laden", waehrend der Reiter Farben gewaehlt war - seitdem
+steht alles auf einer Seite). Siehe hautAlleVerdrahten() in vollversion.js.
 
 Das echte Wort steht nirgends, auch hier nicht. Die Tests bauen sich eine
 eigene Fassung der Demo mit dem Pruefwert eines Testworts - eingesetzt mit
@@ -61,16 +62,20 @@ def probe(seite, probe_html):
     return seite
 
 
+FARBEN = '#ladenWaren .ladenteil[data-teil="farbe"]'
+
+
 def _laden(seite, reiter="farbe"):
-    """Laden ueber den Einkaufswagen oeffnen, Reiter ueber die Aufklappliste."""
+    """Laden ueber den Muenzknopf oeffnen und zur Gruppe rollen (bis zum
+    19.12.2026 ueber die Aufklappliste). Welche Gruppe gemeint ist, merkt
+    sich die Seite fuer _knoepfe()."""
     seite.js("() => { festHeute = () => ''; }")
     seite.page.locator("#muenzBar" if seite.page.is_visible("#muenzBar") else "#btnShop").click()   # seit 12.12.2026 der Muenzknopf, in den Einstellungen weiter der Wagen
-    seite.page.locator("#ladenKopf").click()
-    seite.page.locator('#ladenListe .sprachzeile[data-gruppe="%s"]' % reiter).click()
-    assert seite.js("() => ladenReiter") == reiter
+    seite.page.locator('#ladenWaren .ladenraster[data-gruppe="%s"]' % reiter).scroll_into_view_if_needed()
+    seite.js("(r) => { window.__gruppe = r; }", reiter)
 
 
-def _tippen(seite, n=7, ziel="#ladenTitel"):
+def _tippen(seite, n=7, ziel=FARBEN):
     for _ in range(n):
         seite.page.locator(ziel).click()
 
@@ -95,8 +100,9 @@ def _knoepfe(seite):
     (Ajdin: "beim laden kann man nur kaufen") - angezogen wird in der
     Garderobe im Profil, siehe _anziehen()."""
     return seite.js("""() => {
-        const ids = ZIERRAT.filter(w => w.gruppe === ladenReiter).map(w => w.id);
-        return Object.fromEntries([...document.querySelectorAll('#ladenWaren .ware')].map((z, i) => {
+        const g = window.__gruppe || 'farbe';
+        const ids = ZIERRAT.filter(w => w.gruppe === g).map(w => w.id);
+        return Object.fromEntries([...document.querySelectorAll('#ladenWaren .ladenraster[data-gruppe="' + g + '"] .ware')].map((z, i) => {
             const b = z.querySelector('button:not([data-garderobe])');
             return [ids[i], z.querySelector('.kaufmarke') ? 'hat' : b && b.dataset.ware ? 'preis' : 'voll'];
         }));
@@ -261,22 +267,19 @@ def test_ueberschrift_sonst_ohne_wirkung(probe, heute_stand):
     titel = probe.js("() => t('laden.titel')")
     assert probe.page.locator("#ladenTitel").count() == 1
 
-    # Andere Reiter: beliebig oft tippen, nichts geht auf
+    # Die Ueberschrift "Laden" und die anderen Ueberschriften: beliebig oft
+    # tippen, nichts geht auf
     probe.page.locator("#muenzBar" if probe.page.is_visible("#muenzBar") else "#btnShop").click()   # seit 12.12.2026 der Muenzknopf, in den Einstellungen weiter der Wagen
-    assert probe.js("() => ladenReiter") == "vorrat"
-    _tippen(probe, 8)
+    _tippen(probe, 8, "#ladenTitel")
     assert _kasten(probe) == 0
-    _laden(probe, "kopf")
-    _tippen(probe, 7)
+    _tippen(probe, 7, '#ladenWaren .ladengruppe[data-teil="kopf"]')
     assert _kasten(probe) == 0
 
-    # Farben: sechs reichen nicht; ein Tipp in einem anderen Reiter zaehlt von vorn
+    # Farben: sechs reichen nicht; ein Tipp auf eine andere Ueberschrift zaehlt von vorn
     _laden(probe)
     _tippen(probe, 6)
     assert _kasten(probe) == 0
-    _laden(probe, "brille")
-    _tippen(probe, 1)
-    _laden(probe)
+    _tippen(probe, 1, '#ladenWaren .ladengruppe[data-teil="brille"]')
     _tippen(probe, 3)
     assert _kasten(probe) == 0
 
@@ -289,7 +292,7 @@ def test_ueberschrift_sonst_ohne_wirkung(probe, heute_stand):
     probe.page.locator("#frAb").click()
     assert _kasten(probe) == 0 and probe.js(AN) is None
 
-    # Ueberschrift, Reiterwahl und Kauf wie vorher
+    # Ueberschrift und Kauf wie vorher
     assert probe.page.locator("#ladenTitel").inner_text().strip() == titel
     assert probe.js("() => { const h = document.getElementById('ladenTitel');"
                     " return [h.tagName, h.getAttribute('role'), h.getAttribute('tabindex')]; }") == ["H2", None, None]

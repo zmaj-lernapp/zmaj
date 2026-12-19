@@ -46,19 +46,19 @@ FORMATE = [
     # viel zu viel Platz in diesem kasten") 0,2 x Hoehe - 40, zwischen 84 und
     # 130 px (vorher 0,34 x Hoehe - 120, zwischen 100 und 220; 13.12.2026:
     # immer 100 px links neben der Blase, davor 120 px ueber 820 px Hoehe).
-    pytest.param({"width": 412, "height": 915}, 2.625, 130, id="412x915"),
-    pytest.param({"width": 360, "height": 726}, 3.0, 105, id="360x726"),
+    # Seit dem 19.12.2026 (mittags, wie in 1.5) bleibt Zmaj in jeder Aufgabe
+    # gleich gross: 0,11 x Hoehe, zwischen 80 und 100 px.
+    pytest.param({"width": 412, "height": 915}, 2.625, 100, id="412x915"),
+    pytest.param({"width": 360, "height": 726}, 3.0, 80, id="360x726"),
     # Seit 30.10.2026 auch das 10-Zoll-Tablet hochkant (test_tablet.py):
     # alles mal 1,304, die Hoehe 1280 / 1,304 = 981,6 Punkte, der Drache
-    # also 130 Punkte (Obergrenze), 170 auf dem Bildschirm.
-    pytest.param({"width": 800, "height": 1280}, 2.0, 170, id="tablet_800x1280"),
+    # also 100 Punkte (Obergrenze), 130 auf dem Bildschirm.
+    pytest.param({"width": 800, "height": 1280}, 2.0, 130, id="tablet_800x1280"),
 ]
-# Seit dem 19.12.2026 ist das die Groesse aus der Regel: Zmaj waechst in den
-# freien Platz, bis die Antworten etwa in der Mitte beginnen (start.js
-# zmajGroesse, Ajdin: "mach zmaj größer"), hoechstens auf das 1,8-fache.
-# Wie gross, haengt von der Aufgabe ab - gleich sein muss es an allen drei
-# Orten (gemessen bei mc: 234 / 156 / 305 px).
-ZM_MAX = 1.8
+# Vom 19.12.2026 morgens bis mittags wuchs Zmaj in den freien Platz (bis zum
+# 1,8-fachen). Ajdin danach: "mach es doch so wie beim jetzigen Update das
+# springt mir zu viel" - seitdem wieder die Groesse aus der Regel, an allen
+# drei Orten gleich.
 # Im echten Test kommen mc, mcrev, type und gram vor, in der Einstufung
 # mc, mcrev, gap und gram - alle fuenf laufen an allen drei Orten.
 TYPEN = ["mc", "mcrev", "type", "gap", "gram"]
@@ -219,7 +219,7 @@ def test_test_und_einstufung_wie_lektion(handy, heute_stand, viewport, dpr, drac
         assert m["nach"]["weiter"] is not None, (ort, typ)
 
     groesse = messung[("lektion", "mc")]["info"]["drache"]
-    assert drache < groesse <= drache * ZM_MAX + 1, "kleiner Drache %s px, aus der Regel %s px" % (groesse, drache)
+    assert abs(groesse - drache) <= 1, "kleiner Drache %s px, aus der Regel %s px" % (groesse, drache)
     for ort in ORTE:
         info = messung[(ort, "mc")]["info"]
         assert abs(info["drache"] - groesse) <= 1, "%s: kleiner Drache %s px statt %s px" % (ort, info["drache"], groesse)

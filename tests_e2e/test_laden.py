@@ -27,6 +27,8 @@ def _laden(seite, heute_stand, **mehr):
 
 
 def _doppeltipp(seite, knopf):
+    # seit dem 19.12.2026 steht alles auf einer Seite - Herz und Schutz unten
+    seite.page.locator(knopf).scroll_into_view_if_needed()
     k = seite.page.locator(knopf).bounding_box()
     x, y = k["x"] + k["width"] / 2, k["y"] + k["height"] / 2
     seite.page.mouse.click(x, y)
@@ -95,6 +97,36 @@ def test_doppeltipp_auf_zierrat_kauft_einmal_und_zieht_nicht_an(seite, heute_sta
     seite.page.locator(kachel).click()
     z = seite.js(ZUSTAND)
     assert ware in z["besitz"] and ware not in z["getragen"], z
+    assert seite.fehler == []
+
+
+def test_kleidung_steht_zuerst_auf_einer_seite(seite, heute_stand):
+    """Ajdin 19.12.2026, nachdem er die App seiner Frau gezeigt hatte: "sie
+    findet den laden noch zu unübersichtlich hätte ich jetzt nicht gesagt das
+    man Kleidung kaufen kann hätte sie niemals es gefunden". Seitdem gibt es
+    keine Aufklappliste mehr: alles steht auf einer Seite, oben "Kleidung fuer
+    Zmaj" (Kopf, Brillen, Koerper), dann Farben und Effekte, zuletzt
+    "Auffuellen". Die Kleidung ist gleich beim Oeffnen zu sehen, ohne zu
+    rollen, zwei Kacheln nebeneinander, und keine Ware fehlt."""
+    _laden(seite, heute_stand)
+    m = seite.js("""() => {
+      const box = document.getElementById('ladenWaren');
+      const teile = [...box.querySelectorAll(':scope > .ladenteil, :scope > .ladengruppe')].map(h => h.dataset.teil);
+      const k = box.querySelector('.ladenraster[data-gruppe="kopf"] .ware');
+      const r = k.getBoundingClientRect(), n = k.nextElementSibling.getBoundingClientRect();
+      const ueber = box.querySelector('.ladenteil[data-teil="kleidung"]');
+      return {teile, wahl: !!document.getElementById('ladenWahl'), unten: r.bottom, innen: innerHeight, scrollY,
+              nebeneinander: Math.abs(r.top - n.top) < 1 && n.left > r.right,
+              ueber: ueber.textContent, soll: t('laden.kleidung'),
+              waren: [...box.querySelectorAll('.ware[data-w]')].map(w => w.dataset.w).sort(),
+              alle: [...ZIERRAT, ...VERBRAUCH].map(w => w.id).sort()};
+    }""")
+    assert m["teile"] == ["kleidung", "kopf", "brille", "hals", "farbe", "effekt", "vorrat"], m["teile"]
+    assert not m["wahl"], "die Aufklappliste ist wieder da"
+    assert m["ueber"] == m["soll"], m
+    assert m["scrollY"] == 0 and m["unten"] <= m["innen"], ("Kleidung nicht ohne Rollen zu sehen", m)
+    assert m["nebeneinander"], m
+    assert m["waren"] == m["alle"], m
     assert seite.fehler == []
 
 
