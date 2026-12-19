@@ -289,6 +289,13 @@ def test_konfetti_und_play_aus_dem_code(wurzel, index_html):
     for k in KONFETTI_TEXTE:
         if k.startswith("test."):
             continue
+        if k == "gesch.geschafft":
+            # Seit v16j (Lesen-Abschluss) steht "Geschichte geschafft" als Titel
+            # ohne Strich vorn: geschafftTitel() liest t('gesch.geschafft')
+            # (19.12.2026, Test nachgezogen, das Konfetti ist geblieben)
+            assert "mitKonfetti(geschafftTitel())" in code, k
+            assert "const geschafftTitel = ()=>{ const x = t('gesch.geschafft')" in code, k
+            continue
         assert "mitKonfetti(t('%s'))" % k in code, k
     assert "mitKonfetti(t(nextSec ? 'test.sektion_fertig' : 'test.bestanden'))" in code
     assert code.count("mitKonfetti(") == 5   # die Funktion und vier Stellen (der Test mit zwei Texten)
