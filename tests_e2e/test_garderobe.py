@@ -211,18 +211,24 @@ def test_lange_namen_und_kaufhinweis_decken_nichts_zu(seite, heute_stand):
         assert verweis == [[], True], (sprache, verweis)
     _profil(seite, heute_stand, muenzen_ges=9000)
     # seit dem 19.12.2026 alles auf einer Seite: die letzte Muetze der Gruppe
-    # Kopf an den unteren Rand rollen (die letzte Ware ueberhaupt ist der
-    # Serienschutz, der zeigt keine Meldung)
+    # Kopf in die untere Haelfte rollen (die letzte Ware ueberhaupt ist der
+    # Serienschutz, der zeigt keine Meldung). Nicht ganz an den Rand: dort
+    # liegt die Leiste unten ueber dem Knopf, und der Klick rollte die Kachel
+    # dann selbst nach oben.
     ware = seite.js("""() => { showLaden();
-        const k = [...document.querySelectorAll('#ladenWaren .ladenraster[data-gruppe="kopf"] button[data-ware]')].pop();
-        k.closest('.ware').scrollIntoView({block: 'end'}); return k.dataset.ware; }""")
+        return [...document.querySelectorAll('#ladenWaren .ladenraster[data-gruppe="kopf"] button[data-ware]')].pop().dataset.ware; }""")
     seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
+    seite.js("""(id) => { const r = document.querySelector('#ladenWaren .ware[data-w="' + id + '"]').getBoundingClientRect();
+        window.scrollBy(0, r.top - innerHeight / 2 - 10); }""", ware)
+    seite.page.wait_for_timeout(150)
     seite.page.locator('#ladenWaren button[data-ware="%s"]' % ware).click()
     seite.page.wait_for_selector(".kurznote")
     zu = seite.js("""(id) => { const z = document.querySelector('#ladenWaren .ware[data-w="' + id + '"]').getBoundingClientRect(),
         n = document.querySelector('.kurznote').getBoundingClientRect();
-        return [z.top < innerHeight / 2, n.bottom > z.top && n.top < z.bottom]; }""", ware)
-    assert zu == [False, False], zu
+        return [z.top < innerHeight / 2, n.bottom > z.top && n.top < z.bottom,
+                {z: [z.top, z.bottom], n: [n.top, n.bottom], innen: innerHeight, y: scrollY,
+                 hoch: document.documentElement.scrollHeight, fokus: document.activeElement.className}]; }""", ware)
+    assert zu[:2] == [False, False], zu
     assert seite.fehler == []
 
 def test_konto_ganz_oben(seite, cloud_html, heute_stand):
