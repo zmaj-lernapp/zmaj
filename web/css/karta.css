@@ -1077,33 +1077,28 @@
     --l-kachel:clamp(50px, calc(var(--lh) * .02 + 36px), 56px)}
   @supports (height:100svh){ #lesson, #test, #einstufungView{--lh:100svh} }
   #lesson .card:has(> #lBody > .blase), #test .card:has(> #tBody > .blase), #einstufungView .card:has(> #eBody > .blase){display:flex; flex-direction:column; align-items:stretch;
-    padding:4px 14px calc(14px + var(--bogen-hoch, 0px)); border-radius:22px; background:var(--k-karte); box-shadow:0 2px 0 var(--l-karte-kante), var(--l-karte-schatten);
+    padding:4px 14px 14px; border-radius:22px; background:var(--k-karte); box-shadow:0 2px 0 var(--l-karte-kante), var(--l-karte-schatten);
     margin-bottom:calc(82px - 48px);   /* --bogen-platz nur, solange der Bogen steht (unten) - sonst rollte die naechste Aufgabe um den alten Wert */
     min-height:0}   /* 14.12.2026: nur so hoch wie der Inhalt (vorher bis zum Boden, "viel zu viel Platz in diesem kasten") */
-  /* ---- Daumenhoehe (18.12.2026) ----
-     Ajdin am 18.12.2026 zu Frage 4 (Karte und Antworten sassen oben,
-     darunter viel Platz frei): "versuch doch mal das dieser Kasten sich
-     verschiebt je nach dem ob die tastatur kommt oder nicht es sollte schon
-     daumen hoehe sein". Die Karte bleibt so knapp wie oben ("zu dick",
-     14.12.2026), sie wandert nur als Ganzes nach unten: die Seite der
-     Aufgabe ist mindestens so hoch wie der sichtbare Bereich, und ihr
-     Inhalt steht unten (align-content:end - die Seite bleibt ein Block,
-     lektion.js zeigt sie mit display:block). Die Unterkante der Karte
-     liegt so bei jeder Aufgabe an derselben Stelle, 82 px ueber dem Rand
-     (12 Rand + 52 Knopf + 18 Luft) direkt ueber Pruefen bzw. Weiter; der
-     freie Platz liegt darueber. Waechst die Karte (zweite Reihe im Satzbau,
-     "Fast richtig!"), waechst sie nach oben.
-     --l-sicht: die sichtbare Hoehe aus start.js (tastatur). Geht die
-     Tastatur auf, wird sie kleiner, und die Karte rueckt mit Pruefen ueber
-     die Tastatur; geht sie zu, wandert die Karte zurueck nach unten. Ist
-     die Karte hoeher als der Platz (kleines Handy, langer Satzbau), steht
-     sie oben wie bisher. Kommt der Bogen, gleitet sie mit ihm hoch
-     (bogenPlatz, --bogen-hoch), bis alle Antworten ueber ihm stehen.
-     Ergebnis und "Keine Leben" haben keine Blase und bleiben, wie sie sind.
-     align-content an einem Block kennen Chrome ab 123 und Safari ab 17.4;
-     auf aelteren iPhones steht die Karte oben wie bis zum 18.12.2026. */
-  #lesson:has(> .card > #lBody > .blase), #test:has(> .card > #tBody > .blase), #einstufungView > section:has(> .card > #eBody > .blase){
-    min-height:calc(var(--l-sicht, var(--lh)) - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); align-content:end}
+  /* ---- Oben, Antworten in der Mitte (19.12.2026) ----
+     Vom 18.12.2026 an stand die Karte unten, direkt ueber Pruefen
+     (Daumenhoehe, Ajdin: "es sollte schon daumen hoehe sein"). Seine Fotos
+     zu v16k: darueber lag oft die halbe Seite leer, und der Bogen deckte
+     die Uebersetzung im Lueckensatz und den Wortvorrat im Satzbau. Ajdin
+     am 19.12.2026: "bitte mach den Kasten weiter oben das ist zu niedrig
+     ... mach zmaj größer", und zu den Antworten: "nicht ganz unten sondern
+     so mittig vom handy da kommt man ohne probleme noch mit dem daumen hin
+     nimm ein beispiel bei duolingo". Die Karte steht wieder oben, so knapp
+     wie seit dem 14.12.2026, und Zmaj waechst in den freien Platz, bis die
+     Antworten etwa in der Mitte beginnen (zmajGroesse in start.js,
+     --zm-frei; hoechstens 1,8-mal so gross wie aus --zm, nie bis an
+     Pruefen). Kommt der Bogen, gibt Zmaj den Platz im Takt des Bogens
+     wieder ab, bis alles ueber ihm steht (bogenPlatz, --zm-weg). Geht die
+     Tastatur auf, rechnet zmajGroesse mit der Hoehe ueber ihr - das Feld
+     rueckt mit hoch (Ajdin am 18.12.2026: "dieser Kasten sich verschiebt je
+     nach dem ob die tastatur kommt oder nicht"); geht sie zu, waechst er
+     wieder. Ergebnis und "Keine Leben" haben keine Blase, dort waechst
+     nichts. */
   /* In der Lektion ist die Update-Leiste aus (nurHerz), ihr Platz unter der
      Seite also auch - sonst liesse sich die volle Karte ein Stueck schieben */
   body.updDa.nurHerz{padding-bottom:48px}
@@ -1111,7 +1106,7 @@
   #lesson .card:has(> #lBody > .blase) > #lBody, #test .card:has(> #tBody > .blase) > #tBody, #einstufungView .card:has(> #eBody > .blase) > #eBody{display:contents}
   #lesson .card:has(> #lBody > .blase) > .kastenkopf, #test .card:has(> #tBody > .blase) > .kastenkopf, #einstufungView .card:has(> #eBody > .blase) > .kastenkopf{order:0}
   #lBody > .kicker, #tBody > .kicker, #eBody > .kicker{order:1}
-  #lesson .card:has(> #lBody > .blase) > .zmaj.mini, #test .card:has(> #tBody > .blase) > .zmaj.mini, #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{order:2; flex:none; align-self:center; width:calc(var(--zm) - var(--zm-weg, 0px)); height:calc(var(--zm) - var(--zm-weg, 0px)); margin:0}   /* --zm-weg: bogenPlatz() (start.js), solange der Bogen steht */
+  #lesson .card:has(> #lBody > .blase) > .zmaj.mini, #test .card:has(> #tBody > .blase) > .zmaj.mini, #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{order:2; flex:none; align-self:center; width:calc(var(--zm) + var(--zm-frei, 0px) - var(--zm-weg, 0px)); height:calc(var(--zm) + var(--zm-frei, 0px) - var(--zm-weg, 0px)); margin:0}   /* --zm-frei: zmajGroesse(), --zm-weg: bogenPlatz() (start.js), solange der Bogen steht */
   #lBody > .blase, #tBody > .blase, #eBody > .blase{order:3}
   #lBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic), #tBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic), #eBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic){order:4}
   #lBody > :is(.kachelbank, .heard), #tBody > :is(.kachelbank, .heard), #eBody > :is(.kachelbank, .heard){order:5}
@@ -1271,8 +1266,10 @@
      zu v16h - Pruefen lag ueber der Haelfte von "Deine Antwort". Zmaj wird
      klein, bei sehr wenig Hoehe (unter 480 px) faellt er ganz weg, die
      Blase rueckt dann unter den Titel. Was dann noch fehlt, rollt
-     start.js, bis das Feld ganz ueber Pruefen steht. */
+     start.js, bis das Feld ganz ueber Pruefen steht. Was Zmaj ohne
+     Tastatur gewachsen war (--zm-frei, 19.12.2026), gilt dann nicht. */
   body.tastatur :is(#lesson, #test, #einstufungView) .card:has(> :is(#lBody, #tBody, #eBody) > .blase){--zm:72px}
+  body:is(.tastatur, .tastatur-eng) :is(#lesson, #test, #einstufungView) .card > .zmaj.mini{--zm-frei:0px}
   body.tastatur-eng :is(#lesson, #test, #einstufungView) .card:has(> :is(#lBody, #tBody, #eBody) > .blase){--zm:0px}   /* nicht display:none - lektion.js setzt display:block im Element */
   body.tastatur-eng :is(#lesson, #test, #einstufungView) .card:has(> :is(#lBody, #tBody, #eBody) > .blase) > .zmaj.mini{visibility:hidden}
   body.tastatur-eng :is(#lBody, #tBody, #eBody) > .blase{margin-top:2px}
@@ -1441,10 +1438,11 @@
      falsche Grammatik-Antwort 38 px unter dem Bogen (die Seite war noch zu
      kurz, als sie rollen sollte). --bogen-platz ist darum der Rand unter
      der Seite der Aufgabe (bogenPlatz setzt ihn dort): der verlaengert sie
-     sofort, wo die Karte auch steht. */
+     sofort, wo die Karte auch steht. Seit dem 19.12.2026 steht die Karte
+     wieder oben; der Rand unter der Seite bleibt, wie er ist. */
   #lesson:has(> .card > #lBody > .antwortfeld), #test:has(> .card > #tBody > .antwortfeld), #einstufungView > section:has(> .card > #eBody > .antwortfeld){margin-bottom:var(--bogen-platz, 0px)}
-  /* 13.12.2026: vorher nimmt der Bogen die Luft ueber den Antworten (--bogen-hoch), die gleiten mit ihm hoch */
-  #lesson .card.bogenhoch, #test .card.bogenhoch, #einstufungView .card.bogenhoch{transition:padding-bottom .26s cubic-bezier(.2,.8,.3,1)}
+  /* Kommt der Bogen, gibt Zmaj im Takt des Bogens Platz ab (--zm-weg, bogenPlatz). Bis zum 19.12.2026 wuchs dazu
+     der Rand unter der Karte (--bogen-hoch) - das hob nur eine Karte, die unten stand. */
   #lesson .card.bogenhoch > .zmaj.mini, #test .card.bogenhoch > .zmaj.mini, #einstufungView .card.bogenhoch > .zmaj.mini{transition:width .26s cubic-bezier(.2,.8,.3,1), height .26s cubic-bezier(.2,.8,.3,1)}
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-rand:hsl(150 30% 26%); --rm-text:hsl(140 55% 76%)}
@@ -1473,14 +1471,21 @@
      "Fehlerfrei!" als gruenes Band, wenn alles richtig war, das Ergebnis
      als Plakette mit dem Wort darunter (data-label). Die Werte als eine
      Reihe kleiner Karten in ihrer Farbe (der Fortschritt mit Balken), die
-     gruenen Zeilen als Notizen. Unten der grosse Knopf wie Pruefen in der
-     Aufgabe, die anderen Wege leise darunter. ---- */
+     gruenen Zeilen als Notizen. Darunter der grosse Knopf wie Pruefen in
+     der Aufgabe, die anderen Wege leise darunter.
+     19.12.2026: der Knopf stand ganz unten (margin-top:auto), und auf
+     Ajdins Handy lag zwischen den Werten und ihm ein leerer Streifen von
+     rund 130 Punkten ("auf dem letzten bild mit geschafft ist irgendwie
+     ein fetter Balken wo nichts ist"). Jetzt folgt er direkt auf die
+     Werte, und die ganze Gruppe steht senkrecht in der Mitte: bleibt
+     Platz, liegt er oben und unten, nicht dazwischen. Zmaj ist dafuer ab
+     760 Punkten Hoehe groesser (--erg-zm, bis 270 statt 200). ---- */
   #lesson .card:has(> #lBody > .result-big) > .kastenkopf, #test .card:has(> #tBody > .result-big) > .kastenkopf, #einstufungView .card:has(> #eBody > .result-big) > .kastenkopf{display:none}
   #lesson .card:has(> #lBody > .result-big), #test .card:has(> #tBody > .result-big), #einstufungView .card:has(> #eBody > .result-big){display:flex; flex-direction:column; padding:6px 2px 8px;
     min-height:calc(100vh - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     min-height:calc(100dvh - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
   /* #rQ: der Ergebnisschirm der Geschichte (geschichten.js) sieht seit v16j gleich aus */
-  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big){flex:1 0 auto; display:flex; flex-direction:column; text-align:center}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big){flex:1 0 auto; display:flex; flex-direction:column; justify-content:center; text-align:center}
   :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > *{flex:none}
   :is(#lBody, #tBody, #eBody, #rQ) > .ergebnis-titel{margin:4px 0 0; font:800 27px/1.2 var(--k-titel); color:var(--k-text); text-wrap:balance}
   :is(#lBody, #tBody, #eBody, #rQ) > .celebrate{position:relative; isolation:isolate; margin:2px 0 4px}
@@ -1530,7 +1535,7 @@
   :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .feedback.no{background:var(--l-no-grund); color:var(--l-no-text)}
   :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .feedback:not(.ok):not(.no){padding:0 8px; color:var(--k-text2)}
   /* Unten: der grosse Knopf, die anderen Wege leise darunter */
-  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row:not(.schmal){display:flex; flex-direction:column-reverse; align-items:stretch; gap:4px; margin:auto 0 0; padding-top:12px; animation:ergKachel .4s 1.2s backwards}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row:not(.schmal){display:flex; flex-direction:column-reverse; align-items:stretch; gap:4px; margin:0; padding-top:12px; animation:ergKachel .4s 1.2s backwards}
   :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row .btn{width:100%; margin:0; min-height:44px; border:0; border-radius:16px; background:none; box-shadow:none; color:var(--k-petrol-text); font:800 16px/1.2 var(--k-titel)}
   :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row:not(.schmal) .btn:is(.know, .again, .ghost:only-child){height:56px; background:var(--l-knopf); color:#fff; font-size:18px; letter-spacing:.01em; box-shadow:0 4px 0 var(--l-knopf-kante)}
   :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row:not(.schmal) .btn:is(.know, .again, .ghost:only-child):active{transform:translateY(3px); box-shadow:0 1px 0 var(--l-knopf-kante)}
@@ -1541,7 +1546,13 @@
   :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row.schmal{display:flex; flex-wrap:wrap; justify-content:center; gap:0 8px; margin:0; animation:ergKachel .4s 1.25s backwards}
   :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row.schmal .btn{width:auto; flex:1 1 auto; padding:0 12px; color:var(--k-text2); font-size:15px}
   :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row:not(.schmal) + .row.schmal{margin-top:-2px}
-  @media (min-height:760px){ :is(#lBody, #tBody, #eBody, #rQ) > .celebrate .zmaj{width:200px; height:200px} :is(#lBody, #tBody, #eBody, #rQ) > .celebrate::before{width:270px; height:270px; margin:-135px 0 0 -135px} }
+  @media (min-height:760px){
+    #lesson, #test, #einstufungView{--erg-zm:clamp(200px, calc(var(--lh) * .5 - 200px), 270px)}   /* 914 Punkte (Ajdins Handy): 257, bis 800: 200 */
+    :is(#lBody, #tBody, #eBody, #rQ) > .celebrate .zmaj{width:var(--erg-zm, 200px); height:var(--erg-zm, 200px)}
+    /* der Schein hoechstens so breit wie die Karte: mit dem groesseren Zmaj ragte er bei 360 Punkten Breite aus
+       dem Fenster, und die Seite liess sich quer schieben (test_funken, 19.12.2026) */
+    :is(#lBody, #tBody, #eBody, #rQ) > .celebrate::before{width:min(calc(var(--erg-zm, 200px) * 1.35), 100%); height:auto; aspect-ratio:1; margin:0; transform:translate(-50%, -50%)}
+  }
   /* Kleine Handys (360 x 640): Zmaj und Plakette etwas kleiner, damit die
      Knoepfe ohne Rollen im Bild bleiben */
   @media (max-height:700px){

@@ -372,7 +372,16 @@ def _drache_soll(hoehe, art="normal"):
     # mikro .36/140/100/220, lang .26/110/90/160).
     a, b, unten, oben = {"normal": (.2, 40, 84, 130), "tippen": (.22, 40, 96, 150),
                          "mikro": (.2, 40, 84, 130), "lang": (.14, 10, 76, 110)}[art]
+    # Seit dem 19.12.2026 ist das die Groesse aus der Regel (--zm): Zmaj
+    # waechst in den freien Platz, bis die Antworten etwa in der Mitte
+    # beginnen, hoechstens auf das 1,8-fache (start.js zmajGroesse, Ajdin:
+    # "mach zmaj größer"). Geprueft wird darum der Bereich (_drache_ok).
     return min(oben, max(unten, a * hoehe - b))
+
+
+def _drache_ok(ist, hoehe, art):
+    soll = _drache_soll(hoehe, art)
+    return soll - 0.5 <= ist <= soll * 1.8 + 0.5
 
 
 # Welche Art hat die Aufgabe? Im Level-Test kommt sie zufaellig, und in der
@@ -399,7 +408,7 @@ def test_stern_in_der_kopfzeile_rechts_neben_den_punkten(browser, basis, heute_s
         m = seite.js(LAGE, knopf)
         _lage_ok(m, (knopf, breite, hoehe))
         art = seite.js(ART, knopf)
-        assert abs(m["drache"] - _drache_soll(hoehe, art)) <= 0.5, (art, _drache_soll(hoehe, art), m)
+        assert _drache_ok(m["drache"], hoehe, art), (art, _drache_soll(hoehe, art), m)
         # Vor der Antwort ganz im Bild, ohne zu scrollen
         assert seite.js("""(id) => { const r = document.getElementById(id).getBoundingClientRect();
                            return scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight; }""", knopf)

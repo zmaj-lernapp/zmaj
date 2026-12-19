@@ -32,11 +32,14 @@ Karte, Titel und Marken mittig wie in 1.5. Geprueft wird: jede Zeile
 Marken mittig ueber dem Titel, 6 px darueber, ohne Marke kein Platz fuer
 sie (der Titel rueckt mit einer Marke genau um Marke plus 6 px nach unten).
 
-2.0, 19.12.2026: seit afe8381 (18.12.2026, Daumenhoehe) steht die Karte
-unten ueber Pruefen und waechst nach oben (karta.css, align-content:end an
-#lesson). Mit einer Marke rueckt darum nicht mehr der Titel nach unten,
-sondern die Oberkante der Karte um Marke plus 6 px nach oben; Titel, Zmaj,
-Blase und Unterkante bleiben stehen. Siehe test_eine_zeile_marken.
+2.0, 19.12.2026: von afe8381 (18.12.2026, Daumenhoehe) an stand die Karte
+unten ueber Pruefen und wuchs mit einer Marke nach oben. Seit dem
+19.12.2026 steht sie wieder oben (Ajdin zu v16k: "bitte mach den Kasten
+weiter oben das ist zu niedrig"), Zmaj waechst in den freien Platz, bis
+die Antworten etwa in der Mitte beginnen ("so mittig vom handy ... nimm
+ein beispiel bei duolingo", test_daumenhoehe.py). Mit einer Marke rueckt
+darum wieder der Titel um Marke plus 6 px nach unten, die Oberkante der
+Karte bleibt. Siehe test_eine_zeile_marken.
 """
 import pytest
 from conftest import Seite
@@ -106,10 +109,11 @@ MESSEN = r"""async ([ort, art, kat]) => {
   };
 }"""
 
-# MESSEN mit festem Zufall (19.12.2026): Seit die Karte unten steht
-# (Daumenhoehe), haengt die Hoehe des Titels von allem darunter ab - Wort,
-# Blase, Antworten. Die zieht die Lektion zufaellig; mit grosser Schrift
-# stand der Titel so mal 27 px hoeher, mal tiefer, ganz ohne Marke. Mit
+# MESSEN mit festem Zufall (19.12.2026): Als die Karte unten stand
+# (Daumenhoehe, 18.12.2026), hing die Hoehe des Titels von allem darunter
+# ab - Wort, Blase, Antworten; seit sie wieder oben steht, haengt Zmajs
+# Groesse davon ab. Die zieht die Lektion zufaellig; mit grosser Schrift
+# stand der Titel damals mal 27 px hoeher, mal tiefer, ganz ohne Marke. Mit
 # derselben Saat vor jedem Aufbau (im selben Aufruf, kein Zeitgeber
 # dazwischen) sind Wort und Antworten bei jedem Messen gleich, und der
 # Vergleich mit und ohne Marke misst nur die Marke.
@@ -185,20 +189,18 @@ def test_eine_zeile_marken(browser, basis, heute_stand, gross):
     der Blase teilt sich den freien Platz der Karte (margin auto) - er
     rueckt darum nur ein Stueck, nicht mehr um die ganze Marke.
 
-    2.0, 19.12.2026: rot seit afe8381 (18.12.2026). Ajdin wollte die
-    Aufgabe auf Daumenhoehe ("es sollte schon daumen hoehe sein"): die
-    Seite der Aufgabe ist so hoch wie der sichtbare Bereich und stellt die
-    Karte unten hin (karta.css, #lesson:has(> .card > #lBody > .blase)
-    {min-height:...; align-content:end}). Eine Marke laesst die Karte darum
-    nach oben wachsen; der Titel blieb stehen (0 statt 30,25 px), mit
-    grosser Schrift sprang er je nach gezogenem Wort sogar +-27 px. Das ist
-    gewollt, die Bilder bei 360 x 780 zeigen Marke und Titel sauber
-    getrennt in der Karte. Geprueft wird jetzt mit festem Zufall (MIT_SAAT)
-    und jeweils demselben Wort und denselben Antworten wie ohne Marke:
-    die Marke steht 6 px ueber dem Titel, oben in der Karte und mittig;
-    Titel, Zmaj, Blase und Unterkante der Karte bleiben auf den Bruchteil
-    eines Pixels stehen; die Oberkante der Karte und der Kopf der Aufgabe
-    wachsen um genau Marke plus 6 px - ohne Marke also kein Platz fuer sie."""
+    2.0, 19.12.2026: vom 18.12.2026 (afe8381, Daumenhoehe) an stand die
+    Karte unten und wuchs mit einer Marke nach oben, der Titel blieb
+    stehen. Seit dem 19.12.2026 steht sie wieder oben (Ajdin: "bitte mach
+    den Kasten weiter oben das ist zu niedrig ... mach zmaj größer"), und
+    Zmaj waechst, bis die Antworten etwa in der Mitte beginnen. Geprueft
+    wird weiter mit festem Zufall (MIT_SAAT) und jeweils demselben Wort
+    und denselben Antworten wie ohne Marke: die Marke steht 6 px ueber dem
+    Titel, oben in der Karte und mittig; die Oberkante der Karte bleibt
+    auf den Bruchteil eines Pixels stehen; der Kopf der Aufgabe waechst um
+    genau Marke plus 6 px, Titel und Zmaj ruecken um genau so viel nach
+    unten - ohne Marke also kein Platz fuer sie. Was unter Zmaj steht,
+    rueckt hoechstens so weit (Zmaj gibt den Platz ab, solange er darf)."""
     ctx, seite = _seite(browser, basis, heute_stand, 360, 780, gross)
     try:
         ohne = seite.js(MIT_SAAT, ["lektion", "keine", "wetter"])
@@ -217,17 +219,20 @@ def test_eine_zeile_marken(browser, basis, heute_stand, gross):
             # die Marke oben im Kopf der Aufgabe, mittig, 6 px ueber dem Titel
             assert x["y"] == pytest.approx(m["kicker"]["y"], abs=0.5) and _mitte(x) == pytest.approx(_mitte(m["kicker"]), abs=0.5), wo
             assert m["titel"]["y"] - x["b"] == pytest.approx(6, abs=0.5), wo
-            # Daumenhoehe: Titel und alles darunter bleiben stehen
-            assert m["titel"]["y"] == pytest.approx(bezug["titel"]["y"], abs=0.5), wo
+            # Karte oben (19.12.2026): ihre Oberkante bleibt, Titel und Zmaj
+            # ruecken um genau Marke plus 6 px nach unten
+            plus = x["h"] + 6
+            assert m["innen"]["y"] == pytest.approx(bezug["innen"]["y"], abs=0.5), wo
             assert m["titel"]["h"] == pytest.approx(bezug["titel"]["h"], abs=0.5), wo
-            assert m["drache"]["y"] == pytest.approx(bezug["drache"]["y"], abs=0.5), wo
-            assert m["danach"]["y"] == pytest.approx(bezug["danach"]["y"], abs=0.5), wo
-            assert m["innen"]["b"] == pytest.approx(bezug["innen"]["b"], abs=0.5), wo
-            # Platz fuer die Marke nur mit Marke: Kopf und Karte wachsen um
-            # genau Marke plus 6 px nach oben, der Abstand der Marke zur
-            # Oberkante der Karte ist der des Titels ohne Marke
-            assert m["kicker"]["h"] - bezug["kicker"]["h"] == pytest.approx(x["h"] + 6, abs=0.5), wo
-            assert bezug["innen"]["y"] - m["innen"]["y"] == pytest.approx(x["h"] + 6, abs=0.5), wo
+            assert m["titel"]["y"] - bezug["titel"]["y"] == pytest.approx(plus, abs=0.5), wo
+            assert m["drache"]["y"] - bezug["drache"]["y"] == pytest.approx(plus, abs=0.5), wo
+            # was unter Zmaj steht, rueckt hoechstens so weit (er waechst um
+            # die Marke weniger, solange er darf)
+            assert -0.5 <= m["danach"]["y"] - bezug["danach"]["y"] <= plus + 0.5, wo
+            # Platz fuer die Marke nur mit Marke: der Kopf waechst um genau
+            # Marke plus 6 px, der Abstand der Marke zur Oberkante der Karte
+            # ist der des Titels ohne Marke
+            assert m["kicker"]["h"] - bezug["kicker"]["h"] == pytest.approx(plus, abs=0.5), wo
             assert x["y"] - m["innen"]["y"] == pytest.approx(bezug["kicker"]["y"] - bezug["innen"]["y"], abs=0.5), wo
             assert x["x"] >= m["innen"]["x"] - 0.5 and x["r"] <= m["innen"]["r"] + 0.5, ("ragt aus dem Kasten", wo)
             assert not m["quer"], ("rollt quer", wo)

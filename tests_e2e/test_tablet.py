@@ -185,9 +185,17 @@ async ([typ, seed]) => {
   const ende = Date.now() + 6000;
   while(!q('.weiterbox')){ if(Date.now() > ende) throw new Error('kein Weiter bei ' + typ); await warte(20); }
   await warte(1100);   // sanftes Scrollen von weiterBeiTipp abwarten
-  // was ueber dem Bogen stehen muss (bogenPlatz in start.js, Daumenhoehe 18.12.2026)
-  const wahl = q('.opt.right');
-  const ziel = wahl ? wahl.closest('.options') : q('.kachelzeile, #xIn');
+  // was ueber dem Bogen stehen muss: seit dem 19.12.2026 alles, was die
+  // Karte zeigt (bogenZiel in start.js) - auch der Wortvorrat im Satzbau
+  // und die Uebersetzung im Lueckensatz (am 18.12.2026: die Antworten)
+  let ziel = null;
+  [...karte.children, ...body.children].forEach(e => {
+    if(e === body || e.classList.contains('antwortfeld')) return;
+    const cs = getComputedStyle(e);
+    if(cs.position === 'fixed' || cs.display === 'none' || cs.display === 'contents' || cs.visibility === 'hidden') return;
+    const b = e.getBoundingClientRect();
+    if(b.height >= 1 && (!ziel || b.bottom > ziel.getBoundingClientRect().bottom)) ziel = e;
+  });
   const nach = {erste: r(erste()), weiter: r(q('.weiterbox .btn')), karte: r(karte), scrollY,
                 bogen: r(q('.antwortfeld')), ziel: r(ziel),
                 seiteH: document.documentElement.scrollHeight};
@@ -236,17 +244,17 @@ def test_lektion_karte_kompakt(geraet, heute_stand, breite, hoehe, massstab, hoc
         # diesem kasten". Unter dem letzten Teil liegt nur der Innenrand
         # (14 Punkte). Bis dahin reichte er bis zum Boden fuer Pruefen und
         # Weiter (82 Punkte) bzw. fuer den Bogen (200 Punkte, --l-boden).
-        # Seit dem 18.12.2026 steht er unten, direkt ueber Pruefen bzw.
-        # Weiter (82 Punkte ueber dem Rand), ausser er ist hoeher als der
-        # Platz - dann oben wie bisher (Ajdin: "es sollte schon daumen hoehe
-        # sein").
+        # Vom 18.12.2026 an stand er unten, direkt ueber Pruefen bzw. Weiter
+        # (Ajdin: "es sollte schon daumen hoehe sein"). Seit dem 19.12.2026
+        # steht er wieder oben ("bitte mach den Kasten weiter oben das ist
+        # zu niedrig"), hoechstens 24 Punkte unter dem Rand; hochkant fuellt
+        # Zmaj den Platz, bis die Antworten etwa in der Mitte beginnen.
         innen = [b for b in v["knoepfe"] + [bl] if b and b["u"] <= ka["u"] + 1]
         luft = ka["u"] - max(b["u"] for b in innen)
         if luft > 16 * massstab:
             fehler("Luft im Kasten unter dem Inhalt (%.0f)" % luft)
-        oben = abs(ka["o"] - v["seite"]["o"]) <= 1
-        if not oben and abs(ka["u"] - (hoehe - 82 * massstab)) > 2:
-            fehler("Kasten nicht auf Daumenhoehe (Unterkante %.0f ueber dem Rand)" % (hoehe - ka["u"]))
+        if abs(ka["o"] - v["seite"]["o"]) > 1 or ka["o"] > 24 * massstab:
+            fehler("Kasten nicht oben (Oberkante %.0f)" % ka["o"])
         if hoehe >= 740 and v["seiteH"] > hoehe + 1:
             # die Seite ist hoechstens so hoch wie der Bildschirm, nichts rollt
             fehler("Seite hoeher als der Bildschirm (%d)" % v["seiteH"])
@@ -263,11 +271,12 @@ def test_lektion_karte_kompakt(geraet, heute_stand, breite, hoehe, massstab, hoc
         # Weiter sichtbar, ohne zu scrollen, und die getippten Antworten bleiben stehen
         if na["weiter"]["u"] > hoehe + 0.5 or na["scrollY"] > 0:
             fehler("Weiter nicht ohne Scrollen sichtbar (%s, scrollY %s)" % (na["weiter"], na["scrollY"]))
-        # Bis zum 18.12.2026 blieben die Antworten nach dem Tippen stehen.
-        # Seit die Karte unten steht, gleitet sie mit dem Bogen hoch: alle
-        # Antworten bzw. das Feld oder die Satzzeile stehen ueber ihm.
+        # Bis zum 18.12.2026 blieben die Antworten nach dem Tippen stehen,
+        # am 18.12.2026 glitt die Karte mit dem Bogen hoch. Seit dem
+        # 19.12.2026 gibt Zmaj den Platz ab: alles, was die Karte zeigt,
+        # steht ueber dem Bogen, und nichts rollt (oben geprueft).
         if na["bogen"] is None or na["ziel"] is None or na["ziel"]["u"] > na["bogen"]["o"] - 6 * massstab:
-            fehler("Bogen deckt die Antworten (%s / %s)" % (na["ziel"], na["bogen"]))
+            fehler("Bogen deckt die Karte (%s / %s)" % (na["ziel"], na["bogen"]))
         if hoch and abs(na["weiter"]["u"] - (v["pruef"] or na["weiter"])["u"]) > 1 and typ in ("type", "gap", "kacheln"):
             fehler("Weiter steht nicht, wo Pruefen stand")
     assert probleme == [], "\n".join(probleme)

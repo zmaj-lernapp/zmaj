@@ -893,6 +893,12 @@ def test_statistik_flamme_und_zahl_auf_einer_hoehe(browser, basis, heute_stand):
             if faktor != groesse:
                 seite.js(SCHRIFT, faktor / groesse)
                 groesse = faktor
+                # Die Knoepfe gleiten 0,1 s in die neue Schrift. Seit dem 19.12.2026
+                # steht der Geschafft-Schirm senkrecht in der Mitte (kein Loch mehr
+                # ueber den Knoepfen): wachsen sie, rutscht die Statistik darueber
+                # nach oben, mitten zwischen den Fotos. Darum die Uebergaenge erst
+                # zu Ende laufen lassen.
+                seite.js("() => document.getAnimations().filter(a => a instanceof CSSTransition).forEach(a => a.finish())")
             seite.page.wait_for_timeout(50)
             m = _messen(seite, dpr, "#messZahl", "messFlamme", "messZahl")
             funde[faktor] = m

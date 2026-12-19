@@ -527,6 +527,8 @@ function renderTask(task, body, done, opts={}){
   const f = frisch = {feld: body, bis: jetzt + FRISCH_MS, bisUnten: jetzt - letzterTipp < 400 ? jetzt + FRISCH_UNTEN_MS : 0, inhalt: null};
   aufgabeZeichnen(task, body, done, opts);
   blaseBauen(body);
+  // Zmaj fuellt den Platz, die Antworten beginnen etwa in der Mitte (start.js, 19.12.2026)
+  if(typeof zmajGroesse === 'function' && /^(l|t|e)Body$/.test(body.id)) zmajGroesse(body.closest('.card'));
   f.inhalt = [...body.children];
 }
 

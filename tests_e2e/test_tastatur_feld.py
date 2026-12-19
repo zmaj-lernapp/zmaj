@@ -13,6 +13,12 @@ darum haelt der Test --lh fest auf der alten Hoehe (der schlimmere Fall).
 Geprueft wird: das Feld (in der Luecke die ganze Blase mit Satz und
 Uebersetzung) steht ganz sichtbar ueber Pruefen und nicht oben hinaus.
 Und nach dem Schliessen der Tastatur ist Zmaj wieder da.
+
+19.12.2026: Ohne Tastatur ist Zmaj seitdem groesser - er fuellt den Platz,
+bis die Antworten etwa in der Mitte beginnen (start.js zmajGroesse, Ajdin:
+"mach zmaj größer", test_daumenhoehe.py). Gemessen wird die sichtbare
+Hoehe: geht die Tastatur auf, ist er wieder so gross wie in der Regel,
+geht sie zu, waechst er zurueck.
 """
 import pytest
 from conftest import Seite
@@ -95,8 +101,11 @@ def test_feld_ueber_pruefen_bei_offener_tastatur(browser, basis, heute_stand, fa
             # der laengste Lueckensatz passt nur ohne Zmaj ueber Pruefen
             assert "tastatur-eng" in m["klassen"] and m["zmajSichtbar"] == "hidden", m
         if breite == 412:
-            # Ajdins Handy: alles passt, Zmaj bleibt, wie er ist (kein Springen)
-            assert m["klassen"] == [] and abs(m["zmaj"] - zmaj_vorher) < 0.5, m
+            # Ajdins Handy: alles passt ohne body.tastatur. Bis zum 18.12.2026
+            # blieb Zmaj, wie er war; seit dem 19.12.2026 ist er ohne Tastatur
+            # gewachsen und wird mit ihr wieder so gross wie in der Regel
+            # (150 px, --zm), nicht kleiner
+            assert zmaj_vorher > 150 and m["klassen"] == [] and abs(m["zmaj"] - 150) < 0.5, m
         s.page.set_viewport_size({"width": breite, "height": hoehe})      # Tastatur zu
         s.page.wait_for_timeout(600)
         m = s.js(MESSEN)
