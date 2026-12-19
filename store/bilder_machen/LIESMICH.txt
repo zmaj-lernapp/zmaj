@@ -15,6 +15,19 @@ diesem Lauf (--aussehen dunkel --version 1.4), in der Folge 01-start bis
 web/_feature.html entstanden (grafiken_bauen.py, Schritt 4); am 16.11.2026
 neu gerechnet war sie Byte fuer Byte gleich und blieb darum, wie sie ist.
 
+2.0 (19.12.2026, Zweig design-1-6, Entwurf): Die Startseite ist die
+Weltkarte. Bild 1 zeigt sie bei der Sektion von Weitermachen, Bild 2 bei
+Amt & Vertraege (B1; A1 und A2 gelten dafuer nur im Speicher der Seite
+als geschafft), Bild 3 bis 6 die Lektion im neuen Aufbau, Bild 7 eine
+Geschichte mit ihrem Bild, Bild 8 den Reiter Wiederholen mit "Meine
+Woerter". Kopfleiste, Band der Karte und Reiterleiste stehen fest am
+Rand; die Pruefung misst an ihren Kanten (__deckel in RAND_PRUEFUNG).
+Kein Fest im Bild: das Skript liefert js/drache.js mit festHeute() = ''
+aus (kein Schnee, keine Muetze), web/ bleibt unveraendert. Unter der
+Blase der Geschichte liegt nur fuer das Bild ein Streifen in der Farbe
+der Karte, sonst lief dort eine halbe Zeile durch. Die Bilder liegen in
+Release/Store_Bilder_2.0 (Aufbau wie 1.4).
+
 Die Bilder entstehen in einem unsichtbaren Chrome am PC, nicht auf dem
 Handy. Das hat drei Gruende:
   - Das Handy braucht dafuer keine geaenderte Bildschirmgroesse.
