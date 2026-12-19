@@ -53,6 +53,12 @@ FORMATE = [
     # also 130 Punkte (Obergrenze), 170 auf dem Bildschirm.
     pytest.param({"width": 800, "height": 1280}, 2.0, 170, id="tablet_800x1280"),
 ]
+# Seit dem 19.12.2026 ist das die Groesse aus der Regel: Zmaj waechst in den
+# freien Platz, bis die Antworten etwa in der Mitte beginnen (start.js
+# zmajGroesse, Ajdin: "mach zmaj größer"), hoechstens auf das 1,8-fache.
+# Wie gross, haengt von der Aufgabe ab - gleich sein muss es an allen drei
+# Orten (gemessen bei mc: 234 / 156 / 305 px).
+ZM_MAX = 1.8
 # Im echten Test kommen mc, mcrev, type und gram vor, in der Einstufung
 # mc, mcrev, gap und gram - alle fuenf laufen an allen drei Orten.
 TYPEN = ["mc", "mcrev", "type", "gap", "gram"]
@@ -212,9 +218,11 @@ def test_test_und_einstufung_wie_lektion(handy, heute_stand, viewport, dpr, drac
         assert m["vor"]["antwort"] is not None, (ort, typ)
         assert m["nach"]["weiter"] is not None, (ort, typ)
 
+    groesse = messung[("lektion", "mc")]["info"]["drache"]
+    assert drache < groesse <= drache * ZM_MAX + 1, "kleiner Drache %s px, aus der Regel %s px" % (groesse, drache)
     for ort in ORTE:
         info = messung[(ort, "mc")]["info"]
-        assert info["drache"] == drache, "%s: kleiner Drache %s px statt %s px" % (ort, info["drache"], drache)
+        assert abs(info["drache"] - groesse) <= 1, "%s: kleiner Drache %s px statt %s px" % (ort, info["drache"], groesse)
         assert not info["kopf_sichtbar"], "%s: Kopfzeile der App sichtbar" % ort
     # Der Level-Test kostet seit dem 19.10.2026 Leben wie die Lektion und
     # zeigt dasselbe echte Herz. Die Einstufung kostet keine - ihr Herz

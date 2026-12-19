@@ -427,7 +427,8 @@ def test_maus_leuchtet_weiter_finger_nicht(motor, basis, heute_stand):
                 s.page.mouse.up()
                 _bis_weiter(s, "lBody")
                 # Seit 2.0 (18.12.2026, Daumenhoehe) gleitet die Karte mit dem
-                # Bogen hoch; der Zeiger wird nachgefuehrt, damit er wieder auf
+                # Bogen hoch, seit dem 19.12.2026 gleiten die Antworten, weil Zmaj
+                # Platz abgibt; der Zeiger wird nachgefuehrt, damit er wieder auf
                 # dem beantworteten Knopf liegt.
                 neu = s.js("""(t) => { const k = [...document.querySelectorAll('#lBody .opt')].find(e => e.textContent.trim() === t);
                     const r = k.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }""", lage["t"])

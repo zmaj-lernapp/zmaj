@@ -1,29 +1,43 @@
 # -*- coding: utf-8 -*-
-"""Aufgabenkarte auf Daumenhoehe (18.12.2026).
+"""Aufgabenkarte oben, Antworten in der Mitte (19.12.2026).
 
-Ajdin zu Frage 4 (Karte und Antworten sassen oben, darunter viel Platz
-frei): "versuch doch mal das dieser Kasten sich verschiebt je nach dem ob
-die tastatur kommt oder nicht es sollte schon daumen hoehe sein". Seitdem
-(karta.css "Daumenhoehe", start.js tastatur und bogenPlatz):
-  - die Karte steht unten, ihre Unterkante 82 Punkte ueber dem Rand,
-    direkt ueber Pruefen bzw. Weiter, bei jeder Aufgabe an derselben
-    Stelle; der freie Platz liegt darueber,
-  - ist sie hoeher als der Platz (kleines Handy, langer Satzbau), steht
-    sie oben, und die Seite rollt wie bisher,
-  - kommt der Bogen, gleitet sie mit ihm hoch, bis alle Antworten (mit der
-    gewaehlten) bzw. das Feld ueber ihm stehen; die naechste Aufgabe steht
-    wieder unten,
-  - geht die Tastatur auf, rueckt sie mit hoch (Android mit adjustResize:
-    die Seite wird niedriger; iOS und Android ohne: nur visualViewport),
-    geht sie zu, wieder herunter.
+Vorgeschichte: vom 18.12.2026 an (afe8381) stand die Karte unten auf
+Daumenhoehe, ihre Unterkante 82 Punkte ueber dem Rand (Ajdin zu Frage 4:
+"versuch doch mal das dieser Kasten sich verschiebt je nach dem ob die
+tastatur kommt oder nicht es sollte schon daumen hoehe sein"). Seine Fotos
+zu v16k am 19.12.2026: darueber lag oft die halbe Seite leer, und der Bogen
+deckte die Uebersetzung im Lueckensatz und den Wortvorrat im Satzbau.
+Ajdin: "bitte mach den Kasten weiter oben das ist zu niedrig am meisten bei
+den neuen Wörtern ... mach zmaj größer", und auf die Frage, ob die Antworten
+dann nicht mehr ganz unten auf Daumenhoehe stehen: "mit die nicht ganz unten
+sondern so mittig vom handy da kommt man ohne probleme noch mit dem daumen
+hin nimm ein beispiel bei duolingo".
+
+Seitdem (karta.css "Oben, Antworten in der Mitte", start.js zmajGroesse,
+bogenPlatz und tastatur):
+  - die Karte steht oben, hoechstens OBEN Punkte unter dem Rand,
+  - Zmaj waechst in den freien Platz (hoechstens 1,8-mal), bis die Antworten
+    bei rund 44 % der Hoehe beginnen. Auf Ajdins Handy (411 x 914) liegen sie
+    zwischen 35 und 60 %, und Zmaj ist deutlich groesser als vorher
+    (ZMAJ_VORHER) - nie so gross, dass Pruefen oder Weiter etwas deckt,
+  - kommt der Bogen, steht alles, was die Karte zeigt, ueber ihm: Zmaj gibt
+    Platz ab, notfalls rollt die Seite (kleines Handy),
+  - geht die Tastatur auf, ist Zmaj hoechstens so gross wie in der Regel und
+    das Feld steht darueber; geht sie zu, waechst er wieder,
+  - der Geschafft-Schirm hat kein Loch mehr zwischen den Werten und dem
+    Knopf (test_geschafft_ohne_loch).
 Gemessen in Bildschirmpunkten (getBoundingClientRect), am Tablet mal GROSS.
-Dass Level-Test und Einstufung genauso stehen, prueft test_layout_test.py,
-die Tastatur am Feld test_tastatur_feld.py.
+Die Tastatur am Feld prueft auch test_tastatur_feld.py, den Level-Test
+test_layout_test.py.
 """
 import pytest
 from conftest import Seite
 
-UNTEN = 82          # 12 Rand + 52 Pruefen + 18 Luft (karta.css, Daumenhoehe)
+OBEN = 24           # so weit unter dem Rand steht die Karte hoechstens (10 Rand der Lektion)
+# Zmaj auf 411 x 914 bis zum 19.12.2026 (gemessen; karta.css --zm): neues
+# Wort, Schreiben und Luecke 150, sonst 130 (mit langen Antworten 110)
+ZMAJ_VORHER = {"intro": 150, "type": 150, "type_lang": 150, "gap": 150, "mc": 130, "mcrev": 130,
+               "listen": 130, "speak": 130, "gram": 130, "kacheln": 130, "kacheln_lang": 130}
 
 HELFER = r"""
 () => {
@@ -82,8 +96,8 @@ async ([ort, fall]) => {
 }
 """
 
-# Antworten, richtig oder falsch, und warten, bis der Bogen steht und die
-# Karte mit ihm hochgeglitten ist
+# Antworten, richtig oder falsch, und warten, bis der Bogen steht und Zmaj
+# bzw. die Seite fertig geglitten ist
 ANTWORT = r"""
 async ([fall, richtig]) => {
   const warte = ms => new Promise(r => setTimeout(r, ms));
@@ -104,13 +118,17 @@ async ([fall, richtig]) => {
       await warte(30);
     }
     await warte(300); q('#xCheck').click();
+  } else if(task.typ === 'speak'){
+    // nachgebauter Erkenner (SR beim Oeffnen): hoert das Wort richtig oder ein anderes
+    window.__sr.plan = [[richtig ? task.w.bs : 'xqxqxq']];
+    q('.mic').click();
   } else {
     const soll = task.typ === 'gram' ? task.g.richtig : (task.typ === 'mcrev' ? task.w.de : task.w.bs);
     const alle = [...body.querySelectorAll('.options .opt')];
     const b = richtig ? alle.find(o => o.textContent === soll) : alle.reverse().find(o => o.textContent !== soll);
     b.click();
   }
-  const ende = Date.now() + 6000;
+  const ende = Date.now() + 8000;
   while(!q('.weiterbox')){ if(Date.now() > ende) throw new Error('kein Weiter bei ' + fall); await warte(20); }
   await warte(900);
   document.getAnimations().forEach(a => { try{ a.finish(); }catch(e){} });
@@ -119,32 +137,61 @@ async ([fall, richtig]) => {
 }
 """
 
+# Was gemessen wird. "unten" ist das unterste sichtbare Stueck der Karte
+# (Blase mit Uebersetzung, Antworten, Wortvorrat, Feld, Mikrofon mit dem
+# Gehoerten, Ueberspringen) - hier unabhaengig von start.js nachgebaut.
+# "antw": wo die Antworten beginnen (Auswahl, Satzzeile, Feld, Mikrofon; in
+# der Luecke das Feld im Satz, beim neuen Wort die Blase).
 MESSEN = r"""
 () => {
-  const r = e => { if(!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return {o: b.top, u: b.bottom}; };
+  const r = e => { if(!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return {o: b.top, u: b.bottom, h: b.height}; };
   const sec = [...document.querySelectorAll('#lesson, #test, #einstufungView > section')].find(s => s.getClientRects().length && s.querySelector(':scope > .card'));
   const karte = sec.querySelector(':scope > .card');
   const body = karte.querySelector('#lBody, #tBody, #eBody');
   const q = s => body.querySelector(s);
-  // was ueber dem Bogen stehen muss: alle Antworten (mit der gewaehlten und
-  // der richtigen), sonst das Feld, die Kachelzeile oder die Blase - wie
-  // bogenPlatz() in start.js
-  const wahl = q('.opt.wrong, .opt.right');
-  const ziel = wahl ? r(wahl.closest('.options'))
-             : r(q('.kachelzeile, .type-input, .blank-input, .mic') || q('.blase'));
-  const f = document.activeElement;
+  let unten = null, wer = '';
+  [...karte.children, ...body.children].forEach(e => {
+    if(e === body || e.classList.contains('antwortfeld')) return;
+    const cs = getComputedStyle(e);
+    if(cs.position === 'fixed' || cs.display === 'none' || cs.display === 'contents' || cs.visibility === 'hidden') return;
+    const b = r(e);
+    if(b && b.h >= 1 && (!unten || b.u > unten.u)){ unten = b; wer = String(e.className || e.id || e.tagName); }
+  });
+  const antw = q(':scope > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic)') || q('.blank-input') || q(':scope > .blase');
+  const k = q(':scope > .row:not([hidden]) > :is(#xCheck, #xNext)');
+  const knopf = k && k.getClientRects().length && getComputedStyle(k.parentElement).position === 'fixed' ? r(k) : null;
+  const f = document.activeElement, z = karte.querySelector(':scope > .zmaj.mini');
   return {innen: innerHeight, vv: window.visualViewport ? visualViewport.height : innerHeight, scrollY,
           scrollH: document.documentElement.scrollHeight, G: GROSS, sec: r(sec), karte: r(karte),
-          bogen: r(q('.antwortfeld')), ziel, feld: r(q('#xIn')),
+          zmaj: z && getComputedStyle(z).visibility !== 'hidden' ? r(z) : null,
+          antw: r(antw), unten, wer, knopf, bogen: r(q('.antwortfeld')), feld: r(q('#xIn')),
           blase: r(q('.blase')), fokus: !!(f && f.matches && f.matches('.type-input, .blank-input')),
-          klassen: document.body.className.match(/tastatur\S*/g) || []};
+          klassen: document.body.className.match(/tastatur\S*/g) || [],
+          zmWeg: karte.style.getPropertyValue('--zm-weg'), zmFrei: karte.style.getPropertyValue('--zm-frei'),
+          platz: sec.style.getPropertyValue('--bogen-platz')};
 }
 """
 
+# Nachgebauter Spracherkenner fuer "Sprich das Wort" (vor dem Laden: ton.js
+# merkt sich SpeechRecognition beim Start)
+SR = r"""
+window.__sr = {plan: []};
+window.SpeechRecognition = class {
+  start(){
+    const a = window.__sr.plan.shift();
+    setTimeout(() => { if(this.onstart) this.onstart();
+      setTimeout(() => { if(Array.isArray(a) && this.onresult) this.onresult({results: [a.map(t => ({transcript: t}))]}); if(this.onend) this.onend(); }, 20); }, 10);
+  }
+  stop(){} abort(){}
+};
+"""
 
-def _oeffnen(browser, basis, stand, breite, hoehe):
+
+def _oeffnen(browser, basis, stand, breite, hoehe, sr=False):
     ctx = browser.new_context(viewport={"width": breite, "height": hoehe}, device_scale_factor=2,
                               is_mobile=True, has_touch=True, locale="de-DE", service_workers="block")
+    if sr:
+        ctx.add_init_script(SR)
     s = Seite(ctx.new_page(), basis)
     s.starten(stand=stand)
     s.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
@@ -152,94 +199,111 @@ def _oeffnen(browser, basis, stand, breite, hoehe):
     return ctx, s
 
 
-def _daumen(m):
-    """Wo die Unterkante der Karte steht, wenn sie unten steht."""
-    return m["innen"] - UNTEN * m["G"]
+def _oben(m):
+    """Die Karte steht oben: hoechstens OBEN Punkte unter dem Rand."""
+    return m["karte"]["o"] <= OBEN * m["G"] + 0.5
+
+
+FAELLE = ("intro", "mc", "mcrev", "listen", "speak", "type", "type_lang", "gap", "gram", "kacheln", "kacheln_lang")
 
 
 @pytest.mark.parametrize("breite, hoehe", [
-    pytest.param(412, 915, id="412x915"), pytest.param(390, 844, id="390x844"),
+    pytest.param(411, 914, id="411x914"), pytest.param(390, 844, id="390x844"),
     pytest.param(360, 800, id="360x800"), pytest.param(768, 1024, id="ipad_hoch")])
-def test_karte_steht_unten_bei_jeder_aufgabe(browser, basis, heute_stand, breite, hoehe):
-    """Jede Art von Aufgabe: Unterkante direkt ueber Pruefen bzw. Weiter, an
-    derselben Stelle, darueber freier Platz, und nichts rollt."""
+def test_karte_oben_antworten_in_der_mitte(browser, basis, heute_stand, breite, hoehe):
+    """Jede Art von Aufgabe: die Karte oben, nichts rollt, Pruefen bzw. Weiter
+    deckt nichts (10 Punkte Luft). Auf Ajdins Handy beginnen die Antworten
+    bei 35 bis 60 % der Hoehe, und Zmaj ist mindestens 1,3-mal so gross wie
+    bis zum 19.12.2026, hoechstens 1,8-mal."""
     ctx, s = _oeffnen(browser, basis, heute_stand(), breite, hoehe)
     try:
         probleme = []
-        for fall in ("intro", "mc", "mcrev", "listen", "speak", "type", "gap", "gram", "kacheln"):
-            s.js(ZEIGEN, ["lektion", fall])
+        for ort, fall in [("lektion", f) for f in FAELLE] + [("test", "mc"), ("einstufung", "mc")]:
+            s.js(ZEIGEN, [ort, fall])
             m = s.js(MESSEN)
-            if abs(m["karte"]["u"] - _daumen(m)) > 1:
-                probleme.append("%s: Unterkante %.1f statt %.1f" % (fall, m["karte"]["u"], _daumen(m)))
-            if m["karte"]["o"] - m["sec"]["o"] < 20:
-                probleme.append("%s: kein freier Platz ueber der Karte (%s)" % (fall, m))
+            wo = "%s %s" % (ort, fall)
+            if not _oben(m):
+                probleme.append("%s: Karte nicht oben (%.1f)" % (wo, m["karte"]["o"]))
             if m["scrollH"] > hoehe + 1:
-                probleme.append("%s: die Seite rollt (%s)" % (fall, m["scrollH"]))
+                probleme.append("%s: die Seite rollt (%s)" % (wo, m["scrollH"]))
+            if m["knopf"] is None:
+                # Auswahl, Hoeren, Sprechen: ohne Pruefen, alles im Bild
+                if m["unten"]["u"] > hoehe - 10 * m["G"]:
+                    probleme.append("%s: %s unter dem Rand (%.1f)" % (wo, m["wer"], m["unten"]["u"]))
+            elif m["unten"]["u"] > m["knopf"]["o"] - 10 * m["G"]:
+                probleme.append("%s: %s reicht an Pruefen/Weiter (%.1f > %.1f)" % (wo, m["wer"], m["unten"]["u"], m["knopf"]["o"]))
+            if (breite, hoehe) == (411, 914):
+                anteil = m["antw"]["o"] / hoehe
+                if not .35 <= anteil <= .60:
+                    probleme.append("%s: Antworten beginnen bei %.1f %% (soll 35 bis 60)" % (wo, anteil * 100))
+                vorher = ZMAJ_VORHER[fall]
+                if not 1.3 * vorher <= m["zmaj"]["h"] <= 1.8 * vorher + 1:
+                    probleme.append("%s: Zmaj %.1f (vorher %d)" % (wo, m["zmaj"]["h"], vorher))
         assert probleme == [], "\n".join(probleme)
-        # Level-Test und Einstufung nutzen dieselbe Regel
-        for ort in ("test", "einstufung"):
-            s.js(ZEIGEN, [ort, "mc"])
-            m = s.js(MESSEN)
-            assert abs(m["karte"]["u"] - _daumen(m)) <= 1, (ort, m)
         assert s.fehler == []
     finally:
         ctx.close()
 
 
-def test_kleines_handy_karte_oben_wenn_zu_hoch(browser, basis, heute_stand):
-    """320 x 568: was passt, steht unten; der lange Satzbau ist hoeher als
-    der Platz und steht oben wie bisher - die Seite rollt wie vorher, nicht
-    mehr."""
+def test_kleines_handy(browser, basis, heute_stand):
+    """320 x 568: auch hier oben. Was passt, steht frei von Pruefen; der lange
+    Satzbau ist hoeher als der Platz - dort waechst Zmaj nicht, und die
+    Seite rollt wie bisher, nicht mehr."""
     ctx, s = _oeffnen(browser, basis, heute_stand(), 320, 568)
     try:
-        s.js(ZEIGEN, ["lektion", "mc"])
-        m = s.js(MESSEN)
-        assert abs(m["karte"]["u"] - _daumen(m)) <= 1, m
-        assert m["scrollH"] <= 568 + 1, m
+        for fall in ("mc", "type", "gap", "kacheln"):
+            s.js(ZEIGEN, ["lektion", fall])
+            m = s.js(MESSEN)
+            assert _oben(m) and m["sec"]["o"] == pytest.approx(10, abs=1), (fall, m)
+            if m["scrollH"] <= 568 + 1:
+                assert m["unten"]["u"] <= (m["knopf"]["o"] if m["knopf"] else 568) - 10, (fall, m)
         s.js(ZEIGEN, ["lektion", "kacheln_lang"])
         m = s.js(MESSEN)
-        assert abs(m["karte"]["o"] - m["sec"]["o"]) <= 1, ("Karte nicht oben", m)
-        assert m["karte"]["u"] > _daumen(m), m
-        # oben steht sie unter dem Rand der Lektion wie bisher (10 Punkte)
-        assert m["sec"]["o"] == pytest.approx(10, abs=1), m
+        assert _oben(m), m
+        assert m["zmFrei"] == "", ("Zmaj waechst, obwohl kein Platz ist", m)
         assert s.fehler == []
     finally:
         ctx.close()
 
 
 @pytest.mark.parametrize("breite, hoehe", [
-    pytest.param(412, 915, id="412x915"), pytest.param(360, 800, id="360x800"),
+    pytest.param(411, 914, id="411x914"), pytest.param(360, 800, id="360x800"),
     pytest.param(320, 568, id="320x568")])
-def test_bogen_deckt_die_wahl_nicht(browser, basis, heute_stand, breite, hoehe):
+def test_bogen_deckt_nichts(browser, basis, heute_stand, breite, hoehe):
     """Richtig und falsch geantwortet (falsch ist der Bogen am hoechsten:
-    Loesung, Erklaerung). Alle Antworten bzw. das Feld stehen ueber ihm -
-    auch nach einer richtigen Antwort in der oberen Reihe die untere (lag
-    in der ersten Fassung vom 18.12.2026 darunter). Wo die Luft ueber der
-    Karte reicht, waechst sie nach oben und ihre Unterkante bleibt; sonst
-    rollt die Seite wie bisher."""
-    ctx, s = _oeffnen(browser, basis, heute_stand(), breite, hoehe)
+    Loesung, Erklaerung). Alles, was die Karte zeigt - auch die Uebersetzung
+    im Lueckensatz und der Wortvorrat im Satzbau (Ajdins Fotos zu v16k) -
+    steht mindestens 6 Punkte ueber dem Bogen, und die Antworten stehen
+    nicht oben aus dem Bild. Auf Ajdins Handy rollt dafuer nichts: Zmaj
+    gibt den Platz ab."""
+    ctx, s = _oeffnen(browser, basis, heute_stand(), breite, hoehe, sr=True)
     try:
         probleme = []
-        for fall, richtig in [(f, r) for f in ("mc", "mcrev", "listen", "gram", "type", "gap", "kacheln")
-                              for r in (True, False)]:
+        # Sprechen nur richtig: ein falsch gehoertes Wort laesst die Aufgabe
+        # offen (noch einmal sprechen), erst Ueberspringen holt den Bogen
+        faelle = [(f, r) for f in ("mc", "mcrev", "listen", "gram", "type", "gap", "kacheln", "kacheln_lang")
+                  for r in (True, False)] + [("speak", True)]
+        for fall, richtig in faelle:
             s.js(ZEIGEN, ["lektion", fall])
-            vor = s.js(MESSEN)
             s.js(ANTWORT, [fall, richtig])
             m = s.js(MESSEN)
-            fall = "%s %s" % (fall, "richtig" if richtig else "falsch")
-            if not m["bogen"] or not m["ziel"]:
-                probleme.append("%s: kein Bogen oder nichts gewaehlt (%s)" % (fall, m))
+            wo = "%s %s" % (fall, "richtig" if richtig else "falsch")
+            if not m["bogen"]:
+                probleme.append("%s: kein Bogen (%s)" % (wo, m))
                 continue
-            luft = m["bogen"]["o"] - m["ziel"]["u"]
+            luft = m["bogen"]["o"] - m["unten"]["u"]
+            # Passt die Karte von den Antworten bis unten nicht zwischen den
+            # Rand und den Bogen (nur am 320er-Handy, langer Satzbau), muessen
+            # wenigstens die Antworten ganz darueber stehen (start.js bogenZiel)
+            zu_hoch = m["unten"]["u"] - m["antw"]["o"] + 20 > m["bogen"]["o"]
+            if zu_hoch and (breite, hoehe) == (320, 568):
+                luft = m["bogen"]["o"] - m["antw"]["u"]
             if luft < 6:
-                probleme.append("%s: Bogen deckt die Antwort (%.1f)" % (fall, luft))
-            if m["ziel"]["o"] < 0:
-                probleme.append("%s: Antwort oben aus dem Bild (%s)" % (fall, m["ziel"]))
-            # nur wenn sie unten stand: oben (320 x 568, Satzbau) waechst sie
-            # wie bisher nach unten, wenn die Kacheln in zwei Reihen liegen
-            unten = abs(vor["karte"]["u"] - _daumen(vor)) <= 1
-            if unten and m["scrollY"] < 1 and abs(m["karte"]["u"] - vor["karte"]["u"]) > 1:
-                probleme.append("%s: Unterkante rutscht (%.1f -> %.1f)" % (fall, vor["karte"]["u"], m["karte"]["u"]))
+                probleme.append("%s: Bogen deckt %s (%.1f)" % (wo, m["wer"], luft))
+            if m["antw"]["o"] < 0:
+                probleme.append("%s: Antwort oben aus dem Bild (%s)" % (wo, m["antw"]))
+            if (breite, hoehe) == (411, 914) and (m["scrollY"] >= 1 or not _oben(m)):
+                probleme.append("%s: die Seite rollt (%s)" % (wo, m["scrollY"]))
         assert probleme == [], "\n".join(probleme)
         assert s.fehler == []
     finally:
@@ -260,19 +324,21 @@ async (faelle) => {
 """
 
 
-def test_unterkante_bleibt_von_aufgabe_zu_aufgabe(browser, basis, heute_stand):
+def test_naechste_aufgabe_wieder_oben_mit_ganzem_zmaj(browser, basis, heute_stand):
     """Eine Lektion durchspielen, mal richtig, mal falsch: nach jedem Weiter
-    steht die naechste Karte wieder unten, nichts bleibt vom Hochgleiten."""
-    faelle = ["mc", "gram", "type", "mcrev", "kacheln", "listen", "gap"]
-    richtig = [False, False, True, True, False, True, True]
-    ctx, s = _oeffnen(browser, basis, heute_stand(), 412, 915)
+    steht die naechste Karte wieder oben, Zmaj ist wieder ganz gross, und
+    nichts bleibt vom Bogen (kein Rand, kein Abzug, nicht gerollt)."""
+    faelle = ["mc", "gram", "type", "mcrev", "kacheln", "listen", "gap", "kacheln_lang"]
+    richtig = [False, False, True, True, False, True, True, False]
+    ctx, s = _oeffnen(browser, basis, heute_stand(), 411, 914)
     try:
         s.js(FOLGE, faelle)
-        unterkanten = []
         for n, fall in enumerate(faelle):
             assert s.js("() => Lx.i") == n
             m = s.js(MESSEN)
-            unterkanten.append(round(m["karte"]["u"], 1))
+            assert _oben(m) and m["scrollY"] < 1, (fall, m)
+            assert m["zmWeg"] == "" and m["platz"] == "", (fall, m)
+            assert m["zmaj"]["h"] >= 1.3 * ZMAJ_VORHER[fall], (fall, m["zmaj"])
             s.js(ANTWORT, [fall, richtig[n]])
             if n == len(faelle) - 1:
                 break
@@ -280,9 +346,6 @@ def test_unterkante_bleibt_von_aufgabe_zu_aufgabe(browser, basis, heute_stand):
             s.js("() => document.querySelector('#lBody .weiterbox .btn').click()")
             s.page.wait_for_function("(n) => Lx.i === n && !document.querySelector('#lBody .weiterbox')", arg=n + 1, timeout=8000)
             s.page.wait_for_timeout(400)
-            assert s.js("() => document.querySelector('#lesson .card').style.getPropertyValue('--bogen-hoch')") == ""
-        soll = 915 - UNTEN
-        assert all(abs(u - soll) <= 1 for u in unterkanten), unterkanten
         assert s.fehler == []
     finally:
         ctx.close()
@@ -303,12 +366,14 @@ VV = r"""
 
 @pytest.mark.parametrize("art", ["adjustResize", "visualViewport"])
 @pytest.mark.parametrize("fall", ["type", "gap"])
-def test_karte_rueckt_mit_der_tastatur(browser, basis, heute_stand, art, fall):
-    """Ajdins Handy (412 x 915, mit Tastatur 505): die Karte rueckt mit der
-    Tastatur hoch und das Feld steht darueber; geht sie zu, steht die Karte
-    wieder unten. Nach Pruefen mit offener Tastatur und dem Schliessen
-    bleibt das Feld ueber dem Bogen (bogenPlatz misst neu)."""
-    breite, hoehe, mit = 412, 915, 505
+def test_tastatur_feld_und_pruefen_sichtbar(browser, basis, heute_stand, art, fall):
+    """Ajdins Handy (411 x 914, mit Tastatur 505): geht die Tastatur auf, ist
+    Zmaj hoechstens so gross wie in der Regel (150) und das Feld steht ueber
+    ihr - mit adjustResize auch Pruefen, direkt unter dem Feld. Geht sie zu,
+    steht alles wieder wie vorher, Zmaj so gross wie vorher. Nach Pruefen mit
+    offener Tastatur und dem Schliessen bleibt alles ueber dem Bogen
+    (bogenPlatz misst neu)."""
+    breite, hoehe, mit = 411, 914, 505
     ctx, s = _oeffnen(browser, basis, heute_stand(), breite, hoehe)
 
     def auf():
@@ -329,8 +394,8 @@ def test_karte_rueckt_mit_der_tastatur(browser, basis, heute_stand, art, fall):
 
     try:
         s.js(ZEIGEN, ["lektion", fall])
-        m = s.js(MESSEN)
-        assert abs(m["karte"]["u"] - (hoehe - UNTEN)) <= 1, m
+        vor = s.js(MESSEN)
+        assert _oben(vor) and vor["zmaj"]["h"] >= 1.3 * ZMAJ_VORHER[fall], vor
         s.js("() => document.querySelector('#lBody #xIn').focus()")
         auf()
         m = s.js(MESSEN)
@@ -338,13 +403,15 @@ def test_karte_rueckt_mit_der_tastatur(browser, basis, heute_stand, art, fall):
         assert m["vv"] == pytest.approx(mit, abs=1), m
         ziel = m["blase"] if fall == "gap" else m["feld"]
         assert 0 <= ziel["o"] and ziel["u"] <= mit - 10 + 0.5, ("Feld nicht ueber der Tastatur", m)
-        assert m["karte"]["u"] <= mit, ("Karte nicht mitgerueckt", m)
-        if m["scrollY"] < 1:
-            assert abs(m["karte"]["u"] - (mit - UNTEN)) <= 1, m
+        assert m["zmaj"] is None or m["zmaj"]["h"] <= ZMAJ_VORHER[fall] + 0.5, ("Zmaj zu gross ueber der Tastatur", m)
+        if art == "adjustResize":
+            assert m["knopf"] and m["knopf"]["u"] <= mit + 0.5 and m["knopf"]["o"] >= ziel["u"], ("Pruefen nicht zu sehen", m)
         zu()
         m = s.js(MESSEN)
-        assert abs(m["karte"]["u"] - (hoehe - UNTEN)) <= 1 and m["scrollY"] < 1, ("Karte nicht wieder unten", m)
+        assert _oben(m) and m["scrollY"] < 1, ("Karte nicht wieder oben", m)
         assert m["klassen"] == [], m
+        assert m["zmaj"]["h"] == pytest.approx(vor["zmaj"]["h"], abs=1), ("Zmaj nicht wieder so gross", vor, m)
+        assert m["antw"]["o"] == pytest.approx(vor["antw"]["o"], abs=1), (vor, m)
 
         # Pruefen bei offener Tastatur, dann geht sie zu
         s.js("() => document.querySelector('#lBody #xIn').focus()")
@@ -353,8 +420,81 @@ def test_karte_rueckt_mit_der_tastatur(browser, basis, heute_stand, art, fall):
         zu()
         m = s.js(MESSEN)
         assert m["bogen"], m
-        assert m["ziel"]["u"] <= m["bogen"]["o"] - 6, ("Bogen deckt das Feld nach dem Schliessen", m)
-        assert m["ziel"]["o"] >= 0, m
+        assert m["unten"]["u"] <= m["bogen"]["o"] - 6, ("Bogen deckt %s nach dem Schliessen" % m["wer"], m)
+        assert m["antw"]["o"] >= 0, m
+        assert s.fehler == []
+    finally:
+        ctx.close()
+
+
+# ---------------------------------------------------------------------------
+# Geschafft (19.12.2026): Ajdin zu v16k: "auf dem letzten bild mit geschafft
+# ist irgendwie ein fetter Balken wo nichts ist das muss auch behoben werden"
+# - zwischen den Werten und "Noch eine Lektion" lagen rund 130 Punkte leer,
+# der Knopf stand ganz unten (margin-top:auto). Jetzt folgt er direkt, die
+# Gruppe steht senkrecht in der Mitte, Zmaj ist ab 760 Punkten groesser.
+# ---------------------------------------------------------------------------
+GESCHAFFT = r"""
+async ([art]) => {
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  stilleBitte();
+  lives = {anzahl: LEBEN_MAX, zeit: 0};
+  if(art === 'lektion'){
+    openLevel(0); startLesson(); await warte(50);
+    Lx.results = Array.from({length: 14}, (x, i) => i < 10); Lx.right = 10;
+    CATEGORIES[0].words.slice(0, 6).forEach(w => Lx.newWords.add(w.id));
+    Lx.i = Lx.queue.length;
+    lessonEnd();
+  } else {
+    CATEGORIES[0].words.forEach(x => known.add(x.id));
+    openLevel(0); startTest(); await warte(50);
+    const ok = art === 'test_ok';
+    Tx.results = Tx.qs.map((x, i) => ok ? true : i < 3); Tx.right = Tx.results.filter(Boolean).length; Tx.i = Tx.qs.length;
+    showTestResult();
+  }
+  await document.fonts.ready; await warte(1800);
+  document.getAnimations().forEach(a => { try{ a.finish(); }catch(e){} });
+  await warte(100);
+  const body = [...document.querySelectorAll('#lBody, #tBody, #eBody')].find(b => b.getClientRects().length && b.querySelector(':scope > .result-big'));
+  const karte = body.closest('.card');
+  const R = e => e.getBoundingClientRect();
+  const row = body.querySelector(':scope > .row:not(.schmal)');
+  let vor = row.previousElementSibling; while(vor && !vor.getClientRects().length) vor = vor.previousElementSibling;
+  const knoepfe = [...body.querySelectorAll(':scope > .row .btn')].filter(b => b.getClientRects().length).map(R);
+  const kids = [...body.children].filter(e => e.getClientRects().length);
+  return {H: innerHeight, G: GROSS, scrollH: document.documentElement.scrollHeight, vor: vor.className,
+          zmaj: R(body.querySelector('.celebrate .zmaj')).height,
+          luecke: Math.min(...knoepfe.map(b => b.top)) - R(vor).bottom,
+          knopfU: Math.max(...knoepfe.map(b => b.bottom)),
+          oben: R(kids[0]).top - R(karte).top, unten: R(karte).bottom - R(kids[kids.length - 1]).bottom};
+}
+"""
+
+
+@pytest.mark.parametrize("breite, hoehe", [
+    pytest.param(411, 914, id="411x914"), pytest.param(360, 800, id="360x800"),
+    pytest.param(360, 640, id="360x640"), pytest.param(768, 1024, id="ipad_hoch")])
+def test_geschafft_ohne_loch(browser, basis, heute_stand, breite, hoehe):
+    """Lektion geschafft, Test bestanden und nicht bestanden: der grosse
+    Knopf hoechstens 40 Punkte unter dem, was davor steht (vorher bis zu
+    385), alle Knoepfe im Bild, die Luft oben und unten gleich verteilt,
+    auf Ajdins Handy Zmaj mindestens 240 Punkte gross (vorher 200)."""
+    ctx, s = _oeffnen(browser, basis, heute_stand(), breite, hoehe)
+    try:
+        probleme = []
+        for art in ("lektion", "test_ok", "test_no"):
+            m = s.js(GESCHAFFT, [art])
+            G = m["G"]
+            if not 0 <= m["luecke"] <= 40 * G:
+                probleme.append("%s: %.1f Punkte zwischen %s und dem Knopf" % (art, m["luecke"], m["vor"]))
+            if m["scrollH"] <= hoehe + 1:
+                if m["knopfU"] > hoehe + 0.5:
+                    probleme.append("%s: Knopf unter dem Rand (%.1f)" % (art, m["knopfU"]))
+                if abs(m["oben"] - m["unten"]) > 24 * G:
+                    probleme.append("%s: Luft oben %.1f, unten %.1f" % (art, m["oben"], m["unten"]))
+            if (breite, hoehe) == (411, 914) and m["zmaj"] < 240:
+                probleme.append("%s: Zmaj nur %.1f" % (art, m["zmaj"]))
+        assert probleme == [], "\n".join(probleme)
         assert s.fehler == []
     finally:
         ctx.close()

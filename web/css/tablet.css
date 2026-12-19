@@ -27,9 +27,12 @@
      Punkten der vergroesserten Seite, Zmaj, Kacheln und Schrift wachsen
      damit wie auf einem Handy dieser Hoehe. Die Spalte ist --spalte breit;
      Pruefen, Weiter und der Bogen stehen wie am Handy fest unten in
-     derselben Spalte. Seit dem 18.12.2026 steht die Karte auch hier unten
-     direkt ueber Pruefen (Daumenhoehe, karta.css) und gleitet nach dem
-     Tippen mit dem Bogen hoch (bis dahin stand alles still, test_tablet).
+     derselben Spalte. Vom 18. bis 19.12.2026 stand die Karte auch hier
+     unten direkt ueber Pruefen (Daumenhoehe); seitdem steht sie wieder
+     oben, Zmaj waechst bis die Antworten etwa in der Mitte beginnen und
+     gibt den Platz wieder ab, wenn der Bogen kommt (karta.css, zmajGroesse
+     und bogenPlatz in start.js). Quer steht er neben der Blase und
+     waechst nicht.
      Bis zum 13.12.2026 stand der Drache hier links neben der Blase, davor
      mittig ueber einer Blase in voller Breite mit dem Inhalt senkrecht
      gemittelt (der Titel sprang je Aufgabe). */
@@ -58,7 +61,7 @@
   html.gross:not(.hoch) #lBody > .blase::before, html.gross:not(.hoch) #tBody > .blase::before, html.gross:not(.hoch) #eBody > .blase::before{left:-10px; top:50%; margin:-9px 0 0; border-width:0 0 2px 2px; border-radius:0 0 0 4px}
   html.gross:not(.hoch) #lBody > .options:has(> .opt:nth-child(3):last-child), html.gross:not(.hoch) #tBody > .options:has(> .opt:nth-child(3):last-child), html.gross:not(.hoch) #eBody > .options:has(> .opt:nth-child(3):last-child){grid-template-columns:repeat(3, 1fr)}
   html.gross:not(.hoch) #lBody > .options > .opt:nth-child(3):last-child, html.gross:not(.hoch) #tBody > .options > .opt:nth-child(3):last-child, html.gross:not(.hoch) #eBody > .options > .opt:nth-child(3):last-child{grid-column:auto}
-  /* Geschafft-Schirm (13.12.2026): am Handy steht der Inhalt oben und der
-     Knopf unten. Am Tablet blieb dazwischen die halbe Seite leer - dort
-     steht der Inhalt in der Mitte zwischen Kopf und Knopf. */
-  html.gross :is(#lBody, #tBody, #eBody):has(> .result-big) > :first-child{margin-top:auto}
+  /* Geschafft-Schirm: vom 13. bis 19.12.2026 stand hier der Inhalt in der
+     Mitte zwischen Kopf und Knopf (margin-top:auto), weil der Knopf unten
+     stand. Seit dem 19.12.2026 steht der Knopf auch am Handy direkt unter
+     den Werten und die ganze Gruppe in der Mitte (karta.css). */
