@@ -117,7 +117,19 @@
   body:not(.vorAnmeldung) #kontoView .gstueck:active{transform:translateY(2px); box-shadow:0 1px 0 hsl(230 15% 50% / .22)}
   body:not(.vorAnmeldung) #kontoView .gbild{display:block; width:58px; height:58px; background:var(--gbild, none) center / contain no-repeat}
   body:not(.vorAnmeldung) #kontoView .gstueck.farbe .gbild{width:54px; height:62px}
-  body:not(.vorAnmeldung) #kontoView .graster:is([data-g="kopf"], [data-g="brille"]) .gbild{width:68px; height:68px; margin-block:-5px}
+  body:not(.vorAnmeldung) #kontoView .graster:is([data-g="kopf"], [data-g="brille"]) .gbild{width:68px; height:68px; margin-block:-5px; transform:translate(-8.6%, -8.6%)}
+  /* translate: 19.12.2026, Ajdin: "die sind nicht ganz mittig". In
+     vorschau.webp sitzt der Kopf nicht in der Bildmitte, sondern 16,5 von 192
+     Punkten (8,6 %) weiter rechts und tiefer - in der Kachel 6 px. Gemessen von
+     Hoernerspitze zu Hoernerspitze und an der blauen Haut, Ohrenschuetzer,
+     Krone und Doktorhut-Quaste nicht mitgezaehlt. Das ganze Feld rueckt
+     mit, so steht im Dunkeln auch der Schein hinter dem Kopf. Senkrecht
+     genauso: sonst sass der Kopf 6 px unter der Mitte, das Kinn fast auf dem
+     Namen. Nur die Muetze (id hut) ist mit Bommel zu hoch: sie bleibt
+     senkrecht als ganzes Bild mittig, sonst stiesse die Bommel an den Rahmen
+     der gewaehlten Kachel (wie im Laden). Die Hautkoepfe (kopf_froh.webp)
+     sitzen mittig und bleiben, wie sie sind. */
+  body:not(.vorAnmeldung) #kontoView .graster[data-g="kopf"] .gstueck[data-anziehen="hut"] .gbild{transform:translateX(-8.6%)}
   body:not(.vorAnmeldung) #kontoView .gname{display:block; width:100%; font:800 12.5px/1.2 var(--font-ui); text-align:center; overflow-wrap:normal; hyphens:manual}
   body:not(.vorAnmeldung) #kontoView .gname.eng{overflow-wrap:anywhere}
   body:not(.vorAnmeldung) #kontoView .gstueck.an{background:var(--k-karte); box-shadow:inset 0 0 0 3px var(--k-petrol), 0 3px 0 hsl(204 48% 20%)}

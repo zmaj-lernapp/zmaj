@@ -891,15 +891,35 @@
   body:not(.vorAnmeldung) #ladenWaren .ware::before{content:""; flex:none; align-self:center; width:58px; height:58px; border-radius:16px;
     background:var(--wbild, none) center / 42px no-repeat, var(--k-petrol-hell, hsl(199 30% 90%))}
   /* Kopf und Brille zeigen Zmajs Kopf mit dem Teil (vorschau.webp), samt Hut
-     darueber - groesser, damit der Kopf so gross wirkt wie bei den Farben */
-  body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil::before{background-size:56px, auto}
+     darueber - groesser, damit der Kopf so gross wirkt wie bei den Farben.
+     19.12.2026, Ajdin: "die sind nicht ganz mittig" - der Kopf sass rechts
+     unten im Kasten und war kleiner als die Farbkoepfe. Zwei Gruende:
+       - In vorschau.webp sitzt der Kopf (Hoernerspitzen bis Kinn) nicht in
+         der Bildmitte, sondern 16,5 von 192 Punkten (8,6 %) weiter rechts
+         und weiter unten.
+       - Die Groesse hier (56 px) kam nie an: die Regel fuer .stueck darunter
+         wiegt schwerer und zog das Bild auf 44 px zusammen.
+     Jetzt gibt --wkopf die Bildgroesse vor, und das Bild rueckt um 8,6 %
+     davon nach links und oben. Gelesen wird beides (--wgross, --wlage) in der
+     Regel fuer .stueck und in der dunklen in laden.css. Brillen haben nichts
+     ueber den Hoernern und werden so gross wie die Farbkoepfe (Kopf 47 px
+     hoch). Bei den Kopfteilen bestimmt der Kopfhoerer die Groesse: groesser
+     ragte er links, rechts und oben aus dem Kasten. */
+  body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil{--wkopf:63px;
+    --wgross:var(--wkopf) var(--wkopf); --wlage:calc(50% - var(--wkopf) * .086) calc(50% - var(--wkopf) * .086)}
+  body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil.brillenteil{--wkopf:72px}
+  /* Nur die Muetze ist mit Bommel zu hoch, um den Kopf senkrecht mittig zu
+     setzen - der Bommel stiesse oben an. Sie steht als ganzes Bild mittig
+     (Bommel bis Kinn, 8 bis 177 von 192), waagerecht wie alle anderen. */
+  body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil[data-w="hut"]{--wlage:calc(50% - var(--wkopf) * .086) calc(50% + var(--wkopf) * .018)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="herz"]{--wbild:url(../symbole/herz.webp)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="schutz"]{--wbild:url(../symbole/serienschutz.webp)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"]{--wbild:url(../symbole/herzgold.webp)}
   /* Ohne eigenes Bild (wareBild) steht keins da - keine Tuete mehr (13.12.2026) */
   body:not(.vorAnmeldung) #ladenWaren .ware:not([data-w="herz"]):not([data-w="schutz"]):not([data-w="voll"]):not([style*="--wbild"])::before{display:none}
   body:not(.vorAnmeldung) #ladenWaren .ware[style*="--wbild"]::before{background-size:48px 48px, auto; background-position:center}
-  body:not(.vorAnmeldung) #ladenWaren .ware.stueck[style*="--wbild"]::before{background-size:contain, auto; background-origin:content-box; padding:7px; box-sizing:border-box}
+  body:not(.vorAnmeldung) #ladenWaren .ware.stueck[style*="--wbild"]::before{background-size:var(--wgross, contain), auto; background-position:var(--wlage, center), center;
+    background-origin:content-box; padding:7px; box-sizing:border-box}
   /* Hierher gesprungen (ladenHinZiel): die Ware leuchtet kurz auf */
   body:not(.vorAnmeldung) #ladenWaren .ware.hervor{animation:wareHervor 1.1s ease-out 2}
   @keyframes wareHervor{0%{box-shadow:0 0 0 0 hsl(44 96% 56% / .9), var(--k-schatten)} 100%{box-shadow:0 0 0 14px hsl(44 96% 56% / 0), var(--k-schatten)}}
@@ -924,7 +944,9 @@
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege .btn.kauf{min-width:0; white-space:normal; line-height:1.15}
   @media (max-width:359px){
     body:not(.vorAnmeldung) #ladenWaren .ware::before{width:48px; height:48px; background-size:34px 34px, auto}
-    body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil::before{background-size:46px 46px, auto}
+    /* Kasten 48 statt 58 px: dieselben Verhaeltnisse, die Lage rechnet --wlage mit */
+    body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil{--wkopf:52px}
+    body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil.brillenteil{--wkopf:60px}
     body:not(.vorAnmeldung) #ladenWaren .ware .wt{font-size:15px}
   }
   /* ---------- Design 1.6, Stufe 6 (13.12.2026): Lektion ohne Kasten ----------

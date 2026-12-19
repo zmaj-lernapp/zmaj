@@ -68,7 +68,9 @@ function renderLaden(){
   const tupfer = w => FARBEN[w.id] && !wareBild(w)
     ? '<span class="farbtupfer" style="background:#'+FARBEN[w.id][0]+'"></span>' : '';
   const zeile = (w, knopf, extra, unten) =>
-    '<div class="ware'+(extra ? ' '+extra : '')+(w.gruppe && w.gruppe !== 'farbe' ? ' stueck' : '')+(w.gruppe === 'kopf' || w.gruppe === 'brille' ? ' kopfteil' : '')+'" data-w="'+w.id+'"'+
+    /* kopfteil: Bild ist Zmajs Kopf mit dem Teil; brillenteil darf groesser
+       sein, ueber den Hoernern sitzt nichts (karta.css, 19.12.2026) */
+    '<div class="ware'+(extra ? ' '+extra : '')+(w.gruppe && w.gruppe !== 'farbe' ? ' stueck' : '')+(w.gruppe === 'kopf' || w.gruppe === 'brille' ? ' kopfteil' : '')+(w.gruppe === 'brille' ? ' brillenteil' : '')+'" data-w="'+w.id+'"'+
     /* Voller Pfad: ein url() in einer CSS-Variable loest der Browser relativ
        zur Datei auf, die sie benutzt (css/karta.css) - dort gibt es kein
        maskottchen/. */

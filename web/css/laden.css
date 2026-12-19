@@ -72,13 +72,14 @@
   body:not(.vorAnmeldung) #ladenWaren .garderobeverweis:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:2px; border-radius:6px}
   /* Dunkel: Kappe, Doktorhut und Kopfhoerer sind selbst dunkel und gingen
      auf dem dunklen Feld unter - ein heller Schein dahinter, wie in der
-     Garderobe (14.12.2026) */
+     Garderobe (14.12.2026). Groesse und Lage des Bilds aus --wgross und
+     --wlage wie im Hellen (Kopf und Brille, karta.css, 19.12.2026). */
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]) body:not(.vorAnmeldung) #ladenWaren .ware.stueck[style*="--wbild"]::before{background-image:var(--wbild, none), radial-gradient(closest-side, hsl(199 30% 62% / .42), transparent), linear-gradient(var(--k-petrol-hell), var(--k-petrol-hell));
-      background-size:contain, auto, auto; background-origin:content-box, border-box, border-box; background-repeat:no-repeat}
+      background-size:var(--wgross, contain), auto, auto; background-position:var(--wlage, center), center, center; background-origin:content-box, border-box, border-box; background-repeat:no-repeat}
   }
   :root[data-theme="dark"] body:not(.vorAnmeldung) #ladenWaren .ware.stueck[style*="--wbild"]::before{background-image:var(--wbild, none), radial-gradient(closest-side, hsl(199 30% 62% / .42), transparent), linear-gradient(var(--k-petrol-hell), var(--k-petrol-hell));
-      background-size:contain, auto, auto; background-origin:content-box, border-box, border-box; background-repeat:no-repeat}
+      background-size:var(--wgross, contain), auto, auto; background-position:var(--wlage, center), center, center; background-origin:content-box, border-box, border-box; background-repeat:no-repeat}
   /* Der Hinweis nach dem Kauf oben unter der Kopfleiste, wenn die gekaufte
      Zeile in der unteren Haelfte steht (kaufe(), Pruefung 14.12.2026).
      html body davor: staerker als die iPhone-Regel fuer bottom in

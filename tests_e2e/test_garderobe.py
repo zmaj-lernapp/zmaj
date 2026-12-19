@@ -18,7 +18,11 @@ kaufen". Hier im echten Browser:
     den konto Knopf also womit man sich abmelden kann usw an erster Stelle
     mach dafuer diesen ich widget weg".
 """
+import base64
 import re
+
+import pytest
+from conftest import Seite
 
 ZUSTAND = """() => ({getragen: getragenRoh(), farbe: getrageneFarbe(), teile: getrageneTeile(),
                     gespeichert: localStorage.getItem('zmaj_getragen'), besitz: [...besitz], m: muenzen()})"""
@@ -298,3 +302,115 @@ def test_kopfknoepfe_ueber_keiner_karte_und_kein_emoji(seite, heute_stand):
     text = seite.js("() => document.getElementById('kontoView').innerText")
     assert not EMOJI.findall(text), EMOJI.findall(text)
     assert seite.fehler == []
+
+
+# ---------- 19.12.2026: Zmajs Kopf mittig in Garderobe und Laden ----------
+KOPF_TEILE = ["ohrenschuetzer", "kappe", "fes", "kopfhoerer", "hut", "doktorhut", "krone", "krone_gross"]
+BRILLEN = ["lesebrille", "sonnenbrille", "brille", "monokel"]
+# Ueber den Hoernern sitzt nichts: hier steht der ganze Kopf senkrecht mittig
+OHNE_HUT = ["ohrenschuetzer", "kappe", "krone", "krone_gross"] + BRILLEN
+# Fuer die Messung bleiben nur die Bilder der Kacheln und Kaesten stehen,
+# auf durchsichtigem Grund (ohne Schein, ohne Feld dahinter)
+NUR_KOEPFE = """() => { const s = document.createElement('style'); s.id = 'nurKoepfe';
+  s.textContent = `*, *::before, *::after{background-color:transparent !important; background-image:none !important; box-shadow:none !important;
+     color:transparent !important; border-color:transparent !important; outline-color:transparent !important; text-shadow:none !important}
+   img, svg, canvas, video, .zmaj-anim{visibility:hidden !important}
+   #garderobe .gbild{background-image:var(--gbild) !important}
+   #ladenWaren .ware::before{background-image:var(--wbild) !important}`;
+  document.head.appendChild(s); }"""
+OHNE_NUR_KOEPFE = "() => document.getElementById('nurKoepfe').remove()"
+# Kachel: die ganze Garderobe-Kachel. Kasten im Laden: das ::before am
+# Zeilenanfang (Flex, senkrecht mittig), aus Rand und Groesse errechnet
+GARDEROBE_KACHELN = """(g) => [...document.querySelectorAll('#garderobe .graster[data-g="' + g + '"] .gstueck')].map(k => {
+  const r = k.getBoundingClientRect(), b = k.querySelector('.gbild'), rb = b.getBoundingClientRect(),
+        ty = new DOMMatrix(getComputedStyle(b).transform).m42;
+  // waagerecht die Kachel, senkrecht der Bildplatz ohne die Verschiebung
+  return {id: k.dataset.anziehen, x: r.left, y: rb.top - ty, w: r.width, h: rb.height}; })"""
+LADEN_KAESTEN = """() => [...document.querySelectorAll('#ladenWaren .ware')].map(z => {
+  const cs = getComputedStyle(z), b = getComputedStyle(z, '::before'), r = z.getBoundingClientRect(),
+        w = parseFloat(b.width), h = parseFloat(b.height), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+  return {id: z.dataset.w, x: r.left + parseFloat(cs.paddingLeft), y: r.top + pt + (r.height - pt - pb - h) / 2, w: w, h: h}; })"""
+# Je Kachel: sichtbare Pixel (Bild) und Zmajs blaue Haut. Kopfmitte
+# waagerecht = Median der Zeilenmitten der Haut - so zaehlen weder Hoerner
+# noch Ohrenschuetzer, schiefe Krone, Doktorhut-Quaste oder Kopfhoerer mit.
+# Rueckgabe in CSS-Punkten, bezogen auf die Mitte der Kachel
+KOEPFE_MESSEN = r"""async ([b64, dpr, kacheln]) => {
+  const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data, W = c.width;
+  const blau = i => { const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2;
+    if(d[i + 3] < 200 || mx === mn) return false; const dd = mx - mn, s = l > .5 ? dd / (2 - mx - mn) : dd / (mx + mn);
+    const h = 60 * (mx === r ? (gg - b) / dd + (gg < b ? 6 : 0) : mx === gg ? (b - r) / dd + 2 : (r - gg) / dd + 4);
+    return h >= 205 && h <= 250 && s > .2 && l > .15 && l < .8; };
+  return kacheln.map(q => {
+    const x0 = Math.max(0, Math.floor(q.x * dpr)), y0 = Math.max(0, Math.floor(q.y * dpr)),
+          x1 = Math.min(W, Math.ceil((q.x + q.w) * dpr)), y1 = Math.min(c.height, Math.ceil((q.y + q.h) * dpr));
+    let oben = 1e9, unten = -1; const mitten = [];
+    for(let y = y0; y < y1; y++){
+      let l = -1, rr = -1;
+      for(let x = x0; x < x1; x++){ const i = (y * W + x) * 4;
+        if(d[i + 3] > 128){ oben = Math.min(oben, y); unten = Math.max(unten, y); }
+        if(blau(i)){ if(l < 0) l = x; rr = x; } }
+      if(l >= 0) mitten.push((l + rr + 1) / 2);
+    }
+    mitten.sort((a, b) => a - b);
+    const m = mitten.length ? mitten[mitten.length >> 1] : NaN;
+    return {id: q.id, dx: m / dpr - (q.x + q.w / 2), dy: (oben + unten + 1) / 2 / dpr - (q.y + q.h / 2),
+            hoehe: (unten + 1 - oben) / dpr, hautzeilen: mitten.length};
+  });
+}"""
+
+
+def _koepfe_messen(s, kacheln):
+    s.js(NUR_KOEPFE)
+    png = s.page.screenshot(omit_background=True)
+    s.js(OHNE_NUR_KOEPFE)
+    return {k["id"]: k for k in s.js(KOEPFE_MESSEN, [base64.b64encode(png).decode(), 2, kacheln])}
+
+
+@pytest.mark.parametrize("schema", ["dark", "light"])
+def test_koepfe_mittig_in_garderobe_und_laden(browser, basis, heute_stand, schema):
+    """19.12.2026, Ajdin: Koepfe nicht ganz mittig. Auf seinen Fotos (Dunkel,
+    412 Punkte breit) sass Zmajs Kopf mit Muetze, Krone oder Brille in der
+    Garderobe 6 Punkte rechts der Kachelmitte, im Laden 4 Punkte rechts und
+    4 tiefer und kleiner als die Farbkoepfe. Grund: in vorschau.webp sitzt der
+    Kopf 8,6 % rechts und unter der Bildmitte, und im Laden kam die Groesse
+    fuer Kopf und Brille nie an. Hier: die blaue Haut (ohne Hoerner und
+    Zubehoer) steht in jeder Kachel und jedem Kasten waagerecht mittig, ohne
+    Hut auch senkrecht (in der Garderobe im Bildplatz), und die Brillen-Koepfe sind dort so hoch
+    wie die Farbkoepfe. Hell und dunkel, denn dunkel gilt eine eigene Regel
+    (laden.css)."""
+    ctx = browser.new_context(viewport={"width": 412, "height": 2000}, device_scale_factor=2, locale="de-DE",
+                              service_workers="block", color_scheme=schema)
+    s = Seite(ctx.new_page(), basis)
+    try:
+        s.starten(stand=heute_stand(besitz=KOPF_TEILE + BRILLEN + ["gruen", "rosa"], muenzen_ges=9000))
+        s.js("() => { festHeute = () => ''; premium = true; setzeGetragen([]); renderLives(); showKonto(); }")
+        s.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
+        s.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
+        schief = []
+        for g, ids in (("kopf", KOPF_TEILE), ("brille", BRILLEN)):
+            s.js("""(g) => { const r = document.querySelector('#garderobe .graster[data-g="' + g + '"]');
+                window.scrollBy(0, r.getBoundingClientRect().top - 100); }""", g)
+            m = _koepfe_messen(s, s.js(GARDEROBE_KACHELN, g))
+            assert sorted(m) == sorted(ids)
+            schief += ["Garderobe %s: %+.1f" % (i, k["dx"]) for i, k in m.items() if k["hautzeilen"] < 20 or abs(k["dx"]) > 1.5]
+            schief += ["Garderobe %s senkrecht: %+.1f" % (i, k["dy"]) for i, k in m.items() if i in OHNE_HUT and abs(k["dy"]) > 1.5]
+        hoehe = {}
+        for reiter, ids in (("kopf", KOPF_TEILE), ("brille", BRILLEN), ("farbe", None)):
+            s.js("(r) => { ladenReiter = r; showLaden(); window.scrollTo(0, 0); }", reiter)
+            s.page.wait_for_timeout(300)
+            m = _koepfe_messen(s, s.js(LADEN_KAESTEN))
+            hoehe[reiter] = max(k["hoehe"] for k in m.values())
+            if reiter == "farbe":
+                continue
+            assert sorted(m) == sorted(ids)
+            schief += ["Laden %s: %+.1f" % (i, k["dx"]) for i, k in m.items() if k["hautzeilen"] < 20 or abs(k["dx"]) > 1.5]
+            schief += ["Laden %s senkrecht: %+.1f" % (i, k["dy"]) for i, k in m.items() if i in OHNE_HUT and abs(k["dy"]) > 1.5]
+        assert schief == [], schief
+        # Brillen-Koepfe so hoch wie die Farbkoepfe (vorher 29 statt 47 Punkte)
+        assert hoehe["brille"] >= hoehe["farbe"] - 2, hoehe
+        assert s.fehler == []
+    finally:
+        ctx.close()
