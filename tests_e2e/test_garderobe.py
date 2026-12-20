@@ -419,7 +419,9 @@ def test_koepfe_mittig_in_garderobe_und_laden(browser, basis, heute_stand, schem
         # sitzt der Kopf unten, der Kasten schneidet den Hals ab, wo er noch
         # deckt - deckende Punkte bis an den unteren Rand. Die Farbkoepfe
         # (245 x 324) waren auf 80 x 80 breit gezogen ("bei den skins ist
-        # zmajs kopf so breit gezogen"): Breite zu Hoehe wie im Bild.
+        # zmajs kopf so breit gezogen"): Breite zu Hoehe wie im Bild. Seit
+        # 20.12.2026 steht dort der ganze Drache (maskottchen/ganz/, 728 x 654
+        # deckend), nicht mehr der Kopf: das Verhaeltnis gilt fuer ihn.
         for reiter, ids in (("kopf", KOPF_TEILE), ("brille", BRILLEN), ("farbe", None)):
             s.js("""(r) => { showLaden(); ladenReiter = r; renderLaden(); window.scrollTo(0, 0);
                 const k = document.querySelector('#ladenWaren .ladenraster[data-gruppe="' + r + '"]');
@@ -427,7 +429,7 @@ def test_koepfe_mittig_in_garderobe_und_laden(browser, basis, heute_stand, schem
             s.page.wait_for_timeout(300)
             m = _koepfe_messen(s, s.js(LADEN_KAESTEN, reiter))
             if reiter == "farbe":
-                schief += ["Laden %s breit: %.2f" % (i, k["breite"] / k["hoehe"]) for i, k in m.items() if abs(k["breite"] / k["hoehe"] - 242 / 322) > .05]
+                schief += ["Laden %s breit: %.2f" % (i, k["breite"] / k["hoehe"]) for i, k in m.items() if abs(k["breite"] / k["hoehe"] - 728 / 654) > .05]
                 continue
             assert sorted(m) == sorted(ids)
             schief += ["Laden %s: %+.1f" % (i, k["dx"]) for i, k in m.items() if k["hautzeilen"] < 20 or abs(k["dx"]) > 1.5]

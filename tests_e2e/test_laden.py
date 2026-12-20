@@ -26,6 +26,25 @@ def _laden(seite, heute_stand, **mehr):
     seite.page.wait_for_selector("#ladenWaren .ware")
 
 
+def test_farben_zeigen_den_ganzen_drachen(seite, heute_stand):
+    """Ajdin 20.12.2026: "Meine Frau meinte das beim Shop wenn man den skin kaufen
+    möchte nicht nur den Kopf sondern den ganzen Körper sieht". Jede Farbe im
+    Laden zeigt maskottchen/ganz/<farbe>.webp ueber die Breite der Kachel, und
+    das Bild laedt; die Garderobe behaelt die Koepfe."""
+    _laden(seite, heute_stand)
+    seite.page.locator('#ladenWaren button[data-wahl="farbe"]').click()
+    m = seite.js("""async () => Promise.all([...document.querySelectorAll('#ladenWaren .ware.farbteil')].map(async e => {
+      const b = getComputedStyle(e, '::before'), r = e.getBoundingClientRect();
+      const da = await fetch('maskottchen/ganz/' + e.dataset.w + '.webp').then(x => x.ok, () => false);
+      return {id: e.dataset.w, bild: b.backgroundImage, b: parseFloat(b.width), h: parseFloat(b.height), kachel: r.width, da}; }))""")
+    assert len(m) >= 9, m
+    for w in m:
+        assert ("maskottchen/ganz/%s.webp" % w["id"]) in w["bild"] and w["da"], w
+        assert w["h"] >= 120 and w["b"] >= w["kachel"] - 30, ("Bild nicht ueber die Kachel", w)
+    k = seite.js("() => ZIERRAT.filter(w => w.gruppe === 'farbe').map(w => kopfBild(w.id))")
+    assert k and all(x.endswith("/kopf_froh.webp") for x in k), k
+
+
 def _doppeltipp(seite, knopf):
     # seit dem 19.12.2026 steht alles auf einer Seite - Herz und Schutz unten
     seite.page.locator(knopf).scroll_into_view_if_needed()

@@ -21,7 +21,11 @@ function wareBild(w){
      wie eine rote Hose aus. */
   if(w.gruppe === 'kopf' || w.gruppe === 'brille') return z + 'vorschau.webp';
   if(w.gruppe === 'hals') return z + (w.id === 'umhang' ? 'mantel.webp' : 'rumpf.webp');
-  if(w.gruppe === 'farbe') return hautSatz(w.id) ? 'maskottchen/haut/' + w.id + '/kopf_froh.webp' : '';
+  /* Farben zeigen seit dem 20.12.2026 den ganzen Drachen (maskottchen/ganz/,
+     aus der App aufgenommen), vorher nur den Kopf. Ajdin: "Meine Frau meinte
+     das beim Shop wenn man den skin kaufen möchte nicht nur den Kopf sondern
+     den ganzen Körper sieht". Die Garderobe behaelt die Koepfe (kopfBild). */
+  if(w.gruppe === 'farbe') return hautSatz(w.id) ? 'maskottchen/ganz/' + w.id + '.webp' : '';
   if(w.id === 'funkeln') return z + 'stern_1.webp';
   return '';
 }
@@ -60,7 +64,7 @@ function renderLaden(){
   const zeile = (w, knopf, extra, unten) =>
     /* kopfteil: Bild ist Zmajs Kopf mit dem Teil; brillenteil darf groesser
        sein, ueber den Hoernern sitzt nichts (karta.css, 19.12.2026) */
-    '<div class="ware'+(extra ? ' '+extra : '')+(w.gruppe && w.gruppe !== 'farbe' ? ' stueck' : '')+(w.gruppe === 'kopf' || w.gruppe === 'brille' ? ' kopfteil' : '')+(w.gruppe === 'brille' ? ' brillenteil' : '')+'" data-w="'+w.id+'"'+
+    '<div class="ware'+(extra ? ' '+extra : '')+(w.gruppe && w.gruppe !== 'farbe' ? ' stueck' : '')+(w.gruppe === 'kopf' || w.gruppe === 'brille' ? ' kopfteil' : '')+(w.gruppe === 'brille' ? ' brillenteil' : '')+(w.gruppe === 'farbe' ? ' farbteil' : '')+'" data-w="'+w.id+'"'+
     /* Voller Pfad: ein url() in einer CSS-Variable loest der Browser relativ
        zur Datei auf, die sie benutzt (css/karta.css) - dort gibt es kein
        maskottchen/. */
@@ -319,7 +323,7 @@ function renderGarderobe(){
   box.innerHTML = GARDEROBE_FOLGE.map(g => {
     const teile = da.filter(w => w.gruppe === g);
     if(!teile.length) return '';
-    const kacheln = teile.map(w => kachel(w.id, t(w.titel), wareBild(w), traegt(w.id), g === 'farbe'));
+    const kacheln = teile.map(w => kachel(w.id, t(w.titel), g === 'farbe' ? kopfBild(w.id) : wareBild(w), traegt(w.id), g === 'farbe'));
     if(g === 'farbe') kacheln.unshift(kachel('', t('garderobe.blau'), kopfBild(''), !getrageneFarbe(), true));
     return '<h3>' + esc(t(GRUPPEN.find(x => x.id === g).titel)) + '</h3><div class="graster" data-g="' + g + '">' + kacheln.join('') + '</div>';
   }).join('') +

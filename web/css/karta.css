@@ -969,6 +969,9 @@
      Bis 20.12.2026 80 x 80 - der Kopf war breit gezogen (Ajdin: "bei den
      skins ist zmajs kopf so breit gezogen"). */
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware[style*="--wbild"]:not(.stueck)::before{background-size:auto 88px, auto; background-position:center bottom, center}
+  /* Farben: der ganze Drache (408 x 367) ueber die ganze Breite der Kachel, seit 20.12.2026
+     (Ajdin: "nicht nur den Kopf sondern den ganzen Körper sieht"). */
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.farbteil[style*="--wbild"]::before{align-self:stretch; width:auto; height:128px; background-size:contain, auto; background-position:center, center}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.stueck[style*="--wbild"]::before{padding:12px}
   /* In vorschau.webp laeuft der Hals nach unten durchsichtig aus; im
      Kasten sah das wie ein blasser Streifen aus (Ajdin 20.12.2026: "zmajs
