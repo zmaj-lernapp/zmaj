@@ -495,23 +495,6 @@ const zmajBeobachter = window.ResizeObserver ? new ResizeObserver(eintraege => e
   });
 })) : null;
 if(zmajBeobachter) document.querySelectorAll('#lesson > .card, #test > .card, #einstufungView > section > .card').forEach(k => zmajBeobachter.observe(k));
-/* Ajdins Foto zu v16o (20.12.2026): Richtig/Falsch lag ganz unten, weit weg
-   von den Antworten ("zu niedrig", "nicht wie vorher"). Passt der Bogen
-   unter die Karte, steht er dort (.unterkarte in karta.css), sonst bleibt
-   er unten am Rand. Gemessen wird nur mit Hoehen, nicht mit der Lage des
-   Bogens: die Einblende-Bewegung verschiebt ihn noch. */
-function bogenUnterKarte(unten){
-  const karte = unten.closest('.card');
-  unten.classList.remove('unterkarte');
-  if(!karte || !/^(l|t|e)Body$/.test(unten.parentElement.id)) return false;
-  unten.classList.add('unterkarte');
-  const v = window.visualViewport;
-  const g = v ? Math.min(innerHeight, v.offsetTop + v.height) : innerHeight;
-  const k = karte.getBoundingClientRect(), f = k.width / (karte.offsetWidth || k.width || 1);
-  const passt = k.bottom + 12 * f + unten.getBoundingClientRect().height <= g - 8 * f;
-  if(!passt) unten.classList.remove('unterkarte');
-  return passt;
-}
 function bogenPlatz(feld, unten, sofort){
   const karte = feld.closest('.card');
   if(!karte || getComputedStyle(unten).position !== 'fixed') return;
@@ -604,7 +587,7 @@ const tastatur = (function(){
   }
   function bogenNachmessen(){
     const unten = [...document.querySelectorAll(':is(#lBody, #tBody, #eBody) > .antwortfeld')].find(e => e.getClientRects().length);
-    if(unten){ bogenUnterKarte(unten); bogenPlatz(unten.parentElement, unten, true); }
+    if(unten) bogenPlatz(unten.parentElement, unten, true);
   }
   // Unterkante des freien Bereichs: Pruefen bzw. die Tastatur, wenn sie nur ueber der Seite liegt
   function grenze(f){
@@ -751,10 +734,10 @@ function weiterBeiTipp(feldId, weiter){
          ganz unter dem festen Bogen (Pruefung vom 13.12.2026). */
       const tipp = feld.querySelector(':scope > .ex-tipp');
       if(tipp && tipp.textContent.trim()) unten.appendChild(tipp);
-      unten.appendChild(kasten);
+      /* Ajdin zu v16p (20.12.2026): "der weiter Knopf oben als erstes ... dann die Erklaerung" */
+      unten.prepend(kasten);
       feld.appendChild(unten);
       bogenKuerzen(unten);
-      bogenUnterKarte(unten);
       bogenPlatz(feld, unten);
     } else {
       feld.appendChild(kasten);

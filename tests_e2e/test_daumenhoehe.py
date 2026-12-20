@@ -534,10 +534,12 @@ BLASE = r"""
   const r = document.createRange(); r.selectNodeContents(g);
   const a = b.getBoundingClientRect(), t = r.getBoundingClientRect(), l = k.getBoundingClientRect();
   const karte = sec.querySelector(':scope > .card').getBoundingClientRect();
-  return {breite: a.width, wort: t.width, mitte: (t.left + t.right - a.left - a.right) / 2,
-          laut: (l.left + l.right - a.left - a.right) / 2, hoehe: a.height, fall: b.children.length,
-          deckt: l.left <= t.left + .5 && l.right >= t.right - .5 && l.top <= t.top + .5 && l.bottom >= t.bottom - .5,
-          sym: getComputedStyle(k.querySelector('.sym') || k).display,
+  const getroffen = document.elementFromPoint((t.left + t.right) / 2, (t.top + t.bottom) / 2);
+  return {breite: a.width, wort: t.width, knopf: l.width, hoehe: a.height,
+          paar: (t.left + l.right - a.left - a.right) / 2,
+          rechts: l.left >= t.right - 1, zeile: Math.abs((l.top + l.bottom - t.top - t.bottom) / 2),
+          bild: getComputedStyle(k.querySelector('img') || k).display !== 'none',
+          antippbar: !!getroffen && getroffen.closest('.listen') === k,
           blase: (a.left + a.right - karte.left - karte.right) / 2};
 }
 """
@@ -546,11 +548,11 @@ BLASE = r"""
 @pytest.mark.parametrize("breite,hoehe", [(360, 800), (411, 914)])
 def test_blase_nur_so_breit_wie_das_wort(browser, basis, heute_stand, breite, hoehe):
     """20.12.2026, Ajdins Foto zu v16n („Drago mi je“): „die sprechblase ist
-    zu breit und das wort ist nicht mittig“. Bis dahin stand der Lautsprecher
-    neben dem Wort, links davon ein unsichtbarer Ausgleich von 56 px. In v16o
-    stand er mittig darunter. Ajdins Foto zu v16o: "Die sprechblase wirkt noch
-    zu dick wegen dem sprechknopf ... lass den Knopf weg". Seitdem liegt der
-    Knopf unsichtbar ueber der ganzen Blase, Antippen spricht das Wort."""
+    zu breit und das wort ist nicht mittig“ (links ein Ausgleich von 56 px).
+    v16o: Lautsprecher darunter, "zu dick". v16p: Knopf unsichtbar. Ajdin zu
+    v16p: "Mach doch den sprechknopf rein aber mach es rechts neben dem Satz
+    oder Wort". Seitdem: Wort und Lautsprecher als Paar mittig in der Blase,
+    die Blase nur so breit wie beide, Antippen des Wortes spricht weiter."""
     ctx, s = _oeffnen(browser, basis, heute_stand(), breite, hoehe)
     try:
         probleme = []
@@ -562,13 +564,16 @@ def test_blase_nur_so_breit_wie_das_wort(browser, basis, heute_stand, breite, ho
                 s.page.evaluate(ZEIGEN, [ort, fall])
                 m = s.js(BLASE)
                 lage = "%s %s %s: %s" % (wort, ort, fall, {k: round(v, 1) if isinstance(v, float) else v for k, v in m.items()})
-                if m["breite"] > max(230.5, m["wort"] + 40):
+                # 6 Abstand, 30 Rand innen, 4 Linie; das Wortfeld ist bis 6 px breiter als die Schrift
+                if m["breite"] > max(230.5, m["wort"] + m["knopf"] + 6 + 34 + 8):
                     probleme.append("zu breit, " + lage)
-                if fall == "mcrev" and m["hoehe"] > 70:
+                if fall == "mcrev" and m["hoehe"] > 64:
                     probleme.append("zu dick, " + lage)
-                if not m["deckt"] or m["sym"] != "none":
-                    probleme.append("Knopf sichtbar oder Wort nicht antippbar, " + lage)
-                if abs(m["mitte"]) > 1.5 or abs(m["laut"]) > 1.5 or abs(m["blase"]) > 1.5:
+                if not m["rechts"] or m["zeile"] > 4 or not m["bild"]:
+                    probleme.append("Lautsprecher nicht rechts neben dem Wort, " + lage)
+                if not m["antippbar"]:
+                    probleme.append("Wort nicht antippbar, " + lage)
+                if not 0 <= m["paar"] <= 4.5 or abs(m["blase"]) > 1.5:
                     probleme.append("nicht mittig, " + lage)
         assert probleme == [], "\n".join(probleme)
         assert s.fehler == []
@@ -577,10 +582,10 @@ def test_blase_nur_so_breit_wie_das_wort(browser, basis, heute_stand, breite, ho
 
 
 @pytest.mark.parametrize("breite,hoehe", [(360, 800), (411, 914)])
-def test_rueckmeldung_direkt_unter_der_karte(browser, basis, heute_stand, breite, hoehe):
-    """20.12.2026, Ajdins Foto zu v16o, seine Frau: Richtig/Falsch liege zu
-    tief, "das waere so nicht wie vorher" (1.5: direkt unter der Aufgabe).
-    Passt der Bogen unter die Karte, steht er dort, 12 Punkte darunter."""
+def test_weiter_oben_im_bogen(browser, basis, heute_stand, breite, hoehe):
+    """20.12.2026, Ajdin zu v16p: Richtig/Falsch wieder unten wie vorher, "nur
+    mach die Reihenfolge anders das der weiter Knopf oben als erstes ist dann
+    die Erklaerung". Weiter ist das erste im Bogen, der Bogen liegt unten."""
     ctx, s = _oeffnen(browser, basis, heute_stand(), breite, hoehe)
     try:
         probleme = []
@@ -589,11 +594,12 @@ def test_rueckmeldung_direkt_unter_der_karte(browser, basis, heute_stand, breite
             s.js("""(k) => { const o = [...document.querySelectorAll('#lBody .opt')];
               const r = o.find(x => x.dataset.ok === '1' || x.classList.contains('richtig')); (k === 'richtig' && r ? r : o[o.length - 1]).click(); }""", klick)
             s.page.wait_for_timeout(450)
-            m = s.js("""() => { const u = document.querySelector('#lBody > .antwortfeld'), k = document.querySelector('#lesson .card');
-              const a = u.getBoundingClientRect(), b = k.getBoundingClientRect();
-              return {unter: u.classList.contains('unterkarte'), abstand: a.top - b.bottom, links: a.left - b.left, rechts: b.right - a.right, unten: a.bottom, h: innerHeight}; }""")
+            m = s.js("""() => { const u = document.querySelector('#lBody > .antwortfeld'), w = u.querySelector('.weiterbox .btn'), f = u.querySelector('.feedback');
+              const a = u.getBoundingClientRect();
+              return {erstes: u.firstElementChild.classList.contains('weiterbox'), weiterUeber: w.getBoundingClientRect().bottom <= f.getBoundingClientRect().top,
+                      unten: Math.abs(a.bottom - innerHeight), fest: getComputedStyle(u).position}; }""")
             lage = "%s %s: %s" % (fall, klick, m)
-            if not m["unter"] or not 8 <= m["abstand"] <= 16 or abs(m["links"]) > 1 or abs(m["rechts"]) > 1 or m["unten"] > m["h"]:
+            if not m["erstes"] or not m["weiterUeber"] or m["unten"] > 1 or m["fest"] != "fixed":
                 probleme.append(lage)
         assert probleme == [], "\n".join(probleme)
         assert s.fehler == []
