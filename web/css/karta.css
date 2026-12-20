@@ -1205,7 +1205,7 @@
   /* Ajdins Foto zu v16o (20.12.2026): "Die sprechblase wirkt noch zu dick wegen dem sprechknopf ... wenn man auf das Wort klickt
      spricht er es nochmal also lass den Knopf weg". Der Knopf bleibt als Knopf (Name "Hoeren" fuer Vorleser und Tastatur), liegt aber
      unsichtbar ueber der ganzen Blase: Antippen spricht das Wort, der gemalte Lautsprecher ist weg. */
-  :is(#lBody, #tBody, #eBody) > .blase > .listen:not(.bigplay) > .sym{display:none}
+  :is(#lBody, #tBody, #eBody) > .blase > .listen:not(.bigplay) > img{display:none}
   #lBody > .blase > .listen .nurname, #tBody > .blase > .listen .nurname, #eBody > .blase > .listen .nurname{position:absolute; left:0; top:0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
   #lBody > .blase > .listen:not(.bigplay):active, #tBody > .blase > .listen:not(.bigplay):active, #eBody > .blase > .listen:not(.bigplay):active{transform:none; box-shadow:none; background:rgba(128, 128, 128, .14)}
   /* "Was hoerst du?": die Blase selbst ist der grosse Abspielknopf, blau
