@@ -525,3 +525,44 @@ def test_geschafft_ohne_loch(browser, basis, heute_stand, breite, hoehe):
         assert s.fehler == []
     finally:
         ctx.close()
+
+
+BLASE = r"""
+() => {
+  const sec = [...document.querySelectorAll('#lesson, #test')].find(s => s.getClientRects().length);
+  const b = sec.querySelector('.blase'), g = b.querySelector(':scope > .big'), k = b.querySelector(':scope > .listen');
+  const r = document.createRange(); r.selectNodeContents(g);
+  const a = b.getBoundingClientRect(), t = r.getBoundingClientRect(), l = k.getBoundingClientRect();
+  const karte = sec.querySelector(':scope > .card').getBoundingClientRect();
+  return {breite: a.width, wort: t.width, mitte: (t.left + t.right - a.left - a.right) / 2,
+          laut: (l.left + l.right - a.left - a.right) / 2, unter: l.top >= t.bottom - 1,
+          blase: (a.left + a.right - karte.left - karte.right) / 2};
+}
+"""
+
+
+@pytest.mark.parametrize("breite,hoehe", [(360, 800), (411, 914)])
+def test_blase_nur_so_breit_wie_das_wort(browser, basis, heute_stand, breite, hoehe):
+    """20.12.2026, Ajdins Foto zu v16n („Drago mi je“): „die sprechblase ist
+    zu breit und das wort ist nicht mittig“. Bis dahin stand der Lautsprecher
+    neben dem Wort, links davon ein unsichtbarer Ausgleich von 56 px. Jetzt
+    steht er mittig darunter, und die Blase ist nur so breit wie das Wort."""
+    ctx, s = _oeffnen(browser, basis, heute_stand(), breite, hoehe)
+    try:
+        probleme = []
+        for wort in ("Drago mi je", "kahva / kafa", "da"):
+            s.js("""(b) => { const w = CATEGORIES.flatMap(c => c.words).find(x => x.bs === b); if(!w) return;
+              const alt = window.__aufgabeAlt || __aufgabe; window.__aufgabeAlt = alt;
+              window.__aufgabe = f => { const t = alt(f); if(t.w) t.w = w; return t; }; }""", wort)
+            for ort, fall in (("lektion", "intro"), ("lektion", "mcrev"), ("test", "mcrev")):
+                s.page.evaluate(ZEIGEN, [ort, fall])
+                m = s.js(BLASE)
+                lage = "%s %s %s: %s" % (wort, ort, fall, {k: round(v, 1) if isinstance(v, float) else v for k, v in m.items()})
+                if m["breite"] > max(230.5, m["wort"] + 40):
+                    probleme.append("zu breit, " + lage)
+                if abs(m["mitte"]) > 1.5 or abs(m["laut"]) > 1.5 or abs(m["blase"]) > 1.5 or not m["unter"]:
+                    probleme.append("nicht mittig, " + lage)
+        assert probleme == [], "\n".join(probleme)
+        assert s.fehler == []
+    finally:
+        ctx.close()

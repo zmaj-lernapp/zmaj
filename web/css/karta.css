@@ -1200,8 +1200,8 @@
      ("Hoeren") bleibt sein Name, unsichtbar in span.nurname (blaseBauen).
      Er steht senkrecht in der Mitte der Blase, der Text daneben ebenso
      (vorher klebte der Text oben, Pruefung vom 13.12.2026). */
-  #lBody > .blase:has(> .listen:not(.bigplay)), #tBody > .blase:has(> .listen:not(.bigplay)), #eBody > .blase:has(> .listen:not(.bigplay)){display:flex; flex-direction:column; justify-content:center; min-height:64px; padding-left:60px; padding-right:60px}
-  #lBody > .blase > .listen:not(.bigplay), #tBody > .blase > .listen:not(.bigplay), #eBody > .blase > .listen:not(.bigplay){position:absolute; right:9px; top:50%; display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin:-24px 0 0; padding:0; gap:0; border:2px solid var(--l-laut-rand); border-radius:14px; background:var(--l-laut); box-shadow:0 3px 0 var(--l-laut-rand); font-size:20px; color:var(--k-text); transition:transform .08s, box-shadow .08s}
+  #lBody > .blase:has(> .listen:not(.bigplay)), #tBody > .blase:has(> .listen:not(.bigplay)), #eBody > .blase:has(> .listen:not(.bigplay)){display:flex; flex-direction:column; justify-content:center; min-height:64px; align-items:center; row-gap:6px; padding-left:18px; padding-right:18px}
+  #lBody > .blase > .listen:not(.bigplay), #tBody > .blase > .listen:not(.bigplay), #eBody > .blase > .listen:not(.bigplay){position:relative; order:9; flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin:0; padding:0; gap:0; border:2px solid var(--l-laut-rand); border-radius:14px; background:var(--l-laut); box-shadow:0 3px 0 var(--l-laut-rand); font-size:20px; color:var(--k-text); transition:transform .08s, box-shadow .08s}
   #lBody > .blase > .listen .nurname, #tBody > .blase > .listen .nurname, #eBody > .blase > .listen .nurname{position:absolute; left:0; top:0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
   #lBody > .blase > .listen:not(.bigplay):active, #tBody > .blase > .listen:not(.bigplay):active, #eBody > .blase > .listen:not(.bigplay):active{transform:translateY(2px); box-shadow:0 1px 0 var(--l-laut-rand)}
   /* "Was hoerst du?": die Blase selbst ist der grosse Abspielknopf, blau
@@ -1237,17 +1237,21 @@
   /* Kurzes Wort mit Lautsprecher (Foto 12, v16i): Wort und Knopf stehen
      als Paar nebeneinander in der Mitte, der Kasten ist nur so breit wie
      beide. Die Bedeutung steht darunter ueber die ganze Breite. */
-  #lBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)), #tBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)), #eBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)){flex-flow:row wrap; align-items:center; justify-content:center; column-gap:12px; row-gap:2px; padding-left:16px; padding-right:12px}
-  #lBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay), #tBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay), #eBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay){position:relative; right:auto; top:auto; flex:0 0 44px; margin:0; order:2}
-  #lBody > .blase:has(> .big:not(.long)) > .big, #tBody > .blase:has(> .big:not(.long)) > .big, #eBody > .blase:has(> .big:not(.long)) > .big{order:1; flex:0 1 auto; min-width:0}
-  /* Foto 11 (v16j): das Wort selbst steht in der Kastenmitte. Links ein
-     unsichtbarer Ausgleich so breit wie Knopf + Abstand (44 + 12 px). */
-  #lBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big, #tBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big, #eBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big{margin-left:56px}
+  #lBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)), #tBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)), #eBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)){flex-flow:column nowrap; align-items:center; justify-content:center; row-gap:6px; padding-left:18px; padding-right:18px}
+  #lBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay), #tBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay), #eBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay){position:relative; right:auto; top:auto; flex:none; margin:0; order:9}
+  #lBody > .blase:has(> .big:not(.long)) > .big, #tBody > .blase:has(> .big:not(.long)) > .big, #eBody > .blase:has(> .big:not(.long)) > .big{flex:none; min-width:0; max-width:100%}
+  /* Foto 11 (v16j): das Wort selbst steht in der Kastenmitte. Bis zum
+     20.12.2026 links ein unsichtbarer Ausgleich so breit wie Knopf +
+     Abstand (44 + 12 px); dadurch war die Blase zu breit (Ajdins Foto
+     zu v16n, "Drago mi je": "die sprechblase ist zu breit und das wort
+     ist nicht mittig"). Seitdem steht der Lautsprecher in jeder Blase
+     mittig unter dem Text, die Blase ist nur so breit wie der Text. */
+  #lBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big, #tBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big, #eBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big{margin-left:0}
   /* Kein Platz daneben: Knopf in eigener Zeile, beide mittig (blaseTonUnten) */
   :is(#lBody, #tBody, #eBody) > .blase.tonunten:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big{margin-left:0}
-  :is(#lBody, #tBody, #eBody) > .blase.tonunten:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .listen:not(.bigplay){margin:2px calc(50% - 22px) 0}
-  #lBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #tBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #eBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen){order:3; flex:0 0 100%}
-  #lBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #tBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #eBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big){flex:0 0 100%}
+  :is(#lBody, #tBody, #eBody) > .blase.tonunten:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .listen:not(.bigplay){margin:0}
+  #lBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #tBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #eBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen){flex:none}
+  #lBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #tBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #eBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big){flex:none}
   #lBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #tBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #eBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
