@@ -604,11 +604,12 @@ def test_weiter_oben_im_bogen(browser, basis, heute_stand, breite, hoehe):
               const k = text(f.querySelector('.rmkopf')), l = text(u.querySelector('.loesung'));
               return {erstes: u.firstElementChild.classList.contains('weiterbox'), weiterUeber: w.getBoundingClientRect().bottom <= f.getBoundingClientRect().top,
                       unten: Math.abs(a.bottom - innerHeight), fest: getComputedStyle(u).position,
-                      kopf: Math.round((k.left - 44 + k.right) / 2 - mx), loesung: Math.round((l.left + l.right) / 2 - mx)}; }""")
+                      kopf: Math.round((k.left + k.right) / 2 - mx), loesung: Math.round((l.left + l.right) / 2 - mx)}; }""")
             lage = "%s %s: %s" % (fall, klick, m)
             if not m["erstes"] or not m["weiterUeber"] or m["unten"] > 1 or m["fest"] != "fixed":
                 probleme.append(lage)
-            # Ajdin zu v16q: "mach die worte mittiger" - Zeichen und Kopfzeile als Paar mittig, die Loesung auch
+            # Ajdin zu v16q: "mach die worte mittiger", zu v16r: "es muss weiter nach links" -
+            # der Text der Kopfzeile genau mittig (der Kreis haengt links davor), die Loesung auch
             if abs(m["kopf"]) > 2 or abs(m["loesung"]) > 2:
                 probleme.append("nicht mittig, " + lage)
         assert probleme == [], "\n".join(probleme)
