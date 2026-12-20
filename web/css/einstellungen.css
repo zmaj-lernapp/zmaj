@@ -130,6 +130,19 @@
      der gewaehlten Kachel (wie im Laden). Die Hautkoepfe (kopf_froh.webp)
      sitzen mittig und bleiben, wie sie sind. */
   body:not(.vorAnmeldung) #kontoView .graster[data-g="kopf"] .gstueck[data-anziehen="hut"] .gbild{transform:translateX(-8.6%)}
+  /* Der Hals laeuft in vorschau.webp nach unten durchsichtig aus und sah
+     wie ein blasser Streifen aus (Ajdin 20.12.2026 zum Laden: "zmajs kopf am
+     hals komisch abgeschnitten"). Hier wie im Laden bei 86,5 % der
+     Bildhoehe abgeschnitten, wo der Hals noch deckt. Frei in der Kachel
+     wirkte der gerade Schnitt wie abgesaegt; darum steht der Kopf wie im
+     Laden in einem hellen Kaestchen, und dessen Unterkante schneidet den
+     Hals am Bildrand (seit dem 20.12. ist er in vorschau.webp wieder
+     deckend, Mund und Kinn lagen im Ausblenden). Waagerecht um 8,6 % nach
+     links, s. oben.
+     #garderobe dazu, damit es auch die dunklen Regeln weiter unten schlaegt. */
+  body:not(.vorAnmeldung) #kontoView #garderobe .graster:is([data-g="kopf"], [data-g="brille"]) .gbild{
+    --gk:76px; width:72px; height:72px; margin-block:0; transform:none; border-radius:16px;
+    background:var(--gbild, none) calc(50% - var(--gk) * .086) 100% / var(--gk) var(--gk) no-repeat, var(--k-petrol-hell)}
   body:not(.vorAnmeldung) #kontoView .gname{display:block; width:100%; font:800 12.5px/1.2 var(--font-ui); text-align:center; overflow-wrap:normal; hyphens:manual}
   body:not(.vorAnmeldung) #kontoView .gname.eng{overflow-wrap:anywhere}
   body:not(.vorAnmeldung) #kontoView .gstueck.an{background:var(--k-karte); box-shadow:inset 0 0 0 3px var(--k-petrol), 0 3px 0 hsl(204 48% 20%)}

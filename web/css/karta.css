@@ -965,15 +965,40 @@
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware{flex-direction:column; align-items:stretch; justify-content:flex-start; gap:8px; padding:12px; text-align:center}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware::before{align-self:center; width:96px; height:96px; border-radius:20px}
-  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware[style*="--wbild"]:not(.stueck)::before{background-size:80px 80px, auto}
+  /* Farbkoepfe (245 x 324) in ihrem Seitenverhaeltnis, unten abgeschnitten.
+     Bis 20.12.2026 80 x 80 - der Kopf war breit gezogen (Ajdin: "bei den
+     skins ist zmajs kopf so breit gezogen"). */
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware[style*="--wbild"]:not(.stueck)::before{background-size:auto 88px, auto; background-position:center bottom, center}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.stueck[style*="--wbild"]::before{padding:12px}
-  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.kopfteil{--wkopf:96px}
-  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.kopfteil.brillenteil{--wkopf:116px}
+  /* In vorschau.webp laeuft der Hals nach unten durchsichtig aus; im
+     Kasten sah das wie ein blasser Streifen aus (Ajdin 20.12.2026: "zmajs
+     kopf am hals komisch abgeschnitten"). Seit dem 20.12.2026 ist der Hals
+     in vorschau.webp wieder deckend (Mund und Kinn lagen im Ausblenden,
+     "warum sieht man zmajs kopf nur zur haelfte"). Der Kopf sitzt unten, der
+     Kasten schneidet den Hals am Bildrand ab - wie bei den Farbkoepfen.
+     100 px: mehr, und die Bommel der Muetze stoesst oben an. Gerechnet ab
+     dem ganzen Kasten (border-box), nicht ab dem Innenraum ohne Rand. */
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.kopfteil{--wkopf:100px;
+    --wlage:calc(50% - var(--wkopf) * .086) 100%}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.kopfteil::before{background-origin:border-box}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.kopfteil.brillenteil{--wkopf:108px}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware > div:first-child{flex:1 1 auto; display:flex; flex-direction:column; align-items:center}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware .wt{justify-content:center; font-size:16px}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware .wd{display:none}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware > .btn.kauf{width:100%; min-width:0; white-space:normal; line-height:1.15}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware > .kaufmarke{align-self:center}
+  /* Die Bereiche als Kacheln, drei nebeneinander (20.12.2026, Ajdin:
+     "mach doch vielleicht beim laden so ein zeichen ... oder mach die
+     kategorien sichtbar nebeneinander"; Bilder darin: "unnoetig"). Der
+     gewaehlte hat einen Petrol-Rand. */
+  body:not(.vorAnmeldung) #ladenWaren > .ladenwahl{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px}
+  body:not(.vorAnmeldung) #ladenWaren .wahl{display:flex; align-items:center; justify-content:center; min-width:0; min-height:50px; margin:0;
+    padding:8px 4px; border:3px solid transparent; border-radius:18px; background:var(--k-karte); color:var(--k-text);
+    font:800 15px/1.15 var(--font-ui); overflow-wrap:anywhere; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    box-shadow:0 4px 0 hsl(230 20% 50% / .14), 0 8px 18px hsl(230 30% 10% / .10)}
+  body:not(.vorAnmeldung) #ladenWaren .wahl[aria-pressed="true"]{border-color:var(--k-petrol); background:var(--k-petrol-hell, hsl(199 30% 90%))}
+  body:not(.vorAnmeldung) #ladenWaren .wahl:active{transform:translateY(2px)}
+  body:not(.vorAnmeldung) #ladenWaren .wahl:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:2px}
   /* ---------- Design 1.6, Stufe 6 (13.12.2026): Lektion ohne Kasten ----------
      Rueckmeldung vom 13.12.2026: "Wenn man eine Lektion macht sieht es noch
      sehr fehlerhaft und haesslich aus guck wie es andere gemacht haben" -
@@ -1098,7 +1123,7 @@
      Seit dem 18.12.2026 steht die Karte unten (Daumenhoehe, gleich unten),
      der Boden fuer den Bogen (--l-boden, 200 px) ist weg. */
   #lesson, #test, #einstufungView{--lh:100vh; --l-spalte:540px; --l-rand:max(16px, calc((100% - var(--l-spalte)) / 2));
-    --zm:clamp(80px, calc(var(--lh) * .11), 100px);   /* 19.12.2026 mittags: in jeder Aufgabe gleich, wie in 1.5 (vorher 84 bis 130 und je Aufgabe anders) */
+    --zm:clamp(96px, calc(var(--lh) * .16), 150px);   /* in jeder Aufgabe gleich, wie in 1.5; seit 20.12.2026 groesser (Ajdin: "zmaj sollte bei den lektionen größer sein"), vorher 0,11 x Hoehe, 80 bis 100 px */
     --l-kachel:clamp(50px, calc(var(--lh) * .02 + 36px), 56px)}
   @supports (height:100svh){ #lesson, #test, #einstufungView{--lh:100svh} }
   #lesson .card:has(> #lBody > .blase), #test .card:has(> #tBody > .blase), #einstufungView .card:has(> #eBody > .blase){display:flex; flex-direction:column; align-items:stretch;
@@ -1127,7 +1152,7 @@
      ---- Wie in 1.5 (19.12.2026, mittags) ----
      Ajdin zu v16l: "mach es doch so wie beim jetzigen Update das springt
      mir zu viel und da ist noch zu fett". Zmaj ist in jeder Aufgabe
-     gleich gross (--zm, rund 100 px), er waechst und schrumpft nicht
+     gleich gross (--zm, seit 20.12.2026 rund 145 px), er waechst und schrumpft nicht
      mehr (zmajGroesse, bogenPlatz). Pruefen bzw. Weiter steht in der
      Karte direkt unter den Antworten, darunter Ueberspringen. Der Rest
      der Hoehe bleibt unter der Karte frei, dort faehrt der Bogen herein. */

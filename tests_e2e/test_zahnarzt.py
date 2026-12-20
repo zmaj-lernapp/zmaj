@@ -261,7 +261,9 @@ def test_codewort_schaltet_keine_vollversion_frei(probe, heute_stand):
     probe.js("() => { festHeute = () => ''; }")
     _heim(probe)
     probe.page.locator("#muenzBar" if probe.page.is_visible("#muenzBar") else "#btnShop").click()   # seit 12.12.2026 der Muenzknopf, in den Einstellungen weiter der Wagen
-    # seit dem 19.12.2026 die Ueberschrift "Farben" (keine Reiterwahl mehr)
+    # seit dem 19.12.2026 die Ueberschrift "Farben" (keine Reiterwahl mehr),
+    # seit dem 20.12.2026 erst die Kachel "Farben"
+    probe.page.locator('#ladenWaren button[data-wahl="farbe"]').click()
     for _ in range(7):
         probe.page.locator('#ladenWaren .ladenteil[data-teil="farbe"]').click()
     probe.page.locator("#frWort").fill("zahnarzt")

@@ -100,33 +100,45 @@ def test_doppeltipp_auf_zierrat_kauft_einmal_und_zieht_nicht_an(seite, heute_sta
     assert seite.fehler == []
 
 
-def test_kleidung_steht_zuerst_auf_einer_seite(seite, heute_stand):
+def test_bereiche_als_kacheln_leben_zuerst(seite, heute_stand):
     """Ajdin 19.12.2026, nachdem er die App seiner Frau gezeigt hatte: "sie
     findet den laden noch zu unübersichtlich hätte ich jetzt nicht gesagt das
-    man Kleidung kaufen kann hätte sie niemals es gefunden". Seitdem gibt es
-    keine Aufklappliste mehr: alles steht auf einer Seite, oben "Kleidung fuer
-    Zmaj" (Kopf, Brillen, Koerper), dann Farben und Effekte, zuletzt
-    "Auffuellen". Die Kleidung ist gleich beim Oeffnen zu sehen, ohne zu
-    rollen, zwei Kacheln nebeneinander, und keine Ware fehlt."""
+    man Kleidung kaufen kann hätte sie niemals es gefunden". Danach stand alles
+    auf einer Seite, und man musste lange rollen. Ajdin 20.12.2026 zu v16m:
+    "mach es doch so das es die verschiedenen bereiche sichtbar anklickbar
+    sind weil so muss man lange runterscrollen und mach die leben als ersten
+    nach oben". Jetzt: oben sechs Kacheln ohne Bild ("die Kategorien ohne
+    bilder"), drei nebeneinander, Leben
+    ("Auffuellen") zuerst und beim Oeffnen gewaehlt, alle ohne Rollen zu
+    sehen. Ein Tipp zeigt den Bereich, die erste Ware ohne Rollen, der Fokus
+    bleibt auf der Kachel, und ueber alle Bereiche fehlt keine Ware."""
     _laden(seite, heute_stand)
     m = seite.js("""() => {
-      const box = document.getElementById('ladenWaren');
-      const teile = [...box.querySelectorAll(':scope > .ladenteil, :scope > .ladengruppe')].map(h => h.dataset.teil);
-      const k = box.querySelector('.ladenraster[data-gruppe="kopf"] .ware');
-      const r = k.getBoundingClientRect(), n = k.nextElementSibling.getBoundingClientRect();
-      const ueber = box.querySelector('.ladenteil[data-teil="kleidung"]');
-      return {teile, wahl: !!document.getElementById('ladenWahl'), unten: r.bottom, innen: innerHeight, scrollY,
-              nebeneinander: Math.abs(r.top - n.top) < 1 && n.left > r.right,
-              ueber: ueber.textContent, soll: t('laden.kleidung'),
-              waren: [...box.querySelectorAll('.ware[data-w]')].map(w => w.dataset.w).sort(),
-              alle: [...ZIERRAT, ...VERBRAUCH].map(w => w.id).sort()};
+      const box = document.getElementById('ladenWaren'), k = [...box.querySelectorAll(':scope > .ladenwahl > .wahl')];
+      const r = k.map(b => b.getBoundingClientRect());
+      return {wahl: k.map(b => b.dataset.wahl),
+              gedrueckt: k.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.wahl),
+              mitBild: k.filter(b => b.querySelector('i, img')).map(b => b.dataset.wahl),
+              reihe: Math.abs(r[0].top - r[2].top) < 1 && r[1].left > r[0].right && r[3].top > r[0].bottom,
+              unten: Math.max(...r.map(x => x.bottom)), innen: innerHeight, scrollY,
+              erste: box.querySelector('.ware').dataset.w, liste: !!document.getElementById('ladenWahl')};
     }""")
-    assert m["teile"] == ["kleidung", "kopf", "brille", "hals", "farbe", "effekt", "vorrat"], m["teile"]
-    assert not m["wahl"], "die Aufklappliste ist wieder da"
-    assert m["ueber"] == m["soll"], m
-    assert m["scrollY"] == 0 and m["unten"] <= m["innen"], ("Kleidung nicht ohne Rollen zu sehen", m)
-    assert m["nebeneinander"], m
-    assert m["waren"] == m["alle"], m
+    assert m["wahl"] == ["vorrat", "kopf", "brille", "hals", "farbe", "effekt"], m
+    assert m["gedrueckt"] == ["vorrat"] and m["erste"] == "herz", m
+    assert m["mitBild"] == [] and m["reihe"] and not m["liste"], m
+    assert m["scrollY"] == 0 and m["unten"] <= m["innen"], ("Kacheln nicht ohne Rollen zu sehen", m)
+    waren = set()
+    for g in m["wahl"][1:] + m["wahl"][:1]:
+        seite.page.locator('#ladenWaren button[data-wahl="%s"]' % g).click()
+        z = seite.js("""() => { const box = document.getElementById('ladenWaren'), w = box.querySelector('.ware'), r = w.getBoundingClientRect();
+          return {gedrueckt: [...box.querySelectorAll('.wahl[aria-pressed="true"]')].map(b => b.dataset.wahl),
+                  fokus: document.activeElement.dataset.wahl || document.activeElement.tagName,
+                  titel: box.querySelector(':scope > .ladenteil').dataset.teil, unten: r.bottom, innen: innerHeight, scrollY,
+                  waren: [...box.querySelectorAll('.ware[data-w]')].map(x => x.dataset.w)}; }""")
+        assert z["gedrueckt"] == [g] and z["fokus"] == g and z["titel"] == g, (g, z)
+        assert z["scrollY"] == 0 and z["unten"] <= z["innen"], ("erste Ware nicht ohne Rollen zu sehen", g, z)
+        waren.update(z["waren"])
+    assert sorted(waren) == sorted(seite.js("() => [...ZIERRAT, ...VERBRAUCH].map(w => w.id)"))
     assert seite.fehler == []
 
 

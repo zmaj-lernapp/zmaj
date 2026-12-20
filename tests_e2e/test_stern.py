@@ -375,7 +375,9 @@ def _drache_soll(hoehe, art="normal"):
     # gross (Ajdin: "das springt mir zu viel"): 0,11 x Hoehe, zwischen 80
     # und 100 px, fuer jede Art (bis dahin normal .2/40/84/130,
     # tippen .22/40/96/150, mikro wie normal, lang .14/10/76/110).
-    return min(100, max(80, .11 * hoehe))
+    # Seit 20.12.2026 groesser (Ajdin: "zmaj sollte bei den lektionen
+    # größer sein"): 0,16 x Hoehe, zwischen 96 und 150 px.
+    return min(150, max(96, .16 * hoehe))
 
 
 def _drache_ok(ist, hoehe, art):

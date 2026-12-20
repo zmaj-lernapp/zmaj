@@ -49,7 +49,7 @@ OBEN = 24           # so weit unter dem Rand steht die Karte hoechstens (10 Rand
 # Zmaj auf Ajdins Handy (411 x 914) seit dem 19.12.2026 mittags, in jeder
 # Aufgabe (karta.css --zm). Bis dahin je nach Aufgabe 110 bis 150, morgens
 # gewachsen bis zum 1,8-fachen.
-ZMAJ_411 = 100
+ZMAJ_411 = 146.24     # 0,16 x 914 (seit 20.12.2026, vorher 100)
 
 HELFER = r"""
 () => {

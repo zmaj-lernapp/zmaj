@@ -217,7 +217,7 @@ def test_lange_namen_und_kaufhinweis_decken_nichts_zu(seite, heute_stand):
     # nach oben (voller Lauf v16m).
     seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
     seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
-    ware = seite.js("""() => { showLaden();
+    ware = seite.js("""() => { showLaden(); ladenReiter = 'kopf'; renderLaden();
         return [...document.querySelectorAll('#ladenWaren .ladenraster[data-gruppe="kopf"] button[data-ware]')].pop().dataset.ware; }""")
     seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
     seite.js("""(id) => { const r = document.querySelector('#ladenWaren .ware[data-w="' + id + '"]').getBoundingClientRect();
@@ -318,8 +318,6 @@ def test_kopfknoepfe_ueber_keiner_karte_und_kein_emoji(seite, heute_stand):
 # ---------- 19.12.2026: Zmajs Kopf mittig in Garderobe und Laden ----------
 KOPF_TEILE = ["ohrenschuetzer", "kappe", "fes", "kopfhoerer", "hut", "doktorhut", "krone", "krone_gross"]
 BRILLEN = ["lesebrille", "sonnenbrille", "brille", "monokel"]
-# Ueber den Hoernern sitzt nichts: hier steht der ganze Kopf senkrecht mittig
-OHNE_HUT = ["ohrenschuetzer", "kappe", "krone", "krone_gross"] + BRILLEN
 # Fuer die Messung bleiben nur die Bilder der Kacheln und Kaesten stehen,
 # auf durchsichtigem Grund (ohne Schein, ohne Feld dahinter)
 NUR_KOEPFE = """() => { const s = document.createElement('style'); s.id = 'nurKoepfe';
@@ -360,18 +358,19 @@ KOEPFE_MESSEN = r"""async ([b64, dpr, kacheln]) => {
   return kacheln.map(q => {
     const x0 = Math.max(0, Math.floor(q.x * dpr)), y0 = Math.max(0, Math.floor(q.y * dpr)),
           x1 = Math.min(W, Math.ceil((q.x + q.w) * dpr)), y1 = Math.min(c.height, Math.ceil((q.y + q.h) * dpr));
-    let oben = 1e9, unten = -1; const mitten = [];
+    let oben = 1e9, unten = -1, links = 1e9, rechts = -1; const mitten = [];
     for(let y = y0; y < y1; y++){
       let l = -1, rr = -1;
       for(let x = x0; x < x1; x++){ const i = (y * W + x) * 4;
-        if(d[i + 3] > 128){ oben = Math.min(oben, y); unten = Math.max(unten, y); }
+        if(d[i + 3] > 128){ oben = Math.min(oben, y); unten = Math.max(unten, y); links = Math.min(links, x); rechts = Math.max(rechts, x); }
         if(blau(i)){ if(l < 0) l = x; rr = x; } }
       if(l >= 0) mitten.push((l + rr + 1) / 2);
     }
     mitten.sort((a, b) => a - b);
     const m = mitten.length ? mitten[mitten.length >> 1] : NaN;
     return {id: q.id, dx: m / dpr - (q.x + q.w / 2), dy: (oben + unten + 1) / 2 / dpr - (q.y + q.h / 2),
-            hoehe: (unten + 1 - oben) / dpr, hautzeilen: mitten.length};
+            hoehe: (unten + 1 - oben) / dpr, breite: (rechts + 1 - links) / dpr, ub: (unten + 1) / dpr - (q.y + q.h),
+            hautzeilen: mitten.length};
   });
 }"""
 
@@ -410,23 +409,30 @@ def test_koepfe_mittig_in_garderobe_und_laden(browser, basis, heute_stand, schem
             m = _koepfe_messen(s, s.js(GARDEROBE_KACHELN, g))
             assert sorted(m) == sorted(ids)
             schief += ["Garderobe %s: %+.1f" % (i, k["dx"]) for i, k in m.items() if k["hautzeilen"] < 20 or abs(k["dx"]) > 1.5]
-            schief += ["Garderobe %s senkrecht: %+.1f" % (i, k["dy"]) for i, k in m.items() if i in OHNE_HUT and abs(k["dy"]) > 1.5]
-        hoehe = {}
+            # Seit 20.12.2026 wie im Laden: der Kopf steht unten im hellen
+            # Kaestchen, dessen Unterkante den Hals abschneidet (vorher
+            # senkrecht mittig, mit geradem Schnitt frei in der Kachel)
+            schief += ["Garderobe %s Hals endet %.1f ueber dem Rand" % (i, -k["ub"]) for i, k in m.items() if k["ub"] < -1]
+        # Seit 20.12.2026 je Bereich (Kacheln oben im Laden). Der Hals laeuft
+        # in vorschau.webp durchsichtig aus und sah wie ein blasser Streifen
+        # aus (Ajdin: "zmajs kopf am hals komisch abgeschnitten"): jetzt
+        # sitzt der Kopf unten, der Kasten schneidet den Hals ab, wo er noch
+        # deckt - deckende Punkte bis an den unteren Rand. Die Farbkoepfe
+        # (245 x 324) waren auf 80 x 80 breit gezogen ("bei den skins ist
+        # zmajs kopf so breit gezogen"): Breite zu Hoehe wie im Bild.
         for reiter, ids in (("kopf", KOPF_TEILE), ("brille", BRILLEN), ("farbe", None)):
-            s.js("""(r) => { showLaden(); window.scrollTo(0, 0);
+            s.js("""(r) => { showLaden(); ladenReiter = r; renderLaden(); window.scrollTo(0, 0);
                 const k = document.querySelector('#ladenWaren .ladenraster[data-gruppe="' + r + '"]');
                 window.scrollBy(0, k.getBoundingClientRect().top - 100); }""", reiter)
             s.page.wait_for_timeout(300)
             m = _koepfe_messen(s, s.js(LADEN_KAESTEN, reiter))
-            hoehe[reiter] = max(k["hoehe"] for k in m.values())
             if reiter == "farbe":
+                schief += ["Laden %s breit: %.2f" % (i, k["breite"] / k["hoehe"]) for i, k in m.items() if abs(k["breite"] / k["hoehe"] - 242 / 322) > .05]
                 continue
             assert sorted(m) == sorted(ids)
             schief += ["Laden %s: %+.1f" % (i, k["dx"]) for i, k in m.items() if k["hautzeilen"] < 20 or abs(k["dx"]) > 1.5]
-            schief += ["Laden %s senkrecht: %+.1f" % (i, k["dy"]) for i, k in m.items() if i in OHNE_HUT and abs(k["dy"]) > 1.5]
+            schief += ["Laden %s Hals endet %.1f ueber dem Rand" % (i, -k["ub"]) for i, k in m.items() if k["ub"] < -1]
         assert schief == [], schief
-        # Brillen-Koepfe so hoch wie die Farbkoepfe (vorher 29 statt 47 Punkte)
-        assert hoehe["brille"] >= hoehe["farbe"] - 2, hoehe
         assert s.fehler == []
     finally:
         ctx.close()

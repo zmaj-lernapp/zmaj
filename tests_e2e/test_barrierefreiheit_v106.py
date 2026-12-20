@@ -457,7 +457,7 @@ def test_laden_kostueme_ohne_ernste_verstoesse(browser, basis, heute_stand, sche
         _laden(seite, heute_stand)
         seite.page.add_script_tag(path=AXE)
         funde = []
-        for reiter in ["kopf", "farbe", "effekt"]:
+        for reiter in ["vorrat", "kopf", "farbe", "effekt"]:
             seite.js("(r) => { ladenReiter = r; renderLaden(); }", reiter)
             seite.js(UEBERGAENGE_ABWARTEN)
             funde += ["%s/%s: %s" % (schema, reiter, v) for v in seite.js(AXE_ERNST)]

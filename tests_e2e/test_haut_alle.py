@@ -66,12 +66,12 @@ FARBEN = '#ladenWaren .ladenteil[data-teil="farbe"]'
 
 
 def _laden(seite, reiter="farbe"):
-    """Laden ueber den Muenzknopf oeffnen und zur Gruppe rollen (bis zum
-    19.12.2026 ueber die Aufklappliste). Welche Gruppe gemeint ist, merkt
-    sich die Seite fuer _knoepfe()."""
+    """Laden ueber den Muenzknopf oeffnen und den Bereich ueber seine Kachel
+    waehlen (bis zum 19.12.2026 ueber die Aufklappliste, dann eine Seite).
+    Welche Gruppe gemeint ist, merkt sich die Seite fuer _knoepfe()."""
     seite.js("() => { festHeute = () => ''; }")
     seite.page.locator("#muenzBar" if seite.page.is_visible("#muenzBar") else "#btnShop").click()   # seit 12.12.2026 der Muenzknopf, in den Einstellungen weiter der Wagen
-    seite.page.locator('#ladenWaren .ladenraster[data-gruppe="%s"]' % reiter).scroll_into_view_if_needed()
+    seite.page.locator('#ladenWaren button[data-wahl="%s"]' % reiter).click()
     seite.js("(r) => { window.__gruppe = r; }", reiter)
 
 
@@ -272,14 +272,16 @@ def test_ueberschrift_sonst_ohne_wirkung(probe, heute_stand):
     probe.page.locator("#muenzBar" if probe.page.is_visible("#muenzBar") else "#btnShop").click()   # seit 12.12.2026 der Muenzknopf, in den Einstellungen weiter der Wagen
     _tippen(probe, 8, "#ladenTitel")
     assert _kasten(probe) == 0
-    _tippen(probe, 7, '#ladenWaren .ladengruppe[data-teil="kopf"]')
+    probe.page.locator('#ladenWaren button[data-wahl="kopf"]').click()
+    _tippen(probe, 7, '#ladenWaren .ladenteil[data-teil="kopf"]')
     assert _kasten(probe) == 0
 
-    # Farben: sechs reichen nicht; ein Tipp auf eine andere Ueberschrift zaehlt von vorn
+    # Farben: sechs reichen nicht; ein Tipp woanders (hier die Kachel
+    # "Farben" selbst) zaehlt von vorn
     _laden(probe)
     _tippen(probe, 6)
     assert _kasten(probe) == 0
-    _tippen(probe, 1, '#ladenWaren .ladengruppe[data-teil="brille"]')
+    _tippen(probe, 1, '#ladenWaren button[data-wahl="farbe"]')
     _tippen(probe, 3)
     assert _kasten(probe) == 0
 

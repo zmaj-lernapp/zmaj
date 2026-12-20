@@ -45,9 +45,12 @@ function renderLaden(){
      versteckt in der Liste: Ajdin am 19.12.2026, nachdem er die App seiner
      Frau gezeigt hatte: "sie findet den laden noch zu unübersichtlich hätte
      ich jetzt nicht gesagt das man Kleidung kaufen kann hätte sie niemals es
-     gefunden". Jetzt steht alles auf einer Seite untereinander (unten);
-     die Liste ist aus index.html entfernt. ladenReiter bleibt als
-     Variable, wirkt aber nicht mehr auf die Anzeige. */
+     gefunden". Danach stand alles auf einer Seite untereinander, und
+     man musste lange scrollen. Seit 20.12.2026 stehen oben sechs Kacheln
+     mit Bild, eine je Bereich, Leben zuerst (Ajdin: "mach es doch so das
+     es die verschiedenen bereiche sichtbar anklickbar sind weil so muss
+     man lange runterscrollen und mach die leben als ersten nach oben").
+     ladenReiter ist der gewaehlte Bereich. */
   /* Bei den Farben ein Tupfer neben dem Namen: sonst muesste man kaufen, um
      zu sehen, wovon die Rede ist. */
   /* Seit 13.12.2026 steht dort Zmajs Kopf in der Farbe (wareBild) - der
@@ -140,13 +143,21 @@ function renderLaden(){
          + '<button class="btn kauf know" id="ladenVoll">' + esc(t('laden.voll_knopf'))
          + '</button></div>';
   };
-  /* Eine Seite (19.12.2026): oben die Vollversion (die einzige Einnahme,
-     darum weiter ganz oben), dann "Kleidung fuer Zmaj" mit Kopf, Brillen
-     und Koerper als Kacheln mit grossem Bild, zwei nebeneinander, dann
-     Farben und Effekte ebenso, zuletzt "Auffuellen" (Herz, Serienschutz)
-     als breite Zeilen wie bisher. Aus den Blaettern von Herz und Flamme
-     springt ladenHinZiel() wie bisher zur Ware. */
-  const KLEIDUNG = ['kopf', 'brille', 'hals'];
+  /* Oben die Bereiche als Kacheln mit Bild, drei nebeneinander, Leben
+     zuerst; darunter nur der gewaehlte Bereich. Die Bilder zeigen Zmaj mit
+     Muetze, Brille und Kleidung - so sieht man ohne Erklaerung, dass es
+     hier Kleidung gibt. Unter "Auffuellen" (Herz, Serienschutz) steht die
+     Vollversion. Die Waren selbst stehen in Kacheln, zwei nebeneinander.
+     Aus den Blaettern von Herz und Flamme springt ladenHinZiel() wie
+     bisher zur Ware (showLaden() waehlt dafuer "Auffuellen"). */
+  const WAHL = ['vorrat', 'kopf', 'brille', 'hals', 'farbe', 'effekt'];
+  if(WAHL.indexOf(ladenReiter) < 0) ladenReiter = 'vorrat';
+  const wahl = '<div class="ladenwahl" role="group" aria-label="'+esc(t('laden.titel'))+'">'
+    + WAHL.map(id => {
+        // ohne Bild (Ajdin 20.12.2026: "die Kategorien ohne bilder")
+        const g = GRUPPEN.find(x => x.id === id);
+        return g ? '<button type="button" class="wahl" data-wahl="'+id+'" aria-pressed="'+(id === ladenReiter)+'"><span>'+esc(t(g.titel))+'</span></button>' : '';
+      }).join('') + '</div>';
   const raster = id => {
     const waren = ZIERRAT.filter(w => w.gruppe === id);
     return waren.length ? '<div class="ladenraster" data-gruppe="'+id+'">'+waren.map(zierratZeile).join('')+'</div>' : '';
@@ -154,13 +165,18 @@ function renderLaden(){
   /* tabindex -1: ist nach einem Kauf kein Knopf der Zeile mehr an, geht der
      Fokus auf die Ueberschrift davor (ladenFokusAuf) */
   const titel = (tag, cls, teil, text) => '<'+tag+' class="'+cls+'" data-teil="'+teil+'" tabindex="-1">'+esc(text)+'</'+tag+'>';
-  const gruppe = g => { const r = raster(g.id); return r ? titel('h3', 'ladenteil', g.id, t(g.titel)) + r : ''; };
-  box.innerHTML = vollZeileLaden()
-    + titel('h3', 'ladenteil', 'kleidung', t('laden.kleidung'))
-    + KLEIDUNG.map(id => { const g = GRUPPEN.find(x => x.id === id), r = raster(id); return g && r ? titel('h4', 'ladengruppe', id, t(g.titel)) + r : ''; }).join('')
-    + GRUPPEN.filter(g => g.id !== 'vorrat' && KLEIDUNG.indexOf(g.id) < 0).map(gruppe).join('')
-    + titel('h3', 'ladenteil', 'vorrat', t('laden.verbrauch'))
-    + VERBRAUCH.map(w => zeile(w, knoepfe(w), w.id === 'herz' ? 'zweiwege' : '')).join('');
+  const r = ladenReiter, g = GRUPPEN.find(x => x.id === r);
+  box.innerHTML = wahl + titel('h3', 'ladenteil', r, t(g.titel))
+    + (r === 'vorrat'
+       ? VERBRAUCH.map(w => zeile(w, knoepfe(w), w.id === 'herz' ? 'zweiwege' : '')).join('') + vollZeileLaden()
+       : raster(r));
+  box.querySelectorAll('button[data-wahl]').forEach(b => b.addEventListener('click', ()=>{
+    if(b.dataset.wahl === ladenReiter) return;
+    ladenReiter = b.dataset.wahl;
+    renderLaden();
+    const n = box.querySelector('button[data-wahl="'+ladenReiter+'"]');
+    if(n) try{ n.focus({preventScroll: true}); }catch(e){}
+  }));
   box.querySelectorAll('button[data-ware]').forEach(b =>
     b.addEventListener('click', ()=> ladenTipp(()=> kaufe(b.dataset.ware))));
   box.querySelectorAll('button[data-garderobe]').forEach(b =>

@@ -47,13 +47,14 @@ FORMATE = [
     # 130 px (vorher 0,34 x Hoehe - 120, zwischen 100 und 220; 13.12.2026:
     # immer 100 px links neben der Blase, davor 120 px ueber 820 px Hoehe).
     # Seit dem 19.12.2026 (mittags, wie in 1.5) bleibt Zmaj in jeder Aufgabe
-    # gleich gross: 0,11 x Hoehe, zwischen 80 und 100 px.
-    pytest.param({"width": 412, "height": 915}, 2.625, 100, id="412x915"),
-    pytest.param({"width": 360, "height": 726}, 3.0, 80, id="360x726"),
+    # gleich gross: 0,11 x Hoehe, zwischen 80 und 100 px. Seit dem
+    # 20.12.2026 groesser: 0,16 x Hoehe, zwischen 96 und 150 px.
+    pytest.param({"width": 412, "height": 915}, 2.625, 146, id="412x915"),
+    pytest.param({"width": 360, "height": 726}, 3.0, 116, id="360x726"),
     # Seit 30.10.2026 auch das 10-Zoll-Tablet hochkant (test_tablet.py):
     # alles mal 1,304, die Hoehe 1280 / 1,304 = 981,6 Punkte, der Drache
-    # also 100 Punkte (Obergrenze), 130 auf dem Bildschirm.
-    pytest.param({"width": 800, "height": 1280}, 2.0, 130, id="tablet_800x1280"),
+    # also 150 Punkte (Obergrenze, bis 20.12.2026 100), 196 auf dem Bildschirm.
+    pytest.param({"width": 800, "height": 1280}, 2.0, 196, id="tablet_800x1280"),
 ]
 # Vom 19.12.2026 morgens bis mittags wuchs Zmaj in den freien Platz (bis zum
 # 1,8-fachen). Ajdin danach: "mach es doch so wie beim jetzigen Update das
