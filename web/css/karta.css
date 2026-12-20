@@ -1201,13 +1201,14 @@
      Er steht senkrecht in der Mitte der Blase, der Text daneben ebenso
      (vorher klebte der Text oben, Pruefung vom 13.12.2026). */
   /* Ajdin zu v16p (20.12.2026): "Mach doch den sprechknopf rein aber mach es rechts neben dem Satz oder Wort".
-     Wort und Lautsprecher stehen als Paar nebeneinander (Raster: Wort links, Knopf rechts), die Bedeutung
-     ueber die ganze Breite darueber oder darunter. "dense" stellt den Knopf in die Zeile des Wortes, auch
-     wenn die Bedeutung im Quelltext dazwischen steht (Sprechen: Wort, Bedeutung, Knopf). */
-  :is(#lBody, #tBody, #eBody) > .blase:has(> .listen:not(.bigplay)){display:grid; grid-template-columns:minmax(0, max-content) auto; grid-auto-flow:row dense; justify-content:center; justify-items:center; align-items:center; column-gap:6px; row-gap:2px; min-height:56px; padding-left:18px; padding-right:12px}
-  :is(#lBody, #tBody, #eBody) > .blase:has(> .listen:not(.bigplay)) > :not(.listen){grid-column:1 / -1}
-  :is(#lBody, #tBody, #eBody) > .blase:has(> .listen:not(.bigplay)) > .big{grid-column:1}
-  :is(#lBody, #tBody, #eBody) > .blase > .listen:not(.bigplay){position:static; grid-column:2; display:flex; align-items:center; justify-content:center; width:36px; height:36px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:transparent; box-shadow:none; font-size:20px; color:var(--k-text); cursor:pointer; -webkit-tap-highlight-color:transparent}
+     Ajdin zu v16q: "Ne ist nicht in der mitte mach den sprechknopf unabhaengig vom wort mach den mittig rechts hin".
+     Drei Spalten: links eine leere so breit wie der Knopf, in der Mitte Wort und Bedeutung, rechts der Knopf.
+     So steht das Wort genau in der Mitte der Blase und der Knopf rechts am Rand, senkrecht mittig ueber alle Zeilen
+     (die Mitte nimmt den Rest der Breite, auch wenn die Blase breiter ist als das Wort). */
+  :is(#lBody, #tBody, #eBody) > .blase:has(> .listen:not(.bigplay)){display:grid; grid-template-columns:36px minmax(0, 1fr) 36px; justify-content:stretch; justify-items:center; align-items:center; column-gap:6px; row-gap:2px; min-height:56px; padding-left:8px; padding-right:8px}
+  :is(#lBody, #tBody, #eBody) > .blase:has(> .listen:not(.bigplay)) > :not(.listen){grid-column:2}
+  :is(#lBody, #tBody, #eBody) > .blase:has(> .listen:not(.bigplay)):has(> .de) > .listen:not(.bigplay){grid-row:1 / span 2}
+  :is(#lBody, #tBody, #eBody) > .blase > .listen:not(.bigplay){position:static; grid-column:3; grid-row:1; display:flex; align-items:center; justify-content:center; width:36px; height:36px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:transparent; box-shadow:none; font-size:20px; color:var(--k-text); cursor:pointer; -webkit-tap-highlight-color:transparent}
   /* Die ganze Blase bleibt antippbar (v16p): eine unsichtbare Flaeche des Knopfs liegt ueber ihr */
   :is(#lBody, #tBody, #eBody) > .blase > .listen:not(.bigplay)::after{content:""; position:absolute; inset:-2px; border-radius:18px; transition:background-color .12s}
   #lBody > .blase > .listen .nurname, #tBody > .blase > .listen .nurname, #eBody > .blase > .listen .nurname{position:absolute; left:0; top:0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
@@ -1464,6 +1465,19 @@
   /* Die Grammatik-Erklaerung nach einer falschen Antwort (start.js holt
      sie in den Bogen): eine helle Notiz */
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .ex-tipp{min-height:0; margin:8px 0 0 46px; padding:8px 12px; border-radius:12px; background:hsl(0 0% 100% / .55); font:600 15px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
+  /* Ajdin zu v16q (20.12.2026): "irgendwie sieht der richtig Knopf komisch aus mach die worte mittiger genau so wie der
+     falsch Knopf". Alles im Bogen steht mittig: Zeichen und Kopfzeile als Paar in der Mitte (der Kreis sitzt jetzt
+     vor der Kopfzeile statt links am Rand), darunter Loesung, eigene Wahl und Tipp. Ohne Kopfzeile bleibt es wie vorher. */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback:has(> .rmkopf){padding-left:0; text-align:center}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback:has(> .rmkopf)::before{display:none}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback > .rmkopf::before{content:""; display:inline-block; width:34px; height:34px; margin:0 10px 0 0; vertical-align:-5px; border-radius:50%; background:var(--rm-knopf) center / 19px no-repeat; box-shadow:0 2px 0 var(--rm-kante); animation:rmPlopp .42s .12s cubic-bezier(.3,1.6,.5,1) backwards; background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback.no > .rmkopf::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M7 7l10 10M17 7L7 17%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback.almost > .rmkopf::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 6v8M12 18.5v.5%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback > .rmkopf) > .loesung{margin-left:0; text-align:center}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback > .rmkopf) > .loesung:has(> .satzton){padding-left:56px}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback > .rmkopf) > .loesung.rev:not(.satz){justify-content:center}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback > .rmkopf) > .wahlzeile{margin-left:0; padding-left:0; text-indent:0; text-align:center; text-wrap:balance}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback > .rmkopf) > .ex-tipp{margin-left:0; text-align:center; text-wrap:balance}
   /* Ajdin zu v16p (20.12.2026): Richtig/Falsch wieder unten wie vorher, aber "der weiter Knopf oben als erstes ...
      dann die Erklaerung". Weiter steht deshalb zuerst im Bogen (start.js), darunter Rueckmeldung und Loesung. */
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .weiterbox{margin:0 0 12px}

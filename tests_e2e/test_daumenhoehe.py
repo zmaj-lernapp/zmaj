@@ -536,8 +536,8 @@ BLASE = r"""
   const karte = sec.querySelector(':scope > .card').getBoundingClientRect();
   const getroffen = document.elementFromPoint((t.left + t.right) / 2, (t.top + t.bottom) / 2);
   return {breite: a.width, wort: t.width, knopf: l.width, hoehe: a.height,
-          paar: (t.left + l.right - a.left - a.right) / 2,
-          rechts: l.left >= t.right - 1, zeile: Math.abs((l.top + l.bottom - t.top - t.bottom) / 2),
+          mitte: (t.left + t.right - a.left - a.right) / 2, rand: a.right - l.right,
+          rechts: l.left >= t.right - 1, senkrecht: Math.abs((l.top + l.bottom - a.top - a.bottom) / 2),
           bild: getComputedStyle(k.querySelector('img') || k).display !== 'none',
           antippbar: !!getroffen && getroffen.closest('.listen') === k,
           blase: (a.left + a.right - karte.left - karte.right) / 2};
@@ -551,8 +551,10 @@ def test_blase_nur_so_breit_wie_das_wort(browser, basis, heute_stand, breite, ho
     zu breit und das wort ist nicht mittig“ (links ein Ausgleich von 56 px).
     v16o: Lautsprecher darunter, "zu dick". v16p: Knopf unsichtbar. Ajdin zu
     v16p: "Mach doch den sprechknopf rein aber mach es rechts neben dem Satz
-    oder Wort". Seitdem: Wort und Lautsprecher als Paar mittig in der Blase,
-    die Blase nur so breit wie beide, Antippen des Wortes spricht weiter."""
+    oder Wort". Ajdin zu v16q: "Ne ist nicht in der mitte mach den
+    sprechknopf unabhaengig vom wort mach den mittig rechts hin". Seitdem:
+    das Wort genau in der Mitte der Blase, der Lautsprecher rechts am Rand und
+    senkrecht in der Mitte, Antippen des Wortes spricht weiter."""
     ctx, s = _oeffnen(browser, basis, heute_stand(), breite, hoehe)
     try:
         probleme = []
@@ -564,16 +566,16 @@ def test_blase_nur_so_breit_wie_das_wort(browser, basis, heute_stand, breite, ho
                 s.page.evaluate(ZEIGEN, [ort, fall])
                 m = s.js(BLASE)
                 lage = "%s %s %s: %s" % (wort, ort, fall, {k: round(v, 1) if isinstance(v, float) else v for k, v in m.items()})
-                # 6 Abstand, 30 Rand innen, 4 Linie; das Wortfeld ist bis 6 px breiter als die Schrift
-                if m["breite"] > max(230.5, m["wort"] + m["knopf"] + 6 + 34 + 8):
+                # links und rechts je Knopf + 6 Abstand + 8 Rand, 4 Linie; das Wortfeld ist bis 6 px breiter als die Schrift
+                if m["breite"] > max(230.5, m["wort"] + 2 * (m["knopf"] + 6 + 8) + 4 + 8):
                     probleme.append("zu breit, " + lage)
                 if fall == "mcrev" and m["hoehe"] > 64:
                     probleme.append("zu dick, " + lage)
-                if not m["rechts"] or m["zeile"] > 4 or not m["bild"]:
-                    probleme.append("Lautsprecher nicht rechts neben dem Wort, " + lage)
+                if not m["rechts"] or m["rand"] > 14 or m["senkrecht"] > 2 or not m["bild"]:
+                    probleme.append("Lautsprecher nicht rechts mittig, " + lage)
                 if not m["antippbar"]:
                     probleme.append("Wort nicht antippbar, " + lage)
-                if not 0 <= m["paar"] <= 4.5 or abs(m["blase"]) > 1.5:
+                if abs(m["mitte"]) > 1.5 or abs(m["blase"]) > 1.5:
                     probleme.append("nicht mittig, " + lage)
         assert probleme == [], "\n".join(probleme)
         assert s.fehler == []
@@ -585,7 +587,9 @@ def test_blase_nur_so_breit_wie_das_wort(browser, basis, heute_stand, breite, ho
 def test_weiter_oben_im_bogen(browser, basis, heute_stand, breite, hoehe):
     """20.12.2026, Ajdin zu v16p: Richtig/Falsch wieder unten wie vorher, "nur
     mach die Reihenfolge anders das der weiter Knopf oben als erstes ist dann
-    die Erklaerung". Weiter ist das erste im Bogen, der Bogen liegt unten."""
+    die Erklaerung". Weiter ist das erste im Bogen, der Bogen liegt unten.
+    Zu v16q: "irgendwie sieht der richtig Knopf komisch aus mach die worte
+    mittiger genau so wie der falsch Knopf": die Texte darin stehen mittig."""
     ctx, s = _oeffnen(browser, basis, heute_stand(), breite, hoehe)
     try:
         probleme = []
@@ -595,12 +599,18 @@ def test_weiter_oben_im_bogen(browser, basis, heute_stand, breite, hoehe):
               const r = o.find(x => x.dataset.ok === '1' || x.classList.contains('richtig')); (k === 'richtig' && r ? r : o[o.length - 1]).click(); }""", klick)
             s.page.wait_for_timeout(450)
             m = s.js("""() => { const u = document.querySelector('#lBody > .antwortfeld'), w = u.querySelector('.weiterbox .btn'), f = u.querySelector('.feedback');
-              const a = u.getBoundingClientRect();
+              const a = u.getBoundingClientRect(), mx = (a.left + a.right) / 2;
+              const text = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+              const k = text(f.querySelector('.rmkopf')), l = text(u.querySelector('.loesung'));
               return {erstes: u.firstElementChild.classList.contains('weiterbox'), weiterUeber: w.getBoundingClientRect().bottom <= f.getBoundingClientRect().top,
-                      unten: Math.abs(a.bottom - innerHeight), fest: getComputedStyle(u).position}; }""")
+                      unten: Math.abs(a.bottom - innerHeight), fest: getComputedStyle(u).position,
+                      kopf: Math.round((k.left - 44 + k.right) / 2 - mx), loesung: Math.round((l.left + l.right) / 2 - mx)}; }""")
             lage = "%s %s: %s" % (fall, klick, m)
             if not m["erstes"] or not m["weiterUeber"] or m["unten"] > 1 or m["fest"] != "fixed":
                 probleme.append(lage)
+            # Ajdin zu v16q: "mach die worte mittiger" - Zeichen und Kopfzeile als Paar mittig, die Loesung auch
+            if abs(m["kopf"]) > 2 or abs(m["loesung"]) > 2:
+                probleme.append("nicht mittig, " + lage)
         assert probleme == [], "\n".join(probleme)
         assert s.fehler == []
     finally:
