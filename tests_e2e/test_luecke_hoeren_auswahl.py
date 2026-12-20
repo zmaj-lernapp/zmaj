@@ -218,7 +218,10 @@ def test_luecke_layout_am_schmalen_handy(motor, basis, heute_stand, breite, hoeh
         _im_bild(lage, "knopf", "loesung", "fb")
         k, l, w = lage["knopf"], lage["loesung"], lage["weiter"]
         assert l["o"] <= k["o"] and k["u"] <= l["u"], lage                 # in der Loesung
-        assert k["u"] <= w["o"], lage                                        # nicht ueber Weiter
+        # Seit v16q (20.12.2026) steht Weiter oben, die Erklaerung darunter. Ajdin:
+        # "mach die Reihenfolge anders das der weiter Knopf oben als erstes ist dann
+        # die Erklärung". Der Knopf liegt also unter Weiter, ohne Ueberlappung.
+        assert w["u"] <= k["o"], lage                                        # unter Weiter
         assert s.fehler == []
     finally:
         ctx.close()
