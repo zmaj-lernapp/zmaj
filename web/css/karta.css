@@ -1201,9 +1201,13 @@
      Er steht senkrecht in der Mitte der Blase, der Text daneben ebenso
      (vorher klebte der Text oben, Pruefung vom 13.12.2026). */
   #lBody > .blase:has(> .listen:not(.bigplay)), #tBody > .blase:has(> .listen:not(.bigplay)), #eBody > .blase:has(> .listen:not(.bigplay)){display:flex; flex-direction:column; justify-content:center; min-height:64px; align-items:center; row-gap:6px; padding-left:18px; padding-right:18px}
-  #lBody > .blase > .listen:not(.bigplay), #tBody > .blase > .listen:not(.bigplay), #eBody > .blase > .listen:not(.bigplay){position:relative; order:9; flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin:0; padding:0; gap:0; border:2px solid var(--l-laut-rand); border-radius:14px; background:var(--l-laut); box-shadow:0 3px 0 var(--l-laut-rand); font-size:20px; color:var(--k-text); transition:transform .08s, box-shadow .08s}
+  #lBody > .blase > .listen:not(.bigplay), #tBody > .blase > .listen:not(.bigplay), #eBody > .blase > .listen:not(.bigplay){position:absolute; inset:0; z-index:1; display:block; width:auto; height:auto; margin:0; padding:0; border:0; border-radius:inherit; background:transparent; box-shadow:none; font-size:20px; color:var(--k-text); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background-color .12s}
+  /* Ajdins Foto zu v16o (20.12.2026): "Die sprechblase wirkt noch zu dick wegen dem sprechknopf ... wenn man auf das Wort klickt
+     spricht er es nochmal also lass den Knopf weg". Der Knopf bleibt als Knopf (Name "Hoeren" fuer Vorleser und Tastatur), liegt aber
+     unsichtbar ueber der ganzen Blase: Antippen spricht das Wort, der gemalte Lautsprecher ist weg. */
+  :is(#lBody, #tBody, #eBody) > .blase > .listen:not(.bigplay) > .sym{display:none}
   #lBody > .blase > .listen .nurname, #tBody > .blase > .listen .nurname, #eBody > .blase > .listen .nurname{position:absolute; left:0; top:0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
-  #lBody > .blase > .listen:not(.bigplay):active, #tBody > .blase > .listen:not(.bigplay):active, #eBody > .blase > .listen:not(.bigplay):active{transform:translateY(2px); box-shadow:0 1px 0 var(--l-laut-rand)}
+  #lBody > .blase > .listen:not(.bigplay):active, #tBody > .blase > .listen:not(.bigplay):active, #eBody > .blase > .listen:not(.bigplay):active{transform:none; box-shadow:none; background:rgba(128, 128, 128, .14)}
   /* "Was hoerst du?": die Blase selbst ist der grosse Abspielknopf, blau
      mit Kante wie eine Kachel - vorher stand ein Knopf mit Rahmen in der
      Blase mit Rahmen (Pruefung vom 13.12.2026) */
@@ -1238,7 +1242,7 @@
      als Paar nebeneinander in der Mitte, der Kasten ist nur so breit wie
      beide. Die Bedeutung steht darunter ueber die ganze Breite. */
   #lBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)), #tBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)), #eBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)){flex-flow:column nowrap; align-items:center; justify-content:center; row-gap:6px; padding-left:18px; padding-right:18px}
-  #lBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay), #tBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay), #eBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay){position:relative; right:auto; top:auto; flex:none; margin:0; order:9}
+  #lBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay), #tBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay), #eBody > .blase:has(> .big:not(.long)) > .listen:not(.bigplay){position:absolute; inset:0; flex:none; margin:0}
   #lBody > .blase:has(> .big:not(.long)) > .big, #tBody > .blase:has(> .big:not(.long)) > .big, #eBody > .blase:has(> .big:not(.long)) > .big{flex:none; min-width:0; max-width:100%}
   /* Foto 11 (v16j): das Wort selbst steht in der Kastenmitte. Bis zum
      20.12.2026 links ein unsichtbarer Ausgleich so breit wie Knopf +
@@ -1399,6 +1403,13 @@
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(5 82% 93%); --rm-rand:hsl(5 60% 84%); --rm-text:hsl(2 64% 36%); --rm-knopf:hsl(3 66% 49%); --rm-kante:hsl(2 62% 33%)}
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(42 92% 88%); --rm-rand:hsl(40 70% 76%); --rm-text:hsl(30 74% 25%); --rm-knopf:hsl(32 80% 36%); --rm-kante:hsl(30 75% 26%)}
   @keyframes rmHoch{from{transform:translateY(100%)} to{transform:none}}
+  /* Ajdins Foto zu v16o (20.12.2026), seine Frau: Richtig/Falsch liege zu tief,
+     "das waere so nicht wie vorher". In 1.5 stand die Rueckmeldung direkt unter
+     der Aufgabe. Passt der Bogen unter die Karte, steht er jetzt dort als eigener
+     Kasten (.unterkarte, bogenUnterKarte in start.js), sonst wie bisher unten. */
+  :is(#lBody, #tBody, #eBody) > .antwortfeld.unterkarte{position:absolute; top:calc(100% + 12px); left:0; right:0; bottom:auto; z-index:5;
+    padding:14px 16px 16px; border-radius:20px; box-shadow:0 3px 0 var(--rm-rand); animation:rmUnterKarte .22s cubic-bezier(.2,.8,.3,1)}
+  @keyframes rmUnterKarte{from{opacity:0; transform:translateY(-8px)} to{opacity:1; transform:none}}
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback{margin:0; padding:0 0 0 46px; min-height:34px; position:relative; display:block;
     font:700 16px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback::before{content:""; position:absolute; left:0; top:0; width:34px; height:34px; margin:0; border-radius:50%;
