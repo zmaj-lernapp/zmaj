@@ -208,6 +208,7 @@ WOERTER = {
     "bad:kupatilo": ["kupaonica"],
     "wohnzimmer:dnevna soba": ["dnevni boravak"],
     "tisch:sto": ["stol"],
+    "wassermelone:lubenica": ["bostan"],
     "herd:šporet": ["štednjak"],
     "warm:toplo": ["topao", "topla"],
     "kalt:hladno": ["hladan", "hladna"],
@@ -996,6 +997,7 @@ WOERTER = {
 # Lückensatz: Text -> zusätzliche Antworten
 LUECKEN = {
     "Jednu ___, molim.": ["kafu", "kavu"],
+    "Ovo je ___.": ["bostan"],
     "Moj ___ je dobar čovjek.": ["susjed"],
     "___ za pasoš je trideset maraka.": ["Naknada"],
     "Pijem ___.": ["kafu", "kavu"],
