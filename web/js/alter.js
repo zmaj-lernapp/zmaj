@@ -12,9 +12,10 @@
    WOHIN DAS ALTER GEHT: nirgends. Es steht nicht im Lernstand, nicht in der
    Sicherung und nicht in der Cloud, und auch das Werbe-SDK erfaehrt es
    nicht (kein tagForUnderAgeOfConsent) - es bekommt nur npa, wie bei jedem,
-   der die Personalisierung ausgeschaltet hat. Auf dem Geraet gemerkt wird
-   nur, dass jemand minderjaehrig ist, damit die Regel auch ohne Netz haelt.
-   Bei Erwachsenen wird nichts gemerkt. 22.12.2026 */
+   der die Personalisierung ausgeschaltet hat. Auch gemerkt wird nichts: der
+   Speicher der Seite wandert mit Androids Sicherung zu Google. Jeder Start
+   fragt neu, und nach einem Fehler (kein Netz) wird bei der naechsten
+   Gelegenheit noch einmal gefragt. 22.12.2026 */
 const ALTER_MIN = 13;              // die einzige Stelle fuer diese Grenze
 const ALTER_ERWACHSEN = 18;
 const ALTER_WARTEN_MS = 8000;      // so lange warten Werbung und Cloud hoechstens
@@ -22,10 +23,8 @@ const ALTER_KONTAKT = 'https://zmaj-lernapp.github.io/kontakt.html';
 
 /* '' = keine Regel, 'jugend' oder 'gesperrt'. */
 let alterGruppe = '';
-try{
-  const v = localStorage.getItem('zmaj_alter');
-  if(v === 'jugend' || v === 'gesperrt') alterGruppe = v;
-}catch(e){}
+let alterFehler = false;           // die letzte Abfrage brachte keine Antwort
+let alterOffen = false;            // die erste Abfrage laeuft noch, siehe cloudAbgleich()
 let alterKarteDarf = false;        // erst nach dem Laden, vorher fehlen die Texte
 let alterFrage = null;             // laufende Abfrage
 let alterErste = null;             // die Abfrage vom Start, mit Frist
@@ -36,38 +35,46 @@ const alterPlugin = () => (window.Capacitor && window.Capacitor.Plugins
                            && window.Capacitor.Plugins.ZmajAlter) || null;
 
 /* Aus der Antwort des Plugins die Gruppe. null heisst: nichts erfahren, es
-   bleibt, was gemerkt ist. Google zaehlt "oben" mit (0 bis 12), bei Apple
-   steht das nicht in der Anleitung und koennte auch 13 heissen - deshalb
-   gilt genau ALTER_MIN als Kind, wenn die Gruppe darunter anfaengt. Was
-   nicht klar darunter liegt, wird nicht gesperrt. */
+   bleibt, was in dieser Sitzung galt. "oben" zaehlt mit (0 bis 12). Bei
+   Apple heisst eine fehlende untere Grenze "unter der kleinsten Grenze",
+   ZmajAlter.swift macht daraus ein klares oben = 12. Was nicht klar unter
+   ALTER_MIN liegt, wird nicht gesperrt. */
 function alterEinordnen(r){
   if(!r || r.ok !== true) return null;
   const zahl = x => typeof x === 'number' && isFinite(x) ? x : null;
   const unten = zahl(r.unten), oben = zahl(r.oben);
   if(unten === null && oben === null) return '';
   if(unten !== null && unten >= ALTER_ERWACHSEN) return '';
-  if(oben !== null && oben <= ALTER_MIN && (unten === null || unten < ALTER_MIN)) return 'gesperrt';
+  if(oben !== null && oben < ALTER_MIN) return 'gesperrt';
   return 'jugend';
 }
 
-/* Fragen und anwenden. Wirft nie. Eine Antwort nach der Frist gilt trotzdem. */
+/* Fragen und anwenden. Wirft nie. Eine Antwort nach der Frist gilt trotzdem.
+   Haengt das Plugin, darf nach der Frist neu gefragt werden. */
 function alterPruefen(){
   if(alterFrage) return alterFrage;
   const P = alterPlugin();
   if(!P) return Promise.resolve();
-  alterFrage = (async ()=>{
+  const frage = (async ()=>{
     let neu = null;
     try{ neu = alterEinordnen(await P.abfragen({grenzen: [ALTER_MIN, ALTER_ERWACHSEN]})); }catch(e){}
+    alterFehler = neu === null;
     if(neu !== null) alterSetzen(neu);
-  })().finally(()=>{ alterFrage = null; });
-  return alterFrage;
+  })();
+  const frei = ()=>{ if(alterFrage === frage) alterFrage = null; };
+  alterFrage = frage;
+  frage.then(frei, frei);
+  setTimeout(frei, ALTER_WARTEN_MS);
+  return frage;
 }
 /* Fuer admobStart() und den ersten Cloud-Abgleich: loest auf, sobald die
    Antwort vom Start da ist, spaetestens nach ALTER_WARTEN_MS. */
 function alterBereit(){
   if(!alterErste){
+    alterOffen = !!alterPlugin();
     alterErste = Promise.race([alterPruefen(),
-                               new Promise(f => setTimeout(f, alterPlugin() ? ALTER_WARTEN_MS : 0))]);
+                               new Promise(f => setTimeout(f, alterPlugin() ? ALTER_WARTEN_MS : 0))])
+      .finally(()=>{ alterOffen = false; });
   }
   return alterErste;
 }
@@ -75,15 +82,11 @@ function alterBereit(){
 function alterSetzen(neu){
   const vorher = alterGruppe;
   alterGruppe = neu;
-  try{
-    if(neu) localStorage.setItem('zmaj_alter', neu);
-    else localStorage.removeItem('zmaj_alter');
-  }catch(e){}
   if(neu === vorher) return;
   alterKarteZeigen();
   if(!alterKarteDarf) return;      // im Start laeuft alles Weitere ohnehin noch
   benPlanen();                     // Erinnerungen weg oder wieder da
-  if(vorher === 'gesperrt'){ cloudAbgleich('start'); werbungVorbereiten(); }
+  if(vorher === 'gesperrt'){ cloudAbgleich('start'); if(!admobDa()) werbungVorbereiten(); }
 }
 
 /* Die Karte: deckend ueber der ganzen App, wie beim Pflicht-Update. Sie
@@ -128,8 +131,19 @@ function alterNachStart(){
   alterKarteZeigen();
 }
 /* Gesperrt und zurueck in der App: vielleicht wurde das Alter inzwischen im
-   Konto berichtigt. */
-document.addEventListener('visibilitychange', ()=>{
-  if(skripteDa && !document.hidden && alterGesperrt()) alterPruefen();
+   Konto berichtigt. Nach einem Fehler ebenso, und sobald wieder Netz da ist. */
+const alterNochmalFragen = ()=>{
+  if(skripteDa && !document.hidden && (alterGesperrt() || alterFehler)) alterPruefen();
+};
+document.addEventListener('visibilitychange', alterNochmalFragen);
+window.addEventListener('online', alterNochmalFragen);
+/* Mit einer Tastatur kommt man nicht an der Karte vorbei: Tasten erreichen
+   die App dahinter nicht, und der Fokus bleibt auf den beiden Knoepfen. */
+window.addEventListener('keydown', e => {
+  if(document.querySelector('.alterssperre')) e.stopImmediatePropagation();
+}, true);
+document.addEventListener('focusin', e => {
+  const k = document.querySelector('.alterssperre');
+  if(k && !k.contains(e.target)) try{ k.querySelector('#alterNochmal').focus(); }catch(x){}
 });
 var teileDa = (teileDa || 0) + 1;   // dieser Teil ist ganz gelaufen, siehe teileDa oben

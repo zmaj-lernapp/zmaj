@@ -8,7 +8,7 @@ was die Seite an die Plugins und ins Netz gibt. Geprueft wird:
     Erinnerungen abgesagt, Zurueck schliesst die App,
   - 13 bis 17: npa immer an, keine Frage nach Einwilligung oder Tracking,
   - 18+, kein Signal, Fehler, haengendes oder fehlendes Plugin: wie immer,
-  - gemerkt wird nur bei Minderjaehrigen, und nur auf dem Geraet,
+  - gemerkt wird nichts, nach einem Fehler wird neu gefragt,
   - das Alter geht an niemanden, auch nicht als Kennzeichen ans Werbe-SDK.
 """
 import json
@@ -58,7 +58,7 @@ ERWACHSEN = {"ok": True, "unten": 18}
 FEHLER = {"ok": False, "fehler": -3}
 
 
-def _start(seite, heute_stand, antwort, plattform="android", gemerkt=None, sprache="de"):
+def _start(seite, heute_stand, antwort, plattform="android", sprache="de"):
     # Die Demo laeuft ohne Werbung, der App-Bau mit.
     def mit_werbung(r):
         daten = r.fetch().json()
@@ -72,12 +72,7 @@ def _start(seite, heute_stand, antwort, plattform="android", gemerkt=None, sprac
         r.fulfill(status=200, content_type="text/html; charset=utf-8", body=html)
     seite.page.route("**/app/index.html", mit_schalter)
     seite.page.add_init_script(HANDY % (json.dumps(antwort), plattform))
-    if gemerkt:
-        # Nur beim ersten Laden: spaetere Starts lesen, was die App gemerkt hat.
-        seite.page.add_init_script(
-            "if(!sessionStorage.getItem('g')){ sessionStorage.setItem('g','1');"
-            " localStorage.setItem('zmaj_alter', '%s'); }" % gemerkt)
-    seite.starten(stand=heute_stand(), sprache=sprache, leeren=not gemerkt)
+    seite.starten(stand=heute_stand(), sprache=sprache)
 
 
 def _fertig(seite):
@@ -100,12 +95,12 @@ def _nichts_verraten(seite):
             assert "UnderAge" not in text and "ChildDirected" not in text and "alter" not in text, (name, o)
     for zeile in seite.js("() => window.probe.netz"):
         assert "zmaj_alter" not in zeile and "gesperrt" not in zeile and "jugend" not in zeile, zeile[:300]
-    assert "zmaj_alter" not in seite.js("() => JSON.stringify(standAlsObjekt())")
+    assert "alter" not in " ".join(seite.js("() => Object.keys(localStorage)")).lower()
+    assert "gesperrt" not in seite.js("() => JSON.stringify(localStorage)")
 
 
 FAELLE = [
-    (KIND, "gesperrt"), ({"ok": True, "oben": 12}, "gesperrt"), ({"ok": True, "oben": 13}, "gesperrt"),
-    ({"ok": True, "unten": 0, "oben": 13}, "gesperrt"),
+    (KIND, "gesperrt"), ({"ok": True, "oben": 12}, "gesperrt"), ({"ok": True, "unten": 5, "oben": 12}, "gesperrt"),
     (JUGEND, "jugend"), ({"ok": True, "unten": 16, "oben": 17}, "jugend"),
     ({"ok": True, "unten": 13, "oben": 18}, "jugend"), ({"ok": True, "unten": 13, "oben": 13}, "jugend"),
     ({"ok": True, "unten": 13}, "jugend"), ({"ok": True, "unten": 10, "oben": 15}, "jugend"),
@@ -121,7 +116,7 @@ def test_zuordnung(seite, heute_stand):
     for antwort, soll in FAELLE:
         assert seite.js("r => alterEinordnen(r)", antwort) == soll, antwort
     # Im Browser ohne Plugin aendert sich nichts.
-    assert not _karte(seite) and seite.js("() => [alterGruppe, localStorage.getItem('zmaj_alter')]") == ["", None]
+    assert not _karte(seite) and seite.js("() => alterGruppe") == ""
 
 
 @pytest.mark.parametrize("plattform", ["android", "ios"])
@@ -134,8 +129,21 @@ def test_unter_13_gesperrt(seite, heute_stand, plattform):
                 "requestTrackingAuthorization", "schedule"} & set(namen), namen
     assert "cancel" in namen
     assert seite.js("() => [werbungErlaubt(false), werbungErlaubt(true), werbungPersonalisiert()]") == [False] * 3
-    assert seite.js("async () => await cloudAbgleich('start', {})") == "nichts"
-    assert seite.js("() => localStorage.getItem('zmaj_alter')") == "gesperrt"
+    # Mit Anmeldung und offener Gegenprobe: erst die Sperre haelt den Abgleich auf.
+    probe = """async an => { const g = alterGruppe; if(an) alterGruppe = '';
+        cloudMerkerSetzen({uid: 'u1', art: 'passwort', token: 't'}); let n = 0;
+        const zaehlt = new Proxy({}, {get: () => async () => { n++; throw new Error('Probe'); }});
+        await cloudAbgleich('start', zaehlt).catch(()=>{});
+        if(!an) await cloudAnmelden('neu', zaehlt, {email: 'a@b.c', pw: 'x'});
+        alterGruppe = g; return n; }"""
+    assert seite.js(probe, False) == 0
+    assert seite.js(probe, True) > 0
+    # Auch eine eingeschaltete Erinnerung wird nicht geplant.
+    seite.page.keyboard.press("Tab"); seite.page.keyboard.press("Tab"); seite.page.keyboard.press("Tab")
+    assert seite.js("() => !!document.activeElement.closest('.alterssperre')")
+    seite.js("""() => { window.tasten = 0; document.addEventListener('keydown', () => window.tasten++); }""")
+    seite.page.keyboard.press("a")
+    assert seite.js("() => window.tasten") == 0
     # Die Karte liegt ueberall obenauf und deckt.
     assert seite.js("""() => [[5,5],[innerWidth/2,innerHeight-5],[innerWidth-5,innerHeight/2]]
         .every(([x,y]) => document.elementFromPoint(x,y).closest('.alterssperre'))""")
@@ -161,7 +169,11 @@ def test_einspruch_hebt_die_sperre_auf(seite, heute_stand):
     seite.page.click("#alterNochmal")
     seite.page.wait_for_function("() => !document.querySelector('.alterssperre')")
     seite.page.wait_for_function("() => window.probe.aufrufe.some(a => a[0] === 'initialize')")
-    assert seite.js("() => localStorage.getItem('zmaj_alter')") is None
+    # Zwei Starts zugleich fragen nur einmal (das Fenster kaeme sonst doppelt).
+    vorher = _namen(seite).count("showConsentForm")
+    assert vorher == 1
+    seite.js("() => Promise.all([admobStart(), admobStart()])")
+    assert _namen(seite).count("showConsentForm") == vorher + 1
     assert seite.fehler == []
 
 
@@ -191,7 +203,7 @@ def test_alles_wie_immer(seite, heute_stand, antwort):
     namen = _namen(seite)
     assert {"showConsentForm", "initialize", "requestTrackingAuthorization"} <= set(namen), namen
     assert seite.js("() => [WERBUNG_AN, werbungErlaubt(false)]") == [True, True]
-    assert seite.js("() => [alterGruppe, localStorage.getItem('zmaj_alter'), werbungPersonalisiert()]") == ["", None, True]
+    assert seite.js("() => [alterGruppe, werbungPersonalisiert()]") == ["", True]
     _nichts_verraten(seite)
     assert seite.fehler == []
 
@@ -202,17 +214,31 @@ def test_haengendes_plugin_haelt_nichts_auf(seite, heute_stand):
     assert not _karte(seite) and "initialize" in _namen(seite)
 
 
-def test_ohne_netz_gilt_das_gemerkte(seite, heute_stand):
-    _start(seite, heute_stand, FEHLER, gemerkt="gesperrt")
-    seite.page.wait_for_selector(".alterssperre", timeout=15000)
-    assert seite.js("() => localStorage.getItem('zmaj_alter')") == "gesperrt"
-
-
-def test_neue_antwort_loescht_das_gemerkte(seite, heute_stand):
-    _start(seite, heute_stand, ERWACHSEN, gemerkt="gesperrt")
+def test_nach_einem_fehler_wird_neu_gefragt(seite, heute_stand):
+    _start(seite, heute_stand, FEHLER)
     _fertig(seite)
-    assert not _karte(seite) and seite.js("() => localStorage.getItem('zmaj_alter')") is None
-    assert "initialize" in _namen(seite)
+    assert not _karte(seite) and seite.js("() => alterFehler") is True
+    seite.js("a => { window.probe.antwort = a; window.dispatchEvent(new Event('online')); }", KIND)
+    seite.page.wait_for_selector(".alterssperre")
+
+
+@pytest.mark.parametrize("spaet", [JUGEND, KIND])
+@pytest.mark.parametrize("belohnt", [True, False])
+def test_antwort_waehrend_des_ladens(seite, heute_stand, spaet, belohnt):
+    """Eine personalisiert angeforderte Anzeige laeuft nicht mehr, wenn die
+    Altersgruppe erst waehrend des Ladens kommt. Ohne sie laeuft sie."""
+    _start(seite, heute_stand, ERWACHSEN)
+    _fertig(seite)
+    probe = """async ([a, belohnt]) => { const A = AdMobP; let gezeigt = 0, npa = null;
+        const laden = async o => { npa = o.npa; if(a){ window.probe.antwort = a; await alterPruefen(); } };
+        A.prepareInterstitial = laden; A.prepareRewardVideoAd = laden;
+        A.showInterstitial = async () => { gezeigt++; throw new Error('Probe'); };
+        A.showRewardVideoAd = async () => { gezeigt++; return {}; };
+        const h = {}; A.addListener = async (n, f) => { h[n] = f; if(n === 'onRewardedVideoAdDismissed') setTimeout(f, 100); return {remove(){}}; };
+        interVorrat = 0; if(interLaedt) await interLaedt; interVorrat = 0;
+        await admobZeigen(belohnt, null); return [npa, gezeigt]; }"""
+    assert seite.js(probe, [None, belohnt]) == [False, 1]
+    assert seite.js(probe, [spaet, belohnt]) == [False, 0]
 
 
 def test_antwort_nach_der_frist_wirkt(seite, heute_stand):

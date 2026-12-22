@@ -6422,7 +6422,7 @@ TEXTE = {
 "upd.pflicht_text": "Zmaj doit être mis à jour pour que tu puisses continuer. Ta progression est conservée.",
 "upd.pflicht_knopf": "Mettre à jour",
 "alter.titel": "Zmaj est à partir de {alter} ans",
-"alter.text": "D'après ton compte Google, tu as moins de {alter} ans. Tu ne peux donc pas encore utiliser Zmaj. Ta progression reste sur cet appareil. L'âge est faux ? Corrige-le avec tes parents dans ton compte Google ou écris-nous.",
+"alter.text": "D'après ton compte Google, tu as moins de {alter} ans. Tu ne peux donc pas encore utiliser Zmaj. Ta progression reste sur cet appareil. L'âge est incorrect ? Corrige-le avec tes parents dans ton compte Google ou écris-nous.",
 "alter.nochmal": "Vérifier à nouveau",
 "alter.kontakt": "Écris-nous",
 "set.benachrichtigungen": "Notifications",
@@ -6523,7 +6523,7 @@ TEXTE = {
 # Apples eigener Knopf, aus appleid.auth.js abgelesen), Spaeter,
 # Kaeufe wiederherstellen, Anzeige melden.
 "voll.kein_store_ios": "L'App Store ne répond pas. Touche pour réessayer.",
-"alter.text_ios": "D'après ton compte Apple, tu as moins de {alter} ans. Tu ne peux donc pas encore utiliser Zmaj. Ta progression reste sur cet appareil. L'âge est faux ? Corrige-le avec tes parents dans ton compte Apple ou écris-nous.",
+"alter.text_ios": "D'après ton compte Apple, tu as moins de {alter} ans. Tu ne peux donc pas encore utiliser Zmaj. Ta progression reste sur cet appareil. L'âge est incorrect ? Corrige-le avec tes parents dans ton compte Apple ou écris-nous.",
 "voll.gesperrt_ios": "Abonnement suspendu. Vérifie ton paiement dans ton compte Apple.",
 "voll.wechsel_text_ios": "Apple prélève {preis} tout de suite et te rembourse au prorata le reste de ton mois déjà payé.",
 "voll.hinweis_ios": "Le paiement est débité sur ton compte Apple. L'abonnement se renouvelle automatiquement pour la durée choisie, sauf si tu le résilies au moins 24 heures avant la fin de la période. Tu résilies à tout moment via « Gérer l'abonnement » ou dans les Réglages de ton appareil, sous ton nom → Abonnements.",

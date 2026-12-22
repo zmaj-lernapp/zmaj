@@ -340,7 +340,12 @@ window.addEventListener('online', admobWiederOeffnen);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) admobWiederOeffnen(); });
 
 /* Reihenfolge nach Googles Vorgabe: erst fragen, dann das SDK starten. */
-async function admobStart(){
+let admobStartLaeuft = null;      // nie zwei Starts nebeneinander, sonst fragt Google doppelt
+function admobStart(){
+  if(!admobStartLaeuft) admobStartLaeuft = admobStarten().finally(()=>{ admobStartLaeuft = null; });
+  return admobStartLaeuft;
+}
+async function admobStarten(){
   const P = window.Capacitor && window.Capacitor.Plugins;
   if(!P || !P.AdMob || !WERBUNG_ECHT) return;
   /* Bei aktiver Vollversion faehrt AdMob gar nicht erst hoch. werbungErlaubt()
@@ -543,9 +548,10 @@ async function admobZeigen(belohnt, darfNoch){
          Der Grund fuer den Fehlschlag wird mitgenommen statt verschluckt,
          sonst sucht man beim naechsten Mal wieder von vorn. */
       let ladeFehler = null;
+      const npa = !werbungPersonalisiert();
       const geladen = await Promise.race([
         AdMobP.prepareRewardVideoAd({adId: ADMOB_ID.belohnt, isTesting: ADMOB_TEST,
-                                     npa: !werbungPersonalisiert()})
+                                     npa})
           .then(()=> true, e => { ladeFehler = e; return false; }),
         new Promise(f => setTimeout(()=> f(null), 15000))]);
       if(!geladen){
@@ -558,6 +564,8 @@ async function admobZeigen(belohnt, darfNoch){
          weggelegt hat, bekaeme das Video sonst beim Zurueckkommen.
          Punkt 1, nachgezogen fuers belohnte Video. */
       if(darfNoch && !darfNoch()) return false;
+      // Kam die Altersgruppe erst waehrend des Ladens, passt das Video nicht mehr.
+      if(alterGesperrt() || npa !== !werbungPersonalisiert()) return false;
       /* Punkt 11 und 16 aus WERBUNG_PRUEFUNG.md.
          Vorher entschied hier ein Rennen gegen zwei Minuten darueber, ob
          es ein Leben gibt. Zwei Wege liefen schief: wer waehrend des
@@ -608,6 +616,8 @@ async function admobZeigen(belohnt, darfNoch){
        markiert, obwohl sie bereitlag, und wer immer schnell weitertippte,
        sah die ganze Sitzung keine. Gefunden bei der Pruefung am 05.10.2026. */
     if(darfNoch && !darfNoch()) return false;
+    // Wie oben: die Altersgruppe kann waehrend des Ladens gekommen sein.
+    if(alterGesperrt() || interNpa !== !werbungPersonalisiert()) return false;
     interVorrat = 0;               // wird jetzt gezeigt - beim naechsten Mal neu laden
     /* GEZAEHLT wird, sobald die Anzeige wirklich auf dem Schirm stand, und
        GEWARTET wird, bis der Nutzer sie geschlossen hat. Das sind zwei
