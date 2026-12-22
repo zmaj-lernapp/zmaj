@@ -1611,3 +1611,17 @@ in der App steht, in `tests/k2_einbau.py`.
   gefragt und bleibt.
 - 34 Formen zählen beim Tippen nur an ihrem neuen Wort (*traperice*, *škare*, *moler*,
   *dever*, *šura*, *badžanak*, *pašanac*, *svastika*, *tisućiti* …), gezeigt wird keine.
+
+## 22.12.2026 – B2 Teil 2: Kleidung, Kochen, Kinder und Alter
+
+455 Wörter mit je einem Beispielsatz in 35 neuen Leveln der Stufe B2 (Pakete 21 bis 23).
+Ajdins 49 Antworten und die Nachfragen vom 27.11.2026 stehen wörtlich in
+`Release/Wortschatz/b2_teil2_2026-11-27/ajdin_antworten_2026-11-27.md`, jede Änderung in
+`b2_teil2_entscheidungen.md` im selben Ordner.
+
+- Bademantel ist *bademantil / ogrtač za kupanje*, *bade mantil* zählt mit, *kućni ogrtač* nicht.
+- *na pruge* („mit Streifen“) und *na kocke* („mit Karos“) sind eigene Wörter neben *prugast*
+  und *kariran* und stehen in der Auswahl nie daneben.
+- *test* zählt bei *pismeni rad* mit, *oguliti* und *guliti* bei *oljuštiti* und *ljuštiti*.
+- Familie am Satzanfang mit Besitzwort: „Moja nana …“, „Moj babo …“; „u ljeto“, „u zimi“.
+- *bostan* zählt beim Tippen für Wassermelone (Ajdin, Offen-Liste).

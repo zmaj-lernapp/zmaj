@@ -87,8 +87,10 @@ def test_nummern_lueckenlos_und_in_der_reihenfolge_der_app():
     assert nach == sorted(d for d, _ in DAHINTER.values()), nach
     for key, (datei, text) in DAHINTER.items():
         assert emir[key] == {"key": key, "datei": datei, "text": text}
-    reihe = [p["key"] for p in ton_bauen.sammle() if p["key"] in set(neu.values())]
-    assert [neu[d] for d in sorted(neu)] == reihe
+    # Satzwoerter, die seit 2.1 auch Vokabeln sind, bringt sammle() frueher (22.12.2026)
+    import b2_neu
+    reihe = [p["key"] for p in ton_bauen.sammle() if p["key"] in set(neu.values()) - b2_neu.WOERTER]
+    assert [neu[d] for d in sorted(neu) if neu[d] not in b2_neu.WOERTER] == reihe
 
 
 def test_nummern_wie_beim_geruest_vergeben(wurzel):
@@ -109,12 +111,13 @@ def test_nummern_wie_beim_geruest_vergeben(wurzel):
         assert emir[v["key"]] == {"key": v["key"], "datei": v["datei"], "text": v["text"]}, v
 
 
-def test_smijeh_satz_hat_die_alte_aufnahme_und_offen_ist_leer():
+def test_smijeh_satz_hat_die_alte_aufnahme_und_offen_ist_nur_b2(grunddaten):
     """Ajdin, 08.11.2026: Der Satz zu smijeh nimmt die alte Aufnahme w4691, als w5331."""
     import offen_p1020
     import ton_bauen
     emir = ton_bauen.nur_emir()
-    assert offen_p1020.TON == frozenset()
+    import b2_neu
+    assert b2_neu.offen_nur_b2(offen_p1020.TON, grunddaten)      # leer bis zu 2.1
     assert emir["smijeh je najbolji lijek."] == {"key": "smijeh je najbolji lijek.", "datei": "w5331.mp3",
                                                  "text": "Smijeh je najbolji lijek."}
     # Das Wort selbst hat Emir neu gesprochen (Fassung A, wahl.json vom 07.11.2026)

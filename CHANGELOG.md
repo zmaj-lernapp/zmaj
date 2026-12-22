@@ -6,6 +6,13 @@ are in the Play Store listing. Format:
 
 ## [Unreleased]
 
+### For 2.1 (not released yet)
+
+- 455 new B2 words, each with an example sentence, in 35 new levels: clothes and
+  looks, cooking and the kitchen, children and old age. 333 levels, 9,101 entries.
+- Typing: *bostan* counts for watermelon.
+- The cloud backup is always compressed, so the larger vocabulary fits.
+
 ### After 1.5 (goes out with 1.6)
 
 - 20 B2 reading texts in the style of the B2 exam: official letters,

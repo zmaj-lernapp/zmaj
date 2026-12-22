@@ -401,7 +401,7 @@ Münzladen – er steht weiter unten unter „Münzen und Laden“. Der Geschich
 Reiter verschwindet, wenn es gar keine Geschichten gibt; Lernpfad und Laden
 sind immer da.
 
-## Der Lernpfad: fünf Reiter, 27 Sektionen, 298 Levels
+## Der Lernpfad: fünf Reiter, 27 Sektionen, 333 Levels
 
 Seit dem 13.11.2026 steht der Lernpfad in Reitern je Stufe: **A1 · A2 · B1 ·
 B2 · C1** (C1 noch leer, „bald“). Jeder Reiter zeigt seine Sektionen mit ihren
@@ -537,7 +537,7 @@ eine je Farbe, damit im Reiter keine Farbe doppelt vorkommt. Zusammengelegt
 wurden die alten Sektionen 18+19, 21+22, 23+24, 28+29 und 30+31; die
 Reihenfolge der Levels blieb, und der Lernstand hängt nicht an der Sektion.
 
-**Sektion 1 · Denken, Fühlen und Beziehungen** (22 Levels, seit 07.11.2026,
+**Sektion 1 · Denken, Fühlen und Beziehungen** (34 Levels, seit 07.11.2026,
 Wortschatz-Pakete 10 und 11): Grundlage und Rahmen, Arten und Einzelheiten,
 Forschen und verstehen, Überlegen und einschätzen, Vorhersehen und erkennen,
 Meinung und Kritik, Sagen und hervorheben, Daher, damit und bevor, Einerseits
@@ -545,7 +545,12 @@ und andererseits, Trotz und dank, Vor allem und angeblich, Wie man etwas
 beurteilt, Erziehung und Aufwachsen, Familie und Generationen, Liebe und Ehe,
 Streit und Versöhnung, Reue und Enttäuschung, Gefühle genauer, Charakter,
 Trauer und Beileid, Begegnen und versammeln, Nachbarn und Miteinander. Erste
-Farbe.
+Farbe. Seit 22.12.2026 dazu 12 Levels Kinder und Alter (Paket 23):
+Kinderwagen und Wiege, Babybesuch und Windel, Füttern, baden, schlafen,
+Krabbeln und laufen lernen, Schaukel und Rutsche, Verstecken und Schlitten
+fahren, Klassenlehrer und Schulranzen, Große Pause und Nachhilfe, Verwöhnen
+und schimpfen, Nachgeben und überreden, Altenheim und Pflege, Urenkel und
+Großeltern.
 
 **Sektion 2 · Arbeit und Wirtschaft** (12 Levels, seit 07.11.2026,
 Wortschatz-Paket 12): Firma und Leitung, Abteilung und Mitarbeiter, Produktion
@@ -566,17 +571,27 @@ Polizei und Anzeige, Ämter und Zuständigkeit, Bescheid und Einspruch, Verträg
 Auf dem Amt, Post und Abmeldung, Bank und Darlehen, Versicherung und Zinsen.
 Vierte Farbe.
 
-**Sektion 5 · Haus und Wohnung** (8 Levels, seit 07.11.2026, Wortschatz-Paket
+**Sektion 5 · Haus, Wohnung und Kleidung** (19 Levels, seit 07.11.2026, Wortschatz-Paket
 15): Dinge im Haushalt, Bürste und Kamm, Räume und Möbel, Sauber und kaputt,
 Rohre, Strom und Schäden, Bauen und einbauen, Färben, kleben, nähen, Wohnen und
-Miete. Fünfte Farbe.
+Miete. Fünfte Farbe. Seit 22.12.2026 dazu 11 Levels Kleidung und Aussehen
+(Paket 21):
+Bluse und Anzug, Unterhemd und Badehose, Absatz, Gürtel, Schleife, Ärmel und
+Kragen, Wolle, Seide, gestreift, Anziehen und umziehen, Kürzen, flicken,
+bügeln, Ketten und Ohrringe, Locken, Glatze, Zopf, Beim Friseur, Rasieren und
+schminken.
 
-**Sektion 6 · Gesundheit und Sport** (14 Levels, seit 07.11.2026,
+**Sektion 6 · Gesundheit, Sport und Essen** (26 Levels, seit 07.11.2026,
 Wortschatz-Paket 16): Der Körper genauer, Von der Augenbraue bis zum Knöchel,
 Krankheiten, Asthma, Migräne, Bruch, Ärzte und Krankenhaus, Chirurgie und
 Pflege, Leiden und lindern, Geburt und Behandlung, Psyche und Wohlbefinden,
 Stress und Erschöpfung, Sport und Wettkampf, Trainieren und siegen, Ernährung,
-Kalorien und Gewürze. Sechste Farbe.
+Kalorien und Gewürze. Sechste Farbe. Seit 22.12.2026 dazu 12 Levels Kochen
+und Küche (Paket 22):
+Schüssel, Sieb und Reibe, Trichter, Topf und Backform, Schälen und hacken,
+Schmelzen und abwiegen, Teig kneten und ausrollen, Krapfen und Pfannkuchen,
+Dünsten, salzen, braten, Soße und Rührei, Einfrieren und aufwärmen, Reste und
+Vorrat, Knusprig oder versalzen, Salat, Püree und Pudding.
 
 **Sektion 7 · Schule und Wissen** (12 Levels, seit 07.11.2026,
 Wortschatz-Paket 17): Schule und Klasse, Abitur und Klassenfahrt, An der
@@ -1308,7 +1323,7 @@ Muttersprachler gesucht (Issues mit dem Label `translation`).
 Zwei Dinge werden bei jeder Änderung automatisch geprüft und waren zuletzt
 sauber:
 
-- Jedes der 8191 Wörter hat eine eigene Fortschritts-Kennung.
+- Jedes der 9101 Wörter hat eine eigene Fortschritts-Kennung.
 - In keiner Sprache hat ein Level zwei Wörter mit derselben Bedeutung, außer
   den Aspektpaaren (*ostati* / *ostajati*), die mit Absicht gleich heißen.
   Keine Übungsfrage hat zwei gleiche Antwortmöglichkeiten.

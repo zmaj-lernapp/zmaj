@@ -283,7 +283,7 @@ def test_partner_an_beiden_woertern(grunddaten):
     """"partner" genau nach dem Paket, auch beim Gegenstueck. Ausnahme vući: es zeigt auf
     povući, povući aber auf povlačiti (zwei Partner, die App liest in beide Richtungen)."""
     neu = {w["bs"]: w for w in _neu(grunddaten)}
-    alle = {w["bs"]: w for w in _alle(grunddaten)}
+    alle = {w["bs"]: w for w in reversed(_alle(grunddaten))}      # pristajati gibt es seit 2.1 zweimal
     assert {b: w["partner"] for b, w in neu.items() if w.get("partner")} == dict(PARTNER, **SEIT_P1020)
     for wort, gegen in PARTNER.items():
         if wort == "vući":

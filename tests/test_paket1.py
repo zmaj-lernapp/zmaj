@@ -152,7 +152,9 @@ def test_partner_stehen_in_der_app(grunddaten):
         if "partner" not in w:
             continue
         p = w["partner"]
-        assert bs.count(p) == 1, (w["bs"], p)
+        # razviti / razvijati gibt es zweimal: entwickeln und ausrollen (Teig), 22.12.2026.
+        # Dann traegt genau eines der gleich geschriebenen Woerter dieselbe Bedeutung.
+        assert bs.count(p) == 1 or [x["de"] for x in alle if x["bs"] == p].count(w["de"]) == 1, (w["bs"], p)
         assert p != w["bs"]
         paare.add(frozenset((w["bs"], p)))
     neu = {w["bs"]: w for k in _level(grunddaten) for w in k["words"]}
@@ -175,7 +177,13 @@ def test_partner_stehen_in_der_app(grunddaten):
     # seit den Paketen 7 und 8 (06.11.2026) 136 (tests/test_paket7.py, test_paket8.py),
     # seit dem 07.11.2026 dići - dizati (Warteliste) und 201 aus den Paketen 10 bis 20
     # (tests/test_paket10.py bis test_paket20.py)
-    assert len(paare) == 39 + 43 + 27 + 136 + 1 + 201
+    # Was seit 2.1 dazukam (22.12.2026), zaehlen test_paket21.py bis test_paket29.py
+    import b2_neu
+    b2 = {w["bs"] for w in b2_neu.eintraege(grunddaten)}
+    alte = {w["bs"] for w in b2_neu.ohne_b2(grunddaten)}
+    vorher = [x for x in paare if x <= alte and not (x & b2 and x not in {
+        frozenset((w["bs"], w["partner"])) for w in b2_neu.ohne_b2(grunddaten) if w.get("partner")})]
+    assert len(vorher) == 39 + 43 + 27 + 136 + 1 + 201
 
 
 def test_gleiche_bedeutung_im_neuen_teil_nur_bei_paaren(alle_daten):
@@ -200,13 +208,15 @@ def test_gleiche_bedeutung_im_neuen_teil_nur_bei_paaren(alle_daten):
 
 
 def test_paare_heissen_in_jeder_sprache_gleich(alle_daten, grunddaten):
-    de = {w["bs"]: w["de"] for w in _alle(grunddaten)}
+    # nach Kennung, weil es gleich geschriebene Verben gibt (pristajati, razvijati)
+    ids = {w["id"] for w in _alle(grunddaten)}
+    kennung = lambda w, bs: "%s:%s" % (w["de"].strip().lower(), bs)
     for code, daten in alle_daten.items():
-        uebersetzt = {w["bs"]: w["de"] for w in _alle(daten)}
+        uebersetzt = {w["id"]: w["de"] for w in _alle(daten)}
         for w in _alle(grunddaten):
             p = w.get("partner")
-            if p and de[p] == w["de"]:
-                assert uebersetzt[p] == uebersetzt[w["bs"]], (code, w["bs"], p)
+            if p and kennung(w, p) in ids:
+                assert uebersetzt[kennung(w, p)] == uebersetzt[w["id"]], (code, w["bs"], p)
 
 
 @pytest.mark.parametrize("kennung", ["bleiben:ostati", "bleiben:ostajati", "kommen:doći", "kommen:dolaziti"])

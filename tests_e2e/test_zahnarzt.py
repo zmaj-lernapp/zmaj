@@ -21,6 +21,7 @@ import os
 import shutil
 
 import pytest
+from gepackt import datei_aus
 
 TEST_WORT = "Probewort fuer die Vollversion"
 # Seit dem 14.12.2026 die Bildkarte der Sektion auf der Startseite (die
@@ -124,8 +125,8 @@ def test_ohne_wort_ist_nichts_zu_sehen(seite, heute_stand):
     _heim(seite)
     assert seite.page.locator(SEKTION).count() == 0
     z = seite.js(ZAHLEN)
-    # 298 Level und 8 191 Eintraege seit K2 und K7 (27.11.2026)
-    assert z["sektionen"] == 27 and z["level"] == 298 and z["woerter"] == 8191 and z["wortkarte"] is False
+    # 333 Level und 9 101 Eintraege seit B2 Teil 2 (22.12.2026)
+    assert z["sektionen"] == 27 and z["level"] == 333 and z["woerter"] == 9101 and z["wortkarte"] is False
     assert seite.js("() => [zaAn(), zaSchalter.an, !!ZA, standAlsObjekt().zahnarzt.an]") == [False, False, True, False]
     assert seite.js("() => document.querySelector('#sektionKarten').textContent.includes('Beim Zahnarzt')") is False
     # Kein eigener Eintrag im Geraetespeicher, und nichts laedt nach
@@ -398,7 +399,7 @@ def test_ganz_fertig_feiert_nichts_aus_dem_lernpfad(seite, heute_stand):
     alle = seite.js("() => CATEGORIES.map(c => c.id)")
     seite.starten(stand=heute_stand(bestanden=alle, zahnarzt={"an": True, "z": 1000}))
     vorher = seite.js(ZAHLEN)
-    assert vorher["firstOpen"] == 297      # das letzte der 298 Level (seit 27.11.2026, vorher 297)
+    assert vorher["firstOpen"] == len(alle) - 1      # das letzte Level des Lernpfads
     # Bis auf das letzte Level des Teils
     seite.js("() => { zaLevel().slice(0, -1).forEach(c => passed.add(c.id)); }")
     seite.js("() => { openLevel(CATEGORIES.length + 6); cur().words.forEach(w => known.add(w.id)); showLevelHome(); startTest(); }")
@@ -407,7 +408,7 @@ def test_ganz_fertig_feiert_nichts_aus_dem_lernpfad(seite, heute_stand):
         weiter: !!document.getElementById('tNext'), kicker: !!document.querySelector('#tBody .kicker')})""")
     assert e["weiter"] is False and e["kicker"] is False, e
     assert seite.js("() => t('test.sektion_fertig')") in e["text"]
-    assert seite.js(ZAHLEN)["firstOpen"] == 297      # 296 bis K7 (27.11.2026)
+    assert seite.js(ZAHLEN)["firstOpen"] == len(alle) - 1
     assert seite.fehler == []
 
 
@@ -467,7 +468,7 @@ def test_lernstand_geht_mit_dem_konto_und_uebersteht_neuinstallation(seite, heut
     assert gewusst and seite.js("() => passed.has('za|zaehne')") is True
     assert seite.js("async () => await cloudAbgleich('anmelden', adapter)") == "gespeichert"
     dok = seite.js("() => ablage.dok")
-    im_konto = json.loads(dok["text"])["stand"]
+    im_konto = datei_aus(dok["text"])["stand"]      # seit 2.1 liegt er gepackt im Konto
     assert im_konto["zahnarzt"]["an"] is True and set(gewusst) <= set(im_konto["gewusst"])
     assert "za|zaehne" in im_konto["bestanden"]
 

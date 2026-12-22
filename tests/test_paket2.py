@@ -245,9 +245,10 @@ def test_mit_und_ohne_se_sind_nicht_gleich(alle_daten, ohne, mit):
 def test_partner_in_beide_richtungen(grunddaten):
     alle = _alle(grunddaten)
     bs = [w["bs"] for w in alle]
-    nach_bs = {w["bs"]: w for w in alle}
+    nach_bs = {w["bs"]: w for w in reversed(alle)}      # pristajati gibt es seit 2.1 zweimal
     neu = {w["bs"]: w for w in _neu(grunddaten)}
-    assert {b: w["partner"] for b, w in neu.items() if w.get("partner")} == {**PARTNER, **PARTNER_PAKET3}
+    assert {b: w["partner"] for b, w in neu.items() if w.get("partner")} == {
+        **PARTNER, **PARTNER_PAKET3, "pržiti": "ispržiti", "rezati": "narezati"}      # die zwei seit 2.1
     paare = set()
     for wort, gegen in PARTNER.items():
         assert bs.count(gegen) == 1, gegen
@@ -258,7 +259,8 @@ def test_partner_in_beide_richtungen(grunddaten):
     zaehler = {}
     for w in alle:
         if w.get("partner"):
-            assert bs.count(w["partner"]) == 1, (w["bs"], w["partner"])
+            assert bs.count(w["partner"]) == 1 or [      # razviti gibt es seit 2.1 zweimal
+                x["de"] for x in alle if x["bs"] == w["partner"]].count(w["de"]) == 1, (w["bs"], w["partner"])
             for x in (w["bs"], w["partner"]):
                 zaehler.setdefault(x, set()).add(frozenset((w["bs"], w["partner"])))
     # Ausnahme seit Paket 7: povući hat zwei Gegenstuecke (povlačiti, vući), seit

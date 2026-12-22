@@ -22,7 +22,7 @@ source files disagree, so this folder is never stale.
 ## Contents
 
 ```mermaid
-pie showData title Words per section (8,191)
+pie showData title Words per section (9,101)
   "A1/1 Basics & everyday life" : 369
   "A1/2 Things you can touch" : 114
   "A1/3 Animals & nature" : 112
@@ -41,12 +41,12 @@ pie showData title Words per section (8,191)
   "B1/7 Basic concepts" : 295
   "B1/8 People and society" : 294
   "B1/9 How, where and when" : 286
-  "B2/1 Thinking, feelings and relationships" : 647
+  "B2/1 Thinking, feelings and relationships" : 951
   "B2/2 Work and economy" : 305
   "B2/3 Media, culture and technology" : 318
   "B2/4 State, law and authorities" : 422
-  "B2/5 House and home" : 238
-  "B2/6 Health and sport" : 330
+  "B2/5 House, home and clothes" : 546
+  "B2/6 Health, sport and food" : 628
   "B2/7 School and knowledge" : 344
   "B2/8 Town, country and on the move" : 358
   "B2/9 Acting and saying it more precisely" : 664
@@ -54,15 +54,15 @@ pie showData title Words per section (8,191)
 
 | File | What | Count |
 |---|---|---|
-| `vocabulary.json` / `.csv` | words and phrases, 27 sections in four stages (A1 to B2), 298 levels | 8,191 |
+| `vocabulary.json` / `.csv` | words and phrases, 27 sections in four stages (A1 to B2), 333 levels | 9,101 |
 | `sentences.json` / `.csv` | fill-in-the-gap sentences with the full sentence | 300 |
 | `stories.json` | graded stories, stage by stage from A1 to B2 (`stage`), with translation, glossary and comprehension questions | 52 |
 | `glossary.json` | word-by-word reading glossary used by the stories | 3,637 |
 | `grammar.json` | grammar lessons (explanations, tables, exercises) per language | 26 |
 | `anki/zmaj-bs-<lang>.tsv` | ready-to-import Anki decks, tagged by level | 8 decks |
-| `parallel/bs-<lang>.tsv` | Bosnian–X pairs for machine translation: words, then sentences | 8,491 pairs × 8 |
-| `parallel.jsonl` | one line per word, sentence and story with all translations | 8,543 lines |
-| `parallel.tmx` | the same as a TMX 1.4b translation memory (`srclang="bs"`) | 8,543 `<tu>` |
+| `parallel/bs-<lang>.tsv` | Bosnian–X pairs for machine translation: words, then sentences | 9,401 pairs × 8 |
+| `parallel.jsonl` | one line per word, sentence and story with all translations | 9,453 lines |
+| `parallel.tmx` | the same as a TMX 1.4b translation memory (`srclang="bs"`) | 9,453 `<tu>` |
 | `manifest.json` | counts and SHA-256 of every file above | – |
 | `schema/*.schema.json` | JSON Schema (2020-12) for the JSON files and one `parallel.jsonl` line | – |
 
@@ -103,7 +103,7 @@ Gdje je stanica?	Where is the stop?	sentence	s0041
 `parallel.jsonl` and `parallel.tmx` also contain the 52 stories as whole
 texts; they are not sentence-aligned. Words are short phrases, often with
 variants separated by ` / ` (*Laku noć / Lahku noć*); split or drop them as
-your task requires. With 8,491 pairs per language this is evaluation or
+your task requires. With 9,401 pairs per language this is evaluation or
 fine-tuning data, not a training corpus, and the translations other than
 German are not yet native-reviewed (see below).
 

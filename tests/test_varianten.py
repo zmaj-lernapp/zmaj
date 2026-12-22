@@ -876,6 +876,9 @@ WOERTER = {
     "wettbewerb:takmičenje": ["natjecanje"],
     "punkt (wertung):bod": ["poen"],
     "meister (titelträger):prvak": ["šampion"],
+    # B2 Teil 2 (22.12.2026)
+    "kaffeemühle:mlin za kahvu": ["mlin za kafu", "mlin za kavu"],
+    "holzherd:šporet na drva": ["štednjak na drva"],
     "trainieren:trenirati": ["vježbati"],
     "sportler:sportista": ["sportaš"],
     "wetteifern / antreten:takmičiti se": ["natjecati se"],

@@ -415,7 +415,10 @@ async function cloudStandLesen(text){
   if(!innen) return s;
   const aussen = {...s};
   delete aussen[CLOUD_PACK_FELD];
-  return Object.keys(aussen).length ? standZusammenfuehren(aussen, innen, [], false) : innen;
+  /* true: beim Schutz der Serie zaehlt der ausgepackte Stand des Kontos. Das
+     Geraet mit 1.1 bis 1.3 sah ihn nicht und stempelte beim Start {1, jetzt};
+     mit der neueren Zeit wurde aus zwei Schutz einer (Pruefer, 22.12.2026). */
+  return Object.keys(aussen).length ? standZusammenfuehren(aussen, innen, [], true) : innen;
 }
 /* Die Namen der Felder einer neueren Fassung in einem Stand, fuer m.fremd.
    Gekappt, damit ein gefaelschtes Dokument den Merker nicht aufblaeht;

@@ -13,6 +13,8 @@ import copy
 
 import pytest
 
+import b2_neu
+
 # Entschieden am 26.10.2026: nur Level, deren Wörter eine eindeutige Reihe
 # haben. Dazu gehört auch mengen (Zahlen im Satz): seine Liste steht in
 # Gruppen, je Hauptwort erst eins, dann zwei bis vier, dann fünf - so wie
@@ -92,7 +94,7 @@ PAKET1020 = {"abitur_klassenfahrt", "abschluss_titel", "abteilung_mitarbeiter", 
 # Seit 27.11.2026 das Level Ordnungszahlen (K7): von četvrti bis hiljaditi, je Wort vor
 # seinem Satz. Geprueft in tests/test_k2.py.
 GEORDNET = {"zahlen", "wochentage", "monate", "mengen", "konjugation", "zukunft", "routine",
-            "vergangenheit", "modal", "adjektive", "ordnungszahlen"} | PAKET1 | PAKET2 | PAKET34 | PAKET59 | PAKET1020
+            "vergangenheit", "modal", "adjektive", "ordnungszahlen"} | PAKET1 | PAKET2 | PAKET34 | PAKET59 | PAKET1020 | set(b2_neu.LEVEL)
 TEIL_REIHEN = {"zeit": ["jutro", "podne", "večer", "noć"],
                "wetter": ["proljeće", "ljeto", "jesen", "zima"],
                "basics": ["Dobro jutro", "Dobar dan", "Dobro veče", "Laku noć / Lahku noć"],

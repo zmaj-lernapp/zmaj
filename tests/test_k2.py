@@ -17,6 +17,7 @@ import subprocess
 
 import pytest
 
+import b2_neu
 import k2_einbau as K2
 
 LANGS = ("en", "tr", "sv", "nl", "nb", "da", "fr")
@@ -55,7 +56,7 @@ def test_alle_neuen_kennungen_und_nichts_sonst(grunddaten):
     alle = [w["id"] for w in _alle(grunddaten)]
     assert len(K2.NEU) == 194
     assert K2.NEU <= set(alle)
-    assert len(alle) == 7997 + 194
+    assert len(alle) == 7997 + 194 + len(b2_neu.eintraege(grunddaten))
     assert len(alle) == len(set(alle))
 
 
@@ -142,7 +143,9 @@ def test_neue_bedeutungen_sind_in_jeder_sprache_eindeutig(alle_daten):
         for w in _alle(daten):
             nach.setdefault(bed(w["de"]), set()).add(w["bs"])
         for w in _alle(daten):
-            if w["id"] in K2.NEU and len(nach[bed(w["de"])]) > 1:
+            # Aspektpaare heissen mit Absicht gleich (umiti se / umivati se, 22.12.2026)
+            andere = nach[bed(w["de"])] - {w["bs"], w.get("partner")}
+            if w["id"] in K2.NEU and andere:
                 gefunden.append((code, w["bs"], w["de"], sorted(nach[bed(w["de"])])))
     assert gefunden == []
 

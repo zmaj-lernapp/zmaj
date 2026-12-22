@@ -765,6 +765,11 @@ def test_groesse_bleibt_weit_unter_der_cloud_grenze(seite, heute_stand):
     # tests_e2e/test_cloud_packen.py). Mit K2 und K7 (27.11.2026, 8 191 Eintraege) hat die
     # 97 %-Marke angeschlagen: 877 424 Byte, 97,5 %. Die Marke steht jetzt bei der Grenze
     # selbst. K14 „immer packen“ ist seit 22.12.2026 an (2.1).
-    assert je_wort < 60, je_wort
-    assert z["ganz"] < z["max"], z
+    # Je neuem Paket waechst sie leicht (22.12.2026: gut 60), weil die Kennung die
+    # deutsche Bedeutung traegt. Entscheidend ist die gepackte Groesse darunter.
+    assert je_wort < 65, je_wort
+    # B2 Teil 2 (22.12.2026, 9 101 Eintraege): ungepackt gut eine Million Byte, gepackt
+    # weit unter der Grenze - und nur gepackt geht der Stand noch in die Cloud.
+    gepackt = seite.js("async () => utf8Laenge(await cloudPacken(sicherungObjekt()))")
+    assert gepackt < z["max"] * 0.4 and z["ganz"] < z["max"] * 1.25, (gepackt, z)
     assert seite.fehler == []

@@ -48,16 +48,22 @@ from firebase_attrappe import FIREBASE, Attrappe
 FASSUNG_13 = "8bb734e"
 GRENZE = 900000
 # So viele erfundene Woerter dazu, und die alte Form passt nicht mehr (der
-# volle Stand unten hat rund 820 000 Bytes, jedes dazu rund 23).
+# volle Stand unten hat seit B2 Teil 2 rund 1 000 000 Bytes, jedes dazu rund 23).
 MEHR = 5000
+# Der volle Stand passt seit B2 Teil 2 (22.12.2026, 9 101 Eintraege) schon allein
+# nicht mehr in die alte Form. KNAPP laesst so viele Woerter weg, dass er gerade
+# noch passt (rund 840 000 Bytes) und mit MEHR nicht mehr.
+KNAPP = -1500
 
 # Ein Stand wie bei einem, der alles kann (wie test_kartei.py, Groesse): alle
 # Woerter gewusst und in der Kartei, Topf und Sterne voll, alle Level
 # bestanden. extra: so viele erfundene Woerter zusaetzlich in gewusst (die
 # behaelt die App, siehe altenFortschrittUmschreiben), damit die alte Form
-# ueber die Grenze kommt.
+# ueber die Grenze kommt. Negativ: so viele echte Woerter weniger.
 VOLL = """(extra) => {
-    const ids = [...new Set(CATEGORIES.flatMap(c => c.words).map(w => w.id))];
+    const alle = [...new Set(CATEGORIES.flatMap(c => c.words).map(w => w.id))];
+    const ids = extra < 0 ? alle.slice(0, extra) : alle;
+    extra = Math.max(0, extra);
     const heute = karteiTag(), ab = [1, 3, 7, 14, 30, 90, 180];
     known = new Set(ids.concat(Array.from({length: extra}, (_, i) => 'probe:mehr-' + i)));
     kartei = {tag: heute, n: 5, w: {}};
@@ -205,8 +211,8 @@ def test_alt_neu_alt_und_ein_zweites_geraet_liest_beides(seite, zweites, heute_s
     tag = datetime.date.today()
     _uhr(seite, tag)
     seite.starten(stand=heute_stand())
-    v = seite.js(VOLL, 0)
-    assert v["alt"] < GRENZE
+    v = seite.js(VOLL, KNAPP)
+    assert v["alt"] < GRENZE, v
     assert seite.js(ANMELDEN, [None, True]) is True
     dok = seite.js(DOK_HOLEN)
     assert "gewusst" in _stand(dok) and "gepackt1" not in _stand(dok)     # passt: alte Form
@@ -544,7 +550,7 @@ def test_randfall_13_laesst_gepacktes_fallen_und_14_bringt_alles_zurueck(seite, 
     neu_vorher = set(neu.js(WOERTER))
 
     _13_starten(alt, heute_stand)
-    alt.js(VOLL, 0)
+    alt.js(VOLL, KNAPP)
     alt.js("() => known.add('nur13:wort')")
     alt_vorher = set(alt.js(WOERTER))
     assert alt.js(ANMELDEN, [neu.js(DOK_HOLEN), False]) is True
@@ -559,6 +565,23 @@ def test_randfall_13_laesst_gepacktes_fallen_und_14_bringt_alles_zurueck(seite, 
     assert list(_stand(dok)) == ["gepackt1"]
     assert set(neu.js(GELESEN, dok["text"])["gewusst"]) == alles
     assert neu.fehler == [] and alt.fehler == []
+
+
+def test_schutz_des_kontos_bleibt_neben_einem_geraet_mit_13(seite, heute_stand):
+    """Zwei Schutz im gepackten Stand, daneben der eigene Stand von 1.3 mit dem
+    Stempel {1, jetzt} einer frischen App: es bleiben zwei (Pruefer, 22.12.2026)."""
+    seite.starten(stand=heute_stand())
+    s = seite.js("""async () => {
+        const sich = sicherungObjekt(), jetzt = Date.now();
+        sich.stand.schutz = {anzahl: 2, zeit: jetzt - 86400000};
+        const dok = JSON.parse(await cloudPacken(sich));
+        dok.stand = {...sicherungObjekt().stand, schutz: {anzahl: 1, zeit: jetzt}, gewusst: ['nur13:wort'],
+                     gepackt1: dok.stand.gepackt1};
+        const g = await cloudStandLesen(JSON.stringify(dok));
+        return {anzahl: g.schutz.anzahl, wort: g.gewusst.includes('nur13:wort'), rest: 'gepackt1' in g};
+    }""")
+    assert s == {"anzahl": 2, "wort": True, "rest": False}
+    assert seite.fehler == []
 
 
 # --------------------------- Test-App "immer packen" (Handytest) ---

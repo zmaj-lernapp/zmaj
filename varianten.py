@@ -3306,7 +3306,7 @@ VARIANTEN = [
            "pl": ("prvaci", "prvaka", "prvacima", "prvake", "prvacima", "prvacima")},
      "b": {"sg": ("šampion", "šampiona", "šampionu", "šampiona", "šampionom", "šampionu"),
            "pl": ("šampioni", "šampiona", "šampionima", "šampione", "šampionima", "šampionima")},
-     "gilt": UEBERALL,
+     "gilt": ["meister (titelträger):prvak"],     # nicht bei đak prvak, dem Erstklässler (22.12.2026)
      "beleg": "K2 20.11.2026, Stück 7: https://hjp.znanje.hr/ (Hrvatski jezični portal, Stichwort šampion)"},
     {"a": "trenirati",
      "b": "vježbati",

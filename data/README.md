@@ -41,7 +41,7 @@ configs:
 
 # Zmaj: open Bosnian course
 
-**8,191 words and phrases, 300 cloze sentences, 52 graded stories, 3,637
+**9,101 words and phrases, 300 cloze sentences, 52 graded stories, 3,637
 glossary entries and 26 grammar lessons in Bosnian (Ijekavian, Latin
 script), each translated into German, English, Turkish, Swedish, Dutch,
 Norwegian Bokmål, Danish and French**, with a synthetic Bosnian audio file for

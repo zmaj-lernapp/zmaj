@@ -198,11 +198,20 @@ def test_groesse_unter_der_cloud_grenze(grunddaten, index_html):
     angeschlagen: 840 062 Byte, 93 %. Wer alles kann, sichert also gepackt; nur ein
     Geraet mit 1.3 daneben kann dann gepackt1 weglassen (standFremdAus, Randfall in
     cloud_stand.js). Die Marke steht jetzt bei der Grenze selbst: B2 Teil 2 (rund 900
-    Eintraege) schlaegt an - vorher K14 „immer packen“ und nachsehen, wer noch 1.3 hat."""
+    Eintraege) schlaegt an - vorher K14 „immer packen“ und nachsehen, wer noch 1.3 hat.
+
+    22.12.2026, B2 Teil 2 (9 101 Eintraege): Der volle Stand passt ungepackt nicht mehr,
+    die App packt seit 2.1 immer (K14). Hier zaehlt darum die gepackte Groesse, gzip und
+    Base64 wie cloudPacken(); im Browser misst sie tests_e2e/test_cloud_packen.py."""
     grenze = int(re.search(r"const CLOUD_GROESSE_MAX = (\d+);", index_html).group(1))
     ids = list(dict.fromkeys(w["id"] for k in grunddaten["kategorien"] for w in k["words"]))
     kompakt = dict(ensure_ascii=False, separators=(",", ":"))
     kartei = len(json.dumps({"tag": 9999, "n": 30, "w": {i: [6, 9999, 9999] for i in ids}}, **kompakt).encode("utf-8"))
     gewusst = len(json.dumps(ids, **kompakt).encode("utf-8"))
-    assert kartei / len(ids) < 60, kartei / len(ids)
-    assert kartei + gewusst < grenze, (kartei + gewusst, grenze)
+    assert kartei / len(ids) < 65, kartei / len(ids)
+    import base64
+    import gzip
+    roh = json.dumps({"gewusst": ids, "kartei": [[6, 9999, 9999]] * len(ids)}, **kompakt).encode("utf-8")
+    gepackt = len(base64.b64encode(gzip.compress(roh)))
+    assert kartei + gewusst > grenze       # sonst braeuchte es das Packen nicht
+    assert gepackt < grenze * 0.4, (gepackt, grenze)

@@ -86,7 +86,7 @@ def test_erste_form_behaelt_ihre_aufnahme():
     assert _nummer(emir["dozvoljavati"]["datei"]) < ERSTE
 
 
-def test_was_wartete_hat_jetzt_eine_nummer_hinter_dem_zahnarzt():
+def test_was_wartete_hat_jetzt_eine_nummer_hinter_dem_zahnarzt(grunddaten):
     """Seit dem 07.11.2026 hat Emir gesprochen, was wartete (Ton-Schritt der Pakete 10
     bis 20). Der Satz zu smijeh kam als letzter am 08.11.2026: Ajdin nimmt die alte
     Aufnahme w4691, jetzt w5331. tests/offen_p1020.json ist seitdem leer."""
@@ -98,7 +98,8 @@ def test_was_wartete_hat_jetzt_eine_nummer_hinter_dem_zahnarzt():
             assert k not in emir, k
         else:
             assert _nummer(emir[k]["datei"]) >= 5317, (k, emir[k])
-    assert offen_p1020.TON == frozenset()
+    import b2_neu
+    assert b2_neu.offen_nur_b2(offen_p1020.TON, grunddaten)      # leer bis zu 2.1
     assert emir["smijeh je najbolji lijek."]["datei"] == "w5331.mp3"
 
 
