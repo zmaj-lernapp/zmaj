@@ -36,6 +36,7 @@ import time
 import pytest
 from conftest import Seite
 from firebase_attrappe import FIREBASE, Attrappe, dok_pfad, wege
+from gepackt import datei_aus, stand_aus
 
 DOK = dok_pfad()
 
@@ -77,7 +78,7 @@ def _fertig(seite):
 
 
 def _im_dok(attrappe):
-    return json.loads(attrappe.dok["daten"]["stringValue"])["stand"]
+    return stand_aus(attrappe.dok["daten"]["stringValue"])
 
 
 def _tage(von, bis):
@@ -269,7 +270,7 @@ def test_hoechstens_zwei_am_tag_und_keiner_ohne_aenderung(seite, heute_stand):
     assert seite.js(ABGLEICH, "pause") == "fehler"
     seite.js("() => { ablage.offline = false; }")
     assert seite.js(ABGLEICH, "vorn") == "gespeichert"
-    assert "probe:zwei" in json.loads(seite.js("() => ablage.dok.text"))["stand"]["gewusst"]
+    assert "probe:zwei" in stand_aus(seite.js("() => ablage.dok.text"))["gewusst"]
     seite.js(LERNEN, "probe:drei")
     for anlass in ("pause", "vorn", "ende", "start"):
         assert seite.js(ABGLEICH, anlass) in ("nichts", "gelesen"), anlass
@@ -278,7 +279,7 @@ def test_hoechstens_zwei_am_tag_und_keiner_ohne_aenderung(seite, heute_stand):
     # Tag 2: probe:drei ist noch nicht oben - der Start holt es nach.
     _uhr(seite, tag1 + datetime.timedelta(days=1), 8)
     assert seite.js(ABGLEICH, "start") == "gespeichert"
-    assert "probe:drei" in json.loads(seite.js("() => ablage.dok.text"))["stand"]["gewusst"]
+    assert "probe:drei" in stand_aus(seite.js("() => ablage.dok.text"))["gewusst"]
     assert seite.js(ABGLEICH, "pause") == "nichts"
     assert seite.js(ABGLEICH, "ende") == "nichts"                 # nichts Neues
     seite.js(LERNEN, "probe:vier")
@@ -325,7 +326,7 @@ def test_gleichzeitige_abgleiche_ueberholen_sich_nicht(seite, heute_stand):
     seite.js("() => { cloudLaeuft = false; }")
     _uhr(seite, tag1 + datetime.timedelta(days=1), 9)
     assert seite.js(ABGLEICH, "vorn") == "gespeichert"
-    assert "probe:drei" in json.loads(seite.js("() => ablage.dok.text"))["stand"]["gewusst"]
+    assert "probe:drei" in stand_aus(seite.js("() => ablage.dok.text"))["gewusst"]
     assert seite.fehler == []
 
 
@@ -464,7 +465,7 @@ LERNEN_UND_ENDE = "async (w) => { known.add(w); saveProgress(); return await clo
 
 def _a_schreibt(attrappe, wort, rev):
     """Ein anderes Geraet hat geschrieben: ein Wort mehr in gewusst, neue rev."""
-    datei = json.loads(attrappe.dok["daten"]["stringValue"])
+    datei = datei_aus(attrappe.dok["daten"]["stringValue"])
     datei["stand"]["gewusst"] = sorted(set(datei["stand"]["gewusst"]) | {wort})
     attrappe.dok = {"daten": {"stringValue": json.dumps(datei)}, "rev": {"stringValue": rev}}
 

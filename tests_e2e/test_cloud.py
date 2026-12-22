@@ -38,6 +38,7 @@ import time
 
 import pytest
 from conftest import Seite
+from gepackt import datei_aus, stand_aus
 
 # Die Attrappe steht seit 28.10.2026 in firebase_attrappe.py, die Demo mit
 # eingeschalteter Anmeldung (cloud_html) in conftest.py.
@@ -258,7 +259,7 @@ def test_kaputte_gegenseite_wird_gefiltert(seite, heute_stand):
     assert "lv:x" not in z["wann"]
     # In der Cloud steht danach ein sauberer Stand im Format der Sicherungsdatei.
     dok = seite.js("() => ablage.dok")
-    datei = json.loads(dok["text"])
+    datei = datei_aus(dok["text"])
     assert datei["app"] == "zmaj" and datei["version"] == 1
     assert set(datei["stand"]) == set(seite.js("() => Object.keys(standAlsObjekt())"))
     assert "premium" not in datei["stand"] and dok["rev"] != "anderes-geraet.1"
@@ -266,7 +267,7 @@ def test_kaputte_gegenseite_wird_gefiltert(seite, heute_stand):
     # Kein JSON: nichts einzuarbeiten, der eigene Stand ersetzt es.
     seite.js("() => { ablage.dok = {text: '{kaputt', rev: 'anderes-geraet.2'}; known.add('neu:wort'); }")
     assert seite.js("async () => await cloudAbgleich('pause', adapter)") == "gespeichert"
-    assert "neu:wort" in json.loads(seite.js("() => ablage.dok.text"))["stand"]["gewusst"]
+    assert "neu:wort" in stand_aus(seite.js("() => ablage.dok.text"))["gewusst"]
     assert seite.js(ZUSTAND)["woerter"] == sorted(vorher["ids"] + [fremd, "neu:wort"])
     assert seite.fehler == []
 
@@ -331,7 +332,7 @@ def test_hoechstens_einmal_am_tag_und_nur_bei_aenderungen(seite, heute_stand):
     # Schreiben des Tages.
     _uhr(seite, tag1 + datetime.timedelta(days=1), 9)
     assert seite.js(ABGLEICH, "start") == "gespeichert"      # probe:qx2 kommt jetzt mit
-    assert "probe:qx2" in json.loads(seite.js("() => ablage.dok.text"))["stand"]["gewusst"]
+    assert "probe:qx2" in stand_aus(seite.js("() => ablage.dok.text"))["gewusst"]
     assert seite.js(ABGLEICH, "pause") == "nichts"
     assert seite.js(ZAEHLER) == {"anmelden": 1, "laden": 3, "speichern": 3, "loeschen": 0}
 
@@ -371,13 +372,13 @@ def test_zweites_geraet_wird_eingearbeitet_weggenommenes_bleibt_weg(seite, heute
     assert seite.js(ABGLEICH, "start") == "gespeichert"
     assert seite.js("() => Object.keys(stern)") == []
     assert seite.js(ABGLEICH, "pause") == "nichts"
-    assert json.loads(seite.js("() => ablage.dok.text"))["stand"]["stern"] == {}
+    assert stand_aus(seite.js("() => ablage.dok.text"))["stern"] == {}
 
     # Ein zweites Geraet hat geschrieben: dessen Woerter und Sterne kommen
     # dazu, die eigenen bleiben.
     _uhr(seite, tag1 + datetime.timedelta(days=2), 10)
-    seite.js("""(k) => {
-        const s = JSON.parse(ablage.dok.text);
+    seite.js("""async (k) => {
+        const s = {app: 'zmaj', version: 1, stand: await cloudStandLesen(ablage.dok.text)};
         s.stand.gewusst = ['tablet:wort'];
         s.stand.stern = {[k]: {z: Date.now() - 1000, r: 0}};
         s.stand.muenzen_ges = 0; s.stand.besitz = [];
@@ -387,7 +388,7 @@ def test_zweites_geraet_wird_eingearbeitet_weggenommenes_bleibt_weg(seite, heute
     z = seite.js("() => ({w: [...known].sort(), s: Object.keys(stern), rev: cloudMerker().rev})")
     assert z == {"w": ["eigen:wort", "tablet:wort"], "s": [tablet], "rev": "tablet.1"}, z
     assert seite.js(ABGLEICH, "pause") == "gespeichert"
-    stand = json.loads(seite.js("() => ablage.dok.text"))["stand"]
+    stand = stand_aus(seite.js("() => ablage.dok.text"))
     assert stand["gewusst"] == ["eigen:wort", "tablet:wort"]
     # Und nach dem eigenen Schreiben wird nicht noch einmal zusammengefuehrt.
     _uhr(seite, tag1 + datetime.timedelta(days=3), 10)
@@ -419,7 +420,7 @@ def test_firestore_adapter_gegen_attrappe(seite, heute_stand, cloud_html):
         ("PATCH", dok_pfad, "Bearer id-1")]
     assert set(attrappe.dok) == {"daten", "rev"}
     assert attrappe.masken == [None]      # noch kein rev gemerkt: alles lesen (13.11.2026)
-    datei = json.loads(attrappe.dok["daten"]["stringValue"])
+    datei = datei_aus(attrappe.dok["daten"]["stringValue"])
     assert datei["app"] == "zmaj" and "stand" in datei
     merker = seite.js("() => JSON.parse(localStorage.getItem('zmaj_cloud'))")
     assert merker["uid"] == UID and merker["art"] == "anonym" and merker["rev"] == attrappe.dok["rev"]["stringValue"]
@@ -435,7 +436,7 @@ def test_firestore_adapter_gegen_attrappe(seite, heute_stand, cloud_html):
     assert [a for a, _, _ in attrappe.anfragen] == ["GET", "PATCH"]
     # Erst nachsehen (13.11.2026): niemand sonst hat geschrieben, gelesen wird nur rev.
     assert attrappe.masken[-1] == ["rev"]
-    assert "neu:im-hintergrund" in json.loads(attrappe.dok["daten"]["stringValue"])["stand"]["gewusst"]
+    assert "neu:im-hintergrund" in stand_aus(attrappe.dok["daten"]["stringValue"])["gewusst"]
 
     # Neu geladen ist der Ausweis weg: der Start holt mit dem gemerkten
     # Erneuerungsschluessel einen neuen und sieht nach. Bis zum 17.11.2026
@@ -660,11 +661,11 @@ def test_cloud_behaelt_felder_eines_neueren_geraets(seite, heute_stand):
     seite.starten(stand=heute_stand(wdh=WDH_ALT))
     seite.js(ADAPTER)
     assert seite.js("async () => await cloudAnmelden('anonym', adapter)") is True
-    assert json.loads(seite.js("() => ablage.dok.text"))["stand"]["wdh"] == WDH_ALT
+    assert stand_aus(seite.js("() => ablage.dok.text"))["wdh"] == WDH_ALT
 
     # Ein Tablet mit v110 schreibt neuere Wiederholungsdaten und ein neues Feld.
     _uhr(seite, tag1 + datetime.timedelta(days=1), 10)
-    seite.js("""(w) => { const s = JSON.parse(ablage.dok.text);
+    seite.js("""async (w) => { const s = {app: 'zmaj', version: 1, stand: await cloudStandLesen(ablage.dok.text)};
                          s.stand.wdh = w; s.stand.v110 = {an: true}; s.stand.gewusst.push('tablet:wort');
                          ablage.dok = {text: JSON.stringify(s), rev: 'tablet.1'}; }""", WDH_NEU)
     assert seite.js(ABGLEICH, "start") == "zusammengefuehrt"
@@ -673,7 +674,7 @@ def test_cloud_behaelt_felder_eines_neueren_geraets(seite, heute_stand):
     # die alte eigene Kopie kommt nicht zurueck.
     seite.js("() => known.add('handy:wort')")
     assert seite.js(ABGLEICH, "pause") == "gespeichert"
-    stand = json.loads(seite.js("() => ablage.dok.text"))["stand"]
+    stand = stand_aus(seite.js("() => ablage.dok.text"))
     assert stand["wdh"] == WDH_NEU and stand["v110"] == {"an": True}
     assert {"tablet:wort", "handy:wort"} <= set(stand["gewusst"])
     assert seite.fehler == []
@@ -717,16 +718,35 @@ def test_cloud_grenze_in_bytes(seite, heute_stand):
     assert seite.js(ABGLEICH, "abmelden") == "gespeichert"
     text = seite.js("() => ablage.dok.text")
     assert len(text.encode("utf-8")) <= 900000
-    stand = json.loads(text)["stand"]
+    stand = stand_aus(text)
     assert "probe" not in stand and stand["klein"] == {"a": 1} and "probe:wort" in stand["gewusst"]
     assert seite.js("() => [Object.keys(standFremd), cloudMerker().fremd]") == [["probe", "klein"], ["klein"]]
     seite.js("() => { standFremd = {probe: 'c'.repeat(500000)}; }")
     assert seite.js(ABGLEICH, "abmelden") == "gespeichert"
-    assert len(json.loads(seite.js("() => ablage.dok.text"))["stand"]["probe"]) == 500000   # passt: alte Form
+    assert len(stand_aus(seite.js("() => ablage.dok.text"))["probe"]) == 500000
     # Erst wenn schon die eigenen Felder nicht passen, auch gepackt nicht.
     seite.js("() => { standFremd = {}; wann = {probe: zufall(950000)}; }")
     assert seite.js(ABGLEICH, "abmelden") == "zu gross"
-    assert len(json.loads(seite.js("() => ablage.dok.text"))["stand"]["probe"]) == 500000
+    assert len(stand_aus(seite.js("() => ablage.dok.text"))["probe"]) == 500000
+    assert seite.fehler == []
+
+
+def test_eigener_stand_nur_gepackt_passend_und_fremdes_zu_gross(seite, heute_stand):
+    """Mit B2 kann der eigene Stand ungepackt ueber der Grenze liegen. Ein
+    grosses fremdes Feld, das sich nicht packen laesst, darf ihn dann nicht
+    festhalten: Der eigene geht gepackt hoch, das fremde bleibt hier."""
+    seite.starten(stand=heute_stand())
+    seite.js(ADAPTER)
+    seite.js(ZUFALL)
+    assert seite.js("async () => await cloudAnmelden('anonym', adapter)") is True
+    seite.js("""() => { for(let i = 0; i < 40000; i++) known.add('probe:ein langes Wort Nummer ' + i);
+                        standFremd = {probe: zufall(950000)}; }""")
+    assert seite.js(ABGLEICH, "abmelden") == "gespeichert"
+    text = seite.js("() => ablage.dok.text")
+    assert len(text.encode("utf-8")) <= 900000 and list(json.loads(text)["stand"]) == ["gepackt1"]
+    stand = stand_aus(text)
+    assert set(stand["gewusst"]) == set(seite.js("() => [...known]")) and "probe" not in stand
+    assert seite.js("() => [Object.keys(standFremd), cloudMerker().fremd]") == [["probe"], []]
     assert seite.fehler == []
 
 
@@ -763,14 +783,14 @@ def test_cloud_ersetzt_grosses_feld_ohne_alles_zu_verlieren(seite, heute_stand):
     assert seite.js("async () => await cloudAnmelden('anonym', adapter)") is True
     assert seite.js("() => cloudMerker().fremd") == ["wdh_alt"]
     _uhr(seite, tag1 + datetime.timedelta(days=1), 10)
-    seite.js("""() => { const s = JSON.parse(ablage.dok.text);
+    seite.js("""async () => { const s = {app: 'zmaj', version: 1, stand: await cloudStandLesen(ablage.dok.text)};
                         delete s.stand.wdh_alt; s.stand.wdh_neu = 'b'.repeat(450000);
                         ablage.dok = {text: JSON.stringify(s), rev: 'tablet.2'}; }""")
     assert seite.js(ABGLEICH, "start") == "zusammengefuehrt"
     assert seite.js("() => Object.keys(standFremd)") == ["wdh_neu"]
     seite.js("() => known.add('handy:wort')")
     assert seite.js(ABGLEICH, "pause") == "gespeichert"
-    stand = json.loads(seite.js("() => ablage.dok.text"))["stand"]
+    stand = stand_aus(seite.js("() => ablage.dok.text"))
     assert stand["wdh_neu"] == "b" * 450000 and "wdh_alt" not in stand
     assert "handy:wort" in stand["gewusst"]
     assert seite.fehler == []
@@ -791,14 +811,14 @@ def test_geloeschtes_fremdes_feld_kommt_nicht_zurueck(seite, heute_stand):
     # Ein Feld aus einer Sicherungsdatei, noch nicht hochgeladen.
     seite.js("() => { standFremd = Object.assign({}, standFremd, {aus_datei: {d: 1}}); }")
     _uhr(seite, tag1 + datetime.timedelta(days=1), 10)
-    seite.js("""() => { const s = JSON.parse(ablage.dok.text);
+    seite.js("""async () => { const s = {app: 'zmaj', version: 1, stand: await cloudStandLesen(ablage.dok.text)};
                         delete s.stand.wdh_v1; s.stand.wdh_v2 = {a: 2};
                         ablage.dok = {text: JSON.stringify(s), rev: 'tablet.3'}; }""")
     # aus_datei ist hier neu und noch nicht oben: Seit 17.11.2026 holt der
     # Start das Schreiben gleich nach, erst zusammengefuehrt, dann geschrieben.
     assert seite.js(ABGLEICH, "start") == "gespeichert"
     assert "wdh_v1" not in seite.js("() => standFremd")
-    stand = json.loads(seite.js("() => ablage.dok.text"))["stand"]
+    stand = stand_aus(seite.js("() => ablage.dok.text"))
     assert {k: v for k, v in stand.items() if k not in bekannt} == {"wdh_v2": {"a": 2}, "aus_datei": {"d": 1}}
     assert sorted(seite.js("() => cloudMerker().fremd")) == ["aus_datei", "wdh_v2"]
     assert seite.js(ABGLEICH, "pause") == "nichts"
@@ -841,7 +861,7 @@ def _letzte_tage(n=3):
 
 
 def _stand_im_dok(dok):
-    return json.loads(dok["text"])["stand"]
+    return stand_aus(dok["text"])
 
 
 def _gelernt_passt(s, soll):

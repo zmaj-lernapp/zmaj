@@ -113,6 +113,10 @@ const utf8Laenge = s => { try{ return new TextEncoder().encode(s).length; }catch
         nicht. Ein Geraet mit 1.3 merkt davon nichts.
      2. Ein bis zwei Monate spaeter, wenn kaum noch jemand 1.3 hat:
         CLOUD_IMMER_PACKEN auf true. Das spart Platz und Datenverkehr.
+        Seit 22.12.2026 (fuer 2.1, vor den B2-Woertern) ist es so weit.
+        1.4 bis 2.0 lesen gepackt seit dem 19.11.2026 und schreiben ihren
+        Stand weiter in der alten Form, bis sie aktualisiert sind - beides
+        wechselt sich dann im selben Dokument ab, ohne dass etwas fehlt.
    Auch gepackt ist das Dokument eine gewoehnliche Sicherung,
    {app:'zmaj', version:1, datum, stand:{gepackt1:'<Base64>'}}. Darum
    verliert ein Geraet mit 1.1 bis 1.3 nichts: Es haelt gepackt1 fuer das
@@ -692,6 +696,14 @@ async function cloudAbgleich(anlass, adapter = cloudAdapter()){
       const platz = CLOUD_GROESSE_MAX - utf8Laenge(JSON.stringify(sicherungObjekt(eigen)));
       oben = Object.assign(eigen, standFremdAus(stand, platz));
       text = JSON.stringify(sicherungObjekt(oben));
+      /* Mit B2 kann schon der eigene Stand ungepackt zu gross sein
+         (22.12.2026). Dann gepackt ohne die fremden Felder, sonst hielte
+         ein grosses fremdes Feld den Lernfortschritt fest ('zu gross'). */
+      if(utf8Laenge(text) > CLOUD_GROESSE_MAX){
+        const nurEigen = Object.fromEntries(Object.entries(stand).filter(([k]) => STAND_FELDER.has(k)));
+        const p = await cloudPacken(sicherungObjekt(nurEigen));
+        if(p && utf8Laenge(p) <= CLOUD_GROESSE_MAX){ oben = nurEigen; text = p; }
+      }
     }
     if(utf8Laenge(text) > CLOUD_GROESSE_MAX){ cloudMerkerSetzen(m, true); return 'zu gross'; }
     const rev = cloudRev();

@@ -31,6 +31,7 @@ import json
 
 import pytest
 from conftest import Seite
+from gepackt import stand_aus
 
 ABSTAENDE = [1, 3, 7, 14, 30, 90, 180]
 APP_START = datetime.date(2026, 8, 1)
@@ -698,10 +699,10 @@ def test_cloud_je_wort_der_zuletzt_geuebte(seite, heute_stand):
         ids[0]: [2, h + 7, h], ids[1]: [3, h + 10, h - 4], ids[2]: [1, h + 2, h - 1], ids[3]: [0, h + 1, h]}}))
     seite.js("() => { window.ablage = {}; window.adapter = cloudSpeicherAdapter(window.ablage); }")
     assert seite.js("async () => await cloudAnmelden('anonym', adapter)") is True
-    assert json.loads(seite.js("() => ablage.dok.text"))["stand"]["kartei"]["w"][ids[0]] == [2, h + 7, h]
+    assert stand_aus(seite.js("() => ablage.dok.text"))["kartei"]["w"][ids[0]] == [2, h + 7, h]
     # Am naechsten Tag hat ein Tablet geuebt: ids[1] spaeter, ids[2] am selben Tag mit frueherem Termin
     _uhr(seite, tag1 + datetime.timedelta(days=1))
-    seite.js("""([ids, h]) => { const s = JSON.parse(ablage.dok.text);
+    seite.js("""async ([ids, h]) => { const s = {app: 'zmaj', version: 1, stand: await cloudStandLesen(ablage.dok.text)};
         s.stand.kartei = {tag: h + 1, n: 5, w: {[ids[1]]: [1, h + 4, h + 1], [ids[2]]: [0, h + 1, h - 1],
                                               [ids[0]]: [1, h + 3, h - 2]}};
         ablage.dok = {text: JSON.stringify(s), rev: 'tablet.1'}; }""", [ids, h])
@@ -714,7 +715,7 @@ def test_cloud_je_wort_der_zuletzt_geuebte(seite, heute_stand):
     assert [k["tag"], k["n"]] == [h + 1, 5]
     seite.js("(id) => karteiAntwort({typ: 'mc', w: wortNachId(id).w}, true)", ids[3])
     assert seite.js("async () => await cloudAbgleich('pause', adapter)") == "gespeichert"
-    oben = json.loads(seite.js("() => ablage.dok.text"))["stand"]["kartei"]
+    oben = stand_aus(seite.js("() => ablage.dok.text"))["kartei"]
     assert oben == seite.js("() => kartei") and oben["w"][ids[3]] == [1, h + 4, h + 1]
     assert seite.fehler == []
 
@@ -763,7 +764,7 @@ def test_groesse_bleibt_weit_unter_der_cloud_grenze(seite, heute_stand):
     # Entschieden am 13.11.2026: Weg A, ueber der Grenze packt die App (1.4, cloud_stand.js,
     # tests_e2e/test_cloud_packen.py). Mit K2 und K7 (27.11.2026, 8 191 Eintraege) hat die
     # 97 %-Marke angeschlagen: 877 424 Byte, 97,5 %. Die Marke steht jetzt bei der Grenze
-    # selbst; B2 Teil 2 schlaegt an - vorher K14 „immer packen“ (Plan 1.5).
+    # selbst. K14 „immer packen“ ist seit 22.12.2026 an (2.1).
     assert je_wort < 60, je_wort
     assert z["ganz"] < z["max"], z
     assert seite.fehler == []

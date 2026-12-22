@@ -366,14 +366,13 @@ def test_main_ohne_zugang_bricht_vor_dem_bau_ab(monkeypatch, tmp_path):
 
 # ---- Gepackt sichern, Weg A (Ajdin am 13.11.2026) ----
 # Schritt 1 (1.4): packen nur, wenn die alte Form nicht mehr passt. Schritt 2
-# ("immer packen", ein bis zwei Monate spaeter) kommt ueber die Quelle. Fuer
-# den Handytest mit einem Geraet mit 1.3 gibt es die Test-App mit
-# --immer-packen. Das Verhalten pruefen tests_e2e/test_cloud_packen.py.
+# ("immer packen") steht seit 22.12.2026 (2.1) in der Quelle. --immer-packen
+# schaltet sie nur noch in einer Kopie ein, in der sie aus ist. Das Verhalten pruefen tests_e2e/test_cloud_packen.py.
 
-def test_packen_in_der_quelle_noch_schritt_1(index_html):
+def test_packen_in_der_quelle_schritt_2(index_html):
     import app_bauen
-    assert index_html.count(app_bauen.PACKEN_AUS) == 1
-    assert app_bauen.PACKEN_AN not in index_html
+    assert index_html.count(app_bauen.PACKEN_AN) == 1
+    assert app_bauen.PACKEN_AUS not in index_html
     assert index_html.count("const CLOUD_PACK_FELD = 'gepackt1';") == 1
 
 
@@ -383,6 +382,10 @@ def test_immer_packen_nur_in_der_kopie(tmp_path):
     kopie.write_bytes(("a\r\n" + app_bauen.PACKEN_AUS + "\r\nb\n").encode("utf-8"))
     app_bauen.immer_packen_einschalten(str(kopie))
     assert kopie.read_bytes() == ("a\r\n" + app_bauen.PACKEN_AN + "\r\nb\n").encode("utf-8")
+    # Schon an (wie seit 2.1 in der Quelle): die Datei bleibt, wie sie ist.
+    schon_an = kopie.read_bytes()
+    app_bauen.immer_packen_einschalten(str(kopie))
+    assert kopie.read_bytes() == schon_an
     # Steht der Anker nicht genau einmal da, bricht der Bau ab, und die
     # Datei bleibt, wie sie war.
     for roh in (b"a\n", (app_bauen.PACKEN_AUS * 2).encode("utf-8")):

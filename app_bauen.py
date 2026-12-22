@@ -258,6 +258,9 @@ PACKEN_AN = "const CLOUD_IMMER_PACKEN = true;"
 def immer_packen_einschalten(pfad=None):
     """Schaltet in der KOPIE www/index.html CLOUD_IMMER_PACKEN ein.
 
+    Seit 22.12.2026 (2.1, Schritt 2) steht der Schalter in der Quelle schon
+    auf true; dann ist hier nichts zu tun.
+
     Seit 13.11.2026 (Cloud-Sicherung, Weg A) schreibt 1.4 die Sicherung
     erst gepackt, wenn die alte Form nicht mehr unter die Grenze passt - mit
     dem Wortschatz von 1.4 kommt das bei niemandem vor. Damit der Handytest
@@ -268,6 +271,9 @@ def immer_packen_einschalten(pfad=None):
     pfad = pfad or os.path.join(WWW, "index.html")
     with io.open(pfad, encoding="utf-8", newline="") as f:
         text = f.read()
+    if text.count(PACKEN_AN) == 1 and PACKEN_AUS not in text:
+        print("\nIMMER PACKEN: steht schon in der Quelle (seit 2.1).")
+        return
     if text.count(PACKEN_AUS) != 1:
         raise SystemExit("ABBRUCH: '%s' steht nicht genau einmal in %s." % (PACKEN_AUS, pfad))
     with io.open(pfad, "w", encoding="utf-8", newline="") as f:

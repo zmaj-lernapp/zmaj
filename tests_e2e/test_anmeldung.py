@@ -22,6 +22,7 @@ import json
 import pytest
 from conftest import DURCHSPIELEN
 from firebase_attrappe import CLIENT, FIREBASE, UID, Attrappe, dok_pfad, wege
+from gepackt import datei_aus, stand_aus
 
 KONTO = "identitytoolkit.googleapis.com/v1/accounts:"
 
@@ -358,7 +359,7 @@ def test_konto_mit_email_anlegen(seite, heute_stand, cloud_html):
     assert m["art"] == "passwort" and m["uid"] == uid and m["email"] == "neu@probe.example" and m["token"] == "r-" + uid
     assert [w for w in wege(attrappe) if w[1] != KONTO + "sendOobCode"] == [
         ("POST", KONTO + "signUp"), ("GET", dok_pfad(uid)), ("PATCH", dok_pfad(uid))]
-    assert "probe:geraet" in json.loads(attrappe.doks[uid]["daten"]["stringValue"])["stand"]["gewusst"]
+    assert "probe:geraet" in stand_aus(attrappe.doks[uid]["daten"]["stringValue"])["gewusst"]
     for _ in range(40):
         if attrappe.mails:
             break
@@ -599,7 +600,7 @@ def test_neues_geraet_anmelden_behaelt_schutz_und_einstieg(seite, cloud_html):
                             offen: CATEGORIES.filter((c, i) => isUnlocked(i)).length, woerter: [...known]})""")
     assert z["merker"] and z["schutz"] == konto["schutz"] and z["bis"] == kennung, z
     assert z["dran"] == seite.js("() => CATEGORIES[56].id") and z["offen"] == 57 and "probe:konto" in z["woerter"], z
-    oben = json.loads(attrappe.doks[UID]["daten"]["stringValue"])["stand"]
+    oben = stand_aus(attrappe.doks[UID]["daten"]["stringValue"])
     assert oben["schutz"] == konto["schutz"] and oben["einstufung"]["bis"] == kennung
     assert set(level) <= set(oben["bestanden"]) and "probe:konto" in oben["gewusst"]
     assert seite.fehler == []
@@ -650,7 +651,7 @@ def test_bestand_wird_vereinigt_und_bleibt_angemeldet(seite, heute_stand, cloud_
     z = seite.js("() => ({w: [...known].sort(), t: [...days].sort(), s: streak(), sicht: sichtbar('pfad')})")
     assert z["w"] == ["probe:geraet", "probe:tablet"] and z["s"] == serie and z["sicht"]
     assert gestern in z["t"] and heute.isoformat() in z["t"]
-    assert json.loads(attrappe.doks[uid]["daten"]["stringValue"])["stand"]["gewusst"] == ["probe:geraet", "probe:tablet"]
+    assert stand_aus(attrappe.doks[uid]["daten"]["stringValue"])["gewusst"] == ["probe:geraet", "probe:tablet"]
 
     # Neu laden, auch mit einer veraenderten Seite als "Update": angemeldet,
     # ohne Anmeldeseite, und ohne eine einzige Anmeldung bei Firebase.
@@ -672,7 +673,8 @@ def test_bestand_wird_vereinigt_und_bleibt_angemeldet(seite, heute_stand, cloud_
     # Der Schluessel landet nirgends: nicht in der Sicherungsdatei, nicht in
     # der Cloud, auch nicht die Adresse; rev ohne Geraetekennung.
     dok = attrappe.doks[uid]
-    for text in (seite.js("() => sicherungInhalt()"), dok["daten"]["stringValue"]):
+    offen = json.dumps(datei_aus(dok["daten"]["stringValue"]), ensure_ascii=False)     # ausgepackt suchen
+    for text in (seite.js("() => sicherungInhalt()"), dok["daten"]["stringValue"], offen):
         assert "r-" + uid not in text and "zmaj_cloud" not in text and "alt@probe.example" not in text
     assert seite.js("(rev) => rev.indexOf(geraetId()) < 0", dok["rev"]["stringValue"])
     assert seite.fehler == []
@@ -857,7 +859,7 @@ def test_abmelden(seite, heute_stand, cloud_html):
     seite.page.click("#frJa")
     seite.page.wait_for_function("() => sichtbar('profileView')")
     assert [w for w in wege(attrappe)] == [("GET", dok_pfad(uid)), ("PATCH", dok_pfad(uid))]
-    assert "probe:zuletzt" in json.loads(attrappe.doks[uid]["daten"]["stringValue"])["stand"]["gewusst"]
+    assert "probe:zuletzt" in stand_aus(attrappe.doks[uid]["daten"]["stringValue"])["gewusst"]
     z = seite.js(ZUSTAND)
     assert z["merker"] is None and z["woerter"] == 0 and z["tage"] == 0
     assert z["titel"] == _t(seite, "konto.anmelden_titel") and z["frage"] == _t(seite, "anm.text_abgemeldet")
@@ -1003,7 +1005,7 @@ def test_abmelden_bei_ungueltiger_sitzung_bleibt_der_lernstand(seite, heute_stan
     attrappe.token_fehler = None
     _mail_anmelden(seite, "ich@probe.example", "geheim-123")
     assert seite.js(ZUSTAND)["sicht"] == ["pfad"]
-    gewusst = json.loads(attrappe.doks[uid]["daten"]["stringValue"])["stand"]["gewusst"]
+    gewusst = stand_aus(attrappe.doks[uid]["daten"]["stringValue"])["gewusst"]
     assert "probe:abends" in gewusst and "probe:geraet" in gewusst
     assert seite.fehler == []
 

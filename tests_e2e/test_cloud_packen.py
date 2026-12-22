@@ -20,6 +20,8 @@ Release\\Entscheidungen_2026-11-13\\cloud.md, Fragen 2a, 3a, 4a. Geprueft wird:
     Randfall, in dem 1.3 das gepackte Feld aus Platzgruenden fallen laesst.
   - Die Test-App von app_bauen.py --immer-packen mit 1.3 und 1.4, wie im
     Handytest (Release\\Entscheidungen_2026-11-13\\cloud_handytest.md).
+  - 2.1 packt immer (Schritt 2, 22.12.2026) und teilt sich das Dokument
+    tagelang mit einem Geraet auf 1.4 bis 2.0, ohne dass etwas fehlt.
   - Ein Geraet traegt gepackt1 noch von 1.3 und wird auf 1.4 aktualisiert
     (Schritt 1 und Schritt 2): es packt gepackt1 vor dem Schreiben aus, und
     ein neues Geraet hat alles, auch wenn das schreibende weg ist
@@ -99,10 +101,35 @@ def _geraet(browser, basis):
     return ctx, Seite(ctx.new_page(), basis)
 
 
+# Seit 22.12.2026 (2.1) packt die Quelle immer (CLOUD_IMMER_PACKEN, Schritt 2).
+# seite und zweites sind hier Geraete mit 1.4 bis 2.0 (Schritt 1): Die gibt es
+# noch lange, und sie teilen sich das Dokument mit 2.1. Der Cloud-Code ist
+# derselbe, nur der Schalter steht auf aus. Geraete mit 2.1: geraet_immer.
+@pytest.fixture(scope="session")
+def html_schritt1(wurzelordner):
+    import app_bauen
+    with open(os.path.join(wurzelordner, "app", "index.html"), "rb") as f:
+        html = f.read()
+    an, aus = app_bauen.PACKEN_AN.encode("utf-8"), app_bauen.PACKEN_AUS.encode("utf-8")
+    assert html.count(an) == 1 and aus not in html
+    return html.replace(an, aus)
+
+
+def _mit(s, html):
+    s.page.route("**/app/index.html", lambda r: r.fulfill(
+        status=200, content_type="text/html; charset=utf-8", body=html))
+    return s
+
+
 @pytest.fixture
-def zweites(browser, basis):
+def seite(seite, html_schritt1):
+    return _mit(seite, html_schritt1)
+
+
+@pytest.fixture
+def zweites(browser, basis, html_schritt1):
     ctx, s = _geraet(browser, basis)
-    yield s
+    yield _mit(s, html_schritt1)
     ctx.close()
 
 
@@ -538,8 +565,8 @@ def test_randfall_13_laesst_gepacktes_fallen_und_14_bringt_alles_zurueck(seite, 
 
 @pytest.fixture(scope="session")
 def html_immer(wurzelordner, tmp_path_factory):
-    """Die Test-App aus app_bauen.py --immer-packen: CLOUD_IMMER_PACKEN an,
-    eingesetzt mit immer_packen_einschalten() wie beim Bauen."""
+    """Die App ab 2.1: CLOUD_IMMER_PACKEN steht in der Quelle auf an, und
+    immer_packen_einschalten() (--immer-packen) laesst sie dann so."""
     import app_bauen
     kopie = tmp_path_factory.mktemp("immerpacken") / "index.html"
     shutil.copyfile(os.path.join(wurzelordner, "app", "index.html"), str(kopie))
@@ -552,10 +579,75 @@ def html_immer(wurzelordner, tmp_path_factory):
 @pytest.fixture
 def geraet_immer(browser, basis, html_immer):
     ctx, s = _geraet(browser, basis)
-    s.page.route("**/app/index.html", lambda r: r.fulfill(
-        status=200, content_type="text/html; charset=utf-8", body=html_immer))
-    yield s
+    yield _mit(s, html_immer)
     ctx.close()
+
+
+def test_21_packt_auch_kleine_staende_und_wechselt_sich_mit_20_ab(geraet_immer, seite, heute_stand):
+    """Handy mit 2.1, Tablet noch mit 2.0, dasselbe Konto, mehrere Tage: 2.1
+    schreibt gepackt, 2.0 die alte Form, beide lesen beides. Nach jedem
+    Abgleich haben beide alles, auch Sterne, Kartei, Muenzen und Level."""
+    neu, alt = geraet_immer, seite
+    tag = datetime.date.today()
+    _uhr(neu, tag)
+    _uhr(alt, tag)
+    neu.starten(stand=heute_stand())
+    alt.starten(stand=heute_stand())
+    assert neu.js("() => CLOUD_IMMER_PACKEN") is True and alt.js("() => CLOUD_IMMER_PACKEN") is False
+    neu.js("""() => { CATEGORIES[0].words.slice(0, 6).forEach(w => { known.add(w.id);
+                          kartei.w[w.id] = [1, karteiTag() + 3, karteiTag()]; });
+                      passed.add(CATEGORIES[0].id); }""")
+    assert neu.js(ANMELDEN, [None, True]) is True
+    dok = neu.js(DOK_HOLEN)
+    assert list(_stand(dok)) == ["gepackt1"] and neu.js(GEPACKT_GLEICH) is True
+
+    assert alt.js(ANMELDEN, [dok, True]) is True
+    gelernt = set(neu.js(WOERTER))
+    assert set(alt.js(WOERTER)) == gelernt
+    assert alt.js("() => kartei.w") == neu.js("() => kartei.w")
+    for i in range(1, 5):
+        von, zu = (alt, neu) if i % 2 else (neu, alt)
+        _uhr(alt, tag + datetime.timedelta(days=i))
+        _uhr(neu, tag + datetime.timedelta(days=i))
+        von.js(DOK_LEGEN, dok)
+        von.js("""(i) => { const w = CATEGORIES[i].words[0].id; known.add(w); passed.add(CATEGORIES[i].id);
+                           kartei.w[w] = [i % 4, karteiTag() + i, karteiTag()];
+                           stern['w:' + w] = {z: Date.now(), r: Date.now()}; }""", i)
+        assert von.js(ABGLEICH, "pause") == "gespeichert"
+        dok = von.js(DOK_HOLEN)
+        assert (list(_stand(dok)) == ["gepackt1"]) is (von is neu)
+        zu.js(DOK_LEGEN, dok)
+        assert zu.js(ABGLEICH, "start") == "zusammengefuehrt"
+        soll = set(von.js(WOERTER))
+        assert gelernt < soll and set(zu.js(WOERTER)) == soll
+        gelernt = soll
+        for was in ("() => Object.keys(stern).sort()", "() => [...passed].sort()", "() => kartei.w"):
+            assert zu.js(was) == von.js(was), was
+        assert "gepackt1" not in zu.js("() => standFremd")
+    assert neu.fehler == [] and alt.fehler == []
+
+
+def test_21_ohne_gzip_oder_mit_falscher_probe_schreibt_die_alte_form(geraet_immer, heute_stand):
+    """Kann das Geraet nicht packen oder stimmt die Probe nicht, geht der Stand
+    in der alten Form hoch - nie gar nichts und nie etwas Unlesbares."""
+    s = geraet_immer
+    s.starten(stand=heute_stand())
+    s.js("() => known.add('probe:eins')")
+    s.js("() => { window.echt = CompressionStream; window.CompressionStream = undefined; }")
+    assert s.js(ANMELDEN, [None, True]) is True
+    assert "probe:eins" in _stand(s.js(DOK_HOLEN))["gewusst"]
+    s.js("""() => { window.CompressionStream = window.echt; window.auspackenEcht = cloudAuspacken;
+                    cloudAuspacken = async z => { const x = await window.auspackenEcht(z);
+                                                  x.stand.gewusst.pop(); return x; }; known.add('probe:zwei'); }""")
+    assert s.js(ABGLEICH, "abmelden") == "gespeichert"
+    stand = _stand(s.js(DOK_HOLEN))
+    assert "gepackt1" not in stand and {"probe:eins", "probe:zwei"} <= set(stand["gewusst"])
+    s.js("() => { cloudAuspacken = window.auspackenEcht; known.add('probe:drei'); }")
+    assert s.js(ABGLEICH, "abmelden") == "gespeichert"
+    dok = s.js(DOK_HOLEN)
+    assert list(_stand(dok)) == ["gepackt1"]
+    assert {"probe:eins", "probe:zwei", "probe:drei"} <= set(s.js(GELESEN, dok["text"])["gewusst"])
+    assert s.fehler == []
 
 
 def test_handytest_immer_packen_mit_13_und_14(geraet_immer, geraet_13, seite, heute_stand):
@@ -611,7 +703,7 @@ ADAPTER_NACH_UPDATE = """(dok) => {
 
 @pytest.mark.parametrize("schritt", [1, 2])
 def test_update_13_auf_14_mit_mitgetragenem_gepackt1(geraet_immer, geraet_13, seite, heute_stand,
-                                                     html_immer, schritt):
+                                                     html_immer, html_schritt1, schritt):
     """Pruefbefund 13.11.2026: X (Test-App "immer packen") schreibt gepackt1.
     Y mit 1.3 traegt es als fremdes Feld weiter und wird dann auf 1.4
     aktualisiert - Schritt 1 (die App aus dem Store) oder Schritt 2 (nur
@@ -640,9 +732,7 @@ def test_update_13_auf_14_mit_mitgetragenem_gepackt1(geraet_immer, geraet_13, se
 
     # Update auf 1.4: Geraetespeicher wie vorher, neuer Code.
     y.page.unroute("**/app/index.html")
-    if schritt == 2:
-        y.page.route("**/app/index.html", lambda r: r.fulfill(
-            status=200, content_type="text/html; charset=utf-8", body=html_immer))
+    _mit(y, html_immer if schritt == 2 else html_schritt1)
     y.neu_laden()
     assert y.js("() => [typeof cloudStandLesen, CLOUD_IMMER_PACKEN]") == ["function", schritt == 2]
     assert y.js("() => standFremd.gepackt1") == blob                       # noch mitgetragen

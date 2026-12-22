@@ -150,7 +150,7 @@ def test_alle_teile_kommen_ins_paket(tmp_path, monkeypatch):
 def _bauwert_zeilen():
     import app_bauen
     import demo_bauen
-    return ([app_bauen.TESTWERBUNG_AUS, app_bauen.PACKEN_AUS, app_bauen.DAUER_PLATZHALTER,
+    return ([app_bauen.TESTWERBUNG_AUS, app_bauen.PACKEN_AN, app_bauen.DAUER_PLATZHALTER,
              app_bauen.CLOUD_SCHALTER_AUS, demo_bauen.WERBUNG_ALT, app_bauen.IOS_APPLE_ID_ZEILE]
             + list(app_bauen.CLOUD_PLATZHALTER.values()) + list(app_bauen.IOS_ADMOB_ZEILEN.values())
             # G2: die Android-Bloecke (tests/test_ios.py prueft sie in der Kopie)
