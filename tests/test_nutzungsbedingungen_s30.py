@@ -4,7 +4,7 @@ Nutzungsbedingungen nennt neben Unterricht, menschlicher Uebersetzung und
 Rechtsberatung auch die aerztliche Aufklaerung, und bei den heiklen Leveln
 steht Gesundheit dabei - in allen acht Sprachen, mit und ohne Konto. Der
 versteckte Zahnarzt-Teil wird dabei nicht verraten. Das Stand-Datum beider
-Fassungen ist der 14.11.2026; einen Hinweis beim Oeffnen gibt es nicht, es
+Fassungen ist seit der Altersabfrage der 23.12.2026; einen Hinweis beim Oeffnen gibt es nicht, es
 ist eine Klarstellung (AGB_WESENTLICH bleibt)."""
 import re
 
@@ -29,7 +29,7 @@ PUNKT2 = {
     "fr": ("ni un conseil juridique, ni un avis médical.",
            "l'immobilier, le contrat de travail et la santé" + chr(160) + ":"),
 }
-STAND = {"de": "Stand: 14.11.2026", "en": "Last updated: November 14, 2026"}
+STAND = {"de": "Stand: 23.12.2026", "en": "Last updated: December 23, 2026"}
 
 
 @pytest.mark.parametrize("schluessel", ["set.agb_text", "set.agb_text_ohne_konto"])
@@ -45,7 +45,7 @@ def test_s30_aerztliche_aufklaerung_und_gesundheit(sprachcodes, schluessel):
         assert not re.search(r"zahn|tooth|dental|diş hekim|tandarts|tandlæge|tandlege|tandläkare|dentiste",
                              punkt2, re.I), (code, punkt2)
         stand = re.findall(r"<i>([^<]*)</i>$", text)
-        assert len(stand) == 1 and stand[0].endswith(("14.11.2026", "November 14, 2026")), (code, stand)
+        assert len(stand) == 1 and stand[0].endswith(("23.12.2026", "December 23, 2026")), (code, stand)
         if code in STAND:
             assert stand[0] == STAND[code], (code, stand)
 
