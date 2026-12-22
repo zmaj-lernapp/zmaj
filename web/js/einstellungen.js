@@ -129,8 +129,9 @@ function showSettings(){
      nach (kein werbungAbgleichen) - das kommt erst mit einem Tipp, siehe
      einwilligungWiderrufen(). */
   const abo = aboWerbeZeile();
-  const zeigen = abo || (!unlimited()
-    && (WERBUNG_ECHT || EINWILLIGUNG_TEST || einwilligungGueltig() || admobDa()));
+  // Unter 18 gibt es nichts zu waehlen: nie personalisiert (alter.js, 22.12.2026).
+  const zeigen = !alterGruppe && (abo || (!unlimited()
+    && (WERBUNG_ECHT || EINWILLIGUNG_TEST || einwilligungGueltig() || admobDa())));
   $('setWerbungBox').style.display = zeigen ? '' : 'none';
   if(zeigen){ werbungZeileZeigen(); if(!abo) werbungAbgleichen(); }
   benSchalterZeigen();

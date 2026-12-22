@@ -169,14 +169,20 @@ async function init(){
     hautAlleVerdrahten();
   }
   einstellungenFuerPlattform();
+  alterBereit();           // Altersgruppe fragen, ohne darauf zu warten (alter.js)
   try{ await starten(); }
   finally{ vorspannWeg(); }
+  alterNachStart();
   tonVorwaermenPlanen();   // den Kaltstart der Tonausgabe vorwegnehmen (22.10.2026)
   /* Cloud-Sicherung: beim Start nur lesen, siehe CLOUD-SICHERUNG. Mit
      CLOUD_AN = false passiert hier nichts. 19.10.2026
      Seit 17.11.2026 bei jedem Start nachsehen und ein verlorenes Schreiben
      nachholen, siehe cloudAbgleich(). */
-  if(CLOUD_AN) cloudAbgleich('start');
+  if(CLOUD_AN){
+    // Mit Altersabfrage erst nach deren Antwort, hoechstens ein paar Sekunden.
+    if(alterPlugin()) alterBereit().then(()=> cloudAbgleich('start'));
+    else cloudAbgleich('start');
+  }
   /* Einmal selbst nachsehen, ob das Abo laeuft. Bisher verliess sich die
      App allein auf die Meldung aboGeaendert - die aber beim Kaltstart
      abgeschickt wird, bevor es einen Zuhoerer gibt, und wegen der
@@ -870,7 +876,7 @@ async function zurueckTaste(){
      erklaeren und dann den Ablauf neu zu starten oder zum Schliessen
      aufzufordern. Vor allem anderen, denn die Karte liegt ueber allem.
      Speichern darf das Schliessen nicht verhindern, daher try. */
-  if(document.querySelector('.updsperre')){
+  if(document.querySelector('.updsperre, .alterssperre')){   // Altersgrenze: alter.js
     const P = window.Capacitor && window.Capacitor.Plugins;
     if(P && P.App){ try{ await saveProgress(); }catch(e){} P.App.exitApp(); }
     return;
@@ -913,7 +919,7 @@ async function zurueckTaste(){
    nicht starten (kein halber Zustand, nichts speichern), sondern den
    Fehler zeigen und laut werfen. t() nur in try, ohne $ und vorspannWeg():
    die koennen gerade die sein, die fehlen. 20.11.2026 */
-const TEILE_ERWARTET = 35;
+const TEILE_ERWARTET = 36;
 function teileFehlen(){
   const fehler = 'App-Teile: ' + teileDa + ' von ' + TEILE_ERWARTET;
   try{

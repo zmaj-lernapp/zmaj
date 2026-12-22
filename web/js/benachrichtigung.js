@@ -310,17 +310,28 @@ async function benAllesAus(){
   const s = benStand();
   s.erinnerung = false; s.serie = false; s.leben = false; s.geplant = [];
   benMerken(s);
-  const L = benPlugin();
-  if(L){
-    const weg = [];
-    for(let id = BEN_ID_ABEND; id < BEN_ID_LEBEN + 100; id++) weg.push({id});
-    try{ await L.cancel({notifications: weg}); }catch(e){}
-  }
+  await benAbsagen();
   await benPlanen();
+}
+async function benAbsagen(){
+  const L = benPlugin();
+  if(!L) return;
+  const weg = [];
+  for(let id = BEN_ID_ABEND; id < BEN_ID_LEBEN + 100; id++) weg.push({id});
+  try{ await L.cancel({notifications: weg}); }catch(e){}
+}
+/* Gesperrt nach alter.js: alles Geplante absagen, die Schalter bleiben. Geht
+   die Sperre wieder weg, plant benPlanen() neu. 22.12.2026 */
+async function benRuhe(){
+  if(benLaeuft) try{ await benLaeuft; }catch(e){}
+  const s = benStand();
+  if((s.geplant || []).length){ s.geplant = []; benMerken(s); }
+  await benAbsagen();
 }
 async function benPlanen(){
   const L = benPlugin();
   if(!L || !standGeladen) return;
+  if(alterGesperrt()) return benRuhe();
   /* Nicht zweimal gleichzeitig: sonst loescht der zweite Lauf, was der
      erste gerade angelegt hat, und plant danach doppelt. */
   if(benLaeuft) return benLaeuft;

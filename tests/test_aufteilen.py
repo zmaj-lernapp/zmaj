@@ -255,7 +255,7 @@ def test_main_meldet_abbruch(tmp_path, klein, capsys):
 def test_tabellen_wie_im_plan():
     js = [n for n, _ in aufteilen.SCHNITTE_JS]
     css = [n for n, _ in aufteilen.SCHNITTE_CSS]
-    assert len(js) == 36 and js[0] == "grundwerte" and js[-1] == "start"
+    assert len(js) == 37 and js[0] == "grundwerte" and js[-1] == "start"
     assert len(css) == 14 and css[0] == "grund" and css[-1] == "tablet"
     for name in js + css:
         assert aufteilen.NAME.fullmatch(name) and "vorfuehrung" not in name, name
@@ -277,7 +277,7 @@ def test_echte_app_schneiden_und_zusammensetzen(tmp_path):
         f.write(alt)
     _schneiden(web, mit_node=False)
     assert app_quelle.lesen(web).encode("utf-8") == alt.encode("utf-8")
-    assert len(plan.teile) == 50
+    assert len(plan.teile) == 51
     groesse = os.path.getsize(os.path.join(web, "index.html"))
     assert groesse < 100 * 1024, groesse                 # vorher ueber 1 MB
     if app_quelle.dateien(WEB)[1:]:

@@ -570,6 +570,7 @@ function cloudHatAlles(s, cloudVorher){
 async function cloudAbgleich(anlass, adapter = cloudAdapter()){
   const m = cloudMerker();
   if(!adapter || !m || cloudLaeuft || !standGeladen || MIT_SERVER) return 'nichts';
+  if(alterGesperrt() && anlass !== 'abmelden') return 'nichts';   // alter.js
   const heute = today(), erstes = anlass === 'anmelden', zuletzt = anlass === 'abmelden';
   const oeffnen = anlass === 'start' || anlass === 'vorn', nachLernen = anlass === 'ende';
   const geaendert = () => m.fp !== cloudFingerabdruck(standAlsObjekt());
