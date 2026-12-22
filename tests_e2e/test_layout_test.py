@@ -22,9 +22,9 @@ sanfte Scrollen zu Weiter das Ergebnis nicht verschiebt. Jeder Ort bekommt
 eine eigene, frische Seite - wie im Messskript vom 19.10.2026, aus dem
 dieser Test stammt.
 
-Zwei Formate: 412 x 915 (Drache 120 px) und 360 x 726, Ajdins S21 in der
-App (gemessen 01.10.2026). Dort greift max-height:820px und der Drache ist
-100 px gross - auch das muss an allen drei Orten gleich sein.
+Zwei Formate: 412 x 915 und 360 x 726, Ajdins S21 in der App (gemessen
+01.10.2026). Der Drache ist je nach Hoehe verschieden gross (siehe
+FORMATE) - auch das muss an allen drei Orten gleich sein.
 
 Am Abend desselben Tages entschied Ajdin, dass der Level-Test Leben kostet
 wie die Lektion. Seitdem ist das Herz im Test kein unsichtbarer Platzhalter
@@ -40,14 +40,26 @@ from conftest import Seite
 
 # Breite x Hoehe, Pixeldichte, erwartete Groesse des kleinen Drachen.
 FORMATE = [
-    # Design 1.6, 13.12.2026: am Handy steht Zmaj links neben der Sprechblase,
-    # immer 100 px gross (vorher 120 px ueber 820 px Hoehe).
-    pytest.param({"width": 412, "height": 915}, 2.625, 100, id="412x915"),
-    pytest.param({"width": 360, "height": 726}, 3.0, 100, id="360x726"),
+    # Design 1.6, 14.12.2026 ("Aufbau wie im Store"): Zmaj steht mittig ueber
+    # der Sprechblase und waechst mit der Hoehe, --zm in karta.css. Seit der
+    # kompakten Karte (14.12.2026, Ajdin: "Bei der Lektion ist es zu dick und
+    # viel zu viel Platz in diesem kasten") 0,2 x Hoehe - 40, zwischen 84 und
+    # 130 px (vorher 0,34 x Hoehe - 120, zwischen 100 und 220; 13.12.2026:
+    # immer 100 px links neben der Blase, davor 120 px ueber 820 px Hoehe).
+    # Seit dem 19.12.2026 (mittags, wie in 1.5) bleibt Zmaj in jeder Aufgabe
+    # gleich gross: 0,11 x Hoehe, zwischen 80 und 100 px. Seit dem
+    # 20.12.2026 groesser: 0,16 x Hoehe, zwischen 96 und 150 px.
+    pytest.param({"width": 412, "height": 915}, 2.625, 146, id="412x915"),
+    pytest.param({"width": 360, "height": 726}, 3.0, 116, id="360x726"),
     # Seit 30.10.2026 auch das 10-Zoll-Tablet hochkant (test_tablet.py):
-    # alles mal 1,304, der Drache 190 Punkte, also 248 auf dem Bildschirm.
-    pytest.param({"width": 800, "height": 1280}, 2.0, 248, id="tablet_800x1280"),
+    # alles mal 1,304, die Hoehe 1280 / 1,304 = 981,6 Punkte, der Drache
+    # also 150 Punkte (Obergrenze, bis 20.12.2026 100), 196 auf dem Bildschirm.
+    pytest.param({"width": 800, "height": 1280}, 2.0, 196, id="tablet_800x1280"),
 ]
+# Vom 19.12.2026 morgens bis mittags wuchs Zmaj in den freien Platz (bis zum
+# 1,8-fachen). Ajdin danach: "mach es doch so wie beim jetzigen Update das
+# springt mir zu viel" - seitdem wieder die Groesse aus der Regel, an allen
+# drei Orten gleich.
 # Im echten Test kommen mc, mcrev, type und gram vor, in der Einstufung
 # mc, mcrev, gap und gram - alle fuenf laufen an allen drei Orten.
 TYPEN = ["mc", "mcrev", "type", "gap", "gram"]
@@ -207,9 +219,11 @@ def test_test_und_einstufung_wie_lektion(handy, heute_stand, viewport, dpr, drac
         assert m["vor"]["antwort"] is not None, (ort, typ)
         assert m["nach"]["weiter"] is not None, (ort, typ)
 
+    groesse = messung[("lektion", "mc")]["info"]["drache"]
+    assert abs(groesse - drache) <= 1, "kleiner Drache %s px, aus der Regel %s px" % (groesse, drache)
     for ort in ORTE:
         info = messung[(ort, "mc")]["info"]
-        assert info["drache"] == drache, "%s: kleiner Drache %s px statt %s px" % (ort, info["drache"], drache)
+        assert abs(info["drache"] - groesse) <= 1, "%s: kleiner Drache %s px statt %s px" % (ort, info["drache"], groesse)
         assert not info["kopf_sichtbar"], "%s: Kopfzeile der App sichtbar" % ort
     # Der Level-Test kostet seit dem 19.10.2026 Leben wie die Lektion und
     # zeigt dasselbe echte Herz. Die Einstufung kostet keine - ihr Herz
@@ -275,3 +289,38 @@ def test_kleine_drachen_laufen_nicht_unsichtbar(seite, heute_stand):
     seite.js("() => einstufungEnde()")
     pruefen("Einstufungsergebnis")
     assert seite.fehler == [], seite.fehler
+
+
+def test_wort_steht_mittig_auch_wenn_der_lautsprecher_darunter_rutscht(seite, heute_stand):
+    """17.12.2026: „kahva / kafa“ stand auf 360 px 28 px zu weit rechts, weil
+    der Ausgleich für den Knopf daneben blieb, obwohl der darunter stand."""
+    seite.starten(stand=heute_stand())
+    for breite in (320, 360, 412):
+        seite.page.set_viewport_size({"width": breite, "height": 740})
+        weg = seite.js("""() => { openLevel(CATEGORIES.findIndex(c => c.id === 'essen')); startLesson();
+          const schief = []; let unten = 0;
+          const alle = CATEGORIES.slice(0, 40).flatMap(c => c.words).filter(w => w.bs.length <= 16 && w.bs.length > 1);
+          for(const w of alle.filter((w, i) => w.bs.length > 8 || i % 9 === 0)) for(const typ of ['intro']){
+            Lx.queue = [{typ, w}]; Lx.i = 0; Lx.total = 1; renderTask(Lx.queue[0], document.getElementById('lBody'), () => {});
+            const b = document.querySelector('#lBody > .blase'), g = b.querySelector('.big'), r = document.createRange(); r.selectNodeContents(g);
+            const a = b.getBoundingClientRect(), t = r.getBoundingClientRect(), k = b.querySelector('.listen').getBoundingClientRect();
+            if(b.classList.contains('tonunten')) unten++;
+            if(Math.abs((a.left + a.right) / 2 - (t.left + t.right) / 2) > 4 || k.right > a.right || t.left < a.left) schief.push([w.bs, Math.round((t.left + t.right - a.left - a.right) / 2)]);
+          }
+          return {schief: schief.slice(0, 8), zahl: schief.length, unten, alle: alle.length}; }""")
+        assert weg["zahl"] == 0, (breite, weg)
+        assert weg["unten"] > 0 or breite > 400, (breite, weg)
+
+
+def test_uebersetzung_zeigen_passt_in_allen_sprachen(seite, heute_stand):
+    """17.12.2026: Auf 360 px stand „Übersetzung zei…“ auf dem Knopf."""
+    seite.page.set_viewport_size({"width": 320, "height": 740})
+    seite.starten(stand=heute_stand())
+    for code in ("de", "en", "tr", "sv", "nl", "no", "da", "fr"):
+        seite.js("async c => { if(c !== SPRACHE) await setzeSprache(c); }", code)
+        mass = seite.js("""() => { openStory(1); return ['rTrans', 'rListen'].flatMap(id => [0, 1].map(() => { const b = document.getElementById(id);
+            const m = [b.textContent, b.scrollWidth - b.clientWidth, b.scrollHeight - b.clientHeight]; if(id === 'rTrans') b.click(); return m; })); }""")
+        assert all(m[1] <= 0 and m[2] <= 0 for m in mass), (code, mass)
+        hoehen = seite.js("""() => { const r = document.getElementById('rTrans').parentElement, a = r.offsetHeight;
+            document.getElementById('rStop').hidden = false; return [a, r.offsetHeight]; }""")
+        assert hoehen[0] == hoehen[1], (code, hoehen)

@@ -166,6 +166,9 @@ def main():
     fehler += nur_emir_pruefen(emir, toene, huelle_audio=huelle_audio)
     haben |= set(emir)
     posten = ton_bauen.sammle()
+    import ton_bedeutung as _tb
+    vertreten = {ton_bauen.schluessel(i.split(":", 1)[1]): k
+                 for i, k in _tb.vertretung().items() if k in haben}
     for p in posten:
         if p["key"] in haben:
             if p.get("alle") and p["key"] in NUR_ERSTE_FORM:
@@ -175,6 +178,9 @@ def main():
                 and ton_bauen.schluessel(p["text"]) in haben):
             warnung.append("nur die erste Form klingt, Aufnahme mit allen Formen fehlt: %s"
                            % p["text"][:60])
+            continue
+        if p["key"] in vertreten:
+            warnung.append("spielt vorerst die Aufnahme \"%s\", bis Emir es spricht: %s" % (vertreten[p["key"]], p["text"][:60]))
             continue
         fehler.append("kein Ton für: %s" % p["text"][:60])
     # 3b) Eigener Ton je Bedeutung (21.11.2026): diese Schluessel stehen in

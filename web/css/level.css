@@ -117,7 +117,8 @@
   /* Der Lautsprecher in der Wort-Blase ist ein Knopf zum Nochmal-Hoeren.
      flex:none, damit er bei langem Text in die naechste Zeile rutscht statt
      die Blase ueber den Rand zu schieben. */
-  .wortton{flex:none; margin-left:auto; border:0; background:transparent; color:inherit; font:inherit; font-size:17px; line-height:1; padding:4px 6px; border-radius:8px; cursor:pointer; opacity:.8}
+  .wortton{flex:none; margin-left:auto; border:0; background:transparent; color:inherit; font:inherit; font-size:17px; line-height:1; padding:4px 6px; border-radius:8px; cursor:pointer; opacity:.8;
+    display:inline-grid; place-items:center; min-width:40px; min-height:40px; margin-block:-8px}   /* Tippflaeche 40 Punkte, Zeile bleibt gleich hoch (18.12.2026) */
   .wortton:active{opacity:1; transform:scale(.92)}
   .btn:active{transform:translateY(3px); box-shadow:none}
   .btn:disabled{opacity:.45; cursor:default; transform:none}
@@ -167,11 +168,11 @@
   /* Tempo des Vorlesens. Steht unter dem Vorlese-Knopf der Geschichte und
      noch einmal in den Einstellungen; beide zeigen denselben Wert. */
   .tempo{display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
-    gap:6px; margin-top:12px}
+    gap:8px; margin-top:12px}
   .tempo .tlabel{font-size:12px; font-weight:800; color:var(--muted); margin-right:2px}
   .tempo button{border:2px solid var(--line); background:var(--surface); color:var(--muted);
     font-family:inherit; font-size:12.5px; font-weight:800; padding:5px 10px;
-    border-radius:99px; cursor:pointer; min-width:46px}
+    border-radius:99px; cursor:pointer; min-width:46px; min-height:40px}
   .tempo button[aria-pressed="true"]{border-color:var(--primary); color:var(--primary);
     background:var(--bg)}
   .setting .tempo{justify-content:flex-start; margin-top:8px}

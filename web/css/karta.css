@@ -15,6 +15,10 @@
     --k-schutz-balken:hsl(210 75% 55%); --k-schutz-leer:hsl(210 80% 85%);
     --k-petrol:hsl(200 35% 36%); --k-petrol-dunkel:hsl(200 35% 26%); --k-petrol-hell:hsl(200 30% 92%);
     --k-schatten:0 3px 10px hsl(30 30% 25% / .18);
+    /* Pillen und runde Knoepfe der Kopfleiste (14.12.2026), siehe dort.
+       Im dunklen Modus dasselbe Blau etwas gedaempft, es blendet sonst. */
+    --k-knopf-oben:hsl(196 70% 92%); --k-knopf-unten:hsl(199 52% 80%); --k-knopf-druck:hsl(199 50% 76%);
+    --k-knopf-kante:hsl(202 40% 50% / .8); --k-knopf-text:hsl(204 55% 20%);
     --k-titel:"Nunito","Inter",system-ui,sans-serif;
     --k-kopf-oben:10px;      /* Abstand der Kopfleiste vom oberen Rand */
     --k-kopf-hoch:48px;
@@ -28,8 +32,9 @@
       --k-richtig:hsl(148 55% 58%); --k-falsch-klein:hsl(3 90% 72%);
       --k-flamme-text:hsl(25 90% 66%); --k-flamme-tag:hsl(25 40% 22%); --k-schutz-tag:hsl(215 40% 24%);
       --k-schutz-leer:hsl(215 40% 34%);
-      --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
+      --k-petrol:hsl(200 36% 37%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 26% 28%);
       --k-schatten:0 3px 10px hsl(230 40% 3% / .45);
+      --k-knopf-oben:hsl(198 42% 84%); --k-knopf-unten:hsl(200 34% 71%); --k-knopf-druck:hsl(200 32% 66%); --k-knopf-kante:hsl(204 40% 36% / .9);
     }
   }
   :root[data-theme="dark"]{
@@ -39,8 +44,9 @@
     --k-richtig:hsl(148 55% 58%); --k-falsch-klein:hsl(3 90% 72%);
     --k-flamme-text:hsl(25 90% 66%); --k-flamme-tag:hsl(25 40% 22%); --k-schutz-tag:hsl(215 40% 24%);
     --k-schutz-leer:hsl(215 40% 34%);
-    --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
+    --k-petrol:hsl(200 36% 37%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 26% 28%);
     --k-schatten:0 3px 10px hsl(230 40% 3% / .45);
+    --k-knopf-oben:hsl(198 42% 84%); --k-knopf-unten:hsl(200 34% 71%); --k-knopf-druck:hsl(200 32% 66%); --k-knopf-kante:hsl(204 40% 36% / .9);
   }
 
   /* ---- Seite ---- */
@@ -68,39 +74,50 @@
   body:not(.vorAnmeldung) header .livesbar, body:not(.vorAnmeldung) header .muenzbar{background:none; border:0; padding-left:4px; padding-right:4px}
   body:not(.vorAnmeldung) header .livesbar .info{display:none}
   body:not(.vorAnmeldung) header .livesbar{grid-column:1}
-  body:not(.vorAnmeldung) header .muenzbar{grid-column:2; color:var(--k-text); font-size:16px}
+  body:not(.vorAnmeldung) header .muenzbar{grid-column:3; color:var(--k-text); font-size:16px}
   body:not(.vorAnmeldung) header .muenzbar b, body:not(.vorAnmeldung) header .livesbar .herz b{color:var(--k-text); font-size:16px}
   /* "KM" nur fuer Bildschirmleser: sichtbar steht die Muenze */
   body:not(.vorAnmeldung) header .muenzbar .km{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0}
-  body:not(.vorAnmeldung) .kopfflamme{grid-column:3; display:inline-flex; align-items:center; gap:4px; height:38px; position:relative;
+  body:not(.vorAnmeldung) .kopfflamme{grid-column:2; display:inline-flex; align-items:center; gap:4px; height:38px; position:relative;
     border:0; background:none; padding:0 6px; font:800 16px var(--k-titel); color:var(--k-flamme-text); cursor:pointer}
   body:not(.vorAnmeldung) .kopfflamme::after{content:""; position:absolute; left:-2px; right:-2px; top:calc(50% - 24px); height:48px}
   body:not(.vorAnmeldung) .kopfflamme.aus{color:var(--k-text3)}
   .kopfflamme .mitschutz{position:relative; display:inline-flex}
   .kopfflamme .kfl{width:24px; height:24px; object-fit:contain}
+  /* Glut, Asche und Kohle fuellen nur die untere Haelfte ihres Bildes
+     (gemessen: Inhalt ab 50 bzw. 54 % der Hoehe). Klein neben einer Zahl
+     sassen sie dadurch etwa 6 px zu tief, und die Zahl wirkte hoeher als
+     die am Herz (Ajdin 18.12.2026: "die zahl von der streak ist hoeher als
+     die zahl vom herz"). Das Bild ruecken wir um ein Viertel hoch, die
+     Zahl bleibt auf Herzhoehe. Die grosse Flamme (.flammenbild) bleibt. */
+  :is(.kopfflamme .kfl, #pzFlamme, .kbl-kopf img):is([src$="glut.webp"], [src$="aus.webp"], [src$="kohle.webp"]){transform:translateY(-25%)}
   .kopfflamme.aus .kfl{filter:grayscale(1)}
-  .kopfflamme .kschutz{position:absolute; right:-6px; bottom:-4px; width:15px; height:15px}
+  /* Das Schild beruehrte die Zahl (18.12.2026). Es ragt nur noch 2 px
+     heraus statt 6, die Luecke (gap 4 px) bleibt frei; mehr Breite gaebe
+     es nicht, sonst passt die Kopfleiste mit Zuruecktaste auf 360 nicht. */
+  .kopfflamme .kschutz{position:absolute; right:-2px; bottom:-4px; width:15px; height:15px}
   body:not(.vorAnmeldung) header .hbtns{grid-column:4}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol{border:0; background:none; box-shadow:none; border-radius:10px}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{background:var(--k-erhaben)}
-  body.karta header.eng{grid-template-columns:auto auto 1fr}
-  body.karta header.eng .kopfflamme{grid-column:2}
-  body.karta header.eng .hbtns{grid-column:3}
-  /* Die Flamme steht nur auf der Startseite im Kopf; sonst bleibt es bei
-     Leben, Muenzen, Knoepfen - sonst bricht der Kopf bei 320 Punkten
-     (test_kopfleiste). Der knappe Kopf (eng) bleibt wie bisher. */
-  body:not(.vorAnmeldung):not(.karta) .kopfflamme{display:none}
-  body:not(.vorAnmeldung):not(.karta) header:not(.eng){grid-template-columns:auto auto 1fr}
-  body:not(.vorAnmeldung):not(.karta) header:not(.eng) .hbtns{grid-column:3}
+  /* Die Flamme steht seit dem 14.12.2026 auf jeder Seite im Kopf, nicht
+     nur auf der Startseite (body.karta). Ajdin: "Beim laden sieht man die
+     streak nicht" und "bei den Einstellungen sind auch nicht alle oben da
+     also Herzen Streak usw". Ueberall dieselbe Reihenfolge wie auf der
+     Startseite: Herzen, Flamme, Muenzen mit Laden, Profil, Zahnrad. Damit
+     es bei 320 Punkten in einer Zeile bleibt, gibt es header.dicht (unten
+     bei den Pillen); erst wenn auch das nicht reicht, header.eng: die
+     Muenzen allein in der zweiten Zeile. */
+  body:not(.vorAnmeldung) header.eng{grid-template-columns:auto auto 1fr}
+  body:not(.vorAnmeldung) header.eng .kopfflamme{grid-column:2}
+  body:not(.vorAnmeldung) header.eng .hbtns{grid-column:3}
 
   /* ---- Band: Reiter, Sektion, Stand - immer einzeilig ---- */
   .kband{display:none}
   body.karta .kband{
     display:flex; align-items:center; gap:10px; width:100%; margin:0 0 8px; padding:10px 14px; border:0; border-radius:16px;
-    background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten); text-align:left; cursor:pointer; font-family:var(--k-titel)}
+    background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten); text-align:left; cursor:default; font-family:var(--k-titel)}
   .kband > *{min-width:0}
   .kband .kstufe{flex:none; font:800 15px var(--k-titel); background:hsl(200 45% 12% / .32); border-radius:10px; padding:4px 8px; white-space:nowrap}
-  .kband .kstufe i{font-style:normal; font-size:11px; opacity:.85}
   .kband .kname{flex:1; font:800 17px var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .kband .kname.lang{font-size:15px}
   .kband .kzahl{flex:none; font:800 15px var(--k-titel); background:hsl(200 45% 12% / .32); border-radius:10px; padding:4px 10px; white-space:nowrap}
@@ -115,7 +132,10 @@
   /* ---- Die Karte ---- */
   .kartefeld{display:none}
   body.kartaKarte .kartefeld{display:block; margin:0 -12px; border-radius:0}
-  .kstueck{position:relative; width:100%; overflow:hidden}
+  .kstueck{position:relative; width:100%}
+  /* Die Bilder in eigener Huelle: sie schneidet ab und blendet aus, die
+     Stationen daneben nie (14.12.2026, siehe karteZeichnen) */
+  .kbilder{position:absolute; inset:0; overflow:hidden}
   .kbild{position:absolute; inset:0; width:100%; height:100%; display:block; -webkit-user-select:none; user-select:none; pointer-events:none}
   .kbild.nacht{display:none}
   @media (prefers-color-scheme: dark){
@@ -215,18 +235,7 @@
   /* "Heute": die Tagesaufgaben aus #questBox */
   .kheute .qkopf{font:800 22px var(--k-titel)}
 
-  /* Die Liste der Sektionen als Blatt (Tipp aufs Band) */
-  .sektionsblatt{position:fixed; inset:0; z-index:900; background:hsl(230 30% 8% / .45)}
-  .sektionsblatt[hidden]{display:none}
-  /* Oben stehen Griff, Reiter und Schliessen fest, darunter rollt die Liste */
-  .sektionsblatt .kblatt{display:flex; flex-direction:column; overflow:hidden; height:86vh; padding-bottom:0}
-  .kblatt-kopf{display:flex; align-items:center; gap:8px; flex:none; margin-bottom:10px}
-  .kblatt-kopf .reiterleiste{flex:1; min-width:0; margin:0}
-  .kblatt-liste{flex:1; overflow:auto; overscroll-behavior:contain; margin:0 -20px; padding:0 20px calc(20px + env(safe-area-inset-bottom, 0px))}
-  .kzu .zei{width:20px; height:20px}
-  .kzu{flex:none; width:40px; height:40px; border:0; border-radius:12px;
-    background:var(--k-erhaben); color:var(--k-text); font:800 18px var(--font-ui); cursor:pointer}
-  body.sektionenOffen{overflow:hidden}
+  /* Das Blatt mit der Liste der Sektionen ist am 14.12.2026 weggefallen */
 
   /* ---------- Design 1.6, Stufe 2 (11.12.2026): Liste und Karte ----------
      Die Startseite (body.karta) zeigt den gewohnten Aufbau im neuen Stil:
@@ -341,7 +350,11 @@
   .kzurueck{flex:none; display:grid; place-items:center; width:52px; border:0; border-radius:16px; background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
     cursor:pointer; padding:0}
   body.karta:not(.kartaKarte) .kartefeld{display:none}
-  body.karta:not(.kartaKarte) #wordsHome{min-height:0 !important}
+  /* Keine feste Mindesthoehe 0 mehr: die Reiter ueber den Bildkarten
+     halten die Seite mit #wordsHome.style.minHeight still (stufeWaehlen,
+     leisteStehenLassen). Mit min-height:0 !important sprang sie beim Tipp
+     auf C1 doch nach oben, was Ajdin am 14.11. abgestellt haben wollte.
+     Seit dem 14.12.2026 sind das die einzigen Reiter. */
 
   /* ---------- Feste: die ganze Startseite verwandelt sich ---------- */
   .festseite{display:none}
@@ -404,7 +417,7 @@
     --k-grund:hsl(230 25% 11%); --k-karte:hsl(230 20% 17%); --k-erhaben:hsl(230 18% 24%);
     --k-text:hsl(40 30% 94%); --k-text2:hsl(40 12% 76%); --k-text3:hsl(40 8% 64%); --k-linie:hsl(0 0% 100% / .10);
     --k-flamme-text:hsl(25 90% 66%); --k-schutz-tag:hsl(215 40% 24%);
-    --k-petrol:hsl(200 32% 31%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 20% 22%);
+    --k-petrol:hsl(200 36% 37%); --k-petrol-dunkel:hsl(200 35% 80%); --k-petrol-hell:hsl(200 26% 28%);
     --k-schatten:0 3px 10px hsl(230 40% 3% / .45); color:var(--k-text)}
   body[data-fest="halloween"].karta:not(.kartaKarte) .ksbild{filter:saturate(.4) brightness(.62)}
   body[data-fest="halloween"].karta:not(.kartaKarte) .ksbild.tag{display:none}
@@ -503,12 +516,17 @@
   .level .tipp{font-size:14px; color:var(--k-text2)}
   .level .basis span{border:0; background:var(--k-erhaben); color:var(--k-text2)}
   #levelHome .row .btn{min-height:56px; border-radius:16px; font:800 16px var(--k-titel); border:0}
+  #levelHome .row .btn.ghost{border:2px solid var(--line)}   /* „Herz für 100“ hatte nur noch den Schattenbogen (17.12.2026) */
   #levelHome .btn.know{background:var(--k-petrol); color:#fff; box-shadow:0 4px 0 hsl(200 38% 22%)}
   #levelHome .btn.know img:is(.sym){filter:brightness(0) invert(1)}
   #levelHome .btn.again{background:var(--k-gelb); color:var(--k-gelb-text); box-shadow:0 4px 0 hsl(40 80% 38%)}
   #levelHome .btn.again:disabled{background:var(--k-erhaben); color:var(--k-text3); box-shadow:none; opacity:1}
+  /* Ohne Leben: die gesperrten Knoepfe flach, der Weg zum Herz ist der Hauptknopf (lebenWege, 18.12.2026) */
+  #levelHome .btn.know:disabled{background:var(--k-erhaben); color:var(--k-text3); box-shadow:none; opacity:1}
+  #levelHome .btn.know:disabled img:is(.sym){filter:grayscale(1); opacity:.6}
+  #levelHome #lvLeben .btn.know img:is(.sym){filter:none}
   #levelHome .note{color:var(--k-text2); font-size:12px}
-  #levelHome .progress .bar{background:var(--k-erhaben); border-radius:99px}
+  #levelHome .progress .bar{background:var(--k-erhaben); border-radius:99px; box-shadow:inset 0 0 0 1px var(--k-linie)}
   #levelHome .progress .fill{background:var(--k-gelb)}
   #levelHome details{background:var(--k-karte); border:0}
   #levelHome .nav button, #storyView .nav button{background:var(--k-karte); border-color:transparent; box-shadow:var(--k-schatten); color:var(--k-text)}
@@ -533,27 +551,6 @@
   /* Karte oeffnen: erst das Bild, dann ploppen die Level nacheinander auf */
   @keyframes stationPlopp{0%{scale:0; opacity:0} 70%{scale:1.18; opacity:1} 100%{scale:1}}
 
-  /* ---- Reiter Wiederholen und Geschichten im Karta-Stil (Stufe 3) ----
-     Ajdin 11.12.: die Kaesten "haben noch das alte design". Jeder Kasten
-     eine Karte wie die Sektionen: gemaltes Symbol links neben dem Titel,
-     die Zahl im gelben Kreis rechts oben, der Knopf petrol. */
-  body.karta #topfHome .section{position:relative; margin:0 0 12px; padding:16px 16px 14px; border:0; border-radius:18px;
-    background:var(--k-karte); box-shadow:var(--k-schatten)}
-  body.karta #topfHome h2{display:flex; align-items:center; gap:10px; margin:0 64px 6px 0; font:800 20px var(--k-titel); color:var(--k-text)}
-  body.karta #topfHome :is(#karteiBox, #topfBox) h2::before{content:""; flex:none; width:38px; height:38px; border-radius:12px;
-    background:url(../symbole/funken.webp) center / 26px no-repeat, var(--k-petrol-hell)}
-  /* "Heute faellig" hatte die Zielflagge wie "Ziele" (Ajdin 12.12.) */
-  body.karta #topfHome #karteiBox h2::before{background-image:url(../symbole/wiederholen.webp)}
-  body.karta #topfHome #topfBox h2::before{background-image:url(../symbole/funken.webp)}
-  body.karta #topfHome #sternBox h2 .sternsym{box-sizing:content-box; width:22px; height:22px; padding:8px; border-radius:12px; background:var(--k-petrol-hell); top:0}
-  body.karta #topfHome .desc{font:600 14px/1.45 var(--font-ui); color:var(--k-text2)}
-  body.karta #topfHome .topfzahl{position:absolute; top:12px; right:14px; width:52px; height:52px; margin:0; border-radius:50%;
-    display:flex; align-items:center; justify-content:center; background:var(--k-gelb); color:hsl(30 40% 18%);
-    font:800 22px var(--k-titel); letter-spacing:0; box-shadow:0 2px 0 hsl(40 70% 38% / .35)}
-  body.karta #topfHome .topfwort{text-align:left; margin:8px 0 0; font:800 13px var(--font-ui); color:var(--k-text2)}
-  body.karta #topfHome .topfleer{margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--k-flaeche2, var(--k-erhaben)); color:var(--k-text2); font:700 14px/1.45 var(--font-ui)}
-  body.karta #topfHome .row{margin-top:12px}
-  body.karta #topfHome .btn.know{background:var(--k-petrol); color:#fff; border:0; border-radius:14px; box-shadow:none; font:800 17px var(--k-titel)}
   /* Ohne Weitermachen (nichts offen) traegt "Ziele" die ganze Zeile */
   body.karta .kzeile:has(> #weiterKnopf[style*="none"]) .kheute-knopf:not([hidden]){flex:1; max-width:none; flex-direction:row; gap:14px; height:48px}
   body[data-fest="weihnachten"].karta:not(.kartaKarte) .kzeile:has(> #weiterKnopf[style*="none"])::after{display:none}
@@ -561,10 +558,11 @@
   /* Lektion und Test: bis 13.12.2026 stand hier ein Stueck der Sektionskarte
      oben im Kasten. Seit Design 1.6 Stufe 6 ohne Kasten und ohne Bild, siehe
      "Lektion ohne Kasten" weiter unten. */
-  /* Der grosse Knopf mit Kante wie auf der Karte */
-  #levelView .card .btn.know:not(:disabled){box-shadow:0 4px 0 var(--k-petrol-dunkel)}
-  :root[data-theme="dark"] #levelView .card .btn.know:not(:disabled){box-shadow:0 4px 0 hsl(200 38% 18%)}
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #levelView .card .btn.know:not(:disabled){box-shadow:0 4px 0 hsl(200 38% 18%)} }
+  /* Der grosse Knopf mit Kante wie auf der Karte. Nicht Weiter im Bogen
+     der Lektion, das hat die Kante in der Farbe des Bogens (13.12.2026). */
+  #levelView .card .btn.know:not(:disabled):not(.weiterbox .btn){box-shadow:0 4px 0 var(--k-petrol-dunkel)}
+  :root[data-theme="dark"] #levelView .card .btn.know:not(:disabled):not(.weiterbox .btn){box-shadow:0 4px 0 hsl(200 38% 18%)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #levelView .card .btn.know:not(:disabled):not(.weiterbox .btn){box-shadow:0 4px 0 hsl(200 38% 18%)} }
   /* Zahl auf den Abzeichen: auf den hellen Sektionsfarben der Nacht dunkle
      Schrift (--on-primary ist im Karta-Stil immer weiss) */
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .abzring:is(.k-woerter, .k-stufen, .k-lesen, .k-kopf){--ef-text:#0B1330} }
@@ -579,16 +577,15 @@
   body.kartaKarte .kbandzeile .kheute-knopf:not([hidden]){display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
     flex:none; position:relative; min-width:84px; max-width:40%; margin:0; padding:4px 10px; border:0; border-radius:16px;
     background:var(--k-karte); box-shadow:var(--k-schatten); font:800 12px var(--font-ui); color:var(--k-text2); cursor:pointer}
-  /* Die Stuecke gehen weich ineinander ueber: jedes schiebt sich um 9 % der
-     Breite (5 % seiner Hoehe) ueber das darueber und blendet dort ein.
-     Flex statt Block, damit die negativen Raender nicht durch die leeren
-     Schild-Zeilen (.kgrenze) hindurch zusammenfallen. */
+  /* Die Stuecke sind nahtlos gemalt und stehen dicht untereinander (seit
+     12.12.2026 ohne Ueberlappen). Flex statt Block, damit die Raender nicht
+     durch die leeren Schild-Zeilen (.kgrenze) hindurch zusammenfallen.
+     content-visibility nur an den Bildern: am Stueck schnitt es die Kreise
+     ab (14.12.2026). */
   body.kartaKarte .kartefeld{display:flex; flex-direction:column;
     padding-bottom:calc(var(--k-unten) + 100px + env(safe-area-inset-bottom, 0px))}
-  .kartefeld .kstueck{flex:none; content-visibility:auto;
-    -webkit-mask-image:linear-gradient(transparent, #000 5%); mask-image:linear-gradient(transparent, #000 5%)}
-  .kartefeld .kstueck ~ .kstueck{margin-top:-9%}
-  .kartefeld .kstueck.unten{-webkit-mask-image:linear-gradient(transparent, #000 5%, #000 96%, transparent); mask-image:linear-gradient(transparent, #000 5%, #000 96%, transparent)}
+  .kartefeld .kstueck{flex:none}
+  .kartefeld .kbilder{content-visibility:auto}
   .kstueck.spiegel .kbild{transform:scaleX(-1)}
   .kbild.winter{display:block}
   /* Nachts: wo noch kein gemaltes Nachtbild da ist, das Tagbild in Blau */
@@ -600,7 +597,11 @@
   :root[data-theme="dark"] .kbild.winter{filter:brightness(.62) saturate(.85)}
   /* Das Schild an jeder Sektionsgrenze, mitten auf der Naht */
   .kgrenze{flex:none; position:relative; z-index:5; height:0}
-  .kschild{position:absolute; left:50%; top:0; margin-top:-4.5%; transform:translate(-50%, -50%);
+  /* Mittig ueber left/right und auto-Raender statt left:50%: so bekam das
+     Schild nur die halbe Breite und brach schon bei "Dinge zum Anfassen 0/4"
+     in zwei Zeilen um (14.12.2026). --kschild-dy rueckt es von einem Kreis
+     weg, auf schmalen Geraeten auch --kschild-dx zur Seite (weltSchilderPlan). */
+  .kschild{position:absolute; left:0; right:0; top:0; width:max-content; margin:-4.5% auto 0; transform:translate(var(--kschild-dx, 0px), calc(-50% + var(--kschild-dy, 0px)));
     display:flex; align-items:center; gap:8px; max-width:calc(100% - 40px); padding:8px 10px 8px 16px; border:0; border-radius:999px;
     background:var(--k-karte); color:var(--k-text); box-shadow:var(--k-schatten), 0 0 0 3px hsl(0 0% 100% / .55);
     font:800 15px var(--k-titel); white-space:nowrap; cursor:pointer}
@@ -639,7 +640,6 @@
   body.karta:not(.kartaKarte) #pfad .festgruss{margin-bottom:18px}
   body.karta:not(.kartaKarte) .kzeile{margin-bottom:18px}
   body.karta .kstufen, body.karta #storiesHome .reiterleiste{margin-bottom:18px}
-  body.karta #topfHome .section{margin-bottom:18px}
   body.karta #storyList .node{margin-bottom:18px}
   /* Leere Kopfleiste (Profil, Einstellungen, Laden): kein weisser Balken
      ohne Inhalt, nur die Knoepfe rechts (12.12.2026) */
@@ -659,20 +659,28 @@
   .kschild{flex-wrap:wrap; justify-content:center; row-gap:6px}
   .kschild-sprung{white-space:normal; text-align:center; max-width:100%}
   .kschild:has(.kschild-sprung){border-radius:24px}
-  /* Zmaj als Spielfigur neben der aktuellen Station (12.12.2026) */
-  #karteFeld #zmajHome.aufkarte{position:absolute; z-index:3; width:84px; height:84px; margin:0; flex:none;
-    transform:translate(-50%, -62%); pointer-events:none; filter:drop-shadow(0 4px 4px hsl(0 0% 0% / .25))}
+  /* Zmaj als Spielfigur auf der aktuellen Station (12.12.2026, seit dem
+     14.12.2026 auf statt neben ihr - Lage und Schatten weiter unten) */
+  #karteFeld #zmajHome.aufkarte{position:absolute; width:84px; height:84px; margin:0; flex:none; pointer-events:none}
   /* Auf der Startseite steht er oben rechts auf dem Bild der Sektion, die dran ist (13.12.2026) */
   #sektionKarten .node{position:relative}
   #sektionKarten #zmajHome.aufbild{position:absolute; z-index:2; top:6px; right:8px; width:96px; height:96px; margin:0; flex:none;
     pointer-events:none; filter:drop-shadow(0 4px 5px hsl(0 0% 0% / .3))}
   /* Der letzte Schneehaufen ueber der unteren Leiste ist auch weg (12.12. nachts) */
   .festseite .verweht{display:none}
-  /* Geschichte: die Knoepfe bleiben auf einer Zeile, auch wenn Stopp dazukommt
-     und "Weiter" statt "Vorlesen" dasteht (Ajdin 12.12.: "alles verschieben") */
+  /* Geschichte: nichts verschiebt sich, wenn Stopp dazukommt und "Weiter" statt
+     "Vorlesen" dasteht (Ajdin 12.12.: "alles verschieben"). Seit 17.12.2026
+     steht die Uebersetzung in eigener Zeile, daneben war sie auf 360 px
+     abgeschnitten ("Übersetzung zei…"). */
+  .row:has(> #rTrans){flex-wrap:wrap}
   #rTrans, #rListen{white-space:nowrap; min-width:0; padding-inline:10px; font-size:15px; overflow:hidden; text-overflow:ellipsis}
-  #rListen{flex:0 0 auto; min-width:118px}
-  #rTrans{flex:1 1 0}
+  #rListen{flex:1 1 0; min-width:118px; border:2px solid transparent}   /* so hoch wie Stopp */
+  /* Vorlesen ist der Hauptknopf der Geschichte und steht deshalb in Petrol wie
+     die anderen Hauptknoepfe; Gelb bleibt fuer Zweitknoepfe. Ajdin 18.12.2026:
+     "mach es einheitlich". */
+  #rListen.btn.again{background:var(--k-petrol); color:#fff; box-shadow:0 4px 0 hsl(200 38% 22%)}
+  #rListen.btn.again img:is(.sym){filter:brightness(0) invert(1)}
+  #rTrans{flex:1 1 100%}
   /* Festband: ausgeschrieben statt zwei raetselhafter Kaesten (12.12. nachts) */
   body.karta #pfad .festgruss{flex-wrap:wrap}
   body.karta #pfad .festgruss .fchips{flex:1 1 100%; display:flex; flex-direction:column; gap:6px; margin-top:2px}
@@ -708,7 +716,7 @@
   /* ---- Blaetter fahren von unten herein (Ajdin 12.12.: "durch eine animation
      nach oben geht und nicht direkt da ist") ---- */
   .kblatt-huelle .kabdunkeln{animation:kSchleier .26s ease-out}
-  .kblatt-huelle .kblatt, .sektionsblatt:not([hidden]) .kblatt{animation:kBlattHoch .38s cubic-bezier(.2,.9,.25,1.04)}
+  .kblatt-huelle .kblatt{animation:kBlattHoch .38s cubic-bezier(.2,.9,.25,1.04)}
   @keyframes kSchleier{from{opacity:0}}
   @keyframes kBlattHoch{from{transform:translateY(105%)} 70%{transform:translateY(-1.5%)} to{transform:none}}
   .kblatt-huelle .kblatt > *{animation:kInhalt .42s ease-out backwards}
@@ -717,77 +725,201 @@
   .kblatt-huelle .kblatt > :nth-child(n+5){animation-delay:.14s}
   @keyframes kInhalt{from{opacity:0; transform:translateY(14px)}}
   @media (prefers-reduced-motion:reduce){
-    .kblatt-huelle .kabdunkeln, .kblatt-huelle .kblatt, .sektionsblatt:not([hidden]) .kblatt, .kblatt-huelle .kblatt > *{animation:none}
+    .kblatt-huelle .kabdunkeln, .kblatt-huelle .kblatt, .kblatt-huelle .kblatt > *{animation:none}
   }
 
   /* ---- Kopfleiste neu (Ajdin 12.12.: "die kopfzeile oben ... sieht billig aus"):
      kein weisser Balken mehr, sondern schwebende Pillen wie in Spielen -
-     dunkles Petrol mit hellem Rand und Unterkante, gemaltes Symbol, weisse
-     Zahl. Rechts runde Knoepfe. ---- */
+     mit hellem Rand und Unterkante, gemaltes Symbol, Zahl. Rechts runde
+     Knoepfe. ---- */
+  /* Seit dem 14.12.2026 ein helles Himmelblau mit dunkler Petrol-Zahl statt
+     dunklem Petrol mit weisser Zahl, fuer alle Pillen und Knoepfe gleich.
+     Ajdin: "Warum ist um den Kopf eine weisse Umrandung mach sie weg" -
+     und vorher: "mach es einheitlich nimm dann eine andere Farbe falls man
+     zmaj bei der Farbe nicht sieht". Ohne die weisse Kontur gingen auf dem
+     dunklen Petrol der blaue, der Nacht- und der Galaxie-Kopf unter (Probe
+     mit allen elf Haeuten, hell und dunkel, Release/Design_1.6/shots_v16i/
+     kopf). Auf dem hellen Blau hebt sich jede Haut ab, ohne Sonderfall
+     fuer den Kopf. Die Farben stehen oben bei den Werten (--k-knopf-*). */
   body:not(.vorAnmeldung) header{background:none; box-shadow:none; padding:4px 0; gap:6px}
   body:not(.vorAnmeldung) header .livesbar{padding:0}
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar, .kopfflamme){display:inline-flex; align-items:center; gap:3px; height:38px; margin:0;
     padding:0 9px 0 3px; border:0; border-radius:99px; position:relative;
-    background:linear-gradient(180deg, hsl(199 40% 35%), hsl(202 48% 24%));
-    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), inset 0 0 0 1.5px hsl(0 0% 100% / .10), 0 3px 0 hsl(204 55% 13% / .55), 0 6px 12px hsl(204 50% 10% / .2);
-    color:#fff; font:800 16px var(--k-titel); cursor:pointer}
-  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) b, body:not(.vorAnmeldung) .kopfflamme{color:#fff; text-shadow:0 1.5px 0 hsl(204 60% 12% / .65)}
+    background:linear-gradient(180deg, var(--k-knopf-oben), var(--k-knopf-unten));
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .75), inset 0 0 0 1px hsl(0 0% 100% / .3), 0 3px 0 var(--k-knopf-kante), 0 6px 12px hsl(204 50% 10% / .16);
+    color:var(--k-knopf-text); font:800 16px var(--k-titel); cursor:pointer}
+  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) b, body:not(.vorAnmeldung) .kopfflamme{color:var(--k-knopf-text); text-shadow:0 1px 0 hsl(0 0% 100% / .55)}
   body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym{--sg:min(1.5em, 30px)}
-  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym[src]{filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
-  body:not(.vorAnmeldung) .kopfflamme .kfl{width:24px; height:24px; filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
-  body:not(.vorAnmeldung) .kopfflamme.aus{background:linear-gradient(180deg, hsl(210 10% 52%), hsl(210 12% 40%)); color:#fff}
-  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar, .kopfflamme):active{transform:translateY(2px); box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), 0 1px 0 hsl(204 55% 13% / .55)}
+  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar) .sym[src]{filter:drop-shadow(0 1px 1px hsl(204 50% 20% / .3))}
+  body:not(.vorAnmeldung) .kopfflamme .kfl{width:24px; height:24px; filter:drop-shadow(0 1px 1px hsl(204 50% 20% / .3))}
+  /* Serie erloschen (.kopfflamme.aus) hat keine eigene Regel mehr:
+     dieselbe Pille, nur die Asche statt der Flamme. Die graue Pille von
+     frueher kam nie an, die Pillenregel oben ist staerker (schon vor dem
+     14.12.2026 so). Darunter: die Pillen gedrueckt. */
+  body:not(.vorAnmeldung) header :is(.livesbar .herz, .muenzbar, .kopfflamme):active{transform:translateY(2px); background:linear-gradient(180deg, var(--k-knopf-unten), var(--k-knopf-druck));
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .5), 0 1px 0 var(--k-knopf-kante)}
   body:not(.vorAnmeldung) .hbtns{gap:6px}
-  body:not(.vorAnmeldung) .hbtns .back.nursymbol{width:38px; height:38px; padding:0; display:inline-grid; place-items:center; border-radius:50%;
-    background:var(--k-karte); box-shadow:0 3px 0 hsl(230 20% 50% / .18), 0 5px 12px hsl(230 30% 10% / .14)}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol{width:38px; height:38px; padding:0; display:inline-grid; place-items:center; border-radius:50%}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym{--sg:min(1.5em, 30px)}
-  body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{background:var(--k-erhaben); transform:translateY(2px)}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol:active{transform:translateY(2px)}
   body[data-fest] header::after{display:none !important}
-  /* ---- Wiederholen neu (Ajdin 12.12.: "heute faellig und markiert ... sehen
-     billig aus ... vielleicht so mit 3 bildern"): jede Karte hat oben einen
-     Bildkopf in eigener gedeckter Farbe mit dem grossen gemalten Symbol,
-     die Zahl sitzt als Plakette auf der Kante. ---- */
-  body.karta #topfHome .section{padding:0 18px 18px; overflow:hidden; border-radius:22px}
-  body.karta #topfHome .section::before{content:""; display:block; height:118px; margin:0 -18px 16px;
-    background:var(--kopfbild) center 52% / 92px no-repeat, radial-gradient(circle at 50% 58%, hsl(0 0% 100% / .32), hsl(0 0% 100% / 0) 46%), var(--kopffarbe);
+  /* ---- Wiederholen 2.0 (Ajdin 15.12.2026: "die 3 jetzigen etwas kleiner
+     machen", am 18.12.2026 Fassung B aus Release/Design_1.6/meine_woerter):
+     die drei Kaesten sind drei Kacheln nebeneinander, die ganze Kachel ist
+     der Knopf. Bildkopf, Farben und Bilder wie bei den grossen Karten vom
+     12.12.2026 ("vielleicht so mit 3 bildern"), nur kleiner. Darunter ueber
+     die ganze Breite einmal der Hinweis ohne Leben und "Meine Woerter".
+     Kein :is() in den Zeilen mit dem Stern (alte WebViews, tests/test_stern.py). ---- */
+  body.karta #topfHome{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); column-gap:10px; row-gap:18px; align-items:stretch}
+  body.karta #topfHome > .lebenkasten, body.karta #topfHome > .mw{grid-column:1 / -1; min-width:0}
+  body.karta #topfHome > .section{min-width:0; margin:0; padding:0; border:0; background:none; box-shadow:none}
+  body.karta #topfHome .kachel{display:flex; flex-direction:column; align-items:stretch; width:100%; height:100%; margin:0; padding:0 0 10px;
+    border:0; border-radius:18px; overflow:hidden; background:var(--k-karte); box-shadow:var(--k-schatten); color:var(--k-text);
+    font:inherit; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s}
+  body.karta #topfHome .kachel:active{transform:scale(.97)}
+  body.karta #topfHome .kachel:focus-visible{outline:3px solid var(--k-petrol); outline-offset:3px}
+  body.karta #topfHome .kachelbild{display:block; flex:none; height:68px; margin:0 0 6px;
+    background:var(--kopfbild) center 56% / 48px no-repeat, radial-gradient(circle at 50% 58%, hsl(0 0% 100% / .32), hsl(0 0% 100% / 0) 50%), var(--kopffarbe);
     box-shadow:inset 0 -1px 0 hsl(0 0% 0% / .06)}
-  body.karta #topfHome #karteiBox{--kopfbild:url(../symbole/wiederholen.webp); --kopffarbe:linear-gradient(135deg, hsl(199 38% 46%), hsl(204 44% 32%))}
-  body.karta #topfHome #topfBox{--kopfbild:url(../symbole/funken.webp); --kopffarbe:linear-gradient(135deg, hsl(22 52% 62%), hsl(14 46% 46%))}
+  body.karta #topfHome #karteiBox{--kopfbild:url(../symbole/faellig.webp); --kopffarbe:linear-gradient(135deg, hsl(199 38% 46%), hsl(204 44% 32%))}
+  body.karta #topfHome #topfBox{--kopfbild:url(../symbole/fehler.webp); --kopffarbe:linear-gradient(135deg, hsl(22 52% 62%), hsl(14 46% 46%))}
   body.karta #topfHome #sternBox{--kopfbild:url(../symbole/stern.webp); --kopffarbe:linear-gradient(135deg, hsl(42 62% 60%), hsl(32 54% 46%))}
-  body.karta #topfHome #karteiBox::before{height:138px; background-size:110px auto, auto, auto}
-  body.karta #topfHome :is(#karteiBox, #topfBox) h2::before{content:none}
-  body.karta #topfHome #sternBox h2 .sternsym{display:none}
-  body.karta #topfHome h2{margin:0 76px 6px 0; font:800 21px/1.15 var(--k-titel)}
-  body.karta #topfHome .topfzahl{top:auto; right:16px; margin-top:0; position:absolute; top:94px; width:auto; min-width:52px; height:48px; padding:0 14px;
-    border-radius:99px; background:var(--k-karte); color:var(--k-text); font:800 24px var(--k-titel);
-    box-shadow:0 0 0 4px var(--k-karte), 0 4px 10px hsl(230 30% 10% / .18)}
-  body.karta #topfHome #karteiBox .topfzahl{top:114px; background:var(--k-gelb); color:hsl(30 40% 18%); box-shadow:0 0 0 4px var(--k-karte), 0 4px 10px hsl(40 60% 30% / .25)}
-  body.karta #topfHome .topfleer{display:flex; align-items:center; gap:10px; background:none; padding:0; margin-top:12px; font:700 14px/1.45 var(--font-ui)}
-  body.karta #topfHome .topfleer::before{content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--k-petrol-hell, hsl(199 30% 80%))}
-  body.karta #topfHome .btn.know{height:52px; border-radius:16px; box-shadow:0 4px 0 hsl(204 48% 22%); font:800 18px var(--k-titel)}
-  body.karta #topfHome .btn.know:active{transform:translateY(3px); box-shadow:0 1px 0 hsl(204 48% 22%)}
-  body.karta #topfHome #karteiBox .btn.know{background:var(--k-gelb); color:hsl(30 40% 18%); box-shadow:0 4px 0 hsl(40 70% 38%)}
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.karta #topfHome .section::before{filter:brightness(.82) saturate(.9)} }
-  :root[data-theme="dark"] body.karta #topfHome .section::before{filter:brightness(.82) saturate(.9)}
+  body.karta #topfHome .kachel .topfzahl{margin:0; padding:0 6px; font:800 23px/1.1 var(--k-titel); letter-spacing:0; color:var(--k-text)}
+  /* Lange Namen ("Vandaag aan de beurt", "Bugünün tekrarları") brechen um,
+     die Kacheln einer Reihe bleiben gleich hoch */
+  body.karta #topfHome .kachel .topfwort{margin:2px 0 0; padding:0 6px; font:800 12.5px/1.25 var(--font-ui); color:var(--k-text2);
+    overflow-wrap:anywhere; -webkit-hyphens:auto; hyphens:auto}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.karta #topfHome .kachelbild{filter:brightness(.82) saturate(.9)} }
+  :root[data-theme="dark"] body.karta #topfHome .kachelbild{filter:brightness(.82) saturate(.9)}
+  /* Der leere Stern im Satz der kurzen Meldung (sternLeerMelden) */
+  .kurznote .sternsym{display:inline-block; vertical-align:-3.5px; margin:0 1px; color:var(--k-text2, var(--muted))}
+  body.karta #topfHome .lebenkasten{padding:14px 16px; border-radius:18px; background:var(--k-karte); box-shadow:var(--k-schatten)}
+  body.karta #topfHome .lebenkasten .note{margin:0; font:700 14px/1.45 var(--font-ui); color:var(--k-text2)}
+  body.karta #topfHome .lebenkasten .row{margin-top:10px}
+
+  /* ---- Meine Woerter (2.0, Fassung B vom 18.12.2026) ----
+     Karte mit Bild, Titel, Zahl und Suchfeld; darunter die Reiter der
+     Stufen wie im Lernpfad (.kstufen) und ein Blatt mit den Themen. Jede
+     Zeile: Lautsprecher, Bosnisch gross, Uebersetzung, Stern. Alles darf
+     umbrechen, nichts laeuft ueber (lange Woerter, franzoesische und
+     niederlaendische Uebersetzungen ab 320 px). */
+  body.karta .mw .mwkarte{margin:0 0 18px; padding:16px 16px 14px; border-radius:22px; background:var(--k-karte); box-shadow:var(--k-schatten)}
+  body.karta .mw .mwtitel{display:flex; align-items:center; gap:12px}
+  body.karta .mw .mwbild{flex:none; width:46px; height:46px; object-fit:contain}
+  body.karta .mw .mwtitelz{min-width:0}
+  body.karta .mw h2{margin:0; font:800 23px/1.15 var(--k-titel); color:var(--k-text); overflow-wrap:anywhere}
+  body.karta .mw #mwGelernt{margin:2px 0 0; font:700 15px/1.3 var(--font-ui); color:var(--k-text2)}
+  body.karta .mw .mwleer{margin:12px 0 2px; font:700 15px/1.45 var(--font-ui); color:var(--k-text2)}
+  body.karta .mw .mwsuche{display:flex; align-items:center; margin-top:14px; min-height:52px; border-radius:16px;
+    background:var(--k-flaeche2); box-shadow:inset 0 0 0 2px var(--k-linie); color:var(--k-text2)}
+  body.karta .mw .mwsuche:focus-within{box-shadow:inset 0 0 0 2px var(--k-petrol)}
+  body.karta .mw .mwlupe{flex:none; margin:0 0 0 15px}
+  /* 16 px Schrift: darunter vergroessert iOS die Seite beim Antippen */
+  body.karta .mw #mwSuche{flex:1 1 auto; min-width:0; height:50px; margin:0; padding:0 12px 0 10px; border:0; border-radius:0; background:transparent; outline:0;
+    font:700 16px var(--font-ui); color:var(--k-text); text-overflow:ellipsis; -webkit-appearance:none; appearance:none}
+  body.karta .mw #mwSuche::placeholder{color:var(--k-text3); opacity:1}
+  body.karta .mw #mwSuche::-webkit-search-cancel-button{-webkit-appearance:none; appearance:none; display:none}
+  body.karta .mw #mwSuche::-webkit-search-decoration{-webkit-appearance:none; appearance:none}
+  body.karta .mw .mwweg{flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin-right:4px; padding:0;
+    border:0; border-radius:50%; background:transparent; color:var(--k-text2); cursor:pointer}
+  body.karta .mw .mwfilter{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  body.karta .mw .mwfilter button{display:inline-flex; align-items:center; gap:6px; min-height:44px; max-width:100%; padding:0 16px; border:0; border-radius:99px;
+    background:var(--k-erhaben); color:var(--k-text); font:800 15px/1.2 var(--font-ui); cursor:pointer; -webkit-tap-highlight-color:transparent}
+  body.karta .mw .mwfilter button[aria-pressed="true"]{background:var(--k-petrol); color:#fff}
+  body.karta .mw .mwfilter b{font-weight:800; color:var(--k-text2)}
+  body.karta .mw .mwfilter button[aria-pressed="true"] b{color:hsl(0 0% 100% / .85)}
+  body.karta .mw .mwfstern{display:inline-flex; color:var(--k-text2)}
+  body.karta .mw .mwfstern .sternsym{display:block}
+  body.karta .mw .mwfilter button[aria-pressed="true"] .mwfstern{color:#fff}
+  body.karta .mw .mwfname{min-width:0; overflow-wrap:anywhere}
+  body.karta .mw button:focus-visible{outline:3px solid var(--k-petrol); outline-offset:2px}
+  /* Eine Stufe ohne Gelerntes: gestrichelt, nicht waehlbar */
+  body.karta .mwstufen .bald{border:2px dashed var(--k-text3)}
+  body.karta .mwstufen button:disabled{cursor:default}
+  body.karta .mw .mwblatt{border-radius:22px; background:var(--k-karte); box-shadow:var(--k-schatten); overflow:hidden}
+  body.karta .mw .mwthemen, body.karta .mw .mwliste{list-style:none; margin:0; padding:0}
+  body.karta .mw .mwthema + .mwthema{border-top:1px solid var(--k-linie)}
+  body.karta .mw .mwkopf{display:flex; align-items:center; gap:12px; width:100%; min-height:64px; margin:0; padding:10px 16px; border:0; background:none;
+    color:var(--k-text); font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent}
+  body.karta .mw .mwkopf:focus-visible{outline-offset:-4px; border-radius:20px}
+  body.karta .mw .mwnr{flex:none; display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%;
+    background:var(--k-petrol-hell); color:var(--k-petrol-text); font:800 16px var(--k-titel)}
+  body.karta .mw .auf .mwnr{background:var(--k-gelb); color:var(--k-gelb-text, hsl(35 60% 22%)); box-shadow:0 2px 0 hsl(40 70% 38% / .35)}
+  body.karta .mw .mwname{flex:1 1 auto; min-width:0; font:800 18px/1.25 var(--k-titel); overflow-wrap:anywhere}
+  body.karta .mw .mwzahl{flex:0 1 auto; max-width:40%; font:700 14px/1.3 var(--font-ui); color:var(--k-text2); text-align:right}
+  body.karta .mw .mwpfeil{flex:none; color:var(--k-text2); transition:transform .2s}
+  body.karta .mw .auf .mwpfeil{transform:rotate(180deg)}
+  body.karta .mw .mwthema .mwliste{padding:0 16px 4px}
+  body.karta .mw .mwwort{display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 0; border-top:1px solid var(--k-linie)}
+  body.karta .mw .mwflach .mwwort:first-child{border-top:0}
+  body.karta .mw .mwton{flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; border-radius:50%;
+    background:var(--k-petrol-hell); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s}
+  body.karta .mw .mwton:active{transform:scale(.92)}
+  body.karta .mw .mwton .sym{--sg:min(1.6em, 25px)}
+  body.karta .mw .mwton.leer{background:none}
+  body.karta .mw .mwtext{flex:1 1 auto; min-width:0; display:flex; flex-direction:column}
+  body.karta .mw .mwtext .bs{font:800 18px/1.25 var(--k-titel); color:var(--k-text); overflow-wrap:anywhere}
+  body.karta .mw .mwtext .de{margin-top:1px; font:600 14.5px/1.35 var(--font-ui); color:var(--k-text2); overflow-wrap:anywhere}
+  /* --k-text2 statt --k-text3: mit --k-text3 nur 4,42 : 1 bei 12,5 px (axe, 18.12.2026) */
+  body.karta .mw .mwtext .wo{margin-top:2px; font:700 12.5px/1.3 var(--font-ui); color:var(--k-text2); overflow-wrap:anywhere}
+  body.karta .mw .mwstern{flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; border-radius:50%;
+    background:none; color:var(--k-text3); cursor:pointer; -webkit-tap-highlight-color:transparent}
+  body.karta .mw .mwstern svg{display:block; overflow:visible; pointer-events:none}
+  body.karta .mw .mwstern.pop svg{animation:sternPop .28s ease-out}
+  @media (prefers-reduced-motion: reduce){ body.karta .mw .mwstern.pop svg{animation:none} }
+  /* Die Fundstelle in der Schriftfarbe der Bosnisch-Zeile: im Dunkeln hatte
+     die graue Uebersetzung auf dem Gelb nur 3,6 : 1 (axe, 18.12.2026) */
+  body.karta .mw mark{padding:0 1px; border-radius:4px; background:hsl(48 95% 55% / .55); color:var(--k-text)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.karta .mw mark{background:hsl(48 95% 55% / .3)} }
+  :root[data-theme="dark"] body.karta .mw mark{background:hsl(48 95% 55% / .3)}
+  body.karta .mw .mwflach{padding:2px 16px 8px}
+  body.karta .mw .mwtreffer{margin:12px 0 4px; font:800 14px var(--font-ui); color:var(--k-text2)}
+  body.karta .mw .mwmehr{display:block; width:100%; min-height:48px; margin:6px 0 6px; border:0; border-radius:14px;
+    background:var(--k-petrol-hell); color:var(--k-petrol-text); font:800 16px var(--k-titel); cursor:pointer}
+  body.karta .mw .mwnichts{padding:20px 18px}
+  body.karta .mw .mwhinweis{margin:0; font:700 15px/1.45 var(--font-ui); color:var(--k-text2); text-align:center}
   /* ---- Laden neu (Ajdin 12.12.: "der einkaufsladen ist immernoch billig"):
      jede Ware eine eigene Karte mit Tiefe, grosses gemaltes Symbol links,
      der Preis als dicker Knopf mit Unterkante. Die Vollversion als
      dunkle Petrol-Karte oben, die einzige mit Farbe. ---- */
   body:not(.vorAnmeldung) #shopView > .section{background:none; box-shadow:none; border:0; padding:0}
   body:not(.vorAnmeldung) #shopView h2{font:800 26px var(--k-titel); margin:4px 2px 12px; color:var(--k-text)}
-  body:not(.vorAnmeldung) #ladenWaren{display:grid; gap:12px}
+  body:not(.vorAnmeldung) #ladenWaren{display:grid; grid-template-columns:minmax(0, 1fr); gap:12px}
   body:not(.vorAnmeldung) #ladenWaren .ware{border:0; margin:0; padding:14px 14px 14px 12px; border-radius:20px; background:var(--k-karte);
     box-shadow:0 4px 0 hsl(230 20% 50% / .14), 0 8px 18px hsl(230 30% 10% / .10); gap:12px; justify-content:flex-start}
-  body:not(.vorAnmeldung) #ladenWaren .ware > div:first-child{flex:1 1 auto}
+  body:not(.vorAnmeldung) #ladenWaren .ware > div:first-child{flex:1 1 auto; min-width:0; overflow-wrap:anywhere; hyphens:auto}
   body:not(.vorAnmeldung) #ladenWaren .ware::before{content:""; flex:none; align-self:center; width:58px; height:58px; border-radius:16px;
     background:var(--wbild, none) center / 42px no-repeat, var(--k-petrol-hell, hsl(199 30% 90%))}
+  /* Kopf und Brille zeigen Zmajs Kopf mit dem Teil (vorschau.webp), samt Hut
+     darueber - groesser, damit der Kopf so gross wirkt wie bei den Farben.
+     19.12.2026, Ajdin: "die sind nicht ganz mittig" - der Kopf sass rechts
+     unten im Kasten und war kleiner als die Farbkoepfe. Zwei Gruende:
+       - In vorschau.webp sitzt der Kopf (Hoernerspitzen bis Kinn) nicht in
+         der Bildmitte, sondern 16,5 von 192 Punkten (8,6 %) weiter rechts
+         und weiter unten.
+       - Die Groesse hier (56 px) kam nie an: die Regel fuer .stueck darunter
+         wiegt schwerer und zog das Bild auf 44 px zusammen.
+     Jetzt gibt --wkopf die Bildgroesse vor, und das Bild rueckt um 8,6 %
+     davon nach links und oben. Gelesen wird beides (--wgross, --wlage) in der
+     Regel fuer .stueck und in der dunklen in laden.css. Brillen haben nichts
+     ueber den Hoernern und werden so gross wie die Farbkoepfe (Kopf 47 px
+     hoch). Bei den Kopfteilen bestimmt der Kopfhoerer die Groesse: groesser
+     ragte er links, rechts und oben aus dem Kasten. */
+  body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil{--wkopf:63px;
+    --wgross:var(--wkopf) var(--wkopf); --wlage:calc(50% - var(--wkopf) * .086) calc(50% - var(--wkopf) * .086)}
+  body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil.brillenteil{--wkopf:72px}
+  /* Nur die Muetze ist mit Bommel zu hoch, um den Kopf senkrecht mittig zu
+     setzen - der Bommel stiesse oben an. Sie steht als ganzes Bild mittig
+     (Bommel bis Kinn, 8 bis 177 von 192), waagerecht wie alle anderen. */
+  body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil[data-w="hut"]{--wlage:calc(50% - var(--wkopf) * .086) calc(50% + var(--wkopf) * .018)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="herz"]{--wbild:url(../symbole/herz.webp)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="schutz"]{--wbild:url(../symbole/serienschutz.webp)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"]{--wbild:url(../symbole/herzgold.webp)}
   /* Ohne eigenes Bild (wareBild) steht keins da - keine Tuete mehr (13.12.2026) */
   body:not(.vorAnmeldung) #ladenWaren .ware:not([data-w="herz"]):not([data-w="schutz"]):not([data-w="voll"]):not([style*="--wbild"])::before{display:none}
   body:not(.vorAnmeldung) #ladenWaren .ware[style*="--wbild"]::before{background-size:48px 48px, auto; background-position:center}
-  body:not(.vorAnmeldung) #ladenWaren .ware.stueck[style*="--wbild"]::before{background-size:contain, auto; background-origin:content-box; padding:7px; box-sizing:border-box}
+  body:not(.vorAnmeldung) #ladenWaren .ware.stueck[style*="--wbild"]::before{background-size:var(--wgross, contain), auto; background-position:var(--wlage, center), center;
+    background-origin:content-box; padding:7px; box-sizing:border-box}
   /* Hierher gesprungen (ladenHinZiel): die Ware leuchtet kurz auf */
   body:not(.vorAnmeldung) #ladenWaren .ware.hervor{animation:wareHervor 1.1s ease-out 2}
   @keyframes wareHervor{0%{box-shadow:0 0 0 0 hsl(44 96% 56% / .9), var(--k-schatten)} 100%{box-shadow:0 0 0 14px hsl(44 96% 56% / 0), var(--k-schatten)}}
@@ -805,12 +937,71 @@
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wt, body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wd{color:#fff !important}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wd{opacity:.85}
   body:not(.vorAnmeldung) #ladenWahl .sprachkopf{border-radius:14px; border:0; box-shadow:0 3px 0 hsl(230 20% 50% / .14); background:var(--k-karte); font:800 16px var(--k-titel)}
-  /* Die Flamme bleibt ausserhalb der Startseite weg (test_kopfleiste); die
-     Pillenregel oben ist staerker als die alte display:none-Regel. */
-  body:not(.vorAnmeldung):not(.karta) header .kopfflamme{display:none}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege{display:grid; grid-template-columns:58px 1fr; align-items:center; column-gap:12px; row-gap:12px}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege::before{align-self:center}
-  body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege{grid-column:1 / -1; margin:0; display:grid; grid-template-columns:1fr 1.4fr; gap:10px; width:100%}
+  body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege{grid-column:1 / -1; margin:0; display:grid; grid-template-columns:minmax(96px, auto) minmax(0, 1fr); gap:10px; width:100%}
+  /* 18.12.2026: auf 320 Punkten lief der Laden in nl 39 Punkte ueber den Rand ("Reeksbescherming" ohne Trennstelle); lange Woerter trennen, Knopftext notfalls zweizeilig */
+  body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege .btn.kauf{min-width:0; white-space:normal; line-height:1.15}
+  @media (max-width:359px){
+    body:not(.vorAnmeldung) #ladenWaren .ware::before{width:48px; height:48px; background-size:34px 34px, auto}
+    /* Kasten 48 statt 58 px: dieselben Verhaeltnisse, die Lage rechnet --wlage mit */
+    body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil{--wkopf:52px}
+    body:not(.vorAnmeldung) #ladenWaren .ware.kopfteil.brillenteil{--wkopf:60px}
+    body:not(.vorAnmeldung) #ladenWaren .ware .wt{font-size:15px}
+  }
+  /* ---- Laden auf einer Seite (19.12.2026) ----
+     Ajdin: seine Frau haette die Kleidung "niemals" gefunden, sie lag in der
+     Aufklappliste hinter "Auffuellen". Jetzt (laden.js renderLaden): oben
+     die Vollversion, dann "Kleidung fuer Zmaj" mit Kopf, Brillen und
+     Koerper, dann Farben und Effekte - jeweils Kacheln mit grossem Bild,
+     zwei nebeneinander -, zuletzt "Auffuellen" als breite Zeilen. In den
+     Kacheln steht das Bild oben (96 statt 58 px), der Name darunter, der
+     Preis ueber die ganze Breite unten; die Beschreibung entfaellt dort.
+     Die Lage der Koepfe rechnet --wkopf weiter mit (oben, 58er-Kasten mit
+     44 px Inhalt: 63 bzw. 72 px; hier 72 px Inhalt: 96 bzw. 110 - mit 103
+     stiessen Kopfhoerer und Ohrenschuetzer an den Rand des Kastens). */
+  body:not(.vorAnmeldung) #ladenWaren > .ladenteil{margin:10px 2px -2px; font:800 21px/1.2 var(--k-titel); color:var(--k-text); -webkit-tap-highlight-color:transparent}
+  body:not(.vorAnmeldung) #ladenWaren > .ladengruppe{margin:0 2px -4px; font:800 15px/1.2 var(--font-ui); color:var(--k-text2)}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware{flex-direction:column; align-items:stretch; justify-content:flex-start; gap:8px; padding:12px; text-align:center}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware::before{align-self:center; width:96px; height:96px; border-radius:20px}
+  /* Farbkoepfe (245 x 324) in ihrem Seitenverhaeltnis, unten abgeschnitten.
+     Bis 20.12.2026 80 x 80 - der Kopf war breit gezogen (Ajdin: "bei den
+     skins ist zmajs kopf so breit gezogen"). */
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware[style*="--wbild"]:not(.stueck)::before{background-size:auto 88px, auto; background-position:center bottom, center}
+  /* Farben: der ganze Drache (408 x 367) ueber die ganze Breite der Kachel, seit 20.12.2026
+     (Ajdin: "nicht nur den Kopf sondern den ganzen Körper sieht"). */
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.farbteil[style*="--wbild"]::before{align-self:stretch; width:auto; height:128px; background-size:contain, auto; background-position:center, center}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.stueck[style*="--wbild"]::before{padding:12px}
+  /* In vorschau.webp laeuft der Hals nach unten durchsichtig aus; im
+     Kasten sah das wie ein blasser Streifen aus (Ajdin 20.12.2026: "zmajs
+     kopf am hals komisch abgeschnitten"). Seit dem 20.12.2026 ist der Hals
+     in vorschau.webp wieder deckend (Mund und Kinn lagen im Ausblenden,
+     "warum sieht man zmajs kopf nur zur haelfte"). Der Kopf sitzt unten, der
+     Kasten schneidet den Hals am Bildrand ab - wie bei den Farbkoepfen.
+     100 px: mehr, und die Bommel der Muetze stoesst oben an. Gerechnet ab
+     dem ganzen Kasten (border-box), nicht ab dem Innenraum ohne Rand. */
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.kopfteil{--wkopf:100px;
+    --wlage:calc(50% - var(--wkopf) * .086) 100%}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.kopfteil::before{background-origin:border-box}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware.kopfteil.brillenteil{--wkopf:108px}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware > div:first-child{flex:1 1 auto; display:flex; flex-direction:column; align-items:center}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware .wt{justify-content:center; font-size:16px}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware .wd{display:none}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware > .btn.kauf{width:100%; min-width:0; white-space:normal; line-height:1.15}
+  body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware > .kaufmarke{align-self:center}
+  /* Die Bereiche als Kacheln, drei nebeneinander (20.12.2026, Ajdin:
+     "mach doch vielleicht beim laden so ein zeichen ... oder mach die
+     kategorien sichtbar nebeneinander"; Bilder darin: "unnoetig"). Der
+     gewaehlte hat einen Petrol-Rand. */
+  body:not(.vorAnmeldung) #ladenWaren > .ladenwahl{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px}
+  body:not(.vorAnmeldung) #ladenWaren .wahl{display:flex; align-items:center; justify-content:center; min-width:0; min-height:50px; margin:0;
+    padding:8px 4px; border:3px solid transparent; border-radius:18px; background:var(--k-karte); color:var(--k-text);
+    font:800 15px/1.15 var(--font-ui); overflow-wrap:anywhere; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    box-shadow:0 4px 0 hsl(230 20% 50% / .14), 0 8px 18px hsl(230 30% 10% / .10)}
+  body:not(.vorAnmeldung) #ladenWaren .wahl[aria-pressed="true"]{border-color:var(--k-petrol); background:var(--k-petrol-hell, hsl(199 30% 90%))}
+  body:not(.vorAnmeldung) #ladenWaren .wahl:active{transform:translateY(2px)}
+  body:not(.vorAnmeldung) #ladenWaren .wahl:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:2px}
   /* ---------- Design 1.6, Stufe 6 (13.12.2026): Lektion ohne Kasten ----------
      Rueckmeldung vom 13.12.2026: "Wenn man eine Lektion macht sieht es noch
      sehr fehlerhaft und haesslich aus guck wie es andere gemacht haben" -
@@ -825,8 +1016,8 @@
          Abbrechen, ein dicker Balken, die Herzen, der Stern
        - der Titel gross links; darunter Zmaj mit einer Sprechblase, in der
          Wort oder Satz der Aufgabe stehen (div.blase, siehe blaseBauen)
-       - Antworten als Kacheln mit Kante, Pruefen und Weiter am Handy fest
-         unten ueber die ganze Breite
+       - Antworten als Kacheln mit Kante, Pruefen und Weiter fest unten
+         ueber die ganze Breite der Spalte (seit 13.12.2026 auch am Tablet)
        - die Rueckmeldung ein Bogen von unten: eine kurze grosse Zeile, die
          Loesung klein darunter, Weiter in der Farbe des Bogens
      Lektion, Level-Test und Einstufung teilen alles (test_layout_test).
@@ -840,19 +1031,26 @@
     --l-no-rand:hsl(4 62% 64%); --l-no-grund:hsl(5 80% 95%); --l-no-text:hsl(3 64% 38%);
     --l-herz-text:hsl(3 66% 40%);
     --l-blase-rand:var(--k-erhaben); --l-laut:hsl(200 42% 93%); --l-laut-rand:hsl(200 30% 80%);
-    --l-stern-grund:hsl(40 28% 85%);   /* Stern-Scheibe (--bg): 1,28:1 zum Grund, test_stern */
+    --l-stern-grund:hsl(40 28% 85%);   /* Stern-Scheibe (--bg): mind. 1,25:1 zur Karte, test_stern */
+    /* 14.12.2026: die Aufgabe steht wieder in einer Karte (Kante unten wie
+       die Kacheln), die Sprechblase leicht petrol getoent */
+    --l-karte-kante:hsl(40 28% 86%); --l-karte-schatten:0 10px 26px hsl(30 30% 25% / .10);
+    --l-blase-grund:hsl(200 42% 96%); --l-blase-linie:hsl(200 28% 84%);
   }
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--l-balken:hsl(194 46% 52%); --l-balken-kante:hsl(197 46% 37%); --l-knopf-kante:hsl(200 40% 16%); --l-wahl-rand:hsl(195 45% 58%); --l-wahl-grund:hsl(200 30% 22%); --l-ok-rand:hsl(145 40% 46%); --l-ok-grund:hsl(150 30% 18%); --l-ok-text:hsl(140 55% 76%); --l-no-rand:hsl(4 58% 58%); --l-no-grund:hsl(4 30% 19%); --l-no-text:hsl(4 85% 80%); --l-herz-text:hsl(4 85% 74%); --l-blase-rand:hsl(203 22% 30%); --l-laut:hsl(200 26% 25%); --l-laut-rand:hsl(200 22% 36%); --l-stern-grund:var(--k-karte)} }
-  :root[data-theme="dark"]{--l-balken:hsl(194 46% 52%); --l-balken-kante:hsl(197 46% 37%); --l-knopf-kante:hsl(200 40% 16%); --l-wahl-rand:hsl(195 45% 58%); --l-wahl-grund:hsl(200 30% 22%); --l-ok-rand:hsl(145 40% 46%); --l-ok-grund:hsl(150 30% 18%); --l-ok-text:hsl(140 55% 76%); --l-no-rand:hsl(4 58% 58%); --l-no-grund:hsl(4 30% 19%); --l-no-text:hsl(4 85% 80%); --l-herz-text:hsl(4 85% 74%); --l-blase-rand:hsl(203 22% 30%); --l-laut:hsl(200 26% 25%); --l-laut-rand:hsl(200 22% 36%); --l-stern-grund:var(--k-karte)}
-  /* Die Karte bleibt im Dokument (renderChoice misst an ihr), traegt aber
-     nichts mehr: kein Grund, kein Rand, kein Schatten, kein Bild. */
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--l-balken:hsl(194 46% 52%); --l-balken-kante:hsl(197 46% 37%); --l-knopf-kante:hsl(200 40% 16%); --l-wahl-rand:hsl(195 45% 58%); --l-wahl-grund:hsl(200 30% 22%); --l-ok-rand:hsl(145 40% 46%); --l-ok-grund:hsl(150 30% 18%); --l-ok-text:hsl(140 55% 76%); --l-no-rand:hsl(4 58% 58%); --l-no-grund:hsl(4 30% 19%); --l-no-text:hsl(4 85% 80%); --l-herz-text:hsl(4 85% 74%); --l-blase-rand:hsl(203 22% 30%); --l-laut:hsl(200 26% 25%); --l-laut-rand:hsl(200 22% 36%); --l-stern-grund:var(--k-erhaben); --l-karte-kante:hsl(205 34% 7%); --l-karte-schatten:0 10px 26px hsl(230 40% 3% / .35); --l-blase-grund:hsl(201 27% 23%); --l-blase-linie:hsl(201 22% 31%)} }
+  :root[data-theme="dark"]{--l-balken:hsl(194 46% 52%); --l-balken-kante:hsl(197 46% 37%); --l-knopf-kante:hsl(200 40% 16%); --l-wahl-rand:hsl(195 45% 58%); --l-wahl-grund:hsl(200 30% 22%); --l-ok-rand:hsl(145 40% 46%); --l-ok-grund:hsl(150 30% 18%); --l-ok-text:hsl(140 55% 76%); --l-no-rand:hsl(4 58% 58%); --l-no-grund:hsl(4 30% 19%); --l-no-text:hsl(4 85% 80%); --l-herz-text:hsl(4 85% 74%); --l-blase-rand:hsl(203 22% 30%); --l-laut:hsl(200 26% 25%); --l-laut-rand:hsl(200 22% 36%); --l-stern-grund:var(--k-erhaben); --l-karte-kante:hsl(205 34% 7%); --l-karte-schatten:0 10px 26px hsl(230 40% 3% / .35); --l-blase-grund:hsl(201 27% 23%); --l-blase-linie:hsl(201 22% 31%)}
+  /* Die Karte bleibt im Dokument (renderChoice misst an ihr). Ohne Aufgabe
+     (Ergebnis, "Keine Leben mehr") traegt sie nichts: kein Grund, kein
+     Rand, kein Schatten. Mit Aufgabe ist sie seit dem 14.12.2026 wieder ein
+     Kasten wie in 1.5 (unten, "Aufbau wie im Store"). */
   #lesson .card, #test .card, #einstufungView .card{position:relative; padding:4px 2px 24px; border:0; border-radius:0; background:none; box-shadow:none}
   /* Kopfzeile. Im Dokument steht das X vorn und der Stern hinten (der
      Stern folgt dem Balken, test_stern); gezeigt wird per order wie bei den
-     anderen Apps: X - Balken - Herz - Stern. Sie bleibt beim Rollen oben
-     stehen; das Band dahinter (::before) deckt ab, was darunter durchrollt. */
-  #lesson .card > .kastenkopf, #test .card > .kastenkopf, #einstufungView .card > .kastenkopf{position:sticky; top:env(safe-area-inset-top, 0px); z-index:30; display:flex; align-items:center; gap:12px; min-height:44px; margin:0 0 4px; padding:0; background:none; border-radius:0; box-shadow:none; --bg:var(--l-stern-grund)}
-  #lesson .card > .kastenkopf::before, #test .card > .kastenkopf::before, #einstufungView .card > .kastenkopf::before{content:""; position:absolute; z-index:-1; left:-18px; right:-18px; top:calc(-20px - env(safe-area-inset-top, 0px)); bottom:-12px; pointer-events:none; background:linear-gradient(var(--k-grund) calc(100% - 12px), transparent)}
+     anderen Apps: X - Balken - Herz - Stern. Bis zum 13.12.2026 blieb sie
+     beim Rollen oben stehen (sticky, mit einem Band in der Farbe der Seite);
+     seit sie wieder in der Karte steht, rollt sie mit wie in 1.5 - meist
+     rollt ohnehin nichts. */
+  #lesson .card > .kastenkopf, #test .card > .kastenkopf, #einstufungView .card > .kastenkopf{position:relative; z-index:30; display:flex; align-items:center; gap:12px; min-height:44px; margin:0; padding:0; background:none; border-radius:0; box-shadow:none; --bg:var(--l-stern-grund)}
   #lesson .card > .kastenkopf:has(> .tbar:empty), #test .card > .kastenkopf:has(> .tbar:empty), #einstufungView .card > .kastenkopf:has(> .tbar:empty){display:none}   /* Ergebnis: ohne Balken keine Kopfzeile (maskottchen.css) */
   #lesson .card:has(> .kastenkopf > .tbar:empty), #test .card:has(> .kastenkopf > .tbar:empty), #einstufungView .card:has(> .kastenkopf > .tbar:empty){padding-top:16px}
   #lesson .kastenzu, #test .kastenzu, #einstufungView .kastenzu{order:0; flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin:0 0 0 -10px; padding:0; border:0; border-radius:12px; background:none; color:var(--k-text3); font:700 24px/1 var(--font-ui); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s, background-color .15s, color .15s}
@@ -877,245 +1075,584 @@
      gleicht den Abstand davor aus (vorher davor, margin-right). */
   #lesson .kastenkopf .kastenherz.platzhalter, #test .kastenkopf .kastenherz.platzhalter, #einstufungView .kastenkopf .kastenherz.platzhalter{margin-left:-12px; margin-right:0}
   #lesson .kastenkopf .stern, #test .kastenkopf .stern{order:3}
-  /* Der Titel der Aufgabe steht wieder da, gross und links (vorher
-     font-size:0, nur die Marken waren zu sehen). Die Marken ("Wiederholung:
-     ...", "Noch einmal") stehen als kleine Pillen darueber, umgebrochen
-     6 px, nebeneinander 8 px auseinander (test_marken). "Neues Wort" allein
-     ist selbst der Titel. */
-  #lesson .kicker.aufgabe, #test .kicker.aufgabe, #einstufungView .kicker.aufgabe, #lesson .kicker.aufgabe.mitmarke, #test .kicker.aufgabe.mitmarke, #einstufungView .kicker.aufgabe.mitmarke{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:12px 0 14px; min-height:0; font:800 21px/1.25 var(--k-titel); letter-spacing:0; text-transform:none; color:var(--k-text); text-align:left}
+  /* Der Titel der Aufgabe steht wieder da (vorher font-size:0, nur die
+     Marken waren zu sehen). Die Marken ("Wiederholung: ...", "Noch
+     einmal") stehen als kleine Pillen darueber, umgebrochen 6 px,
+     nebeneinander 8 px auseinander (test_marken). "Neues Wort" allein ist
+     selbst der Titel. Seit dem 14.12.2026 mittig wie alles in der Karte
+     (Aufbau aus 1.5), vorher links. */
+  #lesson .kicker.aufgabe, #test .kicker.aufgabe, #einstufungView .kicker.aufgabe, #lesson .kicker.aufgabe.mitmarke, #test .kicker.aufgabe.mitmarke, #einstufungView .kicker.aufgabe.mitmarke{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 8px; margin:2px 0 6px; min-height:0; font:800 20px/1.25 var(--k-titel); letter-spacing:0; text-transform:none; color:var(--k-text); text-align:center; text-wrap:balance}
   #lesson .kicker.aufgabe .atitel, #test .kicker.aufgabe .atitel, #einstufungView .kicker.aufgabe .atitel{order:1; flex:1 1 100%; min-width:0}
   #lesson .kicker.aufgabe .trenner, #test .kicker.aufgabe .trenner, #einstufungView .kicker.aufgabe .trenner{display:none}
   #lesson .kicker.aufgabe .rep, #test .kicker.aufgabe .rep, #einstufungView .kicker.aufgabe .rep{order:0; margin:0; padding:4px 10px; border-radius:.9em; background:var(--k-gelb); color:var(--k-gelb-text); font:800 12.5px/1.3 var(--font-ui); letter-spacing:0}
-  #lesson .kicker.aufgabe .rep.new:only-child, #test .kicker.aufgabe .rep.new:only-child, #einstufungView .kicker.aufgabe .rep.new:only-child{padding:0; border-radius:0; background:none; color:var(--k-petrol-text); font:800 21px/1.25 var(--k-titel)}
-  /* Zmaj links, die Sprechblase daneben (Handy, auch quer). Dafuer wird
-     die Karte zur Zeile mit Umbruch und das Aufgabenfeld display:contents:
-     der Titel (order 1) kommt vor Zmaj, Zmaj und Blase (order 2) teilen
-     sich eine Zeile, alles andere (order 3) steht darunter ueber die ganze
-     Breite. weiterBeiTipp() horcht dann auf die Karte. Auf dem Tablet
-     steht Zmaj weiter mittig ueber der Blase (tablet.css, test_tablet). */
-  #lesson .card > .zmaj.mini, #test .card > .zmaj.mini, #einstufungView .card > .zmaj.mini{width:100px; height:100px; margin:0 auto 6px}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase), html:not(.gross) #test .card:has(> #tBody > .blase), html:not(.gross) #einstufungView .card:has(> #eBody > .blase){display:flex; flex-wrap:wrap; align-items:flex-end; column-gap:12px}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > *, html:not(.gross) #test .card:has(> #tBody > .blase) > *, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > *{flex:0 0 100%; min-width:0}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody{display:contents}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > *, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > *, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > *{order:3; flex:0 0 100%; min-width:0}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > .kicker, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > .kicker, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > .kicker{order:1}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > .zmaj.mini, html:not(.gross) #test .card:has(> #tBody > .blase) > .zmaj.mini, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{order:2; flex:0 0 100px; margin:0}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > .blase, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > .blase, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > .blase{order:2; flex:1 1 0; align-self:center}
-  /* Mikrofon und Ueberspringen: eigene Zeile, mittig. Das Mikrofon rechnet
-     sich mit dem Rand auf die ganze Breite, sonst rueckte es neben die Blase. */
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > .mic, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > .mic, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > .mic{flex:0 0 88px; margin:26px calc(50% - 44px) 0}
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > .skip, html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > .skip, html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > .skip{flex:0 0 auto}
-  /* Die Blase: Kartenfarbe mit dem Rand der Kacheln, der Zipfel zeigt zu
-     Zmaj (am Tablet nach oben). */
-  #lBody > .blase, #tBody > .blase, #eBody > .blase{position:relative; margin:0 0 6px; padding:12px 16px; border:2px solid var(--l-blase-rand); border-radius:20px; background:var(--k-karte); color:var(--k-text); text-align:left}
-  #lBody > .blase::before, #tBody > .blase::before, #eBody > .blase::before{content:""; position:absolute; left:-10px; bottom:min(32px, calc(50% - 8px)); width:16px; height:16px; background:inherit; border:solid var(--l-blase-rand); border-width:0 0 2px 2px; border-bottom-left-radius:4px; transform:rotate(45deg)}
-  html.gross #lBody > .blase::before, html.gross #tBody > .blase::before, html.gross #eBody > .blase::before{left:50%; top:-10px; bottom:auto; margin-left:-8px; border-width:2px 0 0 2px; border-radius:4px 0 0 0}
-  /* Tablet hochkant: der Titel steht ueber Zmaj, damit der Zipfel der
-     Blase auf ihn zeigt; der freie Platz (vorher ueber Zmaj) jetzt ueber
-     dem Titel. Kopfzeile davor, "Ueberspringen" (order 1) bleibt am Ende. */
-  html.hoch #lesson .card > .kastenkopf, html.hoch #test .card > .kastenkopf, html.hoch #einstufungView .card > .kastenkopf{order:-2}
-  html.hoch #lBody > .kicker.aufgabe, html.hoch #tBody > .kicker.aufgabe, html.hoch #eBody > .kicker.aufgabe{order:-1; margin-top:auto}
-  html.hoch #lesson .card:has(> #lBody > .kicker) > .zmaj.mini, html.hoch #test .card:has(> #tBody > .kicker) > .zmaj.mini, html.hoch #einstufungView .card:has(> #eBody > .kicker) > .zmaj.mini{margin-top:4px}
-  /* Tablet quer: wenig Hoehe (7 Zoll: 600 Punkte), der Titel kostet Platz -
-     dafuer enger um Titel und Satzbau, Pruefen bleibt ueber dem Rand (test_tablet) */
-  html.gross:not(.hoch) #lesson .kicker.aufgabe, html.gross:not(.hoch) #test .kicker.aufgabe, html.gross:not(.hoch) #einstufungView .kicker.aufgabe, html.gross:not(.hoch) #lesson .kicker.aufgabe.mitmarke, html.gross:not(.hoch) #test .kicker.aufgabe.mitmarke, html.gross:not(.hoch) #einstufungView .kicker.aufgabe.mitmarke{margin:2px 0 8px}
-  html.gross:not(.hoch) #lBody > .kachelzeile, html.gross:not(.hoch) #tBody > .kachelzeile, html.gross:not(.hoch) #eBody > .kachelzeile, html.gross:not(.hoch) #lBody > .options, html.gross:not(.hoch) #tBody > .options, html.gross:not(.hoch) #eBody > .options{margin-top:14px}
-  html.gross:not(.hoch) #lBody > .options.kachelbank, html.gross:not(.hoch) #tBody > .options.kachelbank, html.gross:not(.hoch) #eBody > .options.kachelbank{margin-top:16px}
+  #lesson .kicker.aufgabe .rep.new:only-child, #test .kicker.aufgabe .rep.new:only-child, #einstufungView .kicker.aufgabe .rep.new:only-child{padding:0; border-radius:0; background:none; color:var(--k-petrol-text); font:800 20px/1.25 var(--k-titel)}   /* so gross wie jeder Titel (14.12.2026: 20 px) */
+  /* ---- Aufbau wie im Store (14.12.2026) ----
+     Ajdin am 14.12.2026: "Wenn man in einer Lektion drin ist das Design
+     gefaellt mir aber sieht irgendwie leer aus nimm den Aufbau von jetzt
+     aber dafuer das neue design" - "von jetzt" ist die App im Store (1.5).
+     Vom 13.12.2026 bis dahin stand die Aufgabe ohne Kasten auf dem Grund
+     der Seite: Zmaj klein links neben der Blase, die Antworten unten, und
+     dazwischen bzw. darunter grosse leere Flaechen.
+     Jetzt wieder wie in 1.5 eine Karte, in der alles steht: oben die
+     Kopfzeile, darunter mittig der Titel, Zmaj, die Sprechblase (der
+     Zipfel zeigt zu ihm hinauf) und die Antworten - aber im neuen Kleid
+     (Kacheln mit Kante, der Bogen von unten, Pruefen unten). Zmaj, Kacheln
+     und Schrift wachsen mit der Hoehe des Bildschirms (--lh), damit die
+     Karte auch auf langen Handys gefuellt ist. Was an Hoehe uebrig bleibt,
+     teilt sich gleich ueber und unter Zmaj und der Blase (margin auto).
+     Unter der Karte bleibt der Boden (--l-boden) frei: dort steht Pruefen
+     bzw. Weiter, und dort faehrt der Bogen herein, ohne die Antworten zu
+     verdecken - nach dem Tippen bewegt sich nichts. Der Boden ist nur die
+     Mindesthoehe der Karte: braucht der Inhalt auf kleinen Handys mehr,
+     waechst sie hinein, statt die Seite rollbar zu machen (der Rand unten
+     bleibt der fuer Pruefen, 82 px).
+     Das Aufgabenfeld ist display:contents (weiterBeiTipp() horcht dann auf
+     die Karte), seine Teile ordnen sich per order in die Spalte der Karte:
+       0 Kopfzeile, 1 Titel, 2 Zmaj, 3 Blase,
+       4 Antworten, Satzbau-Zeile, Eingabefeld oder Mikrofon,
+       5 Wortvorrat oder Gehoertes, 6 Hinweis, 7 Grammatik-Tipp,
+       8 Ueberspringen.
+     ---- Kompakt (14.12.2026) ----
+     Ajdin zu v16h: "Bei der Lektion ist es zu dick und viel zu viel Platz
+     in diesem kasten". Die Karte fuellte den Bildschirm bis ueber den Boden
+     (min-height), und was uebrig war, verteilte sich als Luft zwischen
+     Titel, Zmaj, Blase und Antworten; dazu eine Kante von 4 px, 78 px hohe
+     Kacheln und ein Zmaj bis 330 px. Jetzt wie die Karte in 1.5: nur so
+     hoch wie ihr Inhalt, oben auf der Seite. Innen knappe, feste Abstaende,
+     die Kante 2 px, Kacheln 50 bis 56 px, Zmaj 84 bis 130 px (Neues Wort,
+     Schreiben, Luecke bis 150). Der Boden darunter bleibt frei fuer Pruefen
+     und den Bogen - die Antworten stehen meist hoch genug, dass er sie nicht
+     erreicht; sonst gibt bogenPlatz() (start.js) wie bisher Platz.
+     Seit dem 18.12.2026 steht die Karte unten (Daumenhoehe, gleich unten),
+     der Boden fuer den Bogen (--l-boden, 200 px) ist weg. */
+  #lesson, #test, #einstufungView{--lh:100vh; --l-spalte:540px; --l-rand:max(16px, calc((100% - var(--l-spalte)) / 2));
+    --zm:clamp(96px, calc(var(--lh) * .16), 150px);   /* in jeder Aufgabe gleich, wie in 1.5; seit 20.12.2026 groesser (Ajdin: "zmaj sollte bei den lektionen größer sein"), vorher 0,11 x Hoehe, 80 bis 100 px */
+    --l-kachel:clamp(50px, calc(var(--lh) * .02 + 36px), 56px)}
+  @supports (height:100svh){ #lesson, #test, #einstufungView{--lh:100svh} }
+  #lesson .card:has(> #lBody > .blase), #test .card:has(> #tBody > .blase), #einstufungView .card:has(> #eBody > .blase){display:flex; flex-direction:column; align-items:stretch;
+    padding:4px 14px 14px; border-radius:22px; background:var(--k-karte); box-shadow:0 2px 0 var(--l-karte-kante), var(--l-karte-schatten);
+    margin-bottom:calc(82px - 48px);   /* --bogen-platz nur, solange der Bogen steht (unten) - sonst rollte die naechste Aufgabe um den alten Wert */
+    min-height:0}   /* 14.12.2026: nur so hoch wie der Inhalt (vorher bis zum Boden, "viel zu viel Platz in diesem kasten") */
+  /* ---- Oben, Antworten in der Mitte (19.12.2026) ----
+     Vom 18.12.2026 an stand die Karte unten, direkt ueber Pruefen
+     (Daumenhoehe, Ajdin: "es sollte schon daumen hoehe sein"). Seine Fotos
+     zu v16k: darueber lag oft die halbe Seite leer, und der Bogen deckte
+     die Uebersetzung im Lueckensatz und den Wortvorrat im Satzbau. Ajdin
+     am 19.12.2026: "bitte mach den Kasten weiter oben das ist zu niedrig
+     ... mach zmaj größer", und zu den Antworten: "nicht ganz unten sondern
+     so mittig vom handy da kommt man ohne probleme noch mit dem daumen hin
+     nimm ein beispiel bei duolingo". Die Karte steht wieder oben, so knapp
+     wie seit dem 14.12.2026, und Zmaj waechst in den freien Platz, bis die
+     Antworten etwa in der Mitte beginnen (zmajGroesse in start.js,
+     --zm-frei; hoechstens 1,8-mal so gross wie aus --zm, nie bis an
+     Pruefen). Kommt der Bogen, gibt Zmaj den Platz im Takt des Bogens
+     wieder ab, bis alles ueber ihm steht (bogenPlatz, --zm-weg). Geht die
+     Tastatur auf, rechnet zmajGroesse mit der Hoehe ueber ihr - das Feld
+     rueckt mit hoch (Ajdin am 18.12.2026: "dieser Kasten sich verschiebt je
+     nach dem ob die tastatur kommt oder nicht"); geht sie zu, waechst er
+     wieder. Ergebnis und "Keine Leben" haben keine Blase, dort waechst
+     nichts.
+     ---- Wie in 1.5 (19.12.2026, mittags) ----
+     Ajdin zu v16l: "mach es doch so wie beim jetzigen Update das springt
+     mir zu viel und da ist noch zu fett". Zmaj ist in jeder Aufgabe
+     gleich gross (--zm, seit 20.12.2026 rund 145 px), er waechst und schrumpft nicht
+     mehr (zmajGroesse, bogenPlatz). Pruefen bzw. Weiter steht in der
+     Karte direkt unter den Antworten, darunter Ueberspringen. Der Rest
+     der Hoehe bleibt unter der Karte frei, dort faehrt der Bogen herein. */
+  /* In der Lektion ist die Update-Leiste aus (nurHerz), ihr Platz unter der
+     Seite also auch - sonst liesse sich die volle Karte ein Stueck schieben */
+  body.updDa.nurHerz{padding-bottom:48px}
+  html[data-plattform="ios"] body.updDa.nurHerz{padding-bottom:calc(48px + env(safe-area-inset-bottom, 0px))}
+  #lesson .card:has(> #lBody > .blase) > #lBody, #test .card:has(> #tBody > .blase) > #tBody, #einstufungView .card:has(> #eBody > .blase) > #eBody{display:contents}
+  #lesson .card:has(> #lBody > .blase) > .kastenkopf, #test .card:has(> #tBody > .blase) > .kastenkopf, #einstufungView .card:has(> #eBody > .blase) > .kastenkopf{order:0}
+  #lBody > .kicker, #tBody > .kicker, #eBody > .kicker{order:1}
+  #lesson .card:has(> #lBody > .blase) > .zmaj.mini, #test .card:has(> #tBody > .blase) > .zmaj.mini, #einstufungView .card:has(> #eBody > .blase) > .zmaj.mini{order:2; flex:none; align-self:center; width:calc(var(--zm) + var(--zm-frei, 0px) - var(--zm-weg, 0px)); height:calc(var(--zm) + var(--zm-frei, 0px) - var(--zm-weg, 0px)); margin:0}   /* --zm-frei: zmajGroesse(), --zm-weg: bogenPlatz() (start.js), solange der Bogen steht */
+  #lBody > .blase, #tBody > .blase, #eBody > .blase{order:3}
+  #lBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic), #tBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic), #eBody > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic){order:4}
+  #lBody > :is(.kachelbank, .heard), #tBody > :is(.kachelbank, .heard), #eBody > :is(.kachelbank, .heard){order:5}
+  #lBody > .feedback, #tBody > .feedback, #eBody > .feedback{order:6}
+  /* Auf dem Ergebnis gilt die Reihenfolge im Code: "Bestanden! Bravo" stand sonst unter den Knoepfen (18.12.2026) */
+  :is(#lBody, #tBody, #eBody):has(> .result-big) > .feedback{order:0}
+  #lBody > .ex-tipp, #tBody > .ex-tipp, #eBody > .ex-tipp{order:7}
+  #lBody > .skip, #tBody > .skip, #eBody > .skip{order:9}
+  #lBody > .ex-tipp:empty, #tBody > .ex-tipp:empty, #eBody > .ex-tipp:empty{display:none}
+  /* Bis zum 14.12.2026 stand hier ein Platzhalter (::after, margin-top
+     auto), der in der bildschirmhohen Karte den freien Platz unter der
+     Aufgabe nahm, und die Antworten nahmen den ueber sich. Seit die Karte
+     nur so hoch ist wie ihr Inhalt, gibt es keinen freien Platz mehr. */
+  /* Mikrofon und Ueberspringen mittig, zwischen Blase und Mikrofon 16 px */
+  #lBody > .mic, #tBody > .mic, #eBody > .mic{align-self:center}
+  #lBody > .blase:has(~ .mic), #tBody > .blase:has(~ .mic), #eBody > .blase:has(~ .mic){margin-bottom:16px}
+  /* Die Blase: mittig unter Zmaj, leicht petrol getoent, der Zipfel oben
+     zeigt zu ihm hinauf (bis 13.12.2026 stand sie rechts neben ihm) */
+  #lBody > .blase, #tBody > .blase, #eBody > .blase{position:relative; align-self:center; box-sizing:border-box; width:fit-content; min-width:min(100%, 190px); max-width:100%; margin:10px 0 0; padding:9px 18px; border:2px solid var(--l-blase-linie); border-radius:18px; background:var(--l-blase-grund); color:var(--k-text); text-align:center}
+  #lBody > .blase::before, #tBody > .blase::before, #eBody > .blase::before{content:""; position:absolute; left:50%; top:-10px; width:16px; height:16px; margin-left:-9px; background:inherit; border:solid var(--l-blase-linie); border-width:2px 0 0 2px; border-top-left-radius:4px; transform:rotate(45deg)}
   #lBody > .blase > *, #tBody > .blase > *, #eBody > .blase > *{margin:0}
-  #lBody > .blase > .prompt, #tBody > .blase > .prompt, #eBody > .blase > .prompt{font:800 22px/1.3 var(--k-titel); color:var(--k-text)}
-  #lBody > .blase > .prompt.long, #tBody > .blase > .prompt.long, #eBody > .blase > .prompt.long{font-size:19px}
-  #lBody > .blase > .big, #tBody > .blase > .big, #eBody > .blase > .big{font:700 27px/1.25 var(--k-titel); color:var(--k-petrol-text)}
+  #lBody > .blase > .prompt, #tBody > .blase > .prompt, #eBody > .blase > .prompt{font:800 clamp(21px, calc(var(--lh) * .01 + 14px), 24px)/1.3 var(--k-titel); color:var(--k-text)}
+  #lBody > .blase > .prompt.long, #tBody > .blase > .prompt.long, #eBody > .blase > .prompt.long{font-size:clamp(18px, calc(var(--lh) * .006 + 15px), 21px)}
+  #lBody > .blase > .big, #tBody > .blase > .big, #eBody > .blase > .big{font:700 clamp(25px, calc(var(--lh) * .012 + 15px), 30px)/1.25 var(--k-titel); color:var(--k-petrol-text)}
   #lBody > .blase > .big.long, #tBody > .blase > .big.long, #eBody > .blase > .big.long{font-size:21px}
-  #lBody > .blase > .de, #tBody > .blase > .de, #eBody > .blase > .de{font:700 14px/1.35 var(--font-ui); color:var(--k-text2); margin-bottom:2px}
-  #lBody > .blase > .sentence, #tBody > .blase > .sentence, #eBody > .blase > .sentence{font:700 20px/1.6 var(--k-titel); color:var(--k-text)}
-  #lBody > .blase > .translation, #tBody > .blase > .translation, #eBody > .blase > .translation{font:600 14.5px/1.4 var(--font-ui); color:var(--k-text2); margin-top:6px}
-  #lBody > .blase > .ex-q, #tBody > .blase > .ex-q, #eBody > .blase > .ex-q{font:800 19px/1.4 var(--k-titel); color:var(--k-text)}
+  #lBody > .blase > .de, #tBody > .blase > .de, #eBody > .blase > .de{font:700 15px/1.35 var(--font-ui); color:var(--k-text2); margin-bottom:2px}
+  #lBody > .blase > .sentence, #tBody > .blase > .sentence, #eBody > .blase > .sentence{font:700 clamp(20px, calc(var(--lh) * .006 + 16px), 22px)/1.45 var(--k-titel); color:var(--k-text)}
+  /* Lueckensatz: gross, er steht allein in der Mitte */
+  #lBody > .blase > .sentence:has(.blank-input), #tBody > .blase > .sentence:has(.blank-input), #eBody > .blase > .sentence:has(.blank-input){font-size:clamp(21px, calc(var(--lh) * .008 + 16px), 24px); line-height:1.5}
+  #lBody > .blase > .translation, #tBody > .blase > .translation, #eBody > .blase > .translation{font:600 14.5px/1.4 var(--font-ui); color:var(--k-text2); margin-top:4px}
+  #lBody > .blase > .ex-q, #tBody > .blase > .ex-q, #eBody > .blase > .ex-q{font:800 clamp(19px, calc(var(--lh) * .014 + 8px), 23px)/1.4 var(--k-titel); color:var(--k-text)}
   /* Hoeren in der Blase: rechts ein Knopf nur mit dem gemalten
      Lautsprecher (28 px: 20 px Schrift mal 1.4em aus kopf.css); der Text
-     ("Hoeren") bleibt sein Name, unsichtbar in span.nurname (blaseBauen). */
-  #lBody > .blase:has(> .listen:not(.bigplay)), #tBody > .blase:has(> .listen:not(.bigplay)), #eBody > .blase:has(> .listen:not(.bigplay)){display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:12px; align-items:center}
-  #lBody > .blase:has(> .listen:not(.bigplay)) > *, #tBody > .blase:has(> .listen:not(.bigplay)) > *, #eBody > .blase:has(> .listen:not(.bigplay)) > *{grid-column:1}
-  #lBody > .blase > .listen:not(.bigplay), #tBody > .blase > .listen:not(.bigplay), #eBody > .blase > .listen:not(.bigplay){grid-column:2; grid-row:1 / span 3; align-self:center; justify-content:center; width:48px; height:48px; margin:0; padding:0; gap:0; border:2px solid var(--l-laut-rand); border-radius:14px; background:var(--l-laut); box-shadow:0 3px 0 var(--l-laut-rand); font-size:20px; color:var(--k-text); transition:transform .08s, box-shadow .08s}
-  #lBody > .blase > .listen:not(.bigplay), #tBody > .blase > .listen:not(.bigplay), #eBody > .blase > .listen:not(.bigplay){position:relative}
+     ("Hoeren") bleibt sein Name, unsichtbar in span.nurname (blaseBauen).
+     Er steht senkrecht in der Mitte der Blase, der Text daneben ebenso
+     (vorher klebte der Text oben, Pruefung vom 13.12.2026). */
+  /* Ajdin zu v16p (20.12.2026): "Mach doch den sprechknopf rein aber mach es rechts neben dem Satz oder Wort".
+     Ajdin zu v16q: "Ne ist nicht in der mitte mach den sprechknopf unabhaengig vom wort mach den mittig rechts hin".
+     Drei Spalten: links eine leere so breit wie der Knopf, in der Mitte Wort und Bedeutung, rechts der Knopf.
+     So steht das Wort genau in der Mitte der Blase und der Knopf rechts am Rand, senkrecht mittig ueber alle Zeilen
+     (die Mitte nimmt den Rest der Breite, auch wenn die Blase breiter ist als das Wort). */
+  :is(#lBody, #tBody, #eBody) > .blase:has(> .listen:not(.bigplay)){display:grid; grid-template-columns:36px minmax(0, 1fr) 36px; justify-content:stretch; justify-items:center; align-items:center; column-gap:6px; row-gap:2px; min-height:56px; padding-left:8px; padding-right:8px}
+  :is(#lBody, #tBody, #eBody) > .blase:has(> .listen:not(.bigplay)) > :not(.listen){grid-column:2}
+  :is(#lBody, #tBody, #eBody) > .blase:has(> .listen:not(.bigplay)):has(> .de) > .listen:not(.bigplay){grid-row:1 / span 2}
+  :is(#lBody, #tBody, #eBody) > .blase > .listen:not(.bigplay){position:static; grid-column:3; grid-row:1; display:flex; align-items:center; justify-content:center; width:36px; height:36px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:transparent; box-shadow:none; font-size:20px; color:var(--k-text); cursor:pointer; -webkit-tap-highlight-color:transparent}
+  /* Die ganze Blase bleibt antippbar (v16p): eine unsichtbare Flaeche des Knopfs liegt ueber ihr */
+  :is(#lBody, #tBody, #eBody) > .blase > .listen:not(.bigplay)::after{content:""; position:absolute; inset:-2px; border-radius:18px; transition:background-color .12s}
   #lBody > .blase > .listen .nurname, #tBody > .blase > .listen .nurname, #eBody > .blase > .listen .nurname{position:absolute; left:0; top:0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
-  #lBody > .blase > .listen:not(.bigplay):active, #tBody > .blase > .listen:not(.bigplay):active, #eBody > .blase > .listen:not(.bigplay):active{transform:translateY(2px); box-shadow:0 1px 0 var(--l-laut-rand)}
-  /* "Was hoerst du?": die Blase traegt den grossen Abspielknopf */
-  html:not(.gross) #lesson .card:has(> #lBody > .blase) > #lBody > .blase:has(> .bigplay), html:not(.gross) #test .card:has(> #tBody > .blase) > #tBody > .blase:has(> .bigplay), html:not(.gross) #einstufungView .card:has(> #eBody > .blase) > #eBody > .blase:has(> .bigplay){flex:0 0 auto; padding:12px}
-  html.gross #lBody > .blase:has(> .bigplay), html.gross #tBody > .blase:has(> .bigplay), html.gross #eBody > .blase:has(> .bigplay){text-align:center}
-  #lBody > .blase > .listen.bigplay, #tBody > .blase > .listen.bigplay, #eBody > .blase > .listen.bigplay{display:inline-flex; width:76px; height:76px; align-items:center; justify-content:center; margin:0; border:2px solid var(--l-laut-rand); border-radius:20px; background:var(--l-laut); box-shadow:0 5px 0 var(--l-laut-rand); font-size:36px; transition:transform .08s, box-shadow .08s}
-  #lBody > .blase > .listen.bigplay:active, #tBody > .blase > .listen.bigplay:active, #eBody > .blase > .listen.bigplay:active{transform:translateY(3px); box-shadow:0 2px 0 var(--l-laut-rand)}
+  :is(#lBody, #tBody, #eBody) > .blase > .listen:not(.bigplay):active{transform:none; box-shadow:none; background:transparent}
+  :is(#lBody, #tBody, #eBody) > .blase > .listen:not(.bigplay):active::after{background:rgba(128, 128, 128, .14)}
+  /* "Was hoerst du?": die Blase selbst ist der grosse Abspielknopf, blau
+     mit Kante wie eine Kachel - vorher stand ein Knopf mit Rahmen in der
+     Blase mit Rahmen (Pruefung vom 13.12.2026) */
+  #lBody > .blase:has(> .bigplay), #tBody > .blase:has(> .bigplay), #eBody > .blase:has(> .bigplay){min-width:0; padding:0; border-color:var(--l-wahl-rand); background:var(--l-wahl-grund); box-shadow:0 4px 0 var(--l-wahl-rand); transition:transform .08s, box-shadow .08s}
+  #lBody > .blase:has(> .bigplay)::before, #tBody > .blase:has(> .bigplay)::before, #eBody > .blase:has(> .bigplay)::before{border-color:var(--l-wahl-rand)}
+  #lBody > .blase:has(> .bigplay:active), #tBody > .blase:has(> .bigplay:active), #eBody > .blase:has(> .bigplay:active){transform:translateY(3px); box-shadow:0 1px 0 var(--l-wahl-rand)}
+  #lBody > .blase > .listen.bigplay, #tBody > .blase > .listen.bigplay, #eBody > .blase > .listen.bigplay{display:flex; width:clamp(112px, calc(var(--lh) * .04 + 84px), 128px); height:clamp(68px, calc(var(--lh) * .03 + 46px), 80px); align-items:center; justify-content:center; margin:0; border:0; border-radius:18px; background:none; box-shadow:none; font-size:40px}
+  /* Neues Wort, Schreiben und Luecke (14.12.2026): wenig Inhalt - Ajdin:
+     "sieht irgendwie leer aus". Zmaj und das Wort sind hier etwas
+     groesser, das Wort steht wie in 1.5 gross im Mittelpunkt. Seit der
+     kompakten Karte (14.12.2026, "zu dick") hoechstens 150 px statt 330
+     bzw. 290. Bei offener Tastatur gilt body.tastatur weiter unten. */
+  /* Zmaj war hier bis zum 19.12.2026 (mittags) groesser (110 bis 150 px) - das sprang von Aufgabe zu Aufgabe */
+  #lBody > .blase:has(> .big + .de), #tBody > .blase:has(> .big + .de), #eBody > .blase:has(> .big + .de),
+  #lBody > .blase:has(> .de + .big), #tBody > .blase:has(> .de + .big), #eBody > .blase:has(> .de + .big){min-width:min(100%, 230px); padding-top:12px; padding-bottom:12px; border-radius:20px}
+  #lBody > .blase:has(> .de + .big) > .big, #tBody > .blase:has(> .de + .big) > .big, #eBody > .blase:has(> .de + .big) > .big,
+  #lBody > .blase > .big:has(+ .de), #tBody > .blase > .big:has(+ .de), #eBody > .blase > .big:has(+ .de){font-size:clamp(28px, calc(var(--lh) * .02 + 14px), 34px)}
+  #lBody > .blase:has(> .de + .big) > .big.long, #tBody > .blase:has(> .de + .big) > .big.long, #eBody > .blase:has(> .de + .big) > .big.long,
+  #lBody > .blase > .big.long:has(+ .de), #tBody > .blase > .big.long:has(+ .de), #eBody > .blase > .big.long:has(+ .de){font-size:clamp(22px, calc(var(--lh) * .01 + 14px), 25px)}
+  #lBody > .blase:has(> .de + .big) > .de, #tBody > .blase:has(> .de + .big) > .de, #eBody > .blase:has(> .de + .big) > .de,
+  #lBody > .blase > .big + .de, #tBody > .blase > .big + .de, #eBody > .blase > .big + .de{font-size:16px}
+  /* Lange Antworten stehen untereinander (vier Zeilen statt zwei): dort
+     werden Zmaj und die Kacheln etwas kleiner, damit alles ueber dem
+     Bogen Platz hat und nach dem Tippen nichts rollt (14.12.2026: Zmaj
+     76 bis 110 px statt bis 160, Kacheln 48 bis 52 statt bis 64) */
+  html:not(.gross) #lesson .card:has(> #lBody > .options > .opt.long), html:not(.gross) #test .card:has(> #tBody > .options > .opt.long), html:not(.gross) #einstufungView .card:has(> #eBody > .options > .opt.long){--l-kachel:clamp(48px, calc(var(--lh) * .015 + 36px), 52px)}
+  /* Lange Woerter: bis zum 14.12.2026 links nur 20 px Rand, damit sie
+     nicht umbrechen. Ajdins Foto 13 (v16i): Text und Uebersetzung sassen
+     dadurch links vom Lautsprecher statt mittig. Jetzt links und rechts
+     gleich viel Rand (60 px aus der Regel oben), der Text steht mittig. */
+  /* Kurzes Wort mit Lautsprecher (Foto 12, v16i): Wort und Knopf stehen
+     als Paar nebeneinander in der Mitte, der Kasten ist nur so breit wie
+     beide. Die Bedeutung steht darunter ueber die ganze Breite. */
+  :is(#lBody, #tBody, #eBody) > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)){column-gap:6px; row-gap:2px}
+  :is(#lBody, #tBody, #eBody) > .blase:has(> .big:not(.long)) > .listen:not(.bigplay){position:static; margin:0}
+  #lBody > .blase:has(> .big:not(.long)) > .big, #tBody > .blase:has(> .big:not(.long)) > .big, #eBody > .blase:has(> .big:not(.long)) > .big{flex:none; min-width:0; max-width:100%}
+  /* Foto 11 (v16j): das Wort selbst steht in der Kastenmitte. Bis zum
+     20.12.2026 links ein unsichtbarer Ausgleich so breit wie Knopf +
+     Abstand (44 + 12 px); dadurch war die Blase zu breit (Ajdins Foto
+     zu v16n, "Drago mi je": "die sprechblase ist zu breit und das wort
+     ist nicht mittig"). Seitdem steht der Lautsprecher in jeder Blase
+     mittig unter dem Text, die Blase ist nur so breit wie der Text. */
+  #lBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big, #tBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big, #eBody > .blase:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big{margin-left:0}
+  /* Kein Platz daneben: Knopf in eigener Zeile, beide mittig (blaseTonUnten) */
+  :is(#lBody, #tBody, #eBody) > .blase.tonunten:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .big{margin-left:0}
+  :is(#lBody, #tBody, #eBody) > .blase.tonunten:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .listen:not(.bigplay){margin:0}
+  #lBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #tBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #eBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen){flex:none}
+  #lBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #tBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #eBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big){flex:none}
   #lBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #tBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #eBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   /* Lueckensatz: die Luecke als helles Feld mit Linie im Satz */
   #lBody > .blase .blank-input, #tBody > .blase .blank-input, #eBody > .blase .blank-input{width:5.5em; max-width:100%; padding:0 6px; border:0; border-bottom:3px solid var(--k-petrol-text); border-radius:8px 8px 2px 2px; background:var(--l-fokus-grund, var(--l-laut)); box-shadow:var(--l-fokus-ring, none); color:var(--k-petrol-text); font:inherit; text-align:center}
   input.blank-input:focus{outline:none; --l-fokus-grund:var(--l-wahl-grund); --l-fokus-ring:0 0 0 3px hsl(200 45% 50% / .25)}
-  /* Antworten als Kacheln: Kartenfarbe, 2 px Rand, 4 px Kante, beim
-     Druecken 3 px nach unten. Richtig und falsch gedeckt gruen und rot.
-     Lange Antworten am Handy untereinander ueber die ganze Breite. */
-  #lBody > .options, #tBody > .options, #eBody > .options{margin:22px 0 0; gap:12px}
-  html:not(.gross) #lBody > .options:has(> .opt.long), html:not(.gross) #tBody > .options:has(> .opt.long), html:not(.gross) #eBody > .options:has(> .opt.long){grid-template-columns:1fr}
-  /* Drei Antworten (Grammatik): untereinander statt zwei und eine allein */
-  #lBody > .options:has(> .opt:nth-child(3):last-child), #tBody > .options:has(> .opt:nth-child(3):last-child), #eBody > .options:has(> .opt:nth-child(3):last-child){grid-template-columns:1fr}
-  html:not(.gross) #lBody > .options:has(> .opt.long) > .opt, html:not(.gross) #tBody > .options:has(> .opt.long) > .opt, html:not(.gross) #eBody > .options:has(> .opt.long) > .opt{text-align:left; padding:14px 16px}
-  #lesson .opt, #test .opt, #einstufungView .opt{min-height:60px; padding:12px; border:2px solid var(--k-erhaben); border-radius:16px; background:var(--k-karte); color:var(--k-text); font:700 19px/1.25 var(--k-titel); box-shadow:0 4px 0 var(--k-erhaben); -webkit-tap-highlight-color:transparent; transition:transform .08s ease, box-shadow .08s ease, background-color .15s, border-color .15s, color .15s}
-  #lesson .opt.long, #test .opt.long, #einstufungView .opt.long{font-size:17px}
-  #lesson .opt:active:not(:disabled), #test .opt:active:not(:disabled), #einstufungView .opt:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 var(--k-erhaben)}
+  /* Pruefung 14.12.2026 (kompakte Karte, "zu dick"): steht die Luecke in
+     der ersten Zeile, reicht die Spitze des Zipfels (.blase::before) bis
+     in ihren Rand - eine Kerbe oben im Feld, schon auf Ajdins Foto zur
+     Luecke, mit dem knapperen Innenrand noch tiefer. position:relative
+     malt das Feld ueber den Zipfel; aussen bleibt er, wie er ist. */
+  #lBody > .blase .blank-input, #tBody > .blase .blank-input, #eBody > .blase .blank-input{position:relative}
+  /* Antworten als Kacheln: Kartenfarbe, 2 px Rand, 3 px Kante (bis
+     14.12.2026 4 px - "zu dick"), beim Druecken 2 px nach unten. Richtig
+     und falsch gedeckt gruen und rot. Lange Antworten am Handy
+     untereinander ueber die ganze Breite. */
+  #lBody > .options, #tBody > .options, #eBody > .options{padding-top:14px; gap:10px}
+  /* Bis zum 14.12.2026 standen lange Antworten und die drei der Grammatik
+     untereinander. Ajdin zu v16i: "so 4er Kaestchen wie vorher halt" -
+     jetzt immer zwei nebeneinander wie in 1.5; bei drei Antworten geht
+     die dritte ueber die ganze Breite. */
+  #lBody > .options > .opt:nth-child(3):last-child, #tBody > .options > .opt:nth-child(3):last-child, #eBody > .options > .opt:nth-child(3):last-child{grid-column:1 / -1}
+  #lesson .opt, #test .opt, #einstufungView .opt{min-height:var(--l-kachel, 52px); padding:8px 12px; border:2px solid var(--k-erhaben); border-radius:14px; background:var(--k-karte); color:var(--k-text); font:700 18px/1.25 var(--k-titel); box-shadow:0 3px 0 var(--k-erhaben); -webkit-tap-highlight-color:transparent; transition:transform .08s ease, box-shadow .08s ease, background-color .15s, border-color .15s, color .15s}
+  #lesson .opt.long, #test .opt.long, #einstufungView .opt.long{font-size:16.5px}
+  #lesson .opt:active:not(:disabled), #test .opt:active:not(:disabled), #einstufungView .opt:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--k-erhaben)}
   #lesson .opt:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:2px}
   #test .opt:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:2px}
   #einstufungView .opt:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:2px}
   @media (hover:hover) and (pointer:fine){ #lesson .opt:not(:disabled):hover, #test .opt:not(:disabled):hover, #einstufungView .opt:not(:disabled):hover{border-color:var(--l-wahl-rand); background:var(--l-wahl-grund)} }
-  #lesson .opt.right, #test .opt.right, #einstufungView .opt.right{border-color:var(--l-ok-rand); background:var(--l-ok-grund); color:var(--l-ok-text); box-shadow:0 4px 0 var(--l-ok-rand)}
-  #lesson .opt.wrong, #test .opt.wrong, #einstufungView .opt.wrong{border-color:var(--l-no-rand); background:var(--l-no-grund); color:var(--l-no-text); box-shadow:0 4px 0 var(--l-no-rand)}
+  #lesson .opt.right, #test .opt.right, #einstufungView .opt.right{border-color:var(--l-ok-rand); background:var(--l-ok-grund); color:var(--l-ok-text); box-shadow:0 3px 0 var(--l-ok-rand)}
+  #lesson .opt.wrong, #test .opt.wrong, #einstufungView .opt.wrong{border-color:var(--l-no-rand); background:var(--l-no-grund); color:var(--l-no-text); box-shadow:0 3px 0 var(--l-no-rand)}
   #lesson .opt:disabled, #test .opt:disabled, #einstufungView .opt:disabled{cursor:default}
   /* Satzbau: die Antwortzeile mit einer Linie oben und unter jeder Reihe
      (die Reihen stehen weiter auf ihrer Linie, siehe .kachelzeile), darunter
      der Vorrat. Kacheln wie die Antworten, nur kleiner. */
-  #lBody > .kachelzeile, #tBody > .kachelzeile, #eBody > .kachelzeile{margin:22px 0 0; padding-top:10px; border-top:2px solid var(--kz-linie); background-origin:content-box; background-clip:content-box}
-  #lBody > .options.kachelbank, #tBody > .options.kachelbank, #eBody > .options.kachelbank{margin-top:24px; gap:10px 8px}
+  /* 14.12.2026: die Linien wiederholen sich auch nach oben in den
+     Innenrand - dort stand eine zweite Linie dicht unter der oberen.
+     Ein Schatten in Kartenfarbe deckt sie ab. */
+  #lBody > .kachelzeile, #tBody > .kachelzeile, #eBody > .kachelzeile{margin:14px 0 0; padding-top:10px; border-top:2px solid var(--kz-linie); background-origin:content-box; background-clip:padding-box; box-shadow:inset 0 7px 0 var(--k-karte)}
+  /* Hinweis in der leeren Satzzeile ohne einzelnes Wort in der zweiten Zeile (13.12.2026) */
+  #lBody > .kachelzeile:empty::before, #tBody > .kachelzeile:empty::before, #eBody > .kachelzeile:empty::before{text-wrap:balance}
+  #lBody > .options.kachelbank, #tBody > .options.kachelbank, #eBody > .options.kachelbank{padding-top:12px; gap:10px 8px}
   #lesson .opt.kachel, #test .opt.kachel, #einstufungView .opt.kachel{min-height:0; padding:0 13px; border-radius:12px; font-family:var(--k-titel); font-weight:700; box-shadow:0 3px 0 var(--k-erhaben)}
   #lesson .opt.kachel:active:not(:disabled), #test .opt.kachel:active:not(:disabled), #einstufungView .opt.kachel:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--k-erhaben)}
   #lesson .opt.kachel.platz, #test .opt.kachel.platz, #einstufungView .opt.kachel.platz{color:transparent; background:var(--k-erhaben); border-color:transparent; box-shadow:none; transform:none}
   #lesson .kachelzeile.ok .opt.kachel, #test .kachelzeile.ok .opt.kachel, #einstufungView .kachelzeile.ok .opt.kachel{box-shadow:0 3px 0 var(--l-ok-rand)}
   #lesson .kachelzeile.no .opt.kachel, #test .kachelzeile.no .opt.kachel, #einstufungView .kachelzeile.no .opt.kachel{box-shadow:0 3px 0 var(--l-no-rand)}
+  /* Satzbau auf kleinen Handys (Pruefung 14.12.2026): Zmaj ueber der Blase,
+     zwei Reihen Satzzeile und drei Reihen Wortvorrat passten bei 780 und
+     weniger Punkten Hoehe nicht mehr ueber Pruefen - die Seite rollte, und
+     Pruefen lag ueber den letzten Kacheln (bei 360x780 in jeder achten
+     Satzbau-Aufgabe, bei 360x726 in fast jeder dritten). Bis 900 Punkte
+     Hoehe ist Zmaj beim Satzbau darum kleiner, und bei langen Saetzen (ab
+     acht Kacheln im Vorrat) steht er wie am Tablet quer links neben der
+     Blase, der Zipfel zeigt zu ihm. Bei kurzen Saetzen bleibt er darueber -
+     links daneben stuende die Aufgabe dort wieder in viel leerer Flaeche.
+     Die Zahl der Kacheln aendert sich beim Legen nicht (im Vorrat bleibt
+     ein Platzhalter), die Anordnung springt also nicht. */
+  @media (max-height:900px){
+    html:not(.gross) #lesson .card:has(> #lBody > .kachelbank > .opt:nth-child(8)), html:not(.gross) #test .card:has(> #tBody > .kachelbank > .opt:nth-child(8)), html:not(.gross) #einstufungView .card:has(> #eBody > .kachelbank > .opt:nth-child(8)){--zm:clamp(80px, calc(var(--lh) * .2 - 60px), 100px)}
+    html:not(.gross) #lesson .card:has(> #lBody > .kachelbank > .opt:nth-child(8)) > .zmaj.mini, html:not(.gross) #test .card:has(> #tBody > .kachelbank > .opt:nth-child(8)) > .zmaj.mini, html:not(.gross) #einstufungView .card:has(> #eBody > .kachelbank > .opt:nth-child(8)) > .zmaj.mini{align-self:flex-start; width:var(--zm); height:var(--zm); margin-bottom:calc(-1 * var(--zm))}
+    html:not(.gross) :is(#lBody, #tBody, #eBody):has(> .kachelbank > .opt:nth-child(8)) > .blase{display:flex; flex-direction:column; justify-content:center; align-self:flex-start; min-width:0; min-height:var(--zm); max-width:calc(100% - var(--zm) - 14px); margin:0 0 0 calc(var(--zm) + 14px)}
+    html:not(.gross) :is(#lBody, #tBody, #eBody):has(> .kachelbank > .opt:nth-child(8)) > .blase::before{left:-10px; top:calc(var(--zm) / 2); margin:-9px 0 0; border-width:0 0 2px 2px; border-radius:0 0 0 4px}
+  }
   /* Schreiben: ein grosses Feld in Kartenfarbe, petrol, solange man tippt */
-  #lBody > .type-input, #tBody > .type-input, #eBody > .type-input{display:block; width:100%; max-width:none; min-height:58px; margin:22px 0 0; padding:12px 16px; border:2px solid var(--l-fokus-rand, var(--k-erhaben)); border-radius:16px; background:var(--k-karte); color:var(--k-text); font:700 21px/1.25 var(--k-titel); text-align:left; box-shadow:var(--l-fokus-ring, inset 0 3px 0 hsl(30 30% 25% / .05))}
+  #lBody > .type-input, #tBody > .type-input, #eBody > .type-input{display:block; width:100%; max-width:none; min-height:52px; margin:12px 0 0; padding:10px 14px; border:2px solid var(--l-fokus-rand, var(--k-erhaben)); border-radius:14px; background:var(--k-karte); color:var(--k-text); font:700 20px/1.25 var(--k-titel); text-align:left; box-shadow:var(--l-fokus-ring, inset 0 3px 0 hsl(30 30% 25% / .05))}
   input.type-input:focus{outline:none; --l-fokus-rand:var(--l-wahl-rand); --l-fokus-ring:0 0 0 3px hsl(200 45% 50% / .22)}
   #lBody > .type-input::placeholder, #tBody > .type-input::placeholder, #eBody > .type-input::placeholder{color:var(--k-text3); font:700 17px var(--font-ui)}
-  #lBody > .mic, #tBody > .mic, #eBody > .mic{margin:26px auto 0}
-  #lBody > .heard, #tBody > .heard, #eBody > .heard{text-align:center; margin-top:12px}
-  #lBody > .ex-tipp, #tBody > .ex-tipp, #eBody > .ex-tipp{margin:12px 0 0; font:600 15px/1.4 var(--font-ui); color:var(--k-text2); text-align:left}
-  #lBody > .skip, #tBody > .skip, #eBody > .skip{display:block; width:fit-content; min-height:44px; margin:14px auto 0; padding:0 14px; border-radius:12px; color:var(--k-petrol-text); font:800 14px/1.3 var(--font-ui); text-decoration:none}
+  input.field::placeholder, textarea.field::placeholder{color:var(--k-text3); opacity:1}   /* vorher die Vorgabe des Browsers, im Dunkeln zu blass (17.12.2026) */
+  /* Offene Tastatur (14.12.2026, body.tastatur aus start.js): Ajdins Foto
+     zu v16h - Pruefen lag ueber der Haelfte von "Deine Antwort". Zmaj wird
+     klein, bei sehr wenig Hoehe (unter 480 px) faellt er ganz weg, die
+     Blase rueckt dann unter den Titel. Was dann noch fehlt, rollt
+     start.js, bis das Feld ganz ueber Pruefen steht. Was Zmaj ohne
+     Tastatur gewachsen war (--zm-frei, 19.12.2026), gilt dann nicht. */
+  body.tastatur :is(#lesson, #test, #einstufungView) .card:has(> :is(#lBody, #tBody, #eBody) > .blase){--zm:72px}
+  body:is(.tastatur, .tastatur-eng) :is(#lesson, #test, #einstufungView) .card > .zmaj.mini{--zm-frei:0px}
+  body.tastatur-eng :is(#lesson, #test, #einstufungView) .card:has(> :is(#lBody, #tBody, #eBody) > .blase){--zm:0px}   /* nicht display:none - lektion.js setzt display:block im Element */
+  body.tastatur-eng :is(#lesson, #test, #einstufungView) .card:has(> :is(#lBody, #tBody, #eBody) > .blase) > .zmaj.mini{visibility:hidden}
+  body.tastatur-eng :is(#lBody, #tBody, #eBody) > .blase{margin-top:2px}
+  body.tastatur-eng :is(#lBody, #tBody, #eBody) > .blase::before{display:none}
+  #lBody > .mic, #tBody > .mic, #eBody > .mic{margin-bottom:0}
+  #lBody > .heard, #tBody > .heard, #eBody > .heard{text-align:center; margin-top:10px}
+  #lBody > .ex-tipp, #tBody > .ex-tipp, #eBody > .ex-tipp{margin:10px 0 0; font:600 15px/1.4 var(--font-ui); color:var(--k-text2); text-align:left}
+  #lBody > .skip, #tBody > .skip, #eBody > .skip{display:block; width:fit-content; min-height:44px; margin:6px auto -6px; padding:0 14px; border-radius:12px; color:var(--k-petrol-text); font:800 14px/1.3 var(--font-ui); text-decoration:none}
   #lBody > .skip:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:0}
   #tBody > .skip:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:0}
   #eBody > .skip:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:0}
   /* "Fast richtig!" und "Tippe ein Wort" vor dem Pruefen: ein kleiner
      Hinweis im Fluss, gelb bzw. rot wie der Bogen */
-  #lBody:has(> .blase) > .feedback, #tBody:has(> .blase) > .feedback, #eBody:has(> .blase) > .feedback{margin:14px 0 0; padding:10px 14px; border-radius:14px; font:800 16px/1.35 var(--font-ui); text-align:left; background:hsl(40 90% 90%); color:hsl(32 70% 26%)}
+  #lBody:has(> .blase) > .feedback, #tBody:has(> .blase) > .feedback, #eBody:has(> .blase) > .feedback{margin:10px 0 0; position:relative; min-height:44px; padding:11px 14px 11px 46px; border-radius:14px; font:800 16px/1.35 var(--font-ui); text-align:left; background:hsl(40 90% 90%); color:hsl(32 70% 26%)}
+  #lBody:has(> .blase) > .feedback::before, #tBody:has(> .blase) > .feedback::before, #eBody:has(> .blase) > .feedback::before{content:""; position:absolute; left:12px; top:50%; width:24px; height:24px; margin-top:-12px; border-radius:50%; background:hsl(32 80% 38%) center / 15px no-repeat;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.6%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 6v8M12 18.5v.5%27/%3E%3C/svg%3E")}
+  #lBody:has(> .blase) > .feedback.no::before, #tBody:has(> .blase) > .feedback.no::before, #eBody:has(> .blase) > .feedback.no::before{background-color:hsl(3 66% 46%)}
   #lBody:has(> .blase) > .feedback.no, #tBody:has(> .blase) > .feedback.no, #eBody:has(> .blase) > .feedback.no{background:hsl(4 80% 94%); color:hsl(2 62% 36%)}
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #lBody:has(> .blase) > .feedback, :root:not([data-theme="light"]) #tBody:has(> .blase) > .feedback, :root:not([data-theme="light"]) #eBody:has(> .blase) > .feedback{background:hsl(36 30% 17%); color:hsl(40 85% 72%)} }
   :root[data-theme="dark"] #lBody:has(> .blase) > .feedback, :root[data-theme="dark"] #tBody:has(> .blase) > .feedback, :root[data-theme="dark"] #eBody:has(> .blase) > .feedback{background:hsl(36 30% 17%); color:hsl(40 85% 72%)}
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #lBody:has(> .blase) > .feedback.no, :root:not([data-theme="light"]) #tBody:has(> .blase) > .feedback.no, :root:not([data-theme="light"]) #eBody:has(> .blase) > .feedback.no{background:hsl(4 30% 18%); color:hsl(4 85% 78%)} }
   :root[data-theme="dark"] #lBody:has(> .blase) > .feedback.no, :root[data-theme="dark"] #tBody:has(> .blase) > .feedback.no, :root[data-theme="dark"] #eBody:has(> .blase) > .feedback.no{background:hsl(4 30% 18%); color:hsl(4 85% 78%)}
-  /* Pruefen (und Weiter beim neuen Wort): ein grosser Knopf. Am Handy fest
-     unten ueber die ganze Breite, am Tablet bleibt er im Kasten unten
-     (tablet.css). Nach dem Pruefen ist die Zeile hidden - level.css gibt
-     .row display:flex, darum hier ausdruecklich weg. */
+  /* Pruefen (und Weiter beim neuen Wort): ein grosser Knopf, fest unten
+     ueber die Breite der Spalte - seit dem 13.12.2026 auch am Tablet, dort
+     stand er vorher im Kasten. Nach dem Pruefen ist die Zeile hidden -
+     level.css gibt .row display:flex, darum hier ausdruecklich weg. */
   #lBody > .row[hidden], #tBody > .row[hidden], #eBody > .row[hidden]{display:none}
-  #lBody > .row > #xCheck, #tBody > .row > #xCheck, #eBody > .row > #xCheck, #lBody > .row > #xNext, #tBody > .row > #xNext, #eBody > .row > #xNext{width:100%; max-width:540px; height:54px; margin:0; padding:0 18px; border:0; border-radius:16px; background:var(--l-knopf); color:#fff; font:800 18px var(--k-titel); letter-spacing:.01em; box-shadow:0 4px 0 var(--l-knopf-kante); opacity:1; animation:none}
+  #lBody > .row > #xCheck, #tBody > .row > #xCheck, #eBody > .row > #xCheck, #lBody > .row > #xNext, #tBody > .row > #xNext, #eBody > .row > #xNext{width:100%; max-width:none; height:52px; margin:0; padding:0 18px; border:0; border-radius:16px; background:var(--l-knopf); color:#fff; font:800 18px var(--k-titel); letter-spacing:.01em; box-shadow:0 4px 0 var(--l-knopf-kante); opacity:1; animation:none; transition:transform .1s, box-shadow .1s; -webkit-tap-highlight-color:transparent}
+  /* (13.12.2026: die Farbe springt ohne Uebergang - sonst blitzte Pruefen bei jeder
+     Schreibaufgabe 0,1 s petrol auf, bevor es grau wurde, solange das Feld leer ist) */
   #lBody > .row > #xCheck:active:not(:disabled), #tBody > .row > #xCheck:active:not(:disabled), #eBody > .row > #xCheck:active:not(:disabled), #lBody > .row > #xNext:active, #tBody > .row > #xNext:active, #eBody > .row > #xNext:active{transform:translateY(3px); box-shadow:0 1px 0 var(--l-knopf-kante)}
-  #lBody > .row > #xCheck:disabled, #tBody > .row > #xCheck:disabled, #eBody > .row > #xCheck:disabled{background:var(--k-erhaben); color:var(--k-text3); box-shadow:none; cursor:default}
+  /* Leeres Feld: Pruefen sieht aus wie aus (.leer, aufgaben.js), bleibt
+     aber tippbar - dann kommt wie bisher "Tippe das Wort ein" */
+  /* (grau, aber lesbar: .leer ist nicht gesperrt, die Schrift braucht 4,5:1 - --k-text2 hat 5,4:1) */
+  #lBody > .row > #xCheck:is(:disabled, .leer), #tBody > .row > #xCheck:is(:disabled, .leer), #eBody > .row > #xCheck:is(:disabled, .leer){background:var(--k-erhaben); color:var(--k-text2); box-shadow:0 4px 0 var(--l-blase-rand)}
+  #lBody > .row > #xCheck:disabled, #tBody > .row > #xCheck:disabled, #eBody > .row > #xCheck:disabled{box-shadow:none; cursor:default}
   #lBody > .row > #xCheck:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #tBody > .row > #xCheck:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #eBody > .row > #xCheck:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #lBody > .row > #xNext:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #tBody > .row > #xNext:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #eBody > .row > #xNext:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
-  html:not(.gross) #lBody > .row:has(> #xCheck), html:not(.gross) #tBody > .row:has(> #xCheck), html:not(.gross) #eBody > .row:has(> #xCheck), html:not(.gross) #lBody > .row:has(> #xNext), html:not(.gross) #tBody > .row:has(> #xNext), html:not(.gross) #eBody > .row:has(> #xNext){position:fixed; z-index:40; left:0; right:0; bottom:0; display:flex; justify-content:center; margin:0; padding:16px 18px calc(18px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(transparent, var(--k-grund) 16px)}
-  /* Inhalt rollt nicht unter den festen Knopf oder den Bogen */
-  html:not(.gross) #lesson .card:has(> #lBody > .row > #xCheck), html:not(.gross) #test .card:has(> #tBody > .row > #xCheck), html:not(.gross) #einstufungView .card:has(> #eBody > .row > #xCheck), html:not(.gross) #lesson .card:has(> #lBody > .row > #xNext), html:not(.gross) #test .card:has(> #tBody > .row > #xNext), html:not(.gross) #einstufungView .card:has(> #eBody > .row > #xNext){padding-bottom:104px}
-  html:not(.gross) #lesson .card:has(> #lBody > .antwortfeld), html:not(.gross) #test .card:has(> #tBody > .antwortfeld), html:not(.gross) #einstufungView .card:has(> #eBody > .antwortfeld){padding-bottom:250px}
+  /* Fokus nach einem Tipp (leiseFokus, aufgaben.js): da, aber ohne Rahmen.
+     Die erste Taste nimmt .leiserfokus ab, dann gilt der Rahmen oben. */
+  #lBody > .row > #xNext.leiserfokus:focus-visible{outline:none}
+  #tBody > .row > #xNext.leiserfokus:focus-visible{outline:none}
+  #eBody > .row > #xNext.leiserfokus:focus-visible{outline:none}
+  #lBody > .row > #xCheck.leiserfokus:focus-visible{outline:none}
+  #tBody > .row > #xCheck.leiserfokus:focus-visible{outline:none}
+  #eBody > .row > #xCheck.leiserfokus:focus-visible{outline:none}
+  #lBody .leiserfokus:focus-visible{outline:none}
+  #tBody .leiserfokus:focus-visible{outline:none}
+  #eBody .leiserfokus:focus-visible{outline:none}
+  #lBody > .row:has(> #xCheck), #tBody > .row:has(> #xCheck), #eBody > .row:has(> #xCheck), #lBody > .row:has(> #xNext), #tBody > .row:has(> #xNext), #eBody > .row:has(> #xNext){order:8; display:flex; justify-content:center; margin:14px 0 0; padding:0; background:none}   /* 19.12.2026 mittags: in der Karte unter den Antworten wie in 1.5 (vorher fest unten) */
   /* ---- Rueckmeldung nach der Antwort: der Bogen von unten (Entwurf
      .bogen-unten). Gruen bei richtig, rot bei falsch, warm bei fast. Oben
      eine kurze grosse Zeile mit dem gezeichneten Kreis davor (.rmkopf aus
-     rueckmeldungZeigen), der Rest klein darunter, dann die Loesung, dann
-     Weiter in der Farbe des Bogens. Faehrt in 0,26 s weich herein. ---- */
-  :is(#lBody, #tBody, #eBody) .antwortfeld{position:fixed; z-index:60; left:0; right:0; bottom:0; max-width:580px; margin:0 auto;
-    padding:20px 20px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius:24px 24px 0 0;
-    background:var(--rm-grund); box-shadow:0 -10px 30px hsl(150 30% 10% / .14);
+     rueckmeldungZeigen), darunter die Loesung nur einmal, klein was man
+     selbst gewaehlt hat (.wahlzeile), dann Weiter in der Farbe des Bogens.
+     Faehrt in 0,26 s weich herein. Seit dem 13.12.2026 ueber die ganze
+     Breite und auch am Tablet unten (dort stand er vorher im Kasten), der
+     Inhalt in der Spalte der Aufgabe (--l-rand). ---- */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld{position:fixed; z-index:60; left:0; right:0; bottom:0; max-width:none; margin:0;
+    padding:12px var(--l-rand) calc(12px + env(safe-area-inset-bottom, 0px)); border-radius:20px 20px 0 0;
+    background:var(--rm-grund); box-shadow:0 -2px 0 var(--rm-rand);
     animation:rmHoch .26s cubic-bezier(.2,.8,.3,1); text-align:left;
-    --rm-grund:hsl(135 52% 89%); --rm-text:hsl(146 62% 23%); --rm-knopf:hsl(146 55% 32%); --rm-kante:hsl(148 60% 22%)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(5 82% 93%); --rm-text:hsl(2 64% 36%); --rm-knopf:hsl(3 66% 49%); --rm-kante:hsl(2 62% 33%); box-shadow:0 -10px 30px hsl(4 40% 20% / .16)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(42 92% 88%); --rm-text:hsl(30 74% 25%); --rm-knopf:hsl(32 80% 36%); --rm-kante:hsl(30 75% 26%)}
+    --rm-grund:hsl(135 52% 89%); --rm-rand:hsl(140 40% 78%); --rm-text:hsl(146 62% 23%); --rm-knopf:hsl(146 55% 32%); --rm-kante:hsl(148 60% 22%)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(5 82% 93%); --rm-rand:hsl(5 60% 84%); --rm-text:hsl(2 64% 36%); --rm-knopf:hsl(3 66% 49%); --rm-kante:hsl(2 62% 33%)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(42 92% 88%); --rm-rand:hsl(40 70% 76%); --rm-text:hsl(30 74% 25%); --rm-knopf:hsl(32 80% 36%); --rm-kante:hsl(30 75% 26%)}
   @keyframes rmHoch{from{transform:translateY(100%)} to{transform:none}}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback{margin:0; padding:0 0 0 50px; min-height:38px; position:relative; display:block;
-    font:700 17px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback::before{content:""; position:absolute; left:0; top:0; width:38px; height:38px; margin:0; border-radius:50%;
-    background:var(--rm-knopf) center / 21px no-repeat; box-shadow:0 3px 0 var(--rm-kante);
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback{margin:0; padding:0 0 0 46px; min-height:34px; position:relative; display:block;
+    font:700 16px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback::before{content:""; position:absolute; left:0; top:0; width:34px; height:34px; margin:0; border-radius:50%;
+    background:var(--rm-knopf) center / 19px no-repeat; box-shadow:0 2px 0 var(--rm-kante);
     background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E");
     animation:rmPlopp .42s .12s cubic-bezier(.3,1.6,.5,1) backwards}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.no::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M7 7l10 10M17 7L7 17%27/%3E%3C/svg%3E")}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback.almost::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 6v8M12 18.5v.5%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback.no::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M7 7l10 10M17 7L7 17%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback.almost::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 6v8M12 18.5v.5%27/%3E%3C/svg%3E")}
   @keyframes rmPlopp{from{transform:scale(.3); opacity:0}}
+  /* Fragen zur Geschichte: "Tacno!" hat seit dem Bogen keinen Haken mehr im
+     Text (sprachen.py) - hier zeichnet ihn ein kleiner Kreis davor (13.12.2026) */
+  #rQ > #rFb.ok > .rmkopf::before{content:""; display:inline-block; width:22px; height:22px; margin:0 7px 0 0; vertical-align:-5px; border-radius:50%;
+    background:currentColor url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E") center / 14px no-repeat}
   /* Die grosse Zeile ist ein inline-block ueber die ganze Breite: der Rest
-     beginnt darunter, und innerText bleibt derselbe Satz (kein block). */
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmkopf{display:inline-block; width:100%; min-height:38px; padding-top:2px; font:800 26px/34px var(--k-titel); vertical-align:top}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmrest{font:700 17px/1.4 var(--font-ui)}
+     beginnt darunter, und innerText bleibt derselbe Satz (kein block).
+     Bricht sie doch um (lange Sprachen), dann in zwei gleich lange Teile. */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback .rmkopf{display:inline-block; width:100%; min-height:34px; padding-top:2px; font:800 22px/30px var(--k-titel); vertical-align:top; text-wrap:balance}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback .rmrest{font:700 16px/1.4 var(--font-ui)}
   /* Dasselbe Wort wie in der Loesung (start.js, .ohnewort): der Rest ist
      0 px gross, seine Zeile faellt weg - der Text bleibt fuer die Ansage. */
-  :is(#lBody, #tBody, #eBody) .antwortfeld.ohnewort > .feedback{line-height:0}
-  :is(#lBody, #tBody, #eBody) .antwortfeld.ohnewort > .feedback .rmrest{font-size:0}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback .rmrest > .doppelt{font-size:0}
-  /* Was das falsch Gewaehlte heisst ("jezero = See"), unter der Loesung
-     (start.js, .wahlzeile): klein, mit einem kleinen X wie auf dem Kreis. */
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .wahlzeile{margin:8px 0 0 50px; font:600 15.5px/1.35 var(--font-ui); color:var(--rm-text)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .wahlzeile > [lang]{font-weight:800}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .wahlzeile::before{content:""; display:inline-block; width:13px; height:13px; margin:0 7px 0 1px; vertical-align:-1px; background:currentColor;
-    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%274%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M6 6l12 12M18 6L6 18%27/%3E%3C/svg%3E") center / contain no-repeat;
-    mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%274%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M6 6l12 12M18 6L6 18%27/%3E%3C/svg%3E") center / contain no-repeat}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung{margin:8px 0 0 50px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; text-align:left; color:var(--rm-text)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung :is(.lbs, .lde, .lauch){color:var(--rm-text)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lbs{font:800 18px/1.35 var(--k-titel)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .lde{font:600 15.5px/1.35 var(--font-ui); opacity:.85}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton{margin-top:8px; border-color:transparent; background:hsl(0 0% 100% / .55); color:var(--rm-text)}
-  :is(#lBody, #tBody, #eBody) .antwortfeld > .weiterbox{margin:16px 0 0}
-  #lBody .antwortfeld > .weiterbox .btn.know, #tBody .antwortfeld > .weiterbox .btn.know, #eBody .antwortfeld > .weiterbox .btn.know{width:100%; height:54px; margin:0; border:0; border-radius:16px; animation:none;
-    background:var(--rm-knopf); color:#fff; font:800 18px var(--k-titel); letter-spacing:.01em; box-shadow:0 4px 0 var(--rm-kante); outline-offset:3px}
-  #lBody .antwortfeld > .weiterbox .btn.know:active, #tBody .antwortfeld > .weiterbox .btn.know:active, #eBody .antwortfeld > .weiterbox .btn.know:active{transform:translateY(3px); box-shadow:0 1px 0 var(--rm-kante)}
-  :is(#lBody, #tBody, #eBody):has(> .antwortfeld){padding-bottom:230px}
-  /* Tablet hochkant: der Kasten fuellt den Schirm, die Antworten sollen nach
-     dem Tippen stehen bleiben. Dort sitzt der Bogen an Pruefens Stelle im
-     Kasten statt am unteren Rand. */
-  html.hoch{--antwort:220px}
-  html.hoch :is(#lBody, #tBody, #eBody) .antwortfeld{position:static; max-width:none; margin:12px 0 0; border-radius:20px; padding:0;
-    box-shadow:0 0 0 14px var(--rm-grund); animation:rmAuf .25s ease-out}
-  @keyframes rmAuf{from{transform:translateY(14px); opacity:0}}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld.ohnewort > .feedback{line-height:0}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld.ohnewort > .feedback .rmrest{font-size:0}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback .rmrest > .doppelt{font-size:0}
+  /* Was man selbst gewaehlt hat ("Deine Wahl: jezero = See", start.js):
+     klein unter der Loesung, umgebrochen mit haengendem Einzug */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .wahlzeile{margin:4px 0 0 46px; padding-left:1em; text-indent:-1em; font:600 15px/1.35 var(--font-ui); color:var(--rm-text); opacity:.9}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .wahlzeile .wahl [lang]{font-weight:800}
+  /* Die Loesung: ein Wort mit seiner Bedeutung in einer Zeile
+     ("Merhaba = Hallo"), ein Satz ueber seiner Uebersetzung (.satz). Bei
+     "Was bedeutet ...?" (.rev) steht die Bedeutung vorn. Hoeren rechts
+     daneben als runder Knopf mit dem Lautsprecher, 44 px. */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung{display:block; position:relative; margin:4px 0 0 46px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; text-align:left; color:var(--rm-text)}
+  /* (align-items: ab 560 px setzt level.css fuer das alte Raster center - am Tablet stand die Loesung dann mittig) */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:has(> .satzton){min-height:44px; padding-right:56px; display:flex; flex-direction:column; justify-content:center; align-items:stretch}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung :is(.lbs, .lde, .lauch){color:var(--rm-text)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lauch{font:800 12.5px/1.3 var(--font-ui); opacity:.85}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lbs{font:800 20px/1.35 var(--k-titel)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lde{margin-top:1px; font:700 16px/1.35 var(--font-ui); opacity:.9}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:not(.satz) :is(.lbs, .lde){display:inline}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:not(.satz):not(.rev) .lde::before{content:" = "}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev:not(.satz){display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.3em}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev:not(.satz) .lauch{flex:0 0 100%}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev:not(.satz) .lde{order:-1; margin:0; font:800 20px/1.35 var(--k-titel); opacity:1}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev:not(.satz) .lbs{font:700 16px/1.35 var(--font-ui)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev:not(.satz) .lbs::before{content:"= "}
+  /* "Was bedeutet ...?" mit einem Satz: auch hier die gesuchte Bedeutung gross oben */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev.satz{display:flex; flex-direction:column}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev.satz .lde{order:-1; margin:0; font:800 20px/1.35 var(--k-titel); opacity:1}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung.rev.satz .lbs{font:700 16px/1.35 var(--font-ui)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lbs .lwort{font-weight:800; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .satzton{position:absolute; right:0; top:50%; display:flex; align-items:center; justify-content:center; width:44px; height:44px; min-height:0; margin:-22px 0 0; padding:0; gap:0; border:0; border-radius:50%; background:hsl(0 0% 100% / .6); box-shadow:0 3px 0 var(--rm-rand); color:var(--rm-text); font-size:19px}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .satzton:active{transform:translateY(2px); box-shadow:0 1px 0 var(--rm-rand)}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .satzton .nurname{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+  /* Die Grammatik-Erklaerung nach einer falschen Antwort (start.js holt
+     sie in den Bogen): eine helle Notiz */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .ex-tipp{min-height:0; margin:8px 0 0 46px; padding:8px 12px; border-radius:12px; background:hsl(0 0% 100% / .55); font:600 15px/1.4 var(--font-ui); color:var(--rm-text); text-align:left}
+  /* Ajdin zu v16q (20.12.2026): "irgendwie sieht der richtig Knopf komisch aus mach die worte mittiger genau so wie der
+     falsch Knopf". Alles im Bogen steht mittig: Zeichen und Kopfzeile als Paar in der Mitte (der Kreis sitzt jetzt
+     vor der Kopfzeile statt links am Rand), darunter Loesung, eigene Wahl und Tipp. Ohne Kopfzeile bleibt es wie vorher.
+     Ajdin zu v16r: "das x richtig waere und beim richtig Button es ist nicht mittig es muss weiter nach links".
+     Seitdem steht der Text der Kopfzeile genau mittig ueber der Loesung, der Kreis haengt links davor
+     (margin-left -44px = Kreis 34 + Abstand 10, er zaehlt beim Zentrieren nicht mit). */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback:has(> .rmkopf){padding-left:0; text-align:center}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback:has(> .rmkopf)::before{display:none}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback > .rmkopf::before{content:""; display:inline-block; width:34px; height:34px; margin:0 10px 0 -44px; vertical-align:-5px; border-radius:50%; background:var(--rm-knopf) center / 19px no-repeat; box-shadow:0 2px 0 var(--rm-kante); animation:rmPlopp .42s .12s cubic-bezier(.3,1.6,.5,1) backwards; background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback.no > .rmkopf::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M7 7l10 10M17 7L7 17%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback.almost > .rmkopf::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 6v8M12 18.5v.5%27/%3E%3C/svg%3E")}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback > .rmkopf) > .loesung{margin-left:0; text-align:center}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback > .rmkopf) > .loesung:has(> .satzton){padding-left:56px}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback > .rmkopf) > .loesung.rev:not(.satz){justify-content:center}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback > .rmkopf) > .wahlzeile{margin-left:0; padding-left:0; text-indent:0; text-align:center; text-wrap:balance}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback > .rmkopf) > .ex-tipp{margin-left:0; text-align:center; text-wrap:balance}
+  /* Ajdin zu v16p (20.12.2026): Richtig/Falsch wieder unten wie vorher, aber "der weiter Knopf oben als erstes ...
+     dann die Erklaerung". Weiter steht deshalb zuerst im Bogen (start.js), darunter Rueckmeldung und Loesung. */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .weiterbox{margin:0 0 12px}
+  #lBody .antwortfeld > .weiterbox .btn.know, #tBody .antwortfeld > .weiterbox .btn.know, #eBody .antwortfeld > .weiterbox .btn.know, #rQ .antwortfeld > .weiterbox .btn.know{width:100%; height:52px; margin:0; border:0; border-radius:16px; animation:none;
+    background:var(--rm-knopf); color:#fff; font:800 18px var(--k-titel); letter-spacing:.01em; box-shadow:0 4px 0 var(--rm-kante); -webkit-tap-highlight-color:transparent}
+  #lBody .antwortfeld > .weiterbox .btn.know:active, #tBody .antwortfeld > .weiterbox .btn.know:active, #eBody .antwortfeld > .weiterbox .btn.know:active, #rQ .antwortfeld > .weiterbox .btn.know:active{transform:translateY(3px); box-shadow:0 1px 0 var(--rm-kante)}
+  /* Fokus mit der Tastatur: ein Rahmen in der Schrift des Bogens, nicht der
+     dunkle des Browsers. Nach einem Tipp keiner (.leiserfokus, oben). */
+  #lBody .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
+  #tBody .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
+  #eBody .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
+  #rQ .antwortfeld > .weiterbox .btn.know:focus-visible{outline:3px solid var(--rm-text); outline-offset:3px}
+  #lBody .antwortfeld > .loesung .satzton:focus-visible{outline:3px solid var(--rm-text); outline-offset:2px}
+  #tBody .antwortfeld > .loesung .satzton:focus-visible{outline:3px solid var(--rm-text); outline-offset:2px}
+  #eBody .antwortfeld > .loesung .satzton:focus-visible{outline:3px solid var(--rm-text); outline-offset:2px}
+  #lBody .antwortfeld > .weiterbox .btn.know.leiserfokus:focus-visible{outline:none}
+  #tBody .antwortfeld > .weiterbox .btn.know.leiserfokus:focus-visible{outline:none}
+  #eBody .antwortfeld > .weiterbox .btn.know.leiserfokus:focus-visible{outline:none}
+  /* Schreiben und Luecke: das Feld zeigt nach dem Pruefen, wie es war */
+  :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.ok) :is(.type-input, .blank-input){border-color:var(--l-ok-rand); background:var(--l-ok-grund); color:var(--l-ok-text); box-shadow:none}
+  :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.no) :is(.type-input, .blank-input){border-color:var(--l-no-rand); background:var(--l-no-grund); color:var(--l-no-text); box-shadow:none}
+  :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.almost) :is(.type-input, .blank-input){border-color:hsl(38 80% 52%); background:hsl(42 92% 90%); color:hsl(30 74% 25%); box-shadow:none}
+  /* Nach der Antwort ist "Ueberspringen" ohne Sinn - es behaelt aber seinen
+     Platz, sonst rueckten die Antworten um seine Hoehe nach unten */
+  #lBody:has(.weiterbox) > .skip, #tBody:has(.weiterbox) > .skip, #eBody:has(.weiterbox) > .skip{display:block; visibility:hidden}
+  /* Ist der Bogen hoeher als der Platz darunter, gibt bogenPlatz()
+     (start.js) so lange unten Rand dazu (--bogen-platz, margin-bottom
+     gleich hier unten; seit dem 18.12.2026 an der Seite der Aufgabe statt
+     an der Karte, siehe unten) */
+  /* Pruefung 14.12.2026: bogenPlatz() rechnet damit, dass die Seite bis
+     zum unteren Rand reicht - jedes Pixel --bogen-platz ist dann ein Pixel
+     zum Rollen. Seit die Karte ueber dem Boden von 200 px endet, war das
+     nicht mehr so: der Rand fiel in die leere Flaeche darunter, die Seite
+     rollte nicht, und am kleinen Handy (360x780, Grammatik falsch mit
+     Erklaerung) lag die richtige Antwort unter dem Bogen. Solange der Bogen
+     steht, reicht die Seite darum bis zum Rand (Boden minus die 48 px der
+     Seite) - zu sehen ist davon nichts, der Bogen liegt darueber, und
+     gerollt wird nur, wenn bogenPlatz() es will.
+     Seit dem 18.12.2026 (Daumenhoehe) reicht die Seite immer bis zum Rand
+     und die Karte steht unten. Rand an der Karte schoebe sie jetzt nach
+     oben, statt die Seite laenger zu machen, und am 320er-Handy lag die
+     falsche Grammatik-Antwort 38 px unter dem Bogen (die Seite war noch zu
+     kurz, als sie rollen sollte). --bogen-platz ist darum der Rand unter
+     der Seite der Aufgabe (bogenPlatz setzt ihn dort): der verlaengert sie
+     sofort, wo die Karte auch steht. Seit dem 19.12.2026 steht die Karte
+     wieder oben; der Rand unter der Seite bleibt, wie er ist. */
+  #lesson:has(> .card > #lBody > .antwortfeld), #test:has(> .card > #tBody > .antwortfeld), #einstufungView > section:has(> .card > #eBody > .antwortfeld){margin-bottom:var(--bogen-platz, 0px)}
+  /* Kommt der Bogen, gibt Zmaj im Takt des Bogens Platz ab (--zm-weg, bogenPlatz). Bis zum 19.12.2026 wuchs dazu
+     der Rand unter der Karte (--bogen-hoch) - das hob nur eine Karte, die unten stand. */
+  #lesson .card.bogenhoch > .zmaj.mini, #test .card.bogenhoch > .zmaj.mini, #einstufungView .card.bogenhoch > .zmaj.mini{transition:width .26s cubic-bezier(.2,.8,.3,1), height .26s cubic-bezier(.2,.8,.3,1)}
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-text:hsl(140 55% 76%)}
-    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-text:hsl(4 85% 80%)}
-    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-text:hsl(40 85% 72%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-rand:hsl(150 30% 26%); --rm-text:hsl(140 55% 76%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-rand:hsl(4 30% 28%); --rm-text:hsl(4 85% 80%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-rand:hsl(36 30% 27%); --rm-text:hsl(40 85% 72%)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld :is(.loesung > .satzton, .ex-tipp){background:hsl(0 0% 100% / .09)}
+    :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.almost) :is(.type-input, .blank-input){border-color:hsl(38 60% 48%); background:hsl(36 30% 17%); color:hsl(40 85% 72%)}
   }
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-text:hsl(140 55% 76%)}
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-text:hsl(4 85% 80%)}
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-text:hsl(40 85% 72%)}
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton{background:hsl(0 0% 100% / .1)} }
-  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody) .antwortfeld > .loesung .satzton{background:hsl(0 0% 100% / .1)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld{--rm-grund:hsl(150 32% 17%); --rm-rand:hsl(150 30% 26%); --rm-text:hsl(140 55% 76%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.no){--rm-grund:hsl(4 32% 18%); --rm-rand:hsl(4 30% 28%); --rm-text:hsl(4 85% 80%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld:has(> .feedback.almost){--rm-grund:hsl(36 32% 17%); --rm-rand:hsl(36 30% 27%); --rm-text:hsl(40 85% 72%)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld :is(.loesung > .satzton, .ex-tipp){background:hsl(0 0% 100% / .09)}
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody):has(> .antwortfeld > .feedback.almost) :is(.type-input, .blank-input){border-color:hsl(38 60% 48%); background:hsl(36 30% 17%); color:hsl(40 85% 72%)}
   @media (prefers-reduced-motion:reduce){
-    :is(#lBody, #tBody, #eBody) .antwortfeld, :is(#lBody, #tBody, #eBody) .antwortfeld > .feedback::before{animation:none}
+    :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld, :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .feedback::before{animation:none}
     #lesson .kastenkopf .tbar::before, #test .kastenkopf .tbar::before, #einstufungView .kastenkopf .tbar::before, #lesson .kastenkopf .tbar::after, #test .kastenkopf .tbar::after, #einstufungView .kastenkopf .tbar::after, #lesson .opt, #test .opt, #einstufungView .opt{transition:none}
   }
   /* ---- Ende Lektion ohne Kasten ---- */
 
-  /* ---- Geschafft (Ajdin 12.12.: "das geschafft layout ... neu machen"):
-     ein Schirm wie ein Spielende. Drache springt hinein, das Ergebnis als
-     gelbe Plakette, vier Kacheln poppen nacheinander auf, dann die Knoepfe:
-     "Noch eine Lektion" breit oben, "Zurueck zum Level" darunter, der Weg
-     zum Lernpfad als leiser Textknopf. ---- */
-  :is(#lBody, #tBody):has(> .result-big){text-align:center}
-  :is(#lBody, #tBody) > .ergebnis-titel{font:800 25px/1.15 var(--k-titel); color:var(--k-text); margin:4px 0 0; text-shadow:0 2px 0 hsl(0 0% 100% / .7)}
-  :is(#lBody, #tBody) > .celebrate .zmaj{animation:ergSprung .9s cubic-bezier(.3,1.5,.5,1) backwards}
+  /* ---- Geschafft (Wunsch 12.12.: "das geschafft layout ... neu machen",
+     13.12.: "die richtig sequenz ... sieht immernoch wie frueher aus also
+     billig muss neu"): ein Schirm wie ein Spielende, gleich fuer Lektion,
+     Wiederholen-Runde, Level-Test, Einstufung und Sprung-Test. Ohne
+     Kopfzeile, der Schirm fuellt die Hoehe: oben der Titel, Zmaj springt
+     in einen warmen Schein und bleibt in der Jubel-Pose stehen (drache.js),
+     "Fehlerfrei!" als gruenes Band, wenn alles richtig war, das Ergebnis
+     als Plakette mit dem Wort darunter (data-label). Die Werte als eine
+     Reihe kleiner Karten in ihrer Farbe (der Fortschritt mit Balken), die
+     gruenen Zeilen als Notizen. Darunter der grosse Knopf wie Pruefen in
+     der Aufgabe, die anderen Wege leise darunter.
+     19.12.2026: der Knopf stand ganz unten (margin-top:auto), und auf
+     Ajdins Handy lag zwischen den Werten und ihm ein leerer Streifen von
+     rund 130 Punkten ("auf dem letzten bild mit geschafft ist irgendwie
+     ein fetter Balken wo nichts ist"). Jetzt folgt er direkt auf die
+     Werte, und die ganze Gruppe steht senkrecht in der Mitte: bleibt
+     Platz, liegt er oben und unten, nicht dazwischen. Zmaj ist dafuer ab
+     760 Punkten Hoehe groesser (--erg-zm, bis 270 statt 200). ---- */
+  #lesson .card:has(> #lBody > .result-big) > .kastenkopf, #test .card:has(> #tBody > .result-big) > .kastenkopf, #einstufungView .card:has(> #eBody > .result-big) > .kastenkopf{display:none}
+  #lesson .card:has(> #lBody > .result-big), #test .card:has(> #tBody > .result-big), #einstufungView .card:has(> #eBody > .result-big){display:flex; flex-direction:column; padding:6px 2px 8px;
+    min-height:calc(100vh - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height:calc(100dvh - var(--k-kopf-oben) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))}
+  /* #rQ: der Ergebnisschirm der Geschichte (geschichten.js) sieht seit v16j gleich aus */
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big){flex:1 0 auto; display:flex; flex-direction:column; justify-content:center; text-align:center}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > *{flex:none}
+  :is(#lBody, #tBody, #eBody, #rQ) > .ergebnis-titel{margin:4px 0 0; font:800 27px/1.2 var(--k-titel); color:var(--k-text); text-wrap:balance}
+  :is(#lBody, #tBody, #eBody, #rQ) > .celebrate{position:relative; isolation:isolate; margin:2px 0 4px}
+  :is(#lBody, #tBody, #eBody, #rQ) > .celebrate::before{content:""; position:absolute; z-index:-1; left:50%; top:50%; width:240px; height:240px; margin:-120px 0 0 -120px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(closest-side, hsl(46 96% 64% / .5), hsl(46 96% 64% / .18) 60%, hsl(46 96% 64% / 0))}
+  /* Im Dunkeln wurde das Gelb zu einem olivbraunen Fleck mit Rand (18.12.2026): dort nur ein Hauch */
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) > .celebrate:not(:has(> .sad))::before{background:radial-gradient(closest-side, hsl(46 90% 62% / .16), hsl(46 90% 62% / .06) 60%, hsl(46 90% 62% / 0))} }
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) > .celebrate:not(:has(> .sad))::before{background:radial-gradient(closest-side, hsl(46 90% 62% / .16), hsl(46 90% 62% / .06) 60%, hsl(46 90% 62% / 0))}
+  :is(#lBody, #tBody, #eBody, #rQ) > .celebrate:has(> .sad)::before{background:radial-gradient(closest-side, hsl(200 40% 62% / .25), hsl(200 40% 62% / 0))}
+  :is(#lBody, #tBody, #eBody, #rQ) > .celebrate .zmaj{animation:ergSprung .9s cubic-bezier(.3,1.5,.5,1) backwards}
   @keyframes ergSprung{0%{transform:translateY(60px) scale(.6); opacity:0} 55%{transform:translateY(-14px) scale(1.04); opacity:1} 100%{transform:none}}
-  :is(#lBody, #tBody) > .result-big{display:inline-flex; align-items:center; justify-content:center; margin:6px auto 16px; padding:6px 26px; border-radius:99px;
-    background:var(--k-gelb); color:hsl(30 40% 18%); font:800 34px/1.1 var(--k-titel); letter-spacing:.5px;
-    box-shadow:0 0 0 5px var(--k-karte), 0 5px 0 5px hsl(40 70% 38% / .5); animation:rmPlopp .45s .45s cubic-bezier(.3,1.6,.5,1) backwards}
-  :is(#lBody, #tBody) > .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px}
-  :is(#lBody, #tBody) > .stats .stat{margin:0; padding:12px 8px 10px; border:0; border-radius:18px; background:var(--k-erhaben);
-    font:700 12.5px/1.25 var(--font-ui); color:var(--k-text2); box-shadow:0 3px 0 hsl(230 15% 50% / .14);
+  /* "Fehlerfrei!" */
+  :is(#lBody, #tBody, #eBody, #rQ) > .ergebnis-lob{align-self:center; display:inline-flex; align-items:center; gap:8px; margin:0 0 12px; padding:5px 16px 5px 6px; border:2px solid var(--l-ok-rand); border-radius:99px;
+    background:var(--l-ok-grund); color:var(--l-ok-text); font:800 17px/1.2 var(--k-titel); box-shadow:0 3px 0 var(--l-ok-rand); animation:rmPlopp .45s .4s cubic-bezier(.3,1.6,.5,1) backwards}
+  :is(#lBody, #tBody, #eBody, #rQ) > .ergebnis-lob::before{content:""; flex:none; width:26px; height:26px; border-radius:50%; background:hsl(146 55% 36%) center / 16px no-repeat;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}
+  /* Das Ergebnis: Zahl gross, darunter klein, was sie zaehlt */
+  :is(#lBody, #tBody, #eBody, #rQ) > .result-big{align-self:center; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; margin:0 0 16px; padding:7px 30px 6px; border-radius:20px;
+    background:var(--k-gelb); color:hsl(30 40% 18%); font:800 34px/1.05 var(--k-titel); letter-spacing:.5px;
+    box-shadow:0 5px 0 hsl(40 70% 40% / .6); animation:rmPlopp .45s .45s cubic-bezier(.3,1.6,.5,1) backwards}
+  :is(#lBody, #tBody, #eBody, #rQ) > .result-big[data-label]::after{content:attr(data-label); margin-top:3px; font:800 12px/1.2 var(--font-ui); letter-spacing:.08em; text-transform:uppercase; opacity:.78}
+  :is(#lBody, #tBody, #eBody, #rQ) > .result-big.fail{flex-direction:row; gap:6px; background:var(--l-no-grund); color:var(--l-no-text); box-shadow:0 0 0 2px var(--l-no-rand), 0 5px 0 2px var(--l-no-rand)}
+  :is(#lBody, #tBody, #eBody, #rQ) > .result-big.fail[data-label]{flex-direction:column; gap:0}
+  /* Die Werte: eine Reihe kleiner Karten, jede mit ihrer Farbe */
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(68px, 1fr)); gap:8px; margin:0 0 14px}
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats .stat{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; min-width:0; margin:0; padding:9px 5px 8px;
+    border:2px solid var(--st-rand, var(--k-erhaben)); border-radius:16px; background:var(--k-karte); box-shadow:0 4px 0 var(--st-rand, var(--k-erhaben));
+    font:700 12px/1.25 var(--font-ui); color:var(--k-text2); overflow-wrap:anywhere; hyphens:auto;
     animation:ergKachel .4s cubic-bezier(.3,1.5,.5,1) backwards}
-  :is(#lBody, #tBody) > .stats .stat:nth-child(1){animation-delay:.7s}
-  :is(#lBody, #tBody) > .stats .stat:nth-child(2){animation-delay:.82s}
-  :is(#lBody, #tBody) > .stats .stat:nth-child(3){animation-delay:.94s}
-  :is(#lBody, #tBody) > .stats .stat:nth-child(4){animation-delay:1.06s}
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats .stat:nth-child(1){animation-delay:.7s}
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats .stat:nth-child(2){animation-delay:.8s}
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats .stat:nth-child(3){animation-delay:.9s}
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats .stat:nth-child(4){animation-delay:1s}
   @keyframes ergKachel{from{transform:translateY(16px) scale(.85); opacity:0}}
-  :is(#lBody, #tBody) > .stats .stat b{display:block; text-align:center; white-space:nowrap; font:800 24px/1.1 var(--k-titel); color:var(--k-text); margin-bottom:3px}
-  :is(#lBody, #tBody):has(> .result-big) > .feedback{margin:6px 0; font:800 14px/1.4 var(--font-ui); animation:ergKachel .4s 1.15s backwards}
-  :is(#lBody, #tBody):has(> .result-big) > .row:not(.schmal){display:flex; flex-direction:column-reverse; gap:10px; margin-top:16px; animation:ergKachel .4s 1.2s backwards}
-  :is(#lBody, #tBody):has(> .result-big) > .row .btn{width:100%; margin:0; min-height:54px; border-radius:16px; font:800 18px var(--k-titel); border:0}
-  :is(#lBody, #tBody):has(> .result-big) > .row .btn.know{background:var(--k-petrol); color:#fff; box-shadow:0 4px 0 hsl(204 48% 20%)}
-  :is(#lBody, #tBody):has(> .result-big) > .row .btn.ghost{background:var(--k-erhaben); color:var(--k-text); box-shadow:0 3px 0 hsl(230 15% 50% / .2)}
-  :is(#lBody, #tBody):has(> .result-big) > .row.schmal{margin-top:6px; animation:ergKachel .4s 1.25s backwards}
-  :is(#lBody, #tBody):has(> .result-big) > .row.schmal .btn{background:none; box-shadow:none; border:0; min-height:44px; font:800 15px var(--k-titel); color:var(--k-text2)}
-  @media (prefers-reduced-motion:reduce){ :is(#lBody, #tBody) :is(.celebrate .zmaj, .result-big, .stats .stat, .feedback, .row){animation:none !important} }
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats .stat b{display:block; text-align:center; white-space:nowrap; overflow-wrap:normal; font:800 22px/1.15 var(--k-titel); color:var(--st-farbe, var(--k-text)); margin-bottom:2px}
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats .st-neu{--st-rand:var(--l-wahl-rand); --st-farbe:var(--k-petrol-text)}
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats .st-pct{--st-rand:var(--l-ok-rand); --st-farbe:var(--l-ok-text); padding-bottom:17px;
+    background:linear-gradient(var(--l-ok-rand), var(--l-ok-rand)) 9px calc(100% - 7px) / calc((100% - 18px) * var(--pct, 0) / 100) 5px no-repeat,
+      linear-gradient(var(--k-erhaben), var(--k-erhaben)) 9px calc(100% - 7px) / calc(100% - 18px) 5px no-repeat, var(--k-karte)}
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats .st-serie{--st-rand:hsl(30 82% 64%); --st-farbe:hsl(22 80% 38%)}
+  :is(#lBody, #tBody, #eBody, #rQ) > .stats .st-leben{--st-rand:var(--l-no-rand); --st-farbe:var(--l-herz-text)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) :is(#lBody, #tBody, #eBody, #rQ) > .stats .st-serie{--st-rand:hsl(28 55% 42%); --st-farbe:hsl(32 90% 66%)} }
+  :root[data-theme="dark"] :is(#lBody, #tBody, #eBody, #rQ) > .stats .st-serie{--st-rand:hsl(28 55% 42%); --st-farbe:hsl(32 90% 66%)}
+  /* Die Zeilen darunter ("Heute geuebt", Tagesaufgaben, Erfolge) als Notizen */
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .feedback{margin:0 0 8px; padding:8px 12px; border-radius:14px; font:700 14.5px/1.35 var(--font-ui); text-wrap:balance; animation:ergKachel .4s 1.1s backwards}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .feedback.ok{background:var(--l-ok-grund); color:var(--l-ok-text)}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .feedback.no{background:var(--l-no-grund); color:var(--l-no-text)}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .feedback:not(.ok):not(.no){padding:0 8px; color:var(--k-text2)}
+  /* Unten: der grosse Knopf, die anderen Wege leise darunter */
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row:not(.schmal){display:flex; flex-direction:column-reverse; align-items:stretch; gap:4px; margin:0; padding-top:12px; animation:ergKachel .4s 1.2s backwards}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row .btn{width:100%; margin:0; min-height:44px; border:0; border-radius:16px; background:none; box-shadow:none; color:var(--k-petrol-text); font:800 16px/1.2 var(--k-titel)}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row:not(.schmal) .btn:is(.know, .again, .ghost:only-child){height:56px; background:var(--l-knopf); color:#fff; font-size:18px; letter-spacing:.01em; box-shadow:0 4px 0 var(--l-knopf-kante)}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row:not(.schmal) .btn:is(.know, .again, .ghost:only-child):active{transform:translateY(3px); box-shadow:0 1px 0 var(--l-knopf-kante)}
+  #lBody:has(> .result-big) > .row .btn:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
+  #tBody:has(> .result-big) > .row .btn:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
+  #eBody:has(> .result-big) > .row .btn:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
+  #rQ:has(> .result-big) > .row .btn:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row.schmal{display:flex; flex-wrap:wrap; justify-content:center; gap:0 8px; margin:0; animation:ergKachel .4s 1.25s backwards}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row.schmal .btn{width:auto; flex:1 1 auto; padding:0 12px; color:var(--k-text2); font-size:15px}
+  :is(#lBody, #tBody, #eBody, #rQ):has(> .result-big) > .row:not(.schmal) + .row.schmal{margin-top:-2px}
+  @media (min-height:760px){
+    #lesson, #test, #einstufungView{--erg-zm:clamp(200px, calc(var(--lh) * .5 - 200px), 270px)}   /* 914 Punkte (Ajdins Handy): 257, bis 800: 200 */
+    :is(#lBody, #tBody, #eBody, #rQ) > .celebrate .zmaj{width:var(--erg-zm, 200px); height:var(--erg-zm, 200px)}
+    /* der Schein hoechstens so breit wie die Karte: mit dem groesseren Zmaj ragte er bei 360 Punkten Breite aus
+       dem Fenster, und die Seite liess sich quer schieben (test_funken, 19.12.2026) */
+    :is(#lBody, #tBody, #eBody, #rQ) > .celebrate::before{width:min(calc(var(--erg-zm, 200px) * 1.35), 100%); height:auto; aspect-ratio:1; margin:0; transform:translate(-50%, -50%)}
+  }
+  /* Kleine Handys (360 x 640): Zmaj und Plakette etwas kleiner, damit die
+     Knoepfe ohne Rollen im Bild bleiben */
+  @media (max-height:700px){
+    :is(#lBody, #tBody, #eBody, #rQ) > .celebrate .zmaj{width:128px; height:128px}
+    :is(#lBody, #tBody, #eBody, #rQ) > .celebrate::before{width:190px; height:190px; margin:-95px 0 0 -95px}
+    :is(#lBody, #tBody, #eBody, #rQ) > .ergebnis-titel{font-size:24px}
+    :is(#lBody, #tBody, #eBody, #rQ) > .result-big{font-size:30px; margin-bottom:12px}
+    :is(#lBody, #tBody, #eBody, #rQ) > .ergebnis-lob{margin-bottom:10px}
+  }
+  @media (prefers-reduced-motion:reduce){ :is(#lBody, #tBody, #eBody, #rQ) :is(.celebrate .zmaj, .ergebnis-lob, .result-big, .stats .stat, .feedback, .row){animation:none !important} }
   /* ---- Anmeldung kompakt (Ajdin 12.12.: "man soll direkt wie frueher alles
      sehen koennen ohne zu scrollen ... der drache geht nach oben mit wenn
      man scrollen muss"): Bild und Drache stehen jetzt oben im Fluss der
@@ -1137,10 +1674,8 @@
   /* Karte: ein durchgehendes Band je Reiter. Die Stuecke sind schon
      nahtlos gemalt, darum kein Ueberlappen und kein Ausblenden mehr; nur
      ganz unten und ganz oben laeuft die Karte weich aus. */
-  .kartefeld .kstueck, .kartefeld .kstueck ~ .kstueck{margin-top:0; -webkit-mask-image:none; mask-image:none}
   .kartefeld .kstueck{margin-bottom:-1px}
-  .kartefeld .kstueck.unten{-webkit-mask-image:linear-gradient(#000 94%, transparent); mask-image:linear-gradient(#000 94%, transparent)}
-  .kartefeld .kende + .kstueck, .kartefeld > .kstueck:first-child{-webkit-mask-image:linear-gradient(transparent, #000 6%); mask-image:linear-gradient(transparent, #000 6%)}
+  .kartefeld .kende + .kstueck .kbilder, .kartefeld > .kstueck:first-child .kbilder{-webkit-mask-image:linear-gradient(transparent, #000 6%); mask-image:linear-gradient(transparent, #000 6%)}
   .kende{padding:26px 16px 22px}
   /* Weiter zum naechsten Reiter (13.12.2026, Ajdin: "sieht haesslich aus das
      mit gelb"): eine weisse Karte wie die Sektionen der Startseite, links ein
@@ -1167,11 +1702,21 @@
   /* Das Schild ganz unten am Reiter steht im Bild, nicht halb darunter
      (Ajdin 12.12.: in B2 hing es ueber einer dunklen leeren Flaeche) */
   .kgrenze.start .kschild{margin-top:-15%}
-  /* Zmaj steht neben der Station auf dem Boden, mit Schatten (Ajdin 12.12.:
-     "steht zmaj manchmal komisch da wie in der Luft") */
-  #karteFeld #zmajHome.aufkarte{transform:translate(-50%, -86%); filter:drop-shadow(0 3px 3px hsl(0 0% 0% / .22))}
-  #karteFeld #zmajHome.aufkarte::before{content:""; position:absolute; left:50%; bottom:5%; width:64%; height:15%; transform:translateX(-50%);
-    border-radius:50%; background:radial-gradient(closest-side, hsl(100 25% 12% / .45), hsl(100 25% 12% / 0)); z-index:-1}
+  /* Zmaj steht auf der Station, die dran ist (14.12.2026, Ajdin: "Lass zmaj
+     auf dem levelpunkt stehen anstatt daneben passt glaube ich bessrr"):
+     mittig, die Fuesse (93 % seines Kastens) 12 Punkte ueber der Mitte des
+     gelben Kreises - der Kreis ist sein Sockel. left/top sind die Mitte
+     des Kreises, die Groesse (84, wo es eng wird bis 64) setzt
+     weltNachLayout. Darunter sein Schatten auf dem Gelb (Ajdin 12.12.:
+     "steht zmaj manchmal komisch da wie in der Luft"). */
+  #karteFeld #zmajHome.aufkarte{z-index:4; transform:translate(-50%, calc(-92.9% - 12px)); filter:drop-shadow(0 2px 2px hsl(35 60% 15% / .3))}
+  #karteFeld #zmajHome.aufkarte::before{content:""; position:absolute; left:50%; bottom:3%; width:56%; height:12%; transform:translateX(-50%);
+    border-radius:50%; background:radial-gradient(closest-side, hsl(35 70% 18% / .42), hsl(35 70% 18% / 0)); z-index:-1}
+  /* Die Nummer rueckt in den unteren Teil des Kreises, unter seine Fuesse */
+  .station.jetzt.mitzmaj{padding-top:16px}
+  /* Nur wenn es gar nicht anders geht (keine Form ab 64 Punkten frei):
+     die Station, die er beruehrt, steht ueber ihm */
+  .station.vorzmaj{z-index:5}
 
   /* Startseite: Zmaj steht ueber Weitermachen auf der Ziele-Leiste. Auf der
      Karte gibt es die Leiste nicht. */
@@ -1199,39 +1744,38 @@
   body:not(.vorAnmeldung) header .muenzbar .kladen{margin-left:5px}
   body:not(.vorAnmeldung) .kzeile #weiterKnopf{flex:none}
   body:not(.vorAnmeldung) .hbtns .back.nursymbol, body:not(.vorAnmeldung) .hbtns #btnBack{
-    background:linear-gradient(180deg, hsl(199 40% 35%), hsl(202 48% 24%)); color:#fff;
-    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), inset 0 0 0 1.5px hsl(0 0% 100% / .10), 0 3px 0 hsl(204 55% 13% / .55), 0 6px 12px hsl(204 50% 10% / .2)}
-  body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym[src]{filter:drop-shadow(0 1.5px 1px hsl(204 60% 10% / .45))}
-  body:not(.vorAnmeldung) .hbtns :is(.back.nursymbol, #btnBack):active{background:linear-gradient(180deg, hsl(199 40% 32%), hsl(202 48% 22%));
-    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .24), 0 1px 0 hsl(204 55% 13% / .55)}
+    background:linear-gradient(180deg, var(--k-knopf-oben), var(--k-knopf-unten)); color:var(--k-knopf-text);
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .75), inset 0 0 0 1px hsl(0 0% 100% / .3), 0 3px 0 var(--k-knopf-kante), 0 6px 12px hsl(204 50% 10% / .16)}
+  body:not(.vorAnmeldung) .hbtns .back.nursymbol .sym[src]{filter:drop-shadow(0 1px 1px hsl(204 50% 20% / .3))}
+  body:not(.vorAnmeldung) .hbtns :is(.back.nursymbol, #btnBack):active{background:linear-gradient(180deg, var(--k-knopf-unten), var(--k-knopf-druck));
+    box-shadow:inset 0 1.5px 0 hsl(0 0% 100% / .5), 0 1px 0 var(--k-knopf-kante)}
 
-  /* Wiederholen: gemalte Bilder im Stil des Sterns statt Emoji-Zeichen
-     (Ajdin 12.12.: "das markiert design ist gut die anderen muessen wir
-     andere zeichen nehmen") */
-  body.karta #topfHome #karteiBox{--kopfbild:url(../symbole/faellig.webp)}
-  body.karta #topfHome #topfBox{--kopfbild:url(../symbole/fehler.webp)}
-  body.karta #topfHome #karteiBox::before{background-size:112px auto, auto, auto}
-  body.karta #topfHome #topfBox::before{background-size:100px auto, auto, auto}
-  header.knapp.ohneprofil #btnProfil{display:none !important}
   /* Flamme vor den Muenzen (Ajdin 13.12.2026: "Tausche den Platz von Streak
-     und Muenzen"). Nur auf der Startseite steht die Flamme im Kopf. */
-  body.karta:not(.vorAnmeldung) header:not(.eng) .kopfflamme{grid-column:2; grid-row:1}
-  body.karta:not(.vorAnmeldung) header:not(.eng) .muenzbar{grid-column:3; grid-row:1}
+     und Muenzen"). Seit dem 14.12.2026 auf jeder Seite, siehe oben bei
+     .kopfflamme. */
+  body:not(.vorAnmeldung) header:not(.eng) .kopfflamme{grid-column:2; grid-row:1}
+  body:not(.vorAnmeldung) header:not(.eng) .muenzbar{grid-column:3; grid-row:1}
   /* Profil: Zmajs Kopf in der getragenen Farbe statt der Figur (13.12.).
-     Ein heller Ring, sonst geht der blaue Kopf im blauen Knopf unter. */
-  body:not(.vorAnmeldung) .hbtns #btnProfil.back.nursymbol{background:radial-gradient(circle at 50% 38%, hsl(45 70% 97%), hsl(42 45% 84%));
-    box-shadow:inset 0 0 0 2px hsl(0 0% 100% / .7), 0 3px 0 hsl(204 55% 13% / .55), 0 6px 12px hsl(204 50% 10% / .2)}
-  body:not(.vorAnmeldung) .hbtns #btnProfil .sym{--sg:min(3em, 34px)}
-  /* Den Kopf rund abschneiden: am Bild selbst, nicht mit overflow am Knopf,
-     sonst schneidet der auch die unsichtbare Tippflaeche (::after) ab. */
-  body:not(.vorAnmeldung) .hbtns #btnProfil #profilKopf{margin-top:6px; filter:none; clip-path:circle(19px at 50% calc(50% - 3px))}
+     Seit dem 14.12.2026 derselbe Knopf wie Zahnrad und Pillen, vorher ein
+     cremeweisser Kreis. Ajdin: "der zmaj kopf Button hat eine andere Farbe
+     wie die anderen mach es einheitlich nimm dann eine andere Farbe falls
+     man zmaj bei der Farbe nicht sieht". Am selben Tag war um den Kopf
+     erst eine weisse Kontur (SVG-Filter), damit er sich vom dunklen Petrol
+     abhebt - Ajdin: "Warum ist um den Kopf eine weisse Umrandung mach sie
+     weg". Jetzt traegt die ganze Leiste das helle Blau (oben bei den
+     Pillen), und der Kopf steht ohne Kontur darauf, mit demselben
+     Schatten wie die anderen Symbole. Der ganze Kopf steht im Knopf, nicht
+     rund abgeschnitten. */
+  body:not(.vorAnmeldung) .hbtns #btnProfil .sym{--sg:min(3em, 32px)}
   /* Unter dem untersten Stueck: die Karte gespiegelt statt leerer Flaeche
      (13.12.2026). Der Platz fuer Weitermachen und die Reiter bleibt gleich. */
   body.kartaKarte .kartefeld{padding-bottom:0}
   body.karta.kartaKarte{padding-bottom:0}
-  .kartefeld .kstueck.unten{-webkit-mask-image:none; mask-image:none}
-  .kboden{flex:none; position:relative; overflow:hidden; height:calc(var(--k-unten) + 120px + env(safe-area-inset-bottom, 0px))}
-  .kboden-bild{position:relative; width:100%; transform:scaleY(-1)}
+  /* Seit dem 14.12.2026 ohne Spiegel (Ajdin: "Ganz unten bei der welt ist
+     es verschwomen und fehlerhaft"): den Boden gibt es nur noch ab A2, mit
+     dem echten Ende des Reiters davor (karteZeichnen), Masse unten. */
+  .kboden{flex:none; position:relative; overflow:hidden}
+  .kboden-bild{position:relative; width:100%}
 
   /* ---- Ziele offen (13.12.2026) ----
      Ajdin: "mach die Ziele auf das man die wieder direkt sieht". Eine Karte
@@ -1239,6 +1783,8 @@
      rechts auf der Karte. */
   .kheute-karte[hidden]{display:none}
   body.karta:not(.kartaKarte) .kziele{margin-top:74px}
+  /* Steht der Drache (noch) nicht auf den Zielen, kein leerer Platz fuer ihn (18.12.2026) */
+  body.karta:not(.kartaKarte):not(.zmajImFest) .kziele:not(:has(#zmajPlatz > #zmajHome)){margin-top:12px}
   body.karta:not(.kartaKarte) .kziele .kheute-karte:not([hidden]){display:block; position:relative; padding:12px 14px 14px; border-radius:18px;
     background:var(--k-karte); box-shadow:var(--k-schatten); color:var(--k-text)}
   .kheute-karte .kz-kopf{display:flex; align-items:center; gap:8px; min-height:34px; padding-right:92px}
@@ -1270,3 +1816,54 @@
   body.zmajImFest.karta:not(.kartaKarte) .kziele{margin-top:0}
   body.zmajImFest .kzmaj{display:none}
   body.zmajImFest .kheute-karte .kz-kopf{padding-right:0}
+
+  /* ---- Karte, 14.12.2026 (Ajdins Fotos nach v16g) ---- */
+  /* Zurueck zum Reiter davor, ganz unten auf der Karte (Ajdin: "Lass es
+     auch möglich sein das man auch in der welt zurück zum vorherigen gehen
+     kann also von B1 zu A2 zb"). Dieselbe Karte wie "Weiter mit B1" oben,
+     mit dem Pfeil nach unten. Der Boden ist dafuer hoeher: ganz nach unten
+     gerollt steht die Karte 16 Punkte ueber Weitermachen, nicht dahinter. */
+  /* Wie hoch die Karte ganz hinuntergerollt ueber dem unteren Rand endet:
+     16 Punkte ueber Weitermachen. Dort steht "Zurueck zu A1" bzw. in A1
+     das unterste Schild; karte.js misst denselben Wert (weltKartenende). */
+  body.karta{--k-kartenende:calc(var(--k-unten) + 92px + env(safe-area-inset-bottom, 0px))}
+  /* Der Boden (14.12.2026): ueber der Karte "Zurueck zu A1" noch 80 Punkte
+     vom Reiter davor, damit man sieht, wohin es geht. Die Karte des Reiters
+     liegt wie ein Blatt darauf: eine helle Kante, darunter ihr Schatten
+     (::before). Nach unten wird das Bild dunkler (::after), so hebt sich
+     die Karte ab - ohne Unschaerfe. */
+  .kboden{isolation:isolate; height:calc(var(--k-kartenende) + 84px + 80px)}
+  .kboden::before{content:""; position:absolute; left:0; right:0; top:0; height:26px; z-index:1; pointer-events:none;
+    background:linear-gradient(to bottom, hsl(40 40% 96% / .7) 0 1.5px, hsl(204 50% 8% / .5) 1.5px, hsl(204 50% 8% / .18) 9px, hsl(204 50% 8% / 0) 100%)}
+  .kboden::after{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(to bottom, hsl(204 45% 10% / .12) 0, hsl(204 45% 10% / .3) 80px, hsl(204 45% 10% / .62) calc(100% - var(--k-unten)), hsl(204 45% 10% / .7) 100%)}
+  .kboden.ohnebild{background:var(--k-grund)}
+  /* Seit v16j (14.12.2026) unten wie oben ein weisser Uebergang: das
+     unterste Stueck laeuft ins Helle aus, der Boden ist nur noch so hoch
+     wie "Zurueck zu ..." mit Luft darueber, ohne Schatten und Abdunkeln. */
+  .kboden.ohnebild{height:calc(var(--k-kartenende) + 84px + 26px)}
+  .kboden.ohnebild::before, .kboden.ohnebild::after{content:none}
+  .kartefeld .kstueck:has(+ .kboden) .kbilder, .kartefeld .kstueck:has(+ .kgrenze + .kboden) .kbilder{-webkit-mask-image:linear-gradient(#000 94%, transparent); mask-image:linear-gradient(#000 94%, transparent)}
+  .kboden .kzurueck-stufe{position:absolute; z-index:2; left:0; right:0; margin:0 auto; width:min(calc(100% - 32px), 340px);
+    bottom:var(--k-kartenende)}
+  /* A1 ohne Boden: das unterste Schild steht ganz hinuntergerollt 16 Punkte
+     ueber Weitermachen, die Stationen darueber (weltVonOhneBoden) */
+  .kgrenze.ende .kschild{top:auto; bottom:var(--k-kartenende); margin:0 auto; transform:translate(var(--kschild-dx, 0px), var(--kschild-dy, 0px))}
+  .kzurueck-stufe b{flex:1; min-width:0; font:800 18px/1.2 var(--k-titel); color:var(--k-petrol-dunkel)}
+  /* Der Sprung-Test auf der Startseite: die Regel klein darunter, ohne
+     Leben der Hinweis und die Wege zu einem Leben (sprungStarten) */
+  #stufenHinweis .kregel{font:700 12.5px/1.4 var(--font-ui); color:var(--k-text2)}
+  #stufenHinweis .kregel:empty{display:none}
+  #stufenHinweis #sprungLeben:empty{display:none}
+  #stufenHinweis #sprungLeben .row{margin:6px 0 0}
+  /* Lange Namen ("Denken, Fühlen und Beziehungen") brechen im Schild um,
+     Reiter und Stand bleiben daneben in der Zeile. Vorher rutschte der
+     Stand allein in eine zweite Zeile. Nur mit dem Sprung-Test darf das
+     Schild weiter umbrechen. */
+  .kschild{flex-wrap:nowrap}
+  .kschild:has(.kschild-sprung){flex-wrap:wrap}
+  .kschild-name{white-space:normal; line-height:1.15; text-align:center; overflow-wrap:anywhere}
+  .kschild{border-radius:22px}
+  /* Lesen (Foto 13, v16j): derselbe Bogen wie in der Lektion, mit derselben Spalte */
+  #rQ{--l-spalte:540px; --l-rand:max(16px, calc((100vw - var(--l-spalte)) / 2))}
+  #rQ:has(> .antwortfeld){padding-bottom:170px}

@@ -208,17 +208,21 @@ def test_goldverlauf_einmal_und_sichtbar(index_html):
 
 def test_kasten_wie_der_bestehende(index_html):
     """#sternBox ist eine schlichte .section wie #topfBox und wird mit
-    denselben Klassen gebaut."""
+    denselben Mitteln gebaut. Seit 2.0 (18.12.2026) eine der drei Kacheln
+    aus kachelZeigen(); leer sagt sie beim Antippen stern.leer mit dem
+    Stern als Bild im Satz (sternLeerMelden)."""
     # Zeilenenden angleichen: unter Linux (CI) checkt git die Datei mit LF
     # aus, unter Windows mit CRLF. 23.10.2026, PR #55.
     html = index_html.replace("\r\n", "\n")
     assert ('      <div class="section" id="topfBox"></div>\n'
             '      <div class="section" id="sternBox"></div>\n') in html
     rumpf = html.split("function sternKasten(){")[1].split("\n}\n")[0]
-    for klasse in ('<div class="desc">', '<div class="topfzahl">', '<div class="topfwort">',
-                   '<div class="topfleer">', '<div class="row"><button class="btn know" id="sternLos"',
-                   '<div class="note">', '<div class="row schmal">'):
-        assert klasse in rumpf, klasse
+    assert ("kachelZeigen(box, n, t('stern.titel'), tp('stern.anzahl', n), 'sternLos', startStern, "
+            "sternLeerMelden);") in rumpf
+    topf = html.split("function topfKasten(){")[1].split("\n}\n")[0]
+    assert "kachelZeigen(box, n, t('topf.kachel'), tp('topf.anzahl', n), 'topfLos', startTopf, " in topf
+    leer = html.split("function sternLeerMelden(){")[1].split("\n}\n")[0]
+    assert "t('stern.leer').split('{stern}')" in leer and "sternSvg(false, 17, true)" in leer
 
 
 def test_stern_grenzen(index_html):

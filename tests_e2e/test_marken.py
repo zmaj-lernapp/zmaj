@@ -25,6 +25,21 @@ Zmaj und der Sprechblase, die Marken als kleine Pillen links darueber
 Drachen" gilt nicht mehr; geprueft wird jetzt: links buendig, 6 px ueber
 dem Titel, ohne Marke kein Platz fuer sie, "Neues Wort" allein ist selbst
 der Titel.
+
+Design 1.6, 14.12.2026 ("Aufbau wie im Store", Ajdin: "nimm den Aufbau von
+jetzt aber dafuer das neue design"): die Aufgabe steht wieder in einer
+Karte, Titel und Marken mittig wie in 1.5. Geprueft wird: jede Zeile
+Marken mittig ueber dem Titel, 6 px darueber, ohne Marke kein Platz fuer
+sie (der Titel rueckt mit einer Marke genau um Marke plus 6 px nach unten).
+
+2.0, 19.12.2026: von afe8381 (18.12.2026, Daumenhoehe) an stand die Karte
+unten ueber Pruefen und wuchs mit einer Marke nach oben. Seit dem
+19.12.2026 steht sie wieder oben (Ajdin zu v16k: "bitte mach den Kasten
+weiter oben das ist zu niedrig"), Zmaj waechst in den freien Platz, bis
+die Antworten etwa in der Mitte beginnen ("so mittig vom handy ... nimm
+ein beispiel bei duolingo", test_daumenhoehe.py). Mit einer Marke rueckt
+darum wieder der Titel um Marke plus 6 px nach unten, die Oberkante der
+Karte bleibt. Siehe test_eine_zeile_marken.
 """
 import pytest
 from conftest import Seite
@@ -52,8 +67,11 @@ MESSEN = r"""async ([ort, art, kat]) => {
       const b = probe.getBoundingClientRect().width; if(b > breit){ breit = b; lv = c; } });
     probe.remove();
   }
+  // 'vorrat': ohne Marke, aber mit demselben Vorrat wie 'rep' - der Vergleich
+  // fuer 'rep' in test_eine_zeile_marken (19.12.2026)
   const marken = art === 'beide' ? {rep: lv.label, pool: lv.words, retry: true}
                : art === 'rep' ? {rep: lv.label, pool: lv.words}
+               : art === 'vorrat' ? {pool: lv.words}
                : art === 'nochmal' ? {retry: true} : {};
   let body;
   if(ort === 'test'){
@@ -91,6 +109,21 @@ MESSEN = r"""async ([ort, art, kat]) => {
   };
 }"""
 
+# MESSEN mit festem Zufall (19.12.2026): Als die Karte unten stand
+# (Daumenhoehe, 18.12.2026), hing die Hoehe des Titels von allem darunter
+# ab - Wort, Blase, Antworten; seit sie wieder oben steht, haengt Zmajs
+# Groesse davon ab. Die zieht die Lektion zufaellig; mit grosser Schrift
+# stand der Titel damals mal 27 px hoeher, mal tiefer, ganz ohne Marke. Mit
+# derselben Saat vor jedem Aufbau (im selben Aufruf, kein Zeitgeber
+# dazwischen) sind Wort und Antworten bei jedem Messen gleich, und der
+# Vergleich mit und ohne Marke misst nur die Marke.
+MIT_SAAT = r"""async (arg) => {
+  let s = 20261219;
+  Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  return await (""" + MESSEN + r""")(arg);
+}"""
+
 
 def _seite(browser, basis, heute_stand, breite, hoehe, gross, sprache="de"):
     optionen = {"is_mobile": True, "has_touch": True}
@@ -101,6 +134,10 @@ def _seite(browser, basis, heute_stand, breite, hoehe, gross, sprache="de"):
     seite = Seite(ctx.new_page(), basis)
     seite.starten(sprache=sprache, stand=heute_stand())
     return ctx, seite
+
+
+def _mitte(x):
+    return x["x"] + x["w"] / 2
 
 
 def _pruefen(m, wo):
@@ -114,13 +151,13 @@ def _pruefen(m, wo):
     assert getrennt, ("Marken ueberlappen", wo, marken)
     if b["y"] >= a["b"] - 0.5:                      # umgebrochen: untereinander
         assert b["y"] - a["b"] == pytest.approx(6, abs=0.6), ("Abstand untereinander", wo, marken)
-        # Design 1.6, 13.12.2026: links buendig statt mittig
+        # Design 1.6, 14.12.2026: wieder mittig (13.12.2026: links buendig)
         for x in marken:
-            assert x["x"] == pytest.approx(m["kicker"]["x"], abs=0.6), ("nicht links", wo, x, m["kicker"])
+            assert _mitte(x) == pytest.approx(_mitte(m["kicker"]), abs=0.6), ("nicht mittig", wo, x, m["kicker"])
     else:                                            # nebeneinander
         assert a["y"] == pytest.approx(b["y"], abs=0.5), (wo, marken)
         assert b["x"] - a["r"] == pytest.approx(8, abs=0.6), ("Abstand nebeneinander", wo, marken)
-        assert a["x"] == pytest.approx(m["kicker"]["x"], abs=0.6), ("nicht links", wo, a, m["kicker"])
+        assert (a["x"] + b["r"]) / 2 == pytest.approx(_mitte(m["kicker"]), abs=0.6), ("nicht mittig", wo, a, b, m["kicker"])
     # der Titel darunter, 6 px unter der letzten Marke
     assert m["titel"]["y"] - max(a["b"], b["b"]) == pytest.approx(6, abs=0.6), ("Titel", wo, m["titel"], marken)
     assert not m["quer"], ("rollt quer", wo)
@@ -145,27 +182,64 @@ def test_laengster_levelname_in_jeder_sprache(browser, basis, heute_stand, breit
 @pytest.mark.parametrize("gross", [False, True], ids=["normal", "grosse_schrift"])
 def test_eine_zeile_marken(browser, basis, heute_stand, gross):
     """Design 1.6, 13.12.2026: ohne Marke steht nur der Titel da, ohne Platz
-    fuer eine Marke. Mit einer Marke steht sie links ueber dem Titel, 6 px
-    Abstand, und alles darunter (Zmaj mit der Blase) rueckt genau um Marke
-    plus 6 px nach unten. "Neues Wort" allein ist selbst der Titel: keine
-    Pille, so gross wie jeder Titel."""
+    fuer eine Marke. Mit einer Marke steht sie ueber dem Titel, 6 px
+    Abstand, und der Titel rueckt genau um Marke plus 6 px nach unten.
+    "Neues Wort" allein ist selbst der Titel: keine Pille, so gross wie
+    jeder Titel. Seit dem 14.12.2026 mittig (vorher links), und Zmaj mit
+    der Blase teilt sich den freien Platz der Karte (margin auto) - er
+    rueckt darum nur ein Stueck, nicht mehr um die ganze Marke.
+
+    2.0, 19.12.2026: vom 18.12.2026 (afe8381, Daumenhoehe) an stand die
+    Karte unten und wuchs mit einer Marke nach oben, der Titel blieb
+    stehen. Seit dem 19.12.2026 steht sie wieder oben (Ajdin: "bitte mach
+    den Kasten weiter oben das ist zu niedrig ... mach zmaj größer"), und
+    Zmaj waechst, bis die Antworten etwa in der Mitte beginnen. Geprueft
+    wird weiter mit festem Zufall (MIT_SAAT) und jeweils demselben Wort
+    und denselben Antworten wie ohne Marke: die Marke steht 6 px ueber dem
+    Titel, oben in der Karte und mittig; die Oberkante der Karte bleibt
+    auf den Bruchteil eines Pixels stehen; der Kopf der Aufgabe waechst um
+    genau Marke plus 6 px, Titel und Zmaj ruecken um genau so viel nach
+    unten - ohne Marke also kein Platz fuer sie. Was unter Zmaj steht,
+    rueckt hoechstens so weit (Zmaj gibt den Platz ab, solange er darf)."""
     ctx, seite = _seite(browser, basis, heute_stand, 360, 780, gross)
     try:
-        ohne = seite.js(MESSEN, ["lektion", "keine", "wetter"])
+        ohne = seite.js(MIT_SAAT, ["lektion", "keine", "wetter"])
         assert ohne["marken"] == [] and ohne["titel"]["h"] > 0
         assert ohne["kicker"]["h"] == pytest.approx(ohne["titel"]["h"], abs=0.5)
         assert "mitmarke" not in seite.js("() => document.querySelector('#lBody .kicker').className")
-        for art in ("rep", "nochmal"):
-            m = seite.js(MESSEN, ["lektion", art, "wetter"])
+        # 'rep' bringt den Vorrat seines Levels mit (andere Antworten), darum
+        # dort der Vergleich mit 'vorrat': dieselben Antworten, keine Marke
+        vorrat = seite.js(MIT_SAAT, ["lektion", "vorrat", "wetter"])
+        assert vorrat["marken"] == [] and vorrat["kicker"]["h"] == pytest.approx(vorrat["titel"]["h"], abs=0.5)
+        for art, bezug in (("rep", vorrat), ("nochmal", ohne)):
+            m = seite.js(MIT_SAAT, ["lektion", art, "wetter"])
             assert len(m["marken"]) == 1, (art, m["marken"])
             x = m["marken"][0]
-            assert x["y"] == pytest.approx(m["kicker"]["y"], abs=0.5) and x["x"] == pytest.approx(m["kicker"]["x"], abs=0.5), art
-            assert m["titel"]["y"] - x["b"] == pytest.approx(6, abs=0.5), art
-            assert m["drache"]["y"] - ohne["drache"]["y"] == pytest.approx(x["h"] + 6, abs=0.5), art
+            wo = (art, x, m["titel"], bezug["titel"], m["innen"], bezug["innen"])
+            # die Marke oben im Kopf der Aufgabe, mittig, 6 px ueber dem Titel
+            assert x["y"] == pytest.approx(m["kicker"]["y"], abs=0.5) and _mitte(x) == pytest.approx(_mitte(m["kicker"]), abs=0.5), wo
+            assert m["titel"]["y"] - x["b"] == pytest.approx(6, abs=0.5), wo
+            # Karte oben (19.12.2026): ihre Oberkante bleibt, Titel und Zmaj
+            # ruecken um genau Marke plus 6 px nach unten
+            plus = x["h"] + 6
+            assert m["innen"]["y"] == pytest.approx(bezug["innen"]["y"], abs=0.5), wo
+            assert m["titel"]["h"] == pytest.approx(bezug["titel"]["h"], abs=0.5), wo
+            assert m["titel"]["y"] - bezug["titel"]["y"] == pytest.approx(plus, abs=0.5), wo
+            assert m["drache"]["y"] - bezug["drache"]["y"] == pytest.approx(plus, abs=0.5), wo
+            # was unter Zmaj steht, rueckt hoechstens so weit (er waechst um
+            # die Marke weniger, solange er darf)
+            assert -0.5 <= m["danach"]["y"] - bezug["danach"]["y"] <= plus + 0.5, wo
+            # Platz fuer die Marke nur mit Marke: der Kopf waechst um genau
+            # Marke plus 6 px, der Abstand der Marke zur Oberkante der Karte
+            # ist der des Titels ohne Marke
+            assert m["kicker"]["h"] - bezug["kicker"]["h"] == pytest.approx(plus, abs=0.5), wo
+            assert x["y"] - m["innen"]["y"] == pytest.approx(bezug["kicker"]["y"] - bezug["innen"]["y"], abs=0.5), wo
+            assert x["x"] >= m["innen"]["x"] - 0.5 and x["r"] <= m["innen"]["r"] + 0.5, ("ragt aus dem Kasten", wo)
+            assert not m["quer"], ("rollt quer", wo)
         m = seite.js(MESSEN, ["lektion", "intro", "wetter"])
         assert len(m["marken"]) == 1 and m["titel"] is None, m
         assert m["neuGrund"] == "rgba(0, 0, 0, 0)" and m["titelSchrift"] == ohne["titelSchrift"], m
-        assert m["marken"][0]["x"] == pytest.approx(m["kicker"]["x"], abs=0.5), m
+        assert _mitte(m["marken"][0]) == pytest.approx(_mitte(m["kicker"]), abs=0.5), m
         # Zwei Marken: dieselben Regeln wie oben
         m = seite.js(MESSEN, ["lektion", "beide", "wetter"])
         _pruefen(m, ("beide", gross))

@@ -170,11 +170,12 @@ def test_gemalt_statt_emoji(browser, basis, sprache):
         assert note == {"bilder": [_bild("herzblau")], "text": t("bew.danke") + " MAIL"}, note
         seite.page.click("#bwZu")
 
-        # Profil mit Konto: der Brief vor der Adresse
+        # Profil mit Konto: die Adresse allein. Den Brief davor gibt es seit
+        # dem Profil im Design 1.6 (14.12.2026) nicht mehr - er sah aus wie
+        # ein Emoji.
         seite.js("() => { kontoMail = 'ich@probe.example'; showKonto(); }")
-        seite.page.wait_for_function("() => [...document.querySelectorAll('#setProfilMail img.sym')].every(i => i.complete)")
         mail = seite.js(BILDER_IN, "#setProfilMail")
-        assert mail == {"bilder": [_bild("brief")], "text": "ich@probe.example"}, mail
+        assert mail == {"bilder": [], "text": "ich@probe.example"}, mail
 
         for k in ("level.test", "bew.bewerten", "bew.danke"):
             assert not [e for e in GEMALT_WEG if e in t(k)], (k, t(k))
@@ -382,10 +383,11 @@ def test_konfetti_und_play_gemalt(browser, basis, sprache):
         # Alle Fragen einer Geschichte richtig
         seite.js("() => { stilleBitte(); homeMode = 'stories'; openStory(0); stilleBitte();"
                  " const s = STORIES[0]; showStoryQ(s, s.fragen.length, s.fragen.length); }")
-        k = _geladen(seite, "#rQ .feedback.ok")
-        n = seite.js("() => STORIES[0].fragen.length")
-        erwartet = " ".join((seite.js("(n) => t('gesch.ergebnis', {r: n, n})", n) + seite.js("() => t('gesch.geschafft')")).split())
-        assert k == {"bilder": [_bild("konfetti")], "inZeile": True, "text": erwartet}, k
+        # Seit v16j (14.12.2026) derselbe Ergebnisschirm wie nach der Lektion:
+        # das Konfetti steht im Titel
+        k = _geladen(seite, "#rQ .ergebnis-titel")
+        titel = t("gesch.geschafft").strip().lstrip("–—-").strip()
+        assert k == {"bilder": [_bild("konfetti")], "inZeile": True, "text": titel[:1].upper() + titel[1:]}, k
 
         for key in ("btn.weitermachen", "level.lektion", "gesch.weiterlesen", "lektion.geschafft", "test.bestanden",
                     "test.sektion_fertig", "topf.fertig", "gesch.geschafft"):

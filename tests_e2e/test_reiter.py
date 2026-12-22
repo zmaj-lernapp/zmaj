@@ -22,18 +22,23 @@ der Level-Test (7a). Hier steht, was ein Lernender sieht:
 - wer in 1.3 eingestuft wurde, verliert nach dem ersten Grundwort-Level nicht
   den Einstieg, und was die alte Einstufung offen hatte, bleibt offen.
 
+Seit dem 14.12.2026 stehen Leiste, Hinweis mit Sprung-Test und die Sektionen
+als Bildkarten auf der Startseite (#stufenLeiste, #stufenHinweis,
+#sektionKarten); das Blatt mit der alten Liste ist weg.
+
 Inhalt und Quelltext prüft tests/test_reiter.py ohne Browser."""
 import pytest
 from conftest import Seite
 
 STUFEN = ["A1", "A2", "B1", "B2", "C1"]
 
-LEISTE = """() => [...document.querySelectorAll('#reiterLeiste button')].map(b => ({
+LEISTE = """() => [...document.querySelectorAll('#stufenLeiste button')].map(b => ({
   st: b.dataset.stufe, art: b.className, an: b.getAttribute('aria-selected') === 'true',
   text: b.querySelector('.sz').textContent.trim()}))"""
 
-SEKTIONEN = """() => [...document.querySelectorAll('#sections .section')].map(s => ({
-  titel: s.querySelector('h2').textContent, sek: s.className.match(/sek(\\d)/)[1]}))"""
+# Die Sektionen des Reiters als Bildkarten, gezaehlt ab 1 in jedem Reiter
+SEKTIONEN = """() => [...document.querySelectorAll('#sektionKarten .node')].map(n => ({
+  titel: 'Sektion ' + (+n.dataset.si + 1) + ' · ' + n.querySelector('.titel').textContent, sek: String(+n.dataset.si + 1)}))"""
 
 # Die Sprachen der Oberfläche, wie in sprachen.SPRACHEN
 SPRACHEN = ["de", "en", "tr", "sv", "nl", "nb", "da", "fr"]
@@ -56,8 +61,8 @@ STAENDE_MESSEN = """async () => {
   const alt = new Set(passed), aus = {};
   for(const [name, ids] of Object.entries(staende)){
     passed.clear(); ids.forEach(id => passed.add(id));
-    reiterLeisteZeichnen(angezeigteStufe());
-    aus[name] = [...document.querySelectorAll('#reiterLeiste button')].map(b => {
+    sektionKartenZeichnen();
+    aus[name] = [...document.querySelectorAll('#stufenLeiste button')].map(b => {
       const sz = b.querySelector('.sz'), innen = sz.querySelector('.szi');
       // sw/cw sind auf ganze Pixel gerundet; iw/ow messen genau (45,7 px Text in 44,8 px)
       return {st: b.dataset.stufe, art: b.className, text: sz.textContent.trim(), label: b.getAttribute('aria-label'),
@@ -68,7 +73,7 @@ STAENDE_MESSEN = """async () => {
     });
   }
   passed.clear(); alt.forEach(id => passed.add(id));
-  reiterLeisteZeichnen(angezeigteStufe());
+  sektionKartenZeichnen();
   return aus;
 }"""
 
@@ -100,8 +105,9 @@ def _pfad(seite, stand):
     seite.starten(stand=stand)
     seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
     seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
-    # Seit Design 1.6 stehen Reiter und Liste im Sektionsblatt (Band antippen)
-    seite.js("() => { homeMode = 'words'; showHome(); sektionenAuf(); }")
+    # Seit dem 14.12.2026 stehen die Reiter auf der Startseite ueber den
+    # Bildkarten der Sektionen; das Sektionsblatt ist weg
+    seite.js("() => { homeMode = 'words'; karteSchliessen(); showHome(); }")
 
 
 @pytest.fixture
@@ -117,7 +123,7 @@ def test_neu_offen_ist_a1(seite, heute_stand):
     assert [b["art"] for b in leiste] == ["offen", "zu", "zu", "zu", "bald"]
     assert [b["an"] for b in leiste] == [True, False, False, False, False]
     assert leiste[0]["text"] == "0/30"
-    assert seite.js("() => document.getElementById('reiterKarte').hidden")
+    assert seite.js("() => document.getElementById('stufenHinweis').hidden")
     sek = seite.js(SEKTIONEN)
     assert [s["titel"] for s in sek] == ["Sektion 1 · Grundlagen & Alltag", "Sektion 2 · Dinge zum Anfassen",
                                          "Sektion 3 · Tiere & Natur", "Sektion 4 · Sätze bauen 1"]
@@ -181,31 +187,30 @@ def _stand_messen(seite, heute_stand, sprache, breite):
 def test_reiter_antippen(seite, heute_stand):
     _pfad(seite, heute_stand())
     # A2: noch zu, aber A1 ist offen - also mit Sprung-Test
-    seite.page.click("#reiterLeiste button[data-stufe='A2']")
-    karte = seite.page.locator("#reiterKarte")
+    seite.page.click("#stufenLeiste button[data-stufe='A2']")
+    karte = seite.page.locator("#stufenHinweis")
     assert karte.is_visible()
-    assert karte.locator("h2").text_content() == "A2 ist noch zu"
-    assert karte.locator("#sprungStart").text_content() == "Sprung-Test starten"
+    assert karte.locator("b").first.text_content() == "A2 ist noch zu"
+    assert karte.locator("#stufenSprung").text_content() == "Sprung-Test starten"
     assert "15 Fragen aus A1 · ab 12 richtig ist A2 offen" in karte.text_content()
     sek = seite.js(SEKTIONEN)
     assert [s["titel"] for s in sek][:2] == ["Sektion 1 · Zuhause", "Sektion 2 · Sätze bauen 2"]
     assert sek[0]["sek"] == "1", "Farben fangen in jedem Reiter neu an"
-    # das erste Level von A2 sagt, was davor kommt
-    erstes = seite.page.locator("#sections .section").first
-    if "zu" in erstes.get_attribute("class").split():      # zugeklappt
-        erstes.locator(".skopf").click()
-        erstes = seite.page.locator("#sections .section").first
-    erstes.locator(".node").first.click()
-    assert erstes.locator(".node .state").first.text_content() == "Zuerst A1 abschließen"
-    assert seite.js("() => sichtbar('pfad')")
+    # die erste Sektion von A2 ist zu und sagt es, die Karte geht nicht auf
+    erstes = seite.page.locator("#sektionKarten .node").first
+    assert "locked" in erstes.get_attribute("class").split()
+    erstes.click()
+    seite.page.wait_for_function("() => (document.querySelector('.kurznote.an') || {}).textContent")
+    assert seite.js("() => document.querySelector('.kurznote').textContent") == "A2 ist noch zu"
+    assert seite.js("() => sichtbar('pfad') && !karteOffen")
     # B1: A2 ist selbst noch zu, also kein Sprung-Test
-    seite.page.click("#reiterLeiste button[data-stufe='B1']")
-    assert karte.locator("#sprungStart").count() == 0
+    seite.page.click("#stufenLeiste button[data-stufe='B1']")
+    assert karte.locator("#stufenSprung").count() == 0
     assert "Schließ erst A2 ab." in karte.text_content()
     # C1: leer
-    seite.page.click("#reiterLeiste button[data-stufe='C1']")
-    assert karte.locator("h2").text_content() == "C1 kommt bald"
-    assert seite.page.locator("#sections .section").count() == 0
+    seite.page.click("#stufenLeiste button[data-stufe='C1']")
+    assert karte.locator("b").first.text_content() == "C1 kommt bald"
+    assert seite.page.locator("#sektionKarten .node").count() == 0
     # Die Wahl bleibt nach dem Neuzeichnen stehen
     seite.js("() => showHome()")
     assert [b["an"] for b in seite.js(LEISTE)] == [False, False, False, False, True]
@@ -213,8 +218,8 @@ def test_reiter_antippen(seite, heute_stand):
 
 
 # Wo die Leiste auf dem Bildschirm steht, und welcher Reiter gewaehlt ist
-LAGE = """() => ({oben: document.getElementById('reiterLeiste').getBoundingClientRect().top,
-  an: (document.querySelector('#reiterLeiste button[aria-selected="true"]') || {}).dataset.stufe})"""
+LAGE = """() => ({oben: document.getElementById('stufenLeiste').getBoundingClientRect().top,
+  an: (document.querySelector('#stufenLeiste button[aria-selected="true"]') || {}).dataset.stufe})"""
 
 
 @pytest.mark.parametrize("breite,hoehe", [(360, 740), (412, 915)], ids=["360", "412"])
@@ -231,22 +236,26 @@ def test_reiter_antippen_springt_nicht(browser, basis, heute_stand, breite, hoeh
     try:
         seite = Seite(ctx.new_page(), basis)
         _pfad(seite, heute_stand())
-        lage = seite.js("""() => { const r = document.getElementById('reiterLeiste').getBoundingClientRect();
-          return {oben: r.top + scrollY, hoch: r.height}; }""")
+        lage = seite.js("""() => { const r = document.getElementById('stufenLeiste').getBoundingClientRect();
+          return {oben: r.top + scrollY, hoch: r.height,
+                  kopf: Math.max(...['livesBar', 'muenzBar', 'btnSettings'].map(id => document.getElementById(id).getBoundingClientRect().bottom)),
+                  unten: document.querySelector('#pfad > .mode').getBoundingClientRect().top}; }""")
         gesprungen = []
-        # die Leiste knapp unter dem Rand oben, in der Mitte, unten im Bild
-        for ziel in (4, hoehe // 2, hoehe - lage["hoch"] - 4):
+        # die Leiste knapp unter der Kopfleiste, in der Mitte, unten im Bild
+        # ueber der Leiste Lernpfad/Geschichten (seit dem 14.12.2026 die
+        # Reiter auf der Startseite: oben und unten liegt etwas darueber)
+        for ziel in (round(lage["kopf"]) + 4, hoehe // 2, round(lage["unten"] - lage["hoch"]) - 4):
             for st in ["B1", "C1", "A2", "B2", "A1", "C1", "B1"]:
                 seite.js("(y) => window.scrollTo({top: y, behavior: 'instant'})", max(0, lage["oben"] - ziel))
                 vorher = seite.js(LAGE)
-                seite.page.click("#reiterLeiste button[data-stufe='%s']" % st)
+                seite.page.click("#stufenLeiste button[data-stufe='%s']" % st)
                 nachher = seite.js(LAGE)
                 assert nachher["an"] == st, (ziel, st, nachher)
                 if abs(nachher["oben"] - vorher["oben"]) > 2:
                     gesprungen.append((ziel, vorher["an"], st, round(vorher["oben"]), round(nachher["oben"])))
         assert gesprungen == [], gesprungen
         # Die Startseite neu: oben, ohne leeren Bildschirm unter C1
-        seite.page.click("#reiterLeiste button[data-stufe='C1']")
+        seite.page.click("#stufenLeiste button[data-stufe='C1']")
         seite.js("() => showHome()")
         # Seit der Weltkarte (12.12.2026) oeffnet sie bei der aktuellen Station, nicht oben
         assert seite.js("() => document.getElementById('wordsHome').style.minHeight") == ""
@@ -259,8 +268,8 @@ def test_reiter_antippen_springt_nicht(browser, basis, heute_stand, breite, hoeh
 def test_sprungtest_bestanden_oeffnet_den_reiter(seite, heute_stand):
     _pfad(seite, heute_stand())
     vorher = seite.js("() => ({muenzen: muenzen(), tage: days.size, bestanden: passed.size, leben: livesNow()})")
-    seite.page.click("#reiterLeiste button[data-stufe='A2']")
-    seite.page.click("#sprungStart")
+    seite.page.click("#stufenLeiste button[data-stufe='A2']")
+    seite.page.click("#stufenSprung")
     assert seite.js("() => [sichtbar('einstufungView'), Sx.qs.length, Sx.vorher, Sx.ziel]") == [True, 15, "A1", "A2"]
     # Gefragt wird nur aus A1, im Kasten steht das echte Herz
     assert seite.js("""() => Sx.qs.map(q => q.w ? CATEGORIES.find(c => c.words.includes(q.w)).id : (q.g ? q.g._lv : q.s.kat))
@@ -278,7 +287,7 @@ def test_sprungtest_bestanden_oeffnet_den_reiter(seite, heute_stand):
     seite.page.click("#sprungLos")
     assert [b["art"] for b in seite.js(LEISTE)] == ["offen", "offen", "zu", "zu", "bald"]
     assert [b["an"] for b in seite.js(LEISTE)][1], "zurueck im Reiter des Tests"
-    assert seite.js("() => document.getElementById('reiterKarte').hidden")
+    assert seite.js("() => document.getElementById('stufenHinweis').hidden")
     assert seite.js("() => JSON.parse(localStorage.getItem('zmaj_stand')).wann['sp:A2']")
     # Ein Einstieg wie die Einstufung: wer noch nichts bestanden hat, macht in
     # A2 weiter; wer in A1 schon etwas bestanden hat, bleibt dort, bis er in
@@ -292,8 +301,8 @@ def test_sprungtest_bestanden_oeffnet_den_reiter(seite, heute_stand):
 
 def test_sprungtest_kostet_leben(seite, heute_stand):
     _pfad(seite, heute_stand())
-    seite.page.click("#reiterLeiste button[data-stufe='A2']")
-    seite.page.click("#sprungStart")
+    seite.page.click("#stufenLeiste button[data-stufe='A2']")
+    seite.page.click("#stufenSprung")
     assert seite.js("() => livesNow()") == 5
     seite.js(ANTWORT, True)
     assert seite.js("() => livesNow()") == 5, "richtig kostet nichts"
@@ -311,7 +320,7 @@ def test_sprungtest_kostet_leben(seite, heute_stand):
     assert "bis zum nächsten Leben" in seite.page.locator("#eBody .stats").text_content()
     seite.page.click("#sprungLos")
     # ohne Leben startet er nicht
-    seite.page.click("#sprungStart")
+    seite.page.click("#stufenSprung")
     assert seite.js("() => sichtbar('pfad')")
     assert seite.page.locator("#sprungNote").text_content().startswith("Keine Leben mehr. Das nächste kommt in ")
     assert seite.fehler == []
@@ -324,9 +333,9 @@ def test_sprungtest_ohne_leben_zeigt_die_wege(seite, heute_stand):
     Video, wo erlaubt), sichtbar; mit einem Leben geht der Test wieder."""
     seite.page.set_viewport_size({"width": 360, "height": 740})
     _pfad(seite, heute_stand())
-    seite.page.click("#reiterLeiste button[data-stufe='A2']")
+    seite.page.click("#stufenLeiste button[data-stufe='A2']")
     seite.js("() => { lives = {anzahl: 0, zeit: Date.now()}; muenzenGes = 500; muenzenAus = 0; renderLives(); }")
-    seite.page.click("#sprungStart")
+    seite.page.click("#stufenSprung")
     seite.page.wait_for_timeout(600)          # sanftes Scrollen
     z = seite.js("""() => { const n = document.getElementById('sprungNote').getBoundingClientRect();
         const w = document.getElementById('sprungKCoin');
@@ -339,7 +348,7 @@ def test_sprungtest_ohne_leben_zeigt_die_wege(seite, heute_stand):
     # Ein Herz für Münzen: zurück auf der Karte ohne Hinweis, der Test startet
     seite.page.click("#sprungKCoin")
     assert seite.js("() => [livesNow(), muenzen(), document.getElementById('sprungNote').textContent]") == [1, 400, ""]
-    seite.page.click("#sprungStart")
+    seite.page.click("#stufenSprung")
     assert seite.js("() => sichtbar('einstufungView') && !Sx.fertig")
     # Mitten im Test bei null: dieselben Wege; mit Münzen zurück zur Karte
     seite.js(ANTWORT, False)
@@ -347,10 +356,10 @@ def test_sprungtest_ohne_leben_zeigt_die_wege(seite, heute_stand):
     assert seite.js("() => [Sx.ohneLeben, livesNow(), !!document.getElementById('sprungECoin')]") == [True, 0, True]
     seite.page.click("#sprungECoin")
     assert seite.js("() => [sichtbar('pfad'), livesNow(), angezeigteStufe()]") == [True, 1, "A2"]
-    assert seite.page.locator("#sprungStart").count() == 1
+    assert seite.page.locator("#stufenSprung").count() == 1
     # Wachsen die Leben nach, verschwindet ein alter Hinweis von selbst
     seite.js("() => { lives = {anzahl: 0, zeit: Date.now()}; renderLives(); }")
-    seite.page.click("#sprungStart")
+    seite.page.click("#stufenSprung")
     assert seite.page.locator("#sprungNote").text_content() != ""
     seite.js("() => { lives = {anzahl: 1, zeit: Date.now()}; ohneLebenVorbei(); }")
     assert seite.page.locator("#sprungNote").text_content() == ""
@@ -359,8 +368,8 @@ def test_sprungtest_ohne_leben_zeigt_die_wege(seite, heute_stand):
 
 def test_sprungtest_abbrechen(seite, heute_stand):
     _pfad(seite, heute_stand())
-    seite.page.click("#reiterLeiste button[data-stufe='A2']")
-    seite.page.click("#sprungStart")
+    seite.page.click("#stufenLeiste button[data-stufe='A2']")
+    seite.page.click("#stufenSprung")
     seite.page.click("#eQuit")
     assert seite.page.locator(".nachfrage h3").text_content() == "Sprung-Test abbrechen?"
     seite.page.click("#frJa")
@@ -403,13 +412,17 @@ def test_angefangenes_zuhause_bleibt_offen(seite, heute_stand, ids):
     assert z == {"dran": "fragen", "kueche": True, "putzen": False, "stufe": "A1"}
     # A2 selbst bleibt zu (sein erstes Level ist zu), mit Sprung-Test - Küche & Bad
     # ist darin trotzdem offen und lässt sich antippen
-    seite.page.click("#reiterLeiste button[data-stufe='A2']")
+    seite.page.click("#stufenLeiste button[data-stufe='A2']")
     assert seite.js("() => stufeStand('A2').art") == "zu"
-    assert seite.page.locator("#sprungStart").count() == 1
-    kueche = seite.page.locator("#sections .node").first
+    assert seite.page.locator("#stufenSprung").count() == 1
+    kueche = seite.page.locator("#sektionKarten .node").first
     assert "locked" not in kueche.get_attribute("class").split()
     assert seite.js("() => offeneSektion") == "zuhause2", "dort ist in A2 etwas zu tun"
-    seite.page.locator("#sections .section").first.locator(".node").first.click()
+    # Die Bildkarte oeffnet die Welt in A2, dort ist das Level antippbar
+    kueche.click()
+    assert seite.js("() => [karteOffen, document.getElementById('karteFeld').dataset.stufe]") == [True, "A2"]
+    k = seite.js("() => CATEGORIES.findIndex(c => c.id === 'kueche_bad')")
+    seite.page.click('#karteFeld .station[data-i="%d"]' % k)
     assert seite.js("() => [sichtbar('levelView'), cur().id]") == [True, "kueche_bad"]
     assert seite.fehler == []
 

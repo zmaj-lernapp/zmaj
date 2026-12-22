@@ -681,7 +681,11 @@ KATEGORIEN = [
         {"de": "Was gibt's? / Wie läuft's?",   "bs": "Šta ima?"},
         {"de": "Alles gut",                    "bs": "Sve je dobro"},
         {"de": "Kein Problem",                 "bs": "Nema problema"},
-        {"de": "Mach dir keine Sorgen",        "bs": "Ne brini", "auch": ["Ne brini se"]},   # Prüfbericht 1.4, B1/F12
+        # Ajdin zu v16i (14.12.2026, Foto 15): "Das heißt ne brini se". Hauptform
+        # getauscht, "Ne brini" zählt weiter als richtig. Die alte Kennung zieht über
+        # UMBENANNT (web/js/anmeldung_server.js) mit. Bis Emir "Ne brini se" spricht,
+        # spielt die alte Aufnahme "Ne brini" (ton_bedeutung.json).
+        {"de": "Mach dir keine Sorgen",        "bs": "Ne brini se", "auch": ["Ne brini"]},   # Prüfbericht 1.4, B1/F12
         {"de": "Komm! / Los!",                 "bs": "Hajde!"},
         {"de": "Auf geht's!",                  "bs": "Hajmo!"},
         {"de": "Schau mal",                    "bs": "Vidi"},

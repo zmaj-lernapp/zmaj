@@ -301,13 +301,18 @@
     </div>
     <div class="kopfleiste" id="kopfLeiste">
       <div class="livesbar" id="livesBar" style="display:none"></div>
+      <!-- Die Flamme der Lernserie (Design 1.6). Ein Tipp zeigt Woche und
+           Serienschutz (flammeAuf). Seit dem 14.12.2026 auf jeder Seite mit
+           Kopfleiste, nicht nur auf der Startseite (Ajdin zum Laden: "Beim
+           laden sieht man die streak nicht"), und im Dokument vor den
+           Muenzen, wo sie seit dem 13.12. auch steht ("Tausche den Platz von
+           Streak und Muenzen") - so liest ein Bildschirmleser sie in
+           derselben Reihenfolge, wie man sie sieht. -->
+      <button type="button" class="kopfflamme" id="kopfFlamme"></button>
       <!-- Seit dem 12.12.2026 Muenzen und Laden in einem Knopf (Ajdin: "mach
            die muenzen zusammen mit dem laden knopf"). Vom 23.10. bis dahin
            fuehrte allein der Einkaufswagen in den Laden. -->
       <button type="button" class="muenzbar" id="muenzBar" hidden></button>
-      <!-- Die Flamme der Lernserie, nur auf der Startseite (Design 1.6,
-           body.karta). Ein Tipp zeigt Woche und Serienschutz (flammeAuf). -->
-      <button type="button" class="kopfflamme" id="kopfFlamme"></button>
     </div>
     <div class="hbtns">
       <button class="back nursymbol" id="btnShop" style="display:none" data-t-title="laden.titel"><img class="sym" src="symbole/laden.webp" alt="" aria-hidden="true"></button>
@@ -453,12 +458,10 @@
       <button role="tab" id="modeTopf" aria-selected="false"><img class="sym" src="symbole/wiederholen.webp" alt="" aria-hidden="true"> <span class="anker"><span data-t="tab.wiederholen"></span><span class="zaehler" id="faelligZahl" aria-hidden="true" hidden></span></span></button>
     </div>
     <div id="wordsHome">
-      <!-- Die Stufen-Reiter A1 bis C1 (13.11.2026). Leiste und Karte
-           zeichnet showPath() mit reiterLeisteZeichnen() und
-           reiterKarteZeichnen(). -->
-      <!-- Design 1.6 (Stufe 1): die Sektion als gemalte Karte. Band und
-           Stationen zeichnet karteZeichnen() in js/karte.js. Ein Tipp aufs
-           Band oeffnet die Liste der Sektionen darunter als Blatt. -->
+      <!-- Die Stufen-Reiter A1 bis C1 (13.11.2026), seit Design 1.6 ueber
+           den Bildkarten (#stufenLeiste). Die alte Liste der Sektionen im
+           Blatt (#sektionsBlatt) ist am 14.12.2026 weggefallen, die Karte
+           ersetzt sie. -->
       <!-- Design 1.6, Stufe 2 (11.12.2026): die Startseite zeigt wieder die
            Sektionen untereinander, jede mit einem Stueck ihrer Landschaft.
            Ein Tipp oeffnet ihre Karte (body.kartaKarte); Pfeil im Band oder
@@ -468,26 +471,12 @@
         <div class="kstufe-hinweis" id="stufenHinweis" hidden></div>
         <div class="ksektionen" id="sektionKarten"></div>
       </div>
-      <!-- Weltkarte (12.12.2026): das Band sagt, wo man auf der Karte ist,
-           daneben "Ziele" mit den drei Tagesaufgaben -->
+      <!-- Weltkarte (12.12.2026): das Band sagt, wo man auf der Karte ist.
+           Seit dem 14.12.2026 nur noch eine Anzeige, es oeffnet nichts. -->
       <div class="kbandzeile">
-        <button type="button" class="kband" id="karteBand"></button>
+        <div class="kband" id="karteBand" role="group"></div>
       </div>
       <div class="kartefeld" id="karteFeld"></div>
-      <div class="sektionsblatt" id="sektionsBlatt" hidden>
-        <div class="kblatt sektionen" role="dialog" aria-modal="true">
-          <div class="kgriff" aria-hidden="true"></div>
-          <div class="kblatt-kopf">
-            <div class="reiterleiste" id="reiterLeiste" role="tablist"></div>
-            <button type="button" class="kzu" id="sektionsZu"></button>
-          </div>
-          <div class="kblatt-liste">
-            <div class="summary" id="summary"></div>
-            <div id="reiterKarte" hidden></div>
-            <div id="sections"></div>
-          </div>
-        </div>
-      </div>
     </div>
     <div id="storiesHome" style="display:none">
       <!-- Dieselben Stufen-Reiter wie im Lernpfad (17.11.2026, Offen-Liste 7).
@@ -507,6 +496,10 @@
       <div class="section" id="karteiBox"></div>
       <div class="section" id="topfBox"></div>
       <div class="section" id="sternBox"></div>
+      <!-- Seit 2.0 (18.12.2026): der Hinweis ohne Leben einmal unter den drei
+           Kacheln, darunter "Meine Woerter" (lebenKasten, meineWoerter) -->
+      <div class="lebenkasten" id="lebenBox" hidden></div>
+      <div class="mw" id="woerterBox"></div>
     </div>
   </div>
 
@@ -516,11 +509,9 @@
       <!-- id fuer hautAlleVerdrahten(); ohne Tippfarbe, damit die
            Ueberschrift beim Antippen nicht aufleuchtet. 19.10.2026 -->
       <h2 id="ladenTitel" data-t="laden.titel" style="-webkit-tap-highlight-color:transparent"></h2>
-      <!-- Die Muenzzahl steht oben in der Kopfleiste, nicht mehr als Satz. -->
-      <div class="sprachwahl" id="ladenWahl" style="margin-bottom:12px">
-        <button type="button" class="field sprachkopf" id="ladenKopf" aria-expanded="false"></button>
-        <div class="sprachliste" id="ladenListe" hidden></div>
-      </div>
+      <!-- Die Muenzzahl steht oben in der Kopfleiste, nicht mehr als Satz.
+           Bis zum 19.12.2026 stand hier die Aufklappliste der Gruppen,
+           seitdem steht alles auf einer Seite (laden.js renderLaden). -->
       <div id="ladenWaren"></div>
       <div class="note" id="ladenNote"></div>
     </div>
@@ -593,18 +584,23 @@
 
   <!-- ===== Einstellungen ===== -->
   <div id="kontoView" style="display:none">
-    <!-- Erfolge ganz oben, ueber Konto und Lernserie. Seit 14.11.2026 nur
-         die kompakte Leiste wie vorher auf der Startseite (Ajdin: "mach die
-         erfolge in dem benutzer menü rein", "aber so machen das es so
-         kompakt ist wie bei der startseite"): die drei neuesten und "x von
-         18". Ein Tipp zeigt die ganze Wand allein auf der Seite, Zurueck
-         fuehrt ins Profil (showErfolge). Inhalt aus renderErfolgLeiste()
-         und renderErfolgWand(). -->
-    <button type="button" class="erfolgleiste" id="erfolgLeiste" hidden></button>
-    <div class="section" id="erfolgWand" hidden></div>
+    <!-- Design 1.6 (14.12.2026): das Profil neu. Ganz oben der Kasten Konto
+         mit Adresse, Abmelden, Passwort und Konto loeschen, mit Abo die
+         goldene Marke der Vollversion im Kopf. Ajdin am 14.12.2026: "Mach
+         den konto Knopf also womit man sich abmelden kann usw an erster
+         Stelle mach dafuer diesen ich widget weg" - die Petrol-Karte mit
+         Zmajs Kopf und dem Namen ("Ich") ist weg. Ohne Konto (Web-Demo,
+         kontoKasten versteckt) beginnt das Profil mit den Erfolgen.
+         Darunter wie bisher die Erfolge, die Lernserie als drei Kacheln und
+         die Garderobe. Ajdin am 14.12.2026: "Mach bei dem Benutzer teil auch
+         unten eine Garderobe die skins und Kleidung die man schon gekauft
+         hat und beim laden kann man nur kaufen". -->
     <div class="section" id="kontoKasten">
-      <h2 data-t="set.profil"></h2>
-      <div class="setting"><div><div class="st" id="setProfilName">–</div><div class="sd" id="setProfilMail"></div><div class="sd" id="setProfilSub" data-t="set.profil_sub"></div><div class="sd" id="setGesichert" hidden></div></div></div>
+      <!-- Mit Abo die goldene Marke "Vollversion" rechts im Kopf des Kastens.
+           Bis zum 14.12.2026 stand sie in der Profilkarte neben dem Namen. -->
+      <div class="kontokopf"><h2 data-t="set.konto_titel"></h2>
+        <span class="pkvoll" id="profilVoll" hidden><img class="sym" src="symbole/herzgold.webp" alt="" aria-hidden="true"> <span data-t="profil.vollversion"></span></span></div>
+      <div class="setting"><div><div class="st" id="setProfilMail"></div><div class="sd" id="setProfilSub" data-t="set.profil_sub"></div><div class="sd" id="setGesichert" hidden></div></div></div>
       <div class="row" style="margin-top:6px; margin-bottom:10px"><button class="btn ghost" id="setLogout" data-t="set.abmelden"></button></div>
       <div class="note" id="setLogoutNote" role="status" style="margin:-4px 0 10px"></div>
       <div class="setting" id="setPwZeile"><div><div class="st" data-t="set.passwort"></div><div class="sd" data-t="set.passwort_sub"></div></div>
@@ -626,10 +622,48 @@
       </form>
       <div class="sd" style="font-size:12px; color:var(--muted); padding-bottom:10px" data-t="set.konto"></div>
     </div>
+    <!-- Erfolge ganz oben, ueber Konto und Lernserie. Seit 14.11.2026 nur
+         die kompakte Leiste wie vorher auf der Startseite (Ajdin: "mach die
+         erfolge in dem benutzer menü rein", "aber so machen das es so
+         kompakt ist wie bei der startseite"): die drei neuesten und "x von
+         18". Ein Tipp zeigt die ganze Wand allein auf der Seite, Zurueck
+         fuehrt ins Profil (showErfolge). Inhalt aus renderErfolgLeiste()
+         und renderErfolgWand(). -->
+    <button type="button" class="erfolgleiste" id="erfolgLeiste" hidden></button>
+    <div class="section" id="erfolgWand" hidden></div>
     <div class="section" id="serieKasten">
       <h2 data-t="set.serie"></h2>
-      <div class="setting"><div><div class="st" id="setSerie">–</div><div class="sd" id="setSchutz"></div></div></div>
-      <div class="sd" id="setSchutzInfo" style="font-size:12px; color:var(--muted); padding-bottom:12px"></div>
+      <div class="pzahlen">
+        <div class="pzahl"><span class="pzbild" aria-hidden="true"><img id="pzFlamme" src="flamme/flamme.webp" alt=""></span>
+          <b id="pzSerie">0</b><span class="pzname" id="setSerie"></span></div>
+        <div class="pzahl"><span class="pzbild" aria-hidden="true"><img src="symbole/serienschutz.webp" alt=""></span>
+          <b id="pzSchutz">0</b><span class="pzname" id="pzSchutzName"></span><span class="pzneben" id="setSchutz"></span></div>
+        <button type="button" class="pzahl" id="pzMuenzen"><span class="pzbild" aria-hidden="true"><img src="symbole/muenze.webp" alt=""></span>
+          <b id="pzMuenzZahl">0</b><span class="pzname" id="pzMuenzName"></span></button>
+      </div>
+      <div class="sd pzinfo" id="setSchutzInfo"></div>
+    </div>
+    <!-- Fortschritt (18.12.2026): wie weit man insgesamt ist. Stand frueher
+         als Zeile auf der Startseite und flog dort raus ("das braucht keiner",
+         26.09.2026). Ajdin am 18.12.2026: "wenn dann soll es ins profil" -
+         Busuu und Babbel zeigen das ebenso im Profil bzw. im Fortschritt.
+         Inhalt aus profilZahlen() in einstellungen.js. -->
+    <div class="section" id="fortschrittKasten">
+      <h2 data-t="profil.fortschritt"></h2>
+      <div class="pzahlen zwei">
+        <div class="pzahl"><span class="pzbild" aria-hidden="true"><img src="symbole/lernpfad.webp" alt=""></span>
+          <b id="pzLevels">0</b><span class="pzname" id="pzLevelsName"></span></div>
+        <div class="pzahl"><span class="pzbild" aria-hidden="true"><img src="symbole/geschichten.webp" alt=""></span>
+          <b id="pzWoerter">0</b><span class="pzname" id="pzWoerterName"></span></div>
+      </div>
+    </div>
+    <!-- Die Garderobe (14.12.2026): alles, was man hat, mit Bild. Ein Tipp
+         zieht an oder aus, oben steht Zmaj im Aufzug. Inhalt aus
+         renderGarderobe() in laden.js. -->
+    <div class="section" id="garderobe">
+      <h2 data-t="garderobe.titel"></h2>
+      <div class="gbuehne" id="garderobeBuehne" aria-hidden="true"></div>
+      <div id="garderobeInhalt"></div>
     </div>
   </div>
 

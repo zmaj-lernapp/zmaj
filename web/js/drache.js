@@ -623,7 +623,13 @@ function playMood(el, mood){
      eine neue aufgebaut. Dann gibt es hier nichts mehr zurueckzustellen -
      removeEventListener an der zerstoerten Animation warf bis dahin einen
      Skriptfehler. */
-  const toIdle = ()=>{ if(el._anim !== a || !el.isConnected) return; if(el._back){ a.removeEventListener('complete', el._back); el._back=null; } if(el._timer){ clearTimeout(el._timer); el._timer=null; } if(el.dataset.mood===mood) playMood(el, 'idle'); };
+  const toIdle = ()=>{ if(el._anim !== a || !el.isConnected) return; if(el._back){ a.removeEventListener('complete', el._back); el._back=null; } if(el._timer){ clearTimeout(el._timer); el._timer=null; }
+    /* Ergebnisschirm (13.12.2026): nach dem Sprung bleibt der Drache in der
+       Jubel-Pose stehen (das Bild aus der Mitte, wie bei ruhender Bewegung),
+       statt wieder normal dazustehen - der Hoehepunkt verpuffte sonst nach
+       1,5 s. Eine Schleife bleibt es nicht (siehe once). */
+    if(name === 'cheer' && s && el.closest('#lBody .celebrate, #tBody .celebrate, #eBody .celebrate') && el.dataset.mood === mood){ a.loop = false; a.resetSegments(true); a.goToAndStop(Math.floor((s[0] + s[1]) / 2), true); return; }
+    if(el.dataset.mood===mood) playMood(el, 'idle'); };
   const frames = s ? (s[1]-s[0]) : (a.totalFrames || 30);
   if(zmajRuht(el)){
     /* Standbild statt Schleife (07.10.2026): fuer die Ruhepose ihr erstes
@@ -654,13 +660,21 @@ function playMood(el, mood){
 const NACHLADEN_MAX = 3;
 function mountZmaj(el, mood, vorgabe){
   if(!hasLottie() || el._laedt) return;
+  /* Eine Anzeige mit eigener Vorgabe als Funktion (el._vorgabe, seit
+     14.12.2026 der Drache in der Garderobe: der Aufzug ohne Festkostuem)
+     behaelt sie auch, wenn drachenNeu() oder der Beobachter unten sie neu
+     aufbauen - und laedt wie der echte Drache nach, wenn sich der Aufzug
+     waehrend des Ladens geaendert hat. */
+  const eigen = !vorgabe && typeof el._vorgabe === 'function';
+  if(eigen) vorgabe = el._vorgabe();
+  const soll = () => { if(!eigen) return zierratSchluessel(); const v = el._vorgabe(); return zierratSchluessel(v.ids, v.farbe); };
   if(mood) el.dataset.mood = mood;
   el._laedt = true;
   const fuer = vorgabe ? zierratSchluessel(vorgabe.ids, vorgabe.farbe) : zierratSchluessel();
   zmajDaten(vorgabe).then(daten => {
     el._laedt = false;
     if(!daten || !el.isConnected) return;
-    if(!vorgabe && fuer !== zierratSchluessel() && (el._nachgeladen || 0) < NACHLADEN_MAX){
+    if((!vorgabe || eigen) && fuer !== soll() && (el._nachgeladen || 0) < NACHLADEN_MAX){
       el._nachgeladen = (el._nachgeladen || 0) + 1;
       mountZmaj(el);
       return;

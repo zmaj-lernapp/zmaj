@@ -1,8 +1,14 @@
 /* =================== EINSTELLUNGEN =================== */
 /* Konto und Einstellungen sind zwei getrennte Seiten: hinter dem
    Benutzerknopf steht alles zur Person, hinter dem Zahnrad alles zum Gerät. */
+/* Seit dem 14.12.2026 steht die ganze Kopfleiste auch hier, in der Wand
+   der Erfolge und in den Einstellungen - Herzen, Flamme, Muenzen mit Laden,
+   Profil und Zahnrad wie auf der Startseite. Ajdin: "bei den Einstellungen
+   sind auch nicht alle oben da also Herzen Streak usw". Vorher blendeten
+   diese drei Seiten die Leiste aus (kopfLeiste display none), oben standen
+   nur Laden, Profil und Zahnrad. */
 function showKonto(){
-  showView('kontoView'); $('kopfLeiste').style.display='none';
+  showView('kontoView');
   setzeZurueck(t('btn.zurueck'), showHome);
   $('tag').textContent=t('set.profil');
   /* Erfolge ganz oben (13.11.2026), seit 14.11.2026 als kompakte Leiste;
@@ -14,28 +20,68 @@ function showKonto(){
   $('serieKasten').hidden = false;
   $('kontoKasten').hidden = !(MIT_SERVER || (cloudModus() && !!cloudMerker()));
   renderErfolgLeiste();
-  $('setProfilName').innerHTML = mitSymbol('profil', esc(profil+(premium?' · '+t('profil.vollversion'):'')));
-  $('setProfilMail').innerHTML = kontoMail ? mitSymbol('brief', esc(kontoMail)) : '';
-  $('setSerie').textContent = tp('set.serie_stand', streak());
-  const s=schutzNow(), rest=naechsterSchutzIn();
-  $('setSchutz').textContent = tp('serie.schutz', s) +
-    (s>=SCHUTZ_MAX ? ' · '+t('serie.schutz_voll') : (rest ? ' · '+t('serie.schutz_naechster',{zeit:fmtTage(rest)}) : ''));
+  /* Die Profilkarte mit Kopf und Name ("Ich") ist am 14.12.2026 weg. Ajdin:
+     "Mach den konto Knopf also womit man sich abmelden kann usw an erster
+     Stelle mach dafuer diesen ich widget weg". Ganz oben steht jetzt der
+     Kasten Konto, die goldene Marke der Vollversion steht in seinem Kopf.
+     Ohne Konto (Web-Demo, kontoKasten versteckt) beginnt das Profil mit
+     den Erfolgen. */
+  $('profilVoll').hidden = !premium;
+  $('setProfilMail').textContent = kontoMail || '';
+  $('setProfilMail').hidden = !kontoMail;
+  $('garderobe').hidden = false;
+  profilZahlen();
   $('setSchutzInfo').textContent = t('set.serie_schutz_sub',{tage:SCHUTZ_TAGE, max:SCHUTZ_MAX});
   if(cloudModus()) kontoSeiteCloud();     // Pflicht-Anmeldung, 28.10.2026
+  renderGarderobe();
+}
+/* Die drei Kacheln der Lernserie (14.12.2026): Flamme mit den Tagen in
+   Folge, Serienschutz und Muenzen - je ein gemaltes Bild, die Zahl gross
+   darunter. Wie oben auf der Karte zeigt die Flamme ihren Zustand (an,
+   Glut, aus). Auch nach einem Kauf gerufen (kaufe), damit Schutz und
+   Muenzen stimmen. */
+function profilZahlen(){
+  if(!$('pzSerie')) return;
+  const n = streak(), s = schutzNow(), rest = naechsterSchutzIn(), m = muenzen();
+  $('pzFlamme').setAttribute('src', flammeBild(flammeZustand()));
+  $('pzSerie').textContent = n;
+  $('setSerie').textContent = tp('stat.tage_folge', n);
+  $('pzSchutz').textContent = s;
+  $('pzSchutzName').textContent = tp('profil.schutz', s);
+  $('setSchutz').textContent = s >= SCHUTZ_MAX ? t('serie.schutz_voll') : (rest ? t('serie.schutz_noch', {zeit: fmtTage(rest)}) : '');
+  $('pzMuenzZahl').textContent = m;
+  $('pzMuenzName').textContent = tp('profil.muenzen', m);
+  /* Ein Tipp auf die Muenzen fuehrt in den Laden, Zurueck wieder hierher */
+  $('pzMuenzen').setAttribute('aria-label', m + ' ' + tp('profil.muenzen', m) + ', ' + t('laden.titel'));
+  /* Fortschritt: geschaffte Levels und sitzende Woerter von allen, wie
+     frueher die Zeile auf der Startseite (pfad.summary) */
+  const zahl = x => typeof zahlText === 'function' ? zahlText(x) : String(x);
+  $('pzLevels').textContent = zahl(CATEGORIES.filter(c => passed.has(c.id)).length);
+  $('pzLevelsName').textContent = t('profil.levels_von', {n: zahl(CATEGORIES.length)});
+  $('pzWoerter').textContent = zahl(ohneZa(known));
+  $('pzWoerterName').textContent = t('profil.woerter_von', {n: zahl(CATEGORIES.reduce((s, c) => s + c.words.length, 0))});
+  /* Lange Namen etwas kleiner statt mitten im Wort umzubrechen, siehe
+     namenEinpassen() in laden.js (Pruefung 14.12.2026) */
+  if(typeof namenEinpassen === 'function'){
+    const k = $('serieKasten'), f = $('fortschrittKasten');
+    namenEinpassen(k, '.pzname'); if(f) namenEinpassen(f, '.pzname');
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { namenEinpassen(k, '.pzname'); if(f) namenEinpassen(f, '.pzname'); });
+  }
 }
 /* Die ganze Wand der Erfolge, nach einem Tipp auf die Leiste im Profil
    (14.11.2026). Eine eigene Seite in derselben Ansicht: oben nur die Wand,
    Konto und Lernserie sind weg, und Zurueck - die Taste oben wie die des
    Handys - fuehrt ins Profil, nicht auf die Startseite. */
 function showErfolge(){
-  showView('kontoView'); $('kopfLeiste').style.display='none';
+  showView('kontoView');
   setzeZurueck(t('btn.zurueck'), showKonto);
   $('tag').textContent = t('erfolg.titel');
   $('erfolgLeiste').hidden = true; $('kontoKasten').hidden = true; $('serieKasten').hidden = true;
+  $('garderobe').hidden = true;   // 14.12.2026: auch sie ist weg
   renderErfolgWand();
 }
 function showSettings(){
-  showView('settingsView'); $('kopfLeiste').style.display='none';
+  showView('settingsView');
   setzeZurueck(t('btn.zurueck'), showHome);
   $('tag').textContent=t('btn.einstellungen');
   /* 28.10.2026 (Pruefbericht): Angemeldet liegt eine Kopie im Konto -

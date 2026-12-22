@@ -3,7 +3,8 @@
 
 Pruefbericht 1.3, G9. Ein schneller Doppeltipp auf Herz kostete 200 statt 100
 Muenzen und gab zwei Leben, beim Serienschutz ebenso. Beim Zierrat wurde
-gekauft und mit dem zweiten Tipp sofort wieder abgenommen. Die Sperre sitzt in
+gekauft und mit dem zweiten Tipp sofort wieder abgenommen (seit 14.12.2026
+zieht der Laden nichts mehr an, das geht in der Garderobe im Profil). Die Sperre sitzt in
 den Klick-Horchern, nicht in kaufe() und trage(), denn die rufen andere Stellen
 direkt und bewusst nacheinander auf (test_haut_alle.py). Geklickt wird deshalb
 mit der Maus an dieselbe Stelle, wie ein Finger es taete: renderLaden() zeichnet
@@ -25,7 +26,28 @@ def _laden(seite, heute_stand, **mehr):
     seite.page.wait_for_selector("#ladenWaren .ware")
 
 
+def test_farben_zeigen_den_ganzen_drachen(seite, heute_stand):
+    """Ajdin 20.12.2026: "Meine Frau meinte das beim Shop wenn man den skin kaufen
+    möchte nicht nur den Kopf sondern den ganzen Körper sieht". Jede Farbe im
+    Laden zeigt maskottchen/ganz/<farbe>.webp ueber die Breite der Kachel, und
+    das Bild laedt; die Garderobe behaelt die Koepfe."""
+    _laden(seite, heute_stand)
+    seite.page.locator('#ladenWaren button[data-wahl="farbe"]').click()
+    m = seite.js("""async () => Promise.all([...document.querySelectorAll('#ladenWaren .ware.farbteil')].map(async e => {
+      const b = getComputedStyle(e, '::before'), r = e.getBoundingClientRect();
+      const da = await fetch('maskottchen/ganz/' + e.dataset.w + '.webp').then(x => x.ok, () => false);
+      return {id: e.dataset.w, bild: b.backgroundImage, b: parseFloat(b.width), h: parseFloat(b.height), kachel: r.width, da}; }))""")
+    assert len(m) >= 9, m
+    for w in m:
+        assert ("maskottchen/ganz/%s.webp" % w["id"]) in w["bild"] and w["da"], w
+        assert w["h"] >= 120 and w["b"] >= w["kachel"] - 30, ("Bild nicht ueber die Kachel", w)
+    k = seite.js("() => ZIERRAT.filter(w => w.gruppe === 'farbe').map(w => kopfBild(w.id))")
+    assert k and all(x.endswith("/kopf_froh.webp") for x in k), k
+
+
 def _doppeltipp(seite, knopf):
+    # seit dem 19.12.2026 steht alles auf einer Seite - Herz und Schutz unten
+    seite.page.locator(knopf).scroll_into_view_if_needed()
     k = seite.page.locator(knopf).bounding_box()
     x, y = k["x"] + k["width"] / 2, k["y"] + k["height"] / 2
     seite.page.mouse.click(x, y)
@@ -57,7 +79,11 @@ def test_doppeltipp_auf_serienschutz_kauft_einmal(seite, heute_stand):
     assert seite.fehler == []
 
 
-def test_doppeltipp_auf_zierrat_kauft_und_laesst_ihn_an(seite, heute_stand):
+def test_doppeltipp_auf_zierrat_kauft_einmal_und_zieht_nicht_an(seite, heute_stand):
+    """Ajdin 14.12.2026: "beim laden kann man nur kaufen". Der Doppeltipp
+    kauft einmal und zieht nichts an; wo der Preis stand, steht die Marke
+    "Gekauft" (kein Knopf), darunter der Weg in die Garderobe. Dort zieht
+    auch ein Doppeltipp nur einmal an, ein Tipp mit Absicht wieder aus."""
     _laden(seite, heute_stand)
     ware = seite.js("""() => { ladenReiter = GRUPPEN.find(g => g.id !== 'vorrat').id; renderLaden();
         return document.querySelector('#ladenWaren button[data-ware]').dataset.ware; }""")
@@ -66,12 +92,72 @@ def test_doppeltipp_auf_zierrat_kauft_und_laesst_ihn_an(seite, heute_stand):
     _doppeltipp(seite, '#ladenWaren button[data-ware="%s"]' % ware)
     z = seite.js(ZUSTAND)
     assert z["m"] == vorher["m"] - preis, (vorher, z)
-    assert ware in z["besitz"] and ware in z["getragen"], z
-    # Ein Tipp mit Absicht nimmt es ab
+    assert ware in z["besitz"] and ware not in z["getragen"], z
+    zeile = seite.js("""(id) => { const w = document.querySelector('#ladenWaren .ware[data-w="' + id + '"]');
+        return [w.querySelector('.kaufmarke').textContent, [...w.querySelectorAll('button')].map(b => b.dataset.garderobe),
+                document.querySelector('.kurznote') && document.querySelector('.kurznote').textContent]; }""", ware)
+    assert zeile == [seite.js("() => t('laden.gekauft_kurz')"), [ware],
+                     seite.js("() => t('laden.anziehen_hinweis')")], zeile
+
+    # Zur Garderobe: das Profil geht auf, die Kachel steht da, noch nicht an
     seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
-    seite.page.locator('#ladenWaren button[data-tragen="%s"]' % ware).click()
+    seite.page.locator('#ladenWaren button[data-garderobe="%s"]' % ware).click()
+    seite.page.wait_for_function("() => sichtbar('kontoView')")
+    kachel = '#garderobe .gstueck[data-anziehen="%s"]' % ware
+    seite.page.locator(kachel).scroll_into_view_if_needed()
+    assert seite.page.locator(kachel).get_attribute("aria-pressed") == "false"
+    seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
+    _doppeltipp(seite, kachel)
+    z = seite.js(ZUSTAND)
+    assert ware in z["getragen"] and z["m"] == vorher["m"] - preis, z
+    assert seite.page.locator(kachel).get_attribute("aria-pressed") == "true"
+    # Ein Tipp mit Absicht zieht es aus
+    seite.page.wait_for_timeout(SPERRE_VORBEI_MS)
+    seite.page.locator(kachel).click()
     z = seite.js(ZUSTAND)
     assert ware in z["besitz"] and ware not in z["getragen"], z
+    assert seite.fehler == []
+
+
+def test_bereiche_als_kacheln_leben_zuerst(seite, heute_stand):
+    """Ajdin 19.12.2026, nachdem er die App seiner Frau gezeigt hatte: "sie
+    findet den laden noch zu unübersichtlich hätte ich jetzt nicht gesagt das
+    man Kleidung kaufen kann hätte sie niemals es gefunden". Danach stand alles
+    auf einer Seite, und man musste lange rollen. Ajdin 20.12.2026 zu v16m:
+    "mach es doch so das es die verschiedenen bereiche sichtbar anklickbar
+    sind weil so muss man lange runterscrollen und mach die leben als ersten
+    nach oben". Jetzt: oben sechs Kacheln ohne Bild ("die Kategorien ohne
+    bilder"), drei nebeneinander, Leben
+    ("Auffuellen") zuerst und beim Oeffnen gewaehlt, alle ohne Rollen zu
+    sehen. Ein Tipp zeigt den Bereich, die erste Ware ohne Rollen, der Fokus
+    bleibt auf der Kachel, und ueber alle Bereiche fehlt keine Ware."""
+    _laden(seite, heute_stand)
+    m = seite.js("""() => {
+      const box = document.getElementById('ladenWaren'), k = [...box.querySelectorAll(':scope > .ladenwahl > .wahl')];
+      const r = k.map(b => b.getBoundingClientRect());
+      return {wahl: k.map(b => b.dataset.wahl),
+              gedrueckt: k.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.wahl),
+              mitBild: k.filter(b => b.querySelector('i, img')).map(b => b.dataset.wahl),
+              reihe: Math.abs(r[0].top - r[2].top) < 1 && r[1].left > r[0].right && r[3].top > r[0].bottom,
+              unten: Math.max(...r.map(x => x.bottom)), innen: innerHeight, scrollY,
+              erste: box.querySelector('.ware').dataset.w, liste: !!document.getElementById('ladenWahl')};
+    }""")
+    assert m["wahl"] == ["vorrat", "kopf", "brille", "hals", "farbe", "effekt"], m
+    assert m["gedrueckt"] == ["vorrat"] and m["erste"] == "herz", m
+    assert m["mitBild"] == [] and m["reihe"] and not m["liste"], m
+    assert m["scrollY"] == 0 and m["unten"] <= m["innen"], ("Kacheln nicht ohne Rollen zu sehen", m)
+    waren = set()
+    for g in m["wahl"][1:] + m["wahl"][:1]:
+        seite.page.locator('#ladenWaren button[data-wahl="%s"]' % g).click()
+        z = seite.js("""() => { const box = document.getElementById('ladenWaren'), w = box.querySelector('.ware'), r = w.getBoundingClientRect();
+          return {gedrueckt: [...box.querySelectorAll('.wahl[aria-pressed="true"]')].map(b => b.dataset.wahl),
+                  fokus: document.activeElement.dataset.wahl || document.activeElement.tagName,
+                  titel: box.querySelector(':scope > .ladenteil').dataset.teil, unten: r.bottom, innen: innerHeight, scrollY,
+                  waren: [...box.querySelectorAll('.ware[data-w]')].map(x => x.dataset.w)}; }""")
+        assert z["gedrueckt"] == [g] and z["fokus"] == g and z["titel"] == g, (g, z)
+        assert z["scrollY"] == 0 and z["unten"] <= z["innen"], ("erste Ware nicht ohne Rollen zu sehen", g, z)
+        waren.update(z["waren"])
+    assert sorted(waren) == sorted(seite.js("() => [...ZIERRAT, ...VERBRAUCH].map(w => w.id)"))
     assert seite.fehler == []
 
 

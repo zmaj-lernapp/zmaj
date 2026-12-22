@@ -375,7 +375,8 @@ def test_nach_dem_abmelden(seite, heute_stand, cloud_html, plattform):
 
 
 # ------------------------------------------------------- Stand 1.3 auf iOS ---
-ZA_SEKTION = '#sections .section[data-sid="zahnarzt"]'
+# Seit dem 14.12.2026 die Bildkarte der Sektion auf der Startseite
+ZA_SEKTION = '#sektionKarten .node[data-sid="zahnarzt"]'
 
 
 @pytest.mark.parametrize("plattform", ["ios", "android"])
@@ -391,7 +392,7 @@ def test_zahnarzt_aus_dem_konto_klappt_auf_ios_nichts_auf(seite, heute_stand, pl
     ios = plattform == "ios"
     assert seite.page.locator(ZA_SEKTION).count() == (0 if ios else 1)
     assert seite.js("() => [!!ZA, zaAn(), zaLevel().length > 0]") == [not ios] * 3
-    assert seite.js("() => document.querySelector('#sections').textContent.includes('Beim Zahnarzt')") is not ios
+    assert seite.js("() => document.querySelector('#sektionKarten').textContent.includes('Beim Zahnarzt')") is not ios
     seite.js("async () => { await saveProgress(); }")
     gespeichert = seite.js("() => JSON.parse(localStorage.getItem('zmaj_stand'))")
     assert gespeichert["zahnarzt"] == {"an": True, "z": z}
@@ -415,7 +416,8 @@ def test_zahnarzt_sterne_aus_dem_konto_auf_ios(seite, heute_stand, plattform):
     assert seite.js("() => Object.keys(stern).sort()") == bleibt
     assert seite.js("() => [sternAnzahl(), sternRunde().length]") == ([0, 0] if ios else [1, 1])
     seite.js("() => { homeMode = 'topf'; showHome(); }")
-    assert seite.js("() => !!document.querySelector('#sternBox .topfzahl')") is not ios
+    # seit 2.0 (18.12.2026) steht die Zahl immer in der Kachel, auch 0
+    assert seite.js("() => document.querySelector('#sternBox .topfzahl').textContent") == ("0" if ios else "1")
     seite.js("async () => { await saveProgress(); }")
     assert sorted(seite.js("() => JSON.parse(localStorage.getItem('zmaj_stand')).stern")) == bleibt
     # Zusammengefuehrt mit einem Konto ohne Sterne: sie bleiben (Vereinigung)

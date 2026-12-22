@@ -25,6 +25,14 @@ mit Überschrift und Tablet-Rahmen macht beschriften.py --geraet ...
 Die Abläufe in den Schritten sind aus bilder_machen.sh übernommen. Wo dort
 ein deutscher Text gesucht wurde ("Zuhause", "Weitermachen"), steht hier ein
 sprachunabhängiger Weg: die Position im Lernpfad bzw. t('btn.weitermachen').
+
+2.0 (19.12.2026): Neues Design. Bild 1 und 2 zeigen die Weltkarte
+(karteOeffnen) statt der Sektionsliste, Bild 3 bis 6 die Lektion im neuen
+Aufbau, Bild 7 die Geschichte mit ihrem Bild, Bild 8 den Reiter Wiederholen
+mit "Meine Wörter". Kopfleiste und Reiterleiste stehen jetzt fest am Rand
+und decken, was darunter rollt (siehe __deckel). Kein Fest auf den Bildern:
+festHeute() gibt in der ausgelieferten Seite '' zurück (siehe ohne_fest),
+web/ bleibt unberührt.
 """
 import argparse
 import functools
@@ -43,6 +51,14 @@ WEB = os.path.join(WURZEL, "web")
 # Wie in app_bauen.py (version_einsetzen), siehe --version
 VERSIONSNAME_FORM = re.compile(r"([1-9][0-9]*)\.(0|[1-9][0-9]*)")
 APP_VERSION_ZEILE = re.compile(r"^const APP_VERSION = '[^'\r\n]*';", re.M)
+# Kein Fest auf den Store-Bildern (2.0, 19.12.2026): Die Bilder gelten
+# monatelang, zur Weihnachtszeit lag aber Schnee auf der Karte (weltWinter)
+# und Zmaj trug die Muetze. In der ausgelieferten web/js/drache.js gibt
+# festHeute() darum sofort '' zurueck (ohne_fest in ein_lauf), wie
+# APP_VERSION nur in der ausgelieferten Seite; web/ bleibt unberuehrt.
+# NICHTS_IM_BILD bricht ab, wenn trotzdem ein Fest gilt.
+FEST_DATEI = os.path.join("js", "drache.js")
+FEST_ZEILE = "function festHeute(){"
 # Die Abzeichen der App (seit 1.4) und wo sie sich merkt, was schon angesehen
 # wurde (ERFOLG_GESEHEN in web/index.html), siehe erfolge_ids()
 ERFOLGE_LISTE = re.compile(r"^const ERFOLGE = \[(.*?)^\];", re.M | re.S)
@@ -63,6 +79,10 @@ NICHTS_IM_BILD = """
     if(sichtbar(p) && p.classList.contains('neu')) return 'roter Punkt am Profilknopf';
     const k = document.querySelector('.kurznote');
     if(sichtbar(k)) return 'Meldung im Bild: ' + k.textContent;
+    // 2.0 (19.12.2026): Store-Bilder gelten lange, ein Fest (Schnee auf der
+    // Karte, Muetze auf Zmaj) gehoert nicht hinein - siehe ohne_fest
+    if(typeof festHeute === 'function' && festHeute()) return 'Fest im Bild: ' + festHeute();
+    if(document.body.dataset.fest) return 'Fest im Bild: ' + document.body.dataset.fest;
     return ''"""
 
 # KM und Tagesaufgaben, soweit im Bild (Feinschliff 16.11.2026): auf allen
@@ -152,7 +172,76 @@ RAND_PRUEFUNG = r"""
         + (parseFloat(getComputedStyle(document.body).paddingTop) || 0) + 'px';
       window.__bandFarbe();
     };
-    window.__bandWeg = () => { const s = document.getElementById(BAND); if(s) s.remove(); };
+    window.__bandWeg = () => { const s = document.getElementById(BAND); if(s) s.remove();
+      const u = document.getElementById('__streifenUnten'); if(u) u.remove(); window.__unterKante = null; };   // 2.0: auch der unten
+    // Feste Leisten 2.0 (19.12.2026): Im neuen Design klebt die Kopfleiste
+    // oben (position:sticky; dahinter malt header::before einen Streifen in
+    // der Farbe des Grunds, web/css/kopf.css), auf der Weltkarte darunter
+    // das Band ("B1 Amt & Verträge 0/6", .kbandzeile), und unten steht die
+    // Reiterleiste fest (#pfad > .mode). Was unter ihnen durchrollt, ist
+    // verdeckt - so sieht es in der App beim Rollen aus, und eine Station
+    // halb unter dem Band ist dort kein Anschnitt am Bildrand. __deckel()
+    // gibt darum die Raender zurueck, an denen gemessen wird: oben die
+    // Unterkante des deckenden Grunds (ohne seinen weichen Schatten, der
+    // laesst durchscheinen) bzw. des Streifens (__band), unten die
+    // Oberkante der Reiterleiste; ohne Leisten die Raender des Bildschirms.
+    // Was in den Leisten selbst steht, misst die Pruefung nicht. Den Streifen
+    // braucht es auf Seiten mit fester Kopfleiste nicht mehr: sie ist der
+    // Streifen der App.
+    const DECKEL_OBEN = 'header, .kbandzeile', DECKEL_UNTEN = '#pfad > .mode', DECKEL = DECKEL_OBEN + ', ' + DECKEL_UNTEN;
+    const klebt = s => s.position === 'sticky' || s.position === 'fixed';
+    const seitePunkte = () => (typeof GROSS === 'number' ? GROSS : 1) / faktor();   // CSS-Punkte -> getBoundingClientRect
+    // Unterkante des deckenden Grunds einer Leiste oben; 0 = deckt nichts
+    const deckUnten = el => {
+      const s = getComputedStyle(el), r = el.getBoundingClientRect();
+      if(!klebt(s) || !r.height || r.top > innerHeight / faktor() / 3 || !ausschnitt(el)) return 0;
+      let u = bemalt(el, s) ? r.bottom : 0;
+      const v = getComputedStyle(el, '::before');
+      if(v.content !== 'none' && v.position === 'absolute' && (v.borderImageSource !== 'none' || !durchsichtig(v.backgroundColor))){
+        const schatten = /calc\(100% - ([\d.]+)px\)/.exec(v.borderImageSource);   // der weiche Schatten unten
+        u = Math.max(u, r.bottom + (-(parseFloat(v.bottom) || 0) - (schatten ? +schatten[1] : 0)) * seitePunkte());
+      }
+      return u;
+    };
+    window.__kopfFest = () => [...document.querySelectorAll(DECKEL_OBEN)].some(el => deckUnten(el) > 0);
+    // Streifen unten (2.0, 19.12.2026): Seit jede Geschichte oben ihr Bild
+    // hat, steht mehr Text, als ueber die Blase mit der Uebersetzung passt.
+    // Die Blase klebt 12 Punkte ueber dem unteren Rand (sticky, #rBody
+    // .bubble in web/css/level.css), und in diesen 12 Punkten lief die
+    // naechste Zeile als Schnipsel durch (Probe am Handy: von "sir. Sve
+    // zajedno košta deset" nur die Unterhaelfte). Bei 35 Punkten
+    // Zeilenabstand gibt es keine Lage, in der weder unter noch an der
+    // Oberkante der Blase eine Zeile angeschnitten ist. Darum liegt unter
+    // der Blase ein Streifen in der Farbe der Karte, hinter der Blase und
+    // ihrem Schatten (wie oben der Streifen, __bandAn): Die Blase steht dann
+    // unten auf der Karte wie auf den Bildern 1.4, und unten gemessen wird
+    // an ihrer Oberkante (__deckel). Die App bleibt, wie sie ist. Der
+    // Streifen beginnt schon an der Oberkante der Blase: in ihren runden
+    // Ecken schaute sonst ein Stueck der Zeile dahinter hervor (tr, Handy).
+    const BAND_UNTEN = '__streifenUnten';
+    window.__streifenUnter = el => {
+      let s = document.getElementById(BAND_UNTEN);
+      if(!s){ s = document.createElement('div'); s.id = BAND_UNTEN; }
+      el.parentElement.insertBefore(s, el);   // gleiche Ebene, unter der Blase (z-index 2)
+      let karte = el.parentElement;
+      while(karte && karte !== document.body && durchsichtig(getComputedStyle(karte).backgroundColor)) karte = karte.parentElement;
+      const ks = getComputedStyle(karte), kr = karte.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const p = seitePunkte(), links = kr.left + (parseFloat(ks.borderLeftWidth) || 0) * p, rechts = kr.right - (parseFloat(ks.borderRightWidth) || 0) * p;
+      s.style.cssText = 'position:fixed; z-index:1; pointer-events:none; margin:0; padding:0; background:' + ks.backgroundColor
+        + '; left:' + links / p + 'px; width:' + (rechts - links) / p + 'px; top:' + r.top / p + 'px; bottom:0';
+      window.__unterKante = el;
+    };
+    window.__deckel = () => {
+      const H = innerHeight / faktor();
+      let oben = window.__band(), unten = H;
+      if(document.getElementById(BAND_UNTEN) && window.__unterKante) unten = Math.min(unten, window.__unterKante.getBoundingClientRect().top);
+      for(const el of document.querySelectorAll(DECKEL_OBEN)) oben = Math.max(oben, deckUnten(el));
+      for(const el of document.querySelectorAll(DECKEL_UNTEN)){
+        const s = getComputedStyle(el), r = el.getBoundingClientRect();
+        if(klebt(s) && r.height && r.bottom > H - 1 && r.top > H * 2 / 3 && ausschnitt(el)) unten = Math.min(unten, r.top);
+      }
+      return [oben, unten];
+    };
     // Wie weit ein Schatten (box-shadow, nicht inset) unter den Kasten reicht:
     // "Weitermachen" hat unten eine dunkle Kante, die nicht im Kasten liegt.
     const schattenUnten = s => {
@@ -166,8 +255,10 @@ RAND_PRUEFUNG = r"""
       return tief;
     };
     window.__randSchnitte = () => {
-      const f = faktor(), H = innerHeight / f, px = 1 / (devicePixelRatio * f), luft = 4 * px;
-      const B = window.__band();
+      const f = faktor(), HB = innerHeight / f, px = 1 / (devicePixelRatio * f), luft = 4 * px;
+      // 2.0 (19.12.2026): oben und unten an den festen Leisten (__deckel),
+      // sonst wie bisher am Streifen bzw. am Rand des Bildschirms
+      const [B, H] = window.__deckel(), S = window.__band();
       const raender = [['oben', B], ['unten', H]], aus = [];
       const rg = document.createRange(), zr = document.createRange();
       const cv = document.createElement('canvas').getContext('2d');
@@ -175,6 +266,7 @@ RAND_PRUEFUNG = r"""
       while(tw.nextNode()){
         const n = tw.currentNode, el = n.parentElement;
         if(!el || !n.textContent.trim()) continue;
+        if(el.closest(DECKEL)) continue;   // 2.0: Schrift in den festen Leisten
         rg.selectNodeContents(n);
         const nah = [...rg.getClientRects()].filter(r => r.width && r.height
           && raender.some(([, E]) => r.top - r.height < E && r.bottom + r.height > E));
@@ -206,8 +298,9 @@ RAND_PRUEFUNG = r"""
       }
       for(const b of document.querySelectorAll(KNOEPFE)){
         if(b.closest('.node, .skopf')) continue;
+        if(b.closest(DECKEL)) continue;   // 2.0: Knoepfe in den festen Leisten
         const r = b.getBoundingClientRect();
-        if(!r.width || !r.height || r.height > H / 4) continue;
+        if(!r.width || !r.height || r.height > HB / 4) continue;
         const quer = raender.filter(([, E]) => r.top < E - px && r.bottom > E + px);
         if(!quer.length || !ausschnitt(b) || !bemalt(b, getComputedStyle(b))) continue;
         let schrift = /^(INPUT|SELECT|TEXTAREA)$/.test(b.tagName) && !!(b.value || b.placeholder);
@@ -226,13 +319,18 @@ RAND_PRUEFUNG = r"""
       // Rand des Bildschirms, nicht am Streifen: Dort saehe eine halbe Karte
       // aus, als liefe sie unter einer Leiste durch. Am Streifen zaehlt auch
       // der Schatten unter dem Kasten.
+      // 2.0 (19.12.2026): Unter einer festen Leiste (Kopfleiste, Band der
+      // Karte) gilt, was am Rand des Bildschirms gilt: grosse Karten duerfen
+      // darunter durchlaufen, kleine Kaesten (Station, Drache, Pille) nicht.
+      // Fuer den Streifen bleibt alles, wie es war (S statt B).
       for(const el of document.body.querySelectorAll('*')){
         if(el.id === BAND) continue;
+        if(el.closest(DECKEL)) continue;
         const r = el.getBoundingClientRect();
-        if(!r.width || !r.height || r.top >= B - px || r.height > (B ? H : H / 4)) continue;
+        if(!r.width || !r.height || r.top >= B - px || r.height > (S ? HB : HB / 4)) continue;
         if(el.ownerSVGElement) continue;
         const s = getComputedStyle(el);
-        if(!(r.bottom + (B ? schattenUnten(s) : 0) > B + px) || !bemalt(el, s) || !ausschnitt(el)) continue;
+        if(!(r.bottom + (S ? schattenUnten(s) : 0) > B + px) || !bemalt(el, s) || !ausschnitt(el)) continue;
         aus.push('oben, Kasten: ' + String(el.id || el.className || el.tagName).slice(0, 30));
       }
       return aus;
@@ -243,11 +341,14 @@ RAND_PRUEFUNG = r"""
     // 16 Punkte weiter oben ganz im Bild, die Kopfleiste dann einen Punkt
     // unter dem Rand - knapp, aber ganz (Probe 16.11.2026). Liegt oben der
     // Streifen, zaehlt erst, was unter ihm anfaengt.
+    // 2.0 (19.12.2026): Mit fester Kopfleiste zaehlt erst, was unter ihr
+    // (bzw. unter dem Band der Karte) anfaengt, und die Leisten selbst nicht.
     window.__kopfRaum = () => {
-      const f = faktor(), B = window.__band();
+      const f = faktor(), B = window.__deckel()[0];
       let oben = innerHeight / f / 3;
       for(const el of document.body.querySelectorAll('*')){
         if(el.id === BAND) continue;
+        if(el.closest(DECKEL)) continue;
         const r = el.getBoundingClientRect();
         if(!r.width || !r.height || r.top < B - 0.5 || r.top >= oben) continue;
         if(!bemalt(el, getComputedStyle(el)) && ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
@@ -317,20 +418,34 @@ RAND_PRUEFUNG = r"""
       const b = document.body, pt0 = parseFloat(getComputedStyle(b).paddingTop) || 0;
       const f = faktor(), y0 = scrollY, kopf = window.__kopfRaum();
       window.__obenStand = y0 < 0.5;   // fuer die Pruefung der Luft oben (ein_lauf)
-      const runter = Math.min(opts.runter === undefined ? (y0 < 0.5 ? Math.max(0, kopf - window.__luftMin * f) : kopf) : opts.runter, 40 * f);
+      // 2.0 (19.12.2026): Mit fester Kopfleiste (__kopfFest) rollt die Seite
+      // unter ihr durch wie in der App, auch wenn sie ganz oben steht, und
+      // der Rand oben waechst nicht (die Kopfleiste ruckte sonst mit
+      // hinunter, und sie steht in der App immer gleich weit unter dem
+      // Rand). Ohne Kopfleiste (Lektion) steht die Karte der Aufgabe in 2.0
+      // nur 10 Punkte unter dem Rand (--k-kopf-oben); der Rand oben waechst
+      // darum erst bis __luftMin, bevor eine Lage gilt (siehe grund).
+      const fest = window.__kopfFest(), ganzOben = y0 < 0.5 && !fest;
+      const runter = Math.min(opts.runter === undefined ? (ganzOben ? Math.max(0, kopf - window.__luftMin * f) : kopf) : opts.runter, 40 * f);
       const hoch = Math.min(opts.hoch || 0, y0);
-      const polster = y0 < 0.5 ? (opts.polster === undefined ? 24 : opts.polster) : 0;
+      const polster = ganzOben ? (opts.polster === undefined ? 24 : opts.polster) : 0;
       const wege = [];
       for(let k = 0; k <= Math.max(runter, hoch, polster); k++){
         if(k <= runter + 1e-6) wege.push(['rollen', k]);
         if(k && k <= hoch) wege.push(['rollen', -k]);
         else if(k && k <= polster) wege.push(['polster', k]);
       }
+      // grund: der kleinste Rand oben mit genug Luft (Lektion 2.0: +6);
+      // __satzFrei zaehlt erst, was ein Satz darueber hinaus braucht
+      let grund = -1;
+      window.__polsterGrund = 0;
       for(const [art, k] of wege){
         if(art === 'rollen'){ window.__polsterZurueck(); scrollTo({top: y0 + k, behavior: 'instant'}); }
         else { scrollTo({top: y0, behavior: 'instant'}); b.style.paddingTop = (pt0 + k) + 'px'; }
         await bild();
         if(art === 'rollen' && Math.abs(scrollY - y0 - k) > 0.5) continue;
+        if(ganzOben && window.__luftOben() < window.__luftMin - 0.5) continue;
+        if(grund < 0) window.__polsterGrund = grund = art === 'polster' ? k : 0;
         if(!window.__randSchnitte().length)
           return 'frei' + (!k ? '' : art === 'polster' ? ' Rand oben +' + k : ' ' + (k > 0 ? '+' : '') + k);
       }
@@ -348,9 +463,11 @@ RAND_PRUEFUNG = r"""
     // als 4 Punkten gilt darum erst ab dem 9. Versuch und nur, wenn kein Satz
     // davor weniger brauchte (wahl.bester); im letzten Versuch jeder, der
     // aufgeht. Gibt die Lage zurueck wie __randFrei, '' = naechster Satz.
+    // 2.0 (19.12.2026): gezaehlt wird, was ein Satz ueber den Rand fuer die
+    // Luft oben hinaus braucht (__polsterGrund, Lektion am Handy +6).
     window.__satzFrei = async (versuch, letzter, wahl) => {
       const frei = await window.__randFrei();
-      const m = /Rand oben \+(\d+)/.exec(frei), k = m ? +m[1] : 0;
+      const m = /Rand oben \+(\d+)/.exec(frei), k = m ? +m[1] - window.__polsterGrund : 0;
       if(!frei || k <= 4 || letzter) return frei;
       const gut = versuch >= 8 && k <= wahl.bester;
       wahl.bester = Math.min(wahl.bester, k);
@@ -389,11 +506,27 @@ RAND_PRUEFUNG = r"""
     // mindestens __luftMin Punkte (__luftOben); steht sie nicht ganz oben,
     // muss der Streifen liegen - dann misst __luftOben ab dem Streifen.
     // Gibt [Luft, Mindestmass, Streifen ja/nein] zurueck.
+    // 2.0 (19.12.2026): Mit fester Kopfleiste steht oben immer sie, so weit
+    // unter dem Rand wie in der App (--k-kopf-oben, am Handy 10 Punkte bis
+    // zur Leiste, 15 bis zu ihren Pillen), egal wie weit die Seite gerollt
+    // ist - ruecken laesst sie sich nicht. Gemeldet wird die Luft ueber
+    // ihren Pillen, ohne Mindestmass. Der dritte Wert sagt, was oben liegt:
+    // 'Kopfleiste', 'Streifen' oder '' (vorher ja/nein fuer den Streifen).
     window.__luftPruefen = () => {
       const B = window.__band();
       window.__bandFarbe();
-      if(!window.__obenStand && !B) return [0, window.__luftMin, false];
-      return [window.__luftOben(), window.__luftMin, !!B];
+      const kopf = !B && [...document.querySelectorAll(DECKEL_OBEN)].find(el => deckUnten(el) > 0);
+      if(kopf){
+        let oben = Infinity;
+        for(const el of [kopf, ...kopf.querySelectorAll('*')]){
+          const r = el.getBoundingClientRect();
+          if(!r.width || !r.height || !ausschnitt(el)) continue;
+          if(bemalt(el, getComputedStyle(el)) || [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) oben = Math.min(oben, r.top);
+        }
+        return [oben === Infinity ? 0 : oben, 0, 'Kopfleiste'];
+      }
+      if(!window.__obenStand && !B) return [0, window.__luftMin, ''];
+      return [window.__luftOben(), window.__luftMin, B ? 'Streifen' : ''];
     };
     return 1"""
 
@@ -467,7 +600,14 @@ SCHRITTE = [
         window.__muenzen01 = [muenzenGes, muenzenAus];     // KM wie hier auf allen Bildern (__standZurueck)
         [...known].slice(40, 47).forEach((id, i) => { topf['w:' + id] = {typ: i % 2 ? 'mcrev' : 'mc', n: 0, z: Date.now() - i * 60000}; });
         homeMode = 'words'; showHome(); scrollTo(0,0);
-        await new Promise(r=>setTimeout(r,2500)); return 'start'"""),
+        // 2.0 (19.12.2026): Die Startseite ist die Weltkarte. Sie oeffnet wie
+        // in der App bei der Sektion von Weitermachen: Zmaj steht auf dem
+        // naechsten Level, oben Kopfleiste und Band, unten Weitermachen und
+        // die Reiterleiste.
+        if(typeof karteOeffnen === 'function') karteOeffnen(CATEGORIES[firstOpen()].sektion);
+        await new Promise(r=>setTimeout(r,2500));
+        const band = document.getElementById('karteBand');
+        return 'start' + (band ? ' | ' + band.innerText.replace(/\\s+/g, ' ') : '')"""),
     # Bis 13.11.2026 "02-lernpfad": Sektion 1 unter "65 Levels - vom Hallo
     # bis zum Amt". Jetzt (Store-Bilder 1.3) zeigt das Bild das Amt selbst:
     # "Amt & Vertraege" aufgeklappt, ihr Kopf oben. Die Level dort sind im
@@ -484,6 +624,17 @@ SCHRITTE = [
     # darum als geschafft - so sieht es fuer jemanden aus, der bis B1 gekommen
     # ist: A1 und A2 "fertig", B1 offen, das erste Level "Jetzt dran". Nur im
     # Speicher der Seite; 03 stellt den Stand wieder her.
+    # 2.0 (19.12.2026): Das Sektionsblatt mit Reiterleiste und
+    # sektionAufklappen() gibt es nicht mehr (14.12.2026), die Weltkarte
+    # ersetzt es. Das Bild zeigt jetzt die Karte bei Amt & Vertraege, so wie
+    # die App sie oeffnet (karteOeffnen, karteZuSektion): oben das Band
+    # "B1 Amt & Verträge 0/6", auf der Karte das Schild der Sektion und ihr
+    # erstes Level mit Zmaj, darunter "Zurueck zu A2" ueber Weitermachen. A1
+    # und A2 gelten wie bisher nur fuer dieses Bild als geschafft, sonst
+    # truege das Schild ein Schloss. Den Rand sucht __randFrei wie auf den
+    # anderen Bildern (unter dem Band darf die Karte durchlaufen, siehe
+    # __deckel); der Ablauf mit Streifen und Reiterleiste steht unten nur
+    # noch als Kommentar.
     ("02-amt", """
         // Seit den Stufen-Reitern (v14-reiter, 13.11.2026) steht Amt & Vertraege
         // als Sektion 1 im Reiter B1, nicht mehr an Stelle 9 der ganzen Liste:
@@ -496,69 +647,85 @@ SCHRITTE = [
           window.__bestandenVorher = new Set(passed);
           STUFEN.slice(0, STUFEN.indexOf(st)).forEach(s => reiterLevel(s).forEach(i => passed.add(CATEGORIES[i].id)));
         }
-        if(typeof stufeWaehlen === 'function') stufeWaehlen(stufeVon(CATEGORIES.findIndex(c => c.sektion === amt)));
-        await new Promise(r=>setTimeout(r,300));
-        if(offeneSektion !== amt) sektionAufklappen(amt);
-        await new Promise(r=>setTimeout(r,900));
-        const k = [...document.getElementById('sections').children].find(e => e.dataset.sid === amt);
-        const leiste = document.getElementById('reiterLeiste');
-        const oben = (leiste && leiste.getClientRects().length) ? leiste : k;
-        if(oben === leiste && k.getBoundingClientRect().top - leiste.getBoundingClientRect().bottom > 40)
-          throw new Error('Amt steht nicht direkt unter der Reiterleiste (Karte "noch zu"?)');
-        scrollBy(0, (oben.getBoundingClientRect().top - 10) * rectFaktor());
-        await new Promise(r=>setTimeout(r,600));
-        // 16.11.2026 (Pruefung): Auf Franzoesisch braucht der Kopf der Sektion
-        // zwei Zeilen und die Beschreibung drei, und der untere Rand schnitt
-        // das sechste Level "Médecin & assurance" mitten durch die Schrift.
-        // Die Seite so weit zurueckschieben, dass das Level ganz unter dem
-        // Rand liegt, geht nicht: dafuer fehlen 28 Punkte, und schon 12 Punkte
-        // ueber der Reiterleiste stuende die Leiste Lernpfad/Geschichten/
-        // Wiederholen halb im Bild. Darum die Reiterleiste naeher an den
-        // oberen Rand, hoechstens bis 0, bis keine Schriftzeile mehr am
-        // unteren Rand haengt (der Rand eines Schlosskreises darf, wie auf en
-        // und nl). Auf fr steht sie dann ganz oben am Rand; "Médecin &
-        // assurance" und "Verrouillé" sind ganz zu sehen. Auf 10 Zoll schnitt
-        // der Rand ebenso den Kopf der Sektion 5 (de, sv: bei 3 ganz zu
-        // sehen). Reicht auch 0 nicht (10 Zoll tr, nl, nb), kommt die Leiste
-        // Lernpfad/Geschichten/Wiederholen mit ins Bild, ganz und oben
-        // (wieder 10 bis 0 Punkte). Hilft auch das nicht, bleibt es wie
-        // vorher, und das Skript bricht vor dem Bild ab (seit dem
-        // Feinschliff 16.11.2026, mit der strengeren Messung und in halben
-        // Punkten; vorher stand dann nur ein Hinweis in der Ausgabe). Ganz
-        // oben am Rand wirkte die Reiterleiste gedraengt (fr Handy); darum
-        // unter 4 Punkten erst die Leiste Lernpfad/Geschichten/Wiederholen
-        // darueber, dann erst die Reiterleiste naeher an den Rand.
-        // Pruefung nach der Kopfleiste 16.11.2026: Auch 10 Punkte waren
-        // knapp (am Handy fr 7, mit der Leiste Lernpfad oben). Hoeher als 11
-        // ging die Reiterleiste nicht, dann stand die Leiste darueber halb im
-        // Bild. Jetzt liegt oben der Streifen (siehe __bandAn), und die
-        // Reiterleiste steht 0 bis 24 Punkte unter ihm, bis unten keine Zeile
-        // mehr haengt; geht das nicht, ebenso die Leiste Lernpfad/Geschichten/
-        // Wiederholen und zuletzt die Karte "Heute" (Probe 16.11.2026: am
-        // Handy en und nl schnitt der Rand unten ab 13 bzw. 12 Punkten
-        // ueber der Reiterleiste die Beschreibung des letzten Levels, mit der
-        // Leiste Lernpfad oben die des fuenften; mit "Heute" oben stehen drei
-        // Level im Bild). Geht nichts davon, bricht das Skript vor dem Bild ab.
-        const modus = (document.getElementById('modeWords') || {}).parentElement;
-        let frei = '', wer = '';
-        const anker = [['Reiterleiste', oben]];
-        if(oben === leiste) anker.push(['Lernpfad', modus], ['Heute', document.getElementById('questBox')]);
-        for(const [name, el] of anker){
-          if(!el || !el.getClientRects().length) continue;
-          frei = await window.__bandFrei(el, 24);
-          if(frei){ wer = name; break; }
-        }
-        await new Promise(r=>setTimeout(r,300));
-        const reiter = leiste ? leiste.querySelector('[aria-selected="true"]') : null;
-        return (reiter ? reiter.dataset.stufe + ' | ' : '') + 'oben ' + (frei ? wer + ', ' + frei : 'angeschnitten')
-          + ' | ' + k.innerText.split('\\n')[0]"""),
+        // 2.0 (19.12.2026): die Karte bei der Sektion, wie nach einem Tipp
+        // auf ihr Schild (statt stufeWaehlen und sektionAufklappen)
+        homeMode = 'words'; showHome();
+        karteOeffnen(amt);
+        await new Promise(r=>setTimeout(r,1500));
+        const feld = document.getElementById('karteFeld');
+        const schild = feld && feld.querySelector('.kschild[data-sid="' + amt + '"]');
+        if(!schild || schild.classList.contains('zu')) throw new Error('Schild von Amt fehlt oder ist zu');
+        const r = schild.getBoundingClientRect(), [B, H] = window.__deckel();
+        if(r.top < B || r.bottom > H) throw new Error('Schild von Amt nicht im Bild');
+        const band = document.getElementById('karteBand');
+        return (band ? band.innerText.replace(/\\s+/g, ' ') : '') + ' | ' + schild.innerText.replace(/\\s+/g, ' ')"""),
+    # Bis 18.12.2026 (Sektionsblatt, Store-Bilder 1.4) lief Bild 2 so - mit
+    # stufeWaehlen(), sektionAufklappen(amt), #reiterLeiste und dem Streifen:
+    #   if(typeof stufeWaehlen === 'function') stufeWaehlen(stufeVon(CATEGORIES.findIndex(c => c.sektion === amt)));
+    #   await new Promise(r=>setTimeout(r,300));
+    #   if(offeneSektion !== amt) sektionAufklappen(amt);
+    #   await new Promise(r=>setTimeout(r,900));
+    #   const k = [...document.getElementById('sections').children].find(e => e.dataset.sid === amt);
+    #   const leiste = document.getElementById('reiterLeiste');
+    #   const oben = (leiste && leiste.getClientRects().length) ? leiste : k;
+    #   if(oben === leiste && k.getBoundingClientRect().top - leiste.getBoundingClientRect().bottom > 40)
+    #     throw new Error('Amt steht nicht direkt unter der Reiterleiste (Karte "noch zu"?)');
+    #   scrollBy(0, (oben.getBoundingClientRect().top - 10) * rectFaktor());
+    #   await new Promise(r=>setTimeout(r,600));
+    #   // 16.11.2026 (Pruefung): Auf Franzoesisch braucht der Kopf der Sektion
+    #   // zwei Zeilen und die Beschreibung drei, und der untere Rand schnitt
+    #   // das sechste Level "Médecin & assurance" mitten durch die Schrift.
+    #   // Die Seite so weit zurueckschieben, dass das Level ganz unter dem
+    #   // Rand liegt, geht nicht: dafuer fehlen 28 Punkte, und schon 12 Punkte
+    #   // ueber der Reiterleiste stuende die Leiste Lernpfad/Geschichten/
+    #   // Wiederholen halb im Bild. Darum die Reiterleiste naeher an den
+    #   // oberen Rand, hoechstens bis 0, bis keine Schriftzeile mehr am
+    #   // unteren Rand haengt (der Rand eines Schlosskreises darf, wie auf en
+    #   // und nl). Auf fr steht sie dann ganz oben am Rand; "Médecin &
+    #   // assurance" und "Verrouillé" sind ganz zu sehen. Auf 10 Zoll schnitt
+    #   // der Rand ebenso den Kopf der Sektion 5 (de, sv: bei 3 ganz zu
+    #   // sehen). Reicht auch 0 nicht (10 Zoll tr, nl, nb), kommt die Leiste
+    #   // Lernpfad/Geschichten/Wiederholen mit ins Bild, ganz und oben
+    #   // (wieder 10 bis 0 Punkte). Hilft auch das nicht, bleibt es wie
+    #   // vorher, und das Skript bricht vor dem Bild ab (seit dem
+    #   // Feinschliff 16.11.2026, mit der strengeren Messung und in halben
+    #   // Punkten; vorher stand dann nur ein Hinweis in der Ausgabe). Ganz
+    #   // oben am Rand wirkte die Reiterleiste gedraengt (fr Handy); darum
+    #   // unter 4 Punkten erst die Leiste Lernpfad/Geschichten/Wiederholen
+    #   // darueber, dann erst die Reiterleiste naeher an den Rand.
+    #   // Pruefung nach der Kopfleiste 16.11.2026: Auch 10 Punkte waren
+    #   // knapp (am Handy fr 7, mit der Leiste Lernpfad oben). Hoeher als 11
+    #   // ging die Reiterleiste nicht, dann stand die Leiste darueber halb im
+    #   // Bild. Jetzt liegt oben der Streifen (siehe __bandAn), und die
+    #   // Reiterleiste steht 0 bis 24 Punkte unter ihm, bis unten keine Zeile
+    #   // mehr haengt; geht das nicht, ebenso die Leiste Lernpfad/Geschichten/
+    #   // Wiederholen und zuletzt die Karte "Heute" (Probe 16.11.2026: am
+    #   // Handy en und nl schnitt der Rand unten ab 13 bzw. 12 Punkten
+    #   // ueber der Reiterleiste die Beschreibung des letzten Levels, mit der
+    #   // Leiste Lernpfad oben die des fuenften; mit "Heute" oben stehen drei
+    #   // Level im Bild). Geht nichts davon, bricht das Skript vor dem Bild ab.
+    #   const modus = (document.getElementById('modeWords') || {}).parentElement;
+    #   let frei = '', wer = '';
+    #   const anker = [['Reiterleiste', oben]];
+    #   if(oben === leiste) anker.push(['Lernpfad', modus], ['Heute', document.getElementById('questBox')]);
+    #   for(const [name, el] of anker){
+    #     if(!el || !el.getClientRects().length) continue;
+    #     frei = await window.__bandFrei(el, 24);
+    #     if(frei){ wer = name; break; }
+    #   }
+    #   await new Promise(r=>setTimeout(r,300));
+    #   const reiter = leiste ? leiste.querySelector('[aria-selected="true"]') : null;
+    #   return (reiter ? reiter.dataset.stufe + ' | ' : '') + 'oben ' + (frei ? wer + ', ' + frei : 'angeschnitten')
+    #     + ' | ' + k.innerText.split('\\n')[0]
     ("03-neues-wort", """
         // Den Vorfuehrstand aus 02 zurueck (A1 und A2 wieder offen)
         if(window.__bestandenVorher){ passed = window.__bestandenVorher; delete window.__bestandenVorher; }
-        // Zurueck in den Reiter von Weitermachen (A1), dort Sektion 1 auf
-        if(typeof stufeWaehlen === 'function') stufeWaehlen(stufeVon(firstOpen()));
-        const eins = SECTIONS[0].id;
-        if(offeneSektion !== eins) sektionAufklappen(eins);
+        // Zurueck in den Reiter von Weitermachen (A1), dort Sektion 1 auf -
+        // bis 18.12.2026 mit stufeWaehlen() und sektionAufklappen(). 2.0
+        // (19.12.2026): die Karte wieder bei der Sektion von Weitermachen
+        // wie auf Bild 1, dann die Lektion im neuen Aufbau (Aufgabenkarte
+        // oben, Zmaj gross, unten Weiter bzw. Pruefen).
+        karteOeffnen(CATEGORIES[firstOpen()].sektion);
         await new Promise(r=>setTimeout(r,900));
         openLevel(12); await new Promise(r=>setTimeout(r,400)); startLesson();
         await new Promise(r=>setTimeout(r,800)); scrollTo(0,0); return Lx.queue.length"""),
@@ -642,11 +809,19 @@ SCHRITTE = [
           frei = await window.__satzFrei(versuch, versuch === 11, wahl);
         }
         return q.s.text + ' | ' + (frei || 'angeschnitten')"""),
+    # 2.0 (19.12.2026): Jede Geschichte hat ihr eigenes Bild oben ("Na
+    # pijaci": der Markt). Es muss geladen sein, bevor das Bild entsteht;
+    # unten steht wie bisher die Blase mit "povrća".
     ("07-geschichte", """
         Lx = null; openStory(3); await new Promise(r=>setTimeout(r,600));
         const w = [...document.querySelectorAll('#rBody .w')].find(x => x.textContent === 'povrća');
         if(w) w.click(); await new Promise(r=>setTimeout(r,500)); stilleBitte(); scrollTo(0,0);
-        return document.getElementById('rBubble').innerText"""),
+        const bild = [...document.querySelectorAll('#rBody img')].find(i => i.offsetParent);
+        if(bild && !bild.complete) await new Promise(r => { bild.onload = bild.onerror = r; setTimeout(r, 5000); });
+        // Unter der Blase der Streifen in der Farbe der Karte (siehe __streifenUnter)
+        const blase = document.querySelector('#rBody .bubble');
+        if(blase && getComputedStyle(blase).position === 'sticky') window.__streifenUnter(blase);
+        return (bild ? bild.getAttribute('src').split('/').pop() + ' | ' : 'ohne Bild | ') + document.getElementById('rBubble').innerText"""),
     # Tablets (30.10.2026) bleiben oben stehen: seit v110 hat der Reiter
     # Wiederholen eine dritte Karte ("Heute faellig"), die Seite wurde dort
     # scrollbar, und der Bildrand schnitt Flamme und Drachen mittendurch.
@@ -675,43 +850,59 @@ SCHRITTE = [
     # "Markiert" bleibt unten angeschnitten oder steht ganz im Bild.
     # Pruefung nach der Kopfleiste 16.11.2026: am Handy mit dem Streifen oben
     # (__bandFrei statt __randFrei, siehe dort).
+    # 2.0 (19.12.2026): Der Reiter Wiederholen hat oben die Karte "Ziele",
+    # darunter "Weitermachen · Wiederholen", die drei Kacheln Heute faellig,
+    # Fehler und Markiert und die Karte "Meine Wörter" (deren Kopf am Handy
+    # ueber der Reiterleiste steht). Die Kopfleiste klebt oben und die
+    # Reiterleiste unten (siehe __deckel); die Seite bleibt darum auf allen
+    # Geraeten oben stehen, und __randFrei rollt sie hoechstens unter der
+    # Kopfleiste hinauf, bis kein Rand mehr eine Zeile schneidet. Der
+    # Ablauf mit Streifen und drei Ankern bleibt darunter als Kommentar.
     ("08-wiederholen", """
         if(window.__tagwerk01) tagwerk[today()] = JSON.parse(window.__tagwerk01);
         homeMode = 'topf'; showHome(); await new Promise(r=>setTimeout(r,600));
         scrollTo(0,0); await new Promise(r=>setTimeout(r,200));
-        const text = t('btn.weitermachen');
-        const w = [...document.querySelectorAll('button')].find(b => b.offsetParent && b.textContent.includes(text));
-        let frei = '', wie = 'ganz oben';
-        if(document.documentElement.classList.contains('gross')) frei = await window.__randFrei();
-        else if(w){
-          // Pruefung nach der Kopfleiste 16.11.2026: Bis dahin rollte die
-          // Seite hinauf, bis die Karte "Heute" oben anstiess - sie stand 6
-          // bis 7 Punkte unter dem Rand, "Weitermachen" bei de 10 (vor dem
-          // Feinschliff 16). Jetzt liegt oben der Streifen (siehe __bandAn),
-          // und unter ihm stehen der Reihe nach die Karte "Heute" ("Weiter-
-          // machen" mit seinem Schatten darunter verdeckt), "Weitermachen" und
-          // die Leiste Lernpfad/Geschichten/Wiederholen, je 0 bis 24 Punkte
-          // tiefer, bis unten keine Zeile mehr haengt.
-          const leiste = (document.getElementById('modeWords') || {}).parentElement;
-          for(const [name, el] of [['Heute', document.getElementById('questBox')], ['Weitermachen', w], ['Leiste', leiste]]){
-            if(!el || !el.getClientRects().length) continue;
-            wie = name + ' oben';
-            frei = await window.__bandFrei(el, 24);
-            if(frei) break;
-          }
-        }
-        return scrollY + ' | ' + wie + ' | ' + (frei || 'angeschnitten')"""),
+        const mw = [...document.querySelectorAll('body *')].find(e => e.children.length === 0 && e.offsetParent
+          && e.textContent.trim() === t('mw.titel'));
+        return scrollY + ' | ' + (window.__kopfFest() ? 'Kopfleiste fest' : 'ohne feste Kopfleiste')
+          + (mw ? ' | ' + mw.textContent.trim() + ' bei ' + Math.round(mw.getBoundingClientRect().top) : '')"""),
+    # Bis 18.12.2026:
+    #   const text = t('btn.weitermachen');
+    #   const w = [...document.querySelectorAll('button')].find(b => b.offsetParent && b.textContent.includes(text));
+    #   let frei = '', wie = 'ganz oben';
+    #   if(document.documentElement.classList.contains('gross')) frei = await window.__randFrei();
+    #   else if(w){
+    #     // Pruefung nach der Kopfleiste 16.11.2026: Bis dahin rollte die
+    #     // Seite hinauf, bis die Karte "Heute" oben anstiess - sie stand 6
+    #     // bis 7 Punkte unter dem Rand, "Weitermachen" bei de 10 (vor dem
+    #     // Feinschliff 16). Jetzt liegt oben der Streifen (siehe __bandAn),
+    #     // und unter ihm stehen der Reihe nach die Karte "Heute" ("Weiter-
+    #     // machen" mit seinem Schatten darunter verdeckt), "Weitermachen" und
+    #     // die Leiste Lernpfad/Geschichten/Wiederholen, je 0 bis 24 Punkte
+    #     // tiefer, bis unten keine Zeile mehr haengt.
+    #     const leiste = (document.getElementById('modeWords') || {}).parentElement;
+    #     for(const [name, el] of [['Heute', document.getElementById('questBox')], ['Weitermachen', w], ['Leiste', leiste]]){
+    #       if(!el || !el.getClientRects().length) continue;
+    #       wie = name + ' oben';
+    #       frei = await window.__bandFrei(el, 24);
+    #       if(frei) break;
+    #     }
+    #   }
+    #   return scrollY + ' | ' + wie + ' | ' + (frei || 'angeschnitten')
 ]
 
 # Wie weit __randFrei die Seite vor dem Bild verschieben darf (Punkte, siehe
 # dort). Ohne Eintrag: hinauf, bis oben etwas anstoesst, oder tiefer mit
 # mehr Rand oben. Bild 2, 4, 6 und 8 suchen ihre Lage selbst; hier wird nur
 # noch nachgeprueft.
+# 2.0 (19.12.2026): Bild 2 und 8 suchen nicht mehr selbst (kein Streifen,
+# siehe dort). Bild 2 steht mitten auf der Karte und darf auch ein Stueck
+# hinunter (hoch, bis 24 Punkte); Bild 8 steht oben und rollt hoechstens
+# unter der Kopfleiste hinauf, wie ohne Eintrag.
 SPIELRAUM = {
-    "02-amt": {"nurPruefen": True},
+    "02-amt": {"hoch": 24},
     "04-kacheln": {"nurPruefen": True},
     "06-luecke": {"nurPruefen": True},
-    "08-wiederholen": {"nurPruefen": True},
 }
 
 
@@ -807,6 +998,11 @@ def bilder_machen(sprache, ziel, chrome=None, geraet="handy", aussehen=None, ver
             anzahl = len(APP_VERSION_ZEILE.findall(f.read()))
         if anzahl != 1:
             raise SystemExit("\"const APP_VERSION = '...';\" steht %d-mal in web/index.html statt einmal" % anzahl)
+    # 2.0 (19.12.2026): ohne Fest, siehe FEST_ZEILE
+    with open(os.path.join(WEB, FEST_DATEI), encoding="utf-8") as f:
+        anzahl = f.read().count(FEST_ZEILE)
+    if anzahl != 1:
+        raise SystemExit("%r steht %d-mal in web/%s statt einmal" % (FEST_ZEILE, anzahl, FEST_DATEI.replace(os.sep, "/")))
     os.makedirs(ziel, exist_ok=True)
     srv, basis = server_starten()
     pfade = []
@@ -857,6 +1053,12 @@ def ein_lauf(browser, basis, sprache, ziel, g, geraet, farbe, version, kennung):
                                          antwort.text(), count=1)
             route.fulfill(response=antwort, body=text)
         seite.route(re.compile(r"/index\.html(\?|$)"), mit_version)
+
+    def ohne_fest(route):
+        antwort = route.fetch()
+        text = antwort.text().replace(FEST_ZEILE, FEST_ZEILE + " return '';", 1)
+        route.fulfill(response=antwort, body=text)
+    seite.route(re.compile(r"/js/drache\.js(\?|$)"), ohne_fest)
     # Den Stand auf einer leeren Seite desselben Ursprungs setzen, nicht in
     # der laufenden App: deren visibilitychange speichert beim Wegnavigieren
     # sonst den eigenen, leeren Stand darueber (wie tests_e2e/conftest.py).
@@ -905,7 +1107,8 @@ def ein_lauf(browser, basis, sprache, ziel, g, geraet, farbe, version, kennung):
             raise SystemExit("%s %s %s: ueber dem obersten Teil nur %.1f Punkte Luft statt %s%s"
                              % (sprache, geraet, name, luft[0], luft[1],
                                 "" if luft[2] or luft[0] else " (Seite nicht ganz oben, kein Streifen)"))
-        lage += " | Luft oben %.0f%s" % (luft[0], " (Streifen)" if luft[2] else "")
+        # 2.0 (19.12.2026): luft[2] nennt, was oben liegt (Kopfleiste, Streifen)
+        lage += " | Luft oben %.0f%s" % (luft[0], " (%s)" % luft[2] if luft[2] else "")
         pfad = os.path.join(ziel, name + ".png")
         for _ in range(4):
             js("return await window.__drachePausieren()")

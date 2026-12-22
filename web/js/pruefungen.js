@@ -114,7 +114,7 @@ function showTestResult(){
   abbrechenZeigen('tQuit', false);   // S18, siehe abbrechenZeigen
   $('tBody').innerHTML =
     '<div class="ergebnis-titel">'+t('level.titel',{i:levelNummer(catIdx), label:esc(c.label)})+'</div><div class="celebrate"><div class="zmaj '+(ok?'cheer':'sad')+'">'+zmaj(ok?'cheer':'sad')+'</div></div>'+
-    '<div class="result-big'+(ok?'':' fail')+'">'+Tx.right+' / '+Tx.qs.length+'</div>'+
+    '<div class="result-big'+(ok?'':' fail')+'" data-label="'+esc(t('stat.richtig'))+'">'+Tx.right+' / '+Tx.qs.length+'</div>'+
     '<div class="feedback '+(ok?'ok':'no')+'">'+(ok ? mitKonfetti(t(nextSec ? 'test.sektion_fertig' : 'test.bestanden')) : t('test.durchgefallen',{n:TEST_BESTANDEN_AB}))+'</div>'+
     questLob+erfolgLob+
     '<div class="row">'+
@@ -415,7 +415,7 @@ function einstufungEnde(){
   $('eBody').innerHTML =
     '<div class="ergebnis-titel">' + esc(t('einst.ergebnis_titel')) + '</div>' +
     '<div class="celebrate"><div class="zmaj ' + (ziel > 0 ? 'cheer' : 'idle') + '">' + zmaj(ziel > 0 ? 'cheer' : 'happy') + '</div></div>' +
-    '<div class="result-big">' + richtig + ' / ' + Ex.results.length + '</div>' +
+    '<div class="result-big" data-label="' + esc(t('stat.richtig')) + '">' + richtig + ' / ' + Ex.results.length + '</div>' +
     '<div class="feedback ok">' + esc(ziel > 0 ? t('einst.ergebnis_start', {stufe: stufeVon(ziel), n: levelNummer(ziel), label: c.label})
                                               : t('einst.ergebnis_anfang')) + '</div>' +
     (ziel > 0 ? '<div class="feedback" style="color:var(--muted)">' + esc(t('einst.ergebnis_offen')) + '</div>' : '') +
@@ -605,7 +605,7 @@ function sprungEnde(){
   $('eBody').innerHTML =
     '<div class="ergebnis-titel">' + esc(t('sprung.titel', {stufe: ziel})) + '</div>' +
     '<div class="celebrate"><div class="zmaj ' + (ok ? 'cheer' : 'sad') + '">' + zmaj(ok ? 'cheer' : 'sad') + '</div></div>' +
-    '<div class="result-big' + (ok ? '' : ' fail') + '">' + richtig + ' / ' + n + '</div>' +
+    '<div class="result-big' + (ok ? '' : ' fail') + '" data-label="' + esc(t('stat.richtig')) + '">' + richtig + ' / ' + n + '</div>' +
     '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' +
       esc(ok ? t('sprung.offen', {stufe: ziel}) : t('sprung.nicht', {ab, stufe: ziel})) + '</div>' +
     (ok ? '<div class="feedback" style="color:var(--muted)">' + esc(t('einst.ergebnis_offen')) + '</div>' : '') +

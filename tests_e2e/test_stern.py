@@ -27,8 +27,9 @@ Was hier im echten Browser nachgeprueft wird:
   - wo er steht und wo nicht: Level-Test ja; Einstufung, Ergebnis und
     Schirm ohne Leben (Lektion und Test) nein;
   - die Obergrenze von 300 - voll heisst: nichts wird still geloescht;
-  - der Reiter Wiederholen: der alte Kasten genau wie vorher, darunter
-    "Markiert" im selben Aufbau und gleich hoch, leer, ohne Leben;
+  - der Reiter Wiederholen: "Markiert" im selben Aufbau und gleich gross
+    wie "Fehler", seit 2.0 (18.12.2026) als Kacheln nebeneinander; leer,
+    ohne Leben;
   - die Markiert-Runde: bis zu zehn, die am laengsten nicht geuebten
     zuerst, der Stern bleibt nach einer richtigen Antwort, r wird gesetzt,
     eine falsche Antwort kostet ein Leben und landet im Fehler-Topf;
@@ -307,6 +308,10 @@ def test_fokus_sichtbar_mit_tastatur(seite, heute_stand):
 LAGE = """(id) => { const b = document.getElementById(id), sec = b.closest('section'), card = sec.querySelector('.card');
   const R = e => e.getBoundingClientRect();
   if(!b.hidden){ const v = R(b); if(v.top < 0 || v.bottom > innerHeight) b.scrollIntoView({block: 'center'}); }
+  // Hat die App fuer den Bogen ein Stueck gerollt (bogenPlatz), heisst "zum Stern zurueck": nach
+  // oben (Design 1.6, 14.12.2026: die Kopfzeile rollt wieder mit der Karte; am 13.12.2026 blieb
+  // sie oben stehen und deckte den Titel).
+  if(!b.hidden && scrollY > 0) window.scrollTo(0, 0);
   const kopf = sec.querySelector('.kastenkopf'), herzEl = kopf.querySelector('.kastenherz'), barEl = kopf.querySelector('.tbar');
   const s = R(b), d = R(sec.querySelector('.zmaj.mini')), k = R(kopf), herz = R(herzEl), bar = R(barEl),
         c = R(card), cs = getComputedStyle(card);
@@ -352,8 +357,40 @@ def _lage_ok(m, wo):
 
 # Breite x Hoehe: 320 ist die engste Breite (der Balken am kuerzesten),
 # 320 x 900 hatte dabei den grossen Drachen (120 px, erst unter 821 px Hoehe
-# 100 px). Design 1.6, 13.12.2026: am Handy immer 100 px neben der Blase.
+# 100 px). Design 1.6, 14.12.2026 ("Aufbau wie im Store"): Zmaj steht
+# mittig ueber der Blase und waechst mit der Hoehe (--zm in karta.css,
+# 0,34 x Hoehe - 120, zwischen 100 und 220 px; 13.12.2026: immer 100 px).
 FORMATE = [(320, 640), (320, 900), (360, 726), (390, 844), (412, 915)]
+
+
+def _drache_soll(hoehe, art="normal"):
+    # je Aufgabenart wie in karta.css (14.12.2026): Schreiben und Luecke
+    # groesser, lange Antworten untereinander klein. Seit der kompakten
+    # Karte (14.12.2026, Ajdin: "Bei der Lektion ist es zu dick und viel zu
+    # viel Platz in diesem kasten") alle kleiner, Sprechen wie normal
+    # (vorher normal .34/120/100/220, tippen .44/130/140/290,
+    # mikro .36/140/100/220, lang .26/110/90/160).
+    # Am 19.12.2026 morgens wuchs Zmaj in den freien Platz (bis zum
+    # 1,8-fachen). Seit mittags ist er wie in 1.5 in jeder Aufgabe gleich
+    # gross (Ajdin: "das springt mir zu viel"): 0,11 x Hoehe, zwischen 80
+    # und 100 px, fuer jede Art (bis dahin normal .2/40/84/130,
+    # tippen .22/40/96/150, mikro wie normal, lang .14/10/76/110).
+    # Seit 20.12.2026 groesser (Ajdin: "zmaj sollte bei den lektionen
+    # größer sein"): 0,16 x Hoehe, zwischen 96 und 150 px.
+    return min(150, max(96, .16 * hoehe))
+
+
+def _drache_ok(ist, hoehe, art):
+    return abs(ist - _drache_soll(hoehe, art)) <= 0.5
+
+
+# Welche Art hat die Aufgabe? Im Level-Test kommt sie zufaellig, und in der
+# Lektion sind die Antworten auf schmalen Handys lang (ueber 14 Zeichen).
+ART = """(id) => { const c = document.getElementById(id).closest('section').querySelector('.card');
+  if(c.querySelector('.type-input, .blank-input')) return 'tippen';
+  if(c.querySelector('.mic')) return 'mikro';
+  if(c.querySelector('.options > .opt.long')) return 'lang';
+  return 'normal'; }"""
 
 
 @pytest.mark.parametrize("breite,hoehe", FORMATE)
@@ -370,7 +407,8 @@ def test_stern_in_der_kopfzeile_rechts_neben_den_punkten(browser, basis, heute_s
         _vorspann_weg(seite)
         m = seite.js(LAGE, knopf)
         _lage_ok(m, (knopf, breite, hoehe))
-        assert m["drache"] == 100, m
+        art = seite.js(ART, knopf)
+        assert _drache_ok(m["drache"], hoehe, art), (art, _drache_soll(hoehe, art), m)
         # Vor der Antwort ganz im Bild, ohne zu scrollen
         assert seite.js("""(id) => { const r = document.getElementById(id).getBoundingClientRect();
                            return scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight; }""", knopf)
@@ -534,11 +572,10 @@ KNOPF_FARBEN = """([nr, an]) => {
   sternZeigen(b, an);
   const z = c => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
   const s = getComputedStyle(b), p = getComputedStyle(b.querySelector('path'));
-  // Design 1.6, 13.12.2026: die Karte hat keinen Grund mehr, der Stern steht
-  // in der Kopfzeile auf dem Grund der Seite (--k-grund) - dagegen messen
-  const probe = document.createElement('div'); probe.style.background = 'var(--k-grund)'; document.body.appendChild(probe);
-  const grundSeite = z(getComputedStyle(probe).backgroundColor); probe.remove();
-  return {grund: z(s.backgroundColor), strich: z(p.stroke), karte: grundSeite}; }"""
+  // Design 1.6, 14.12.2026: die Karte hat wieder ihren Grund (13.12.2026:
+  // keinen, da stand der Stern auf dem Grund der Seite) - dagegen messen
+  const karte = z(getComputedStyle(b.closest('.card')).backgroundColor);
+  return {grund: z(s.backgroundColor), strich: z(p.stroke), karte}; }"""
 
 
 def _kontrast(a, b):
@@ -605,8 +642,11 @@ def test_abbrechen_oben_links(seite, heute_stand, quit):
     name = "Lektion abbrechen" if quit == "lQuit" else seite.js("() => t('test.abbrechen')")
     assert m["imKopf"] and m["erster"] and m["linksVomBalken"] and m["zeichen"], m
     assert (m["w"], m["h"]) == (44, 44) and m["name"] == name and m["text"] == "", m
-    # 10 px der Tippflaeche ragen in den Seitenrand, das Zeichen steht buendig
-    assert -12 <= m["links"] <= 0, m
+    # 10 px der Tippflaeche ragen in den Innenrand der Karte (16 px), das
+    # Zeichen steht buendig mit dem Inhalt (Design 1.6, 14.12.2026: die
+    # Aufgabe steht wieder in einer Karte; am 13.12.2026 ragte die
+    # Tippflaeche in den Seitenrand, -12 bis 0)
+    assert 4 <= m["links"] <= 8, m
     assert m["leisten"] == 0 and m["sterne"] == 1, m
     assert seite.fehler == []
 
@@ -822,15 +862,6 @@ def test_obergrenze_beim_laden(seite, heute_stand):
 # Reiter Wiederholen
 # ---------------------------------------------------------------------------
 
-# Der alte Kasten, wie showTopf() ihn bis zum 19.10.2026 baute - Zeichen fuer Zeichen.
-TOPF_ALT = """() => {
-  const n = Object.keys(topf).length;
-  let html = '<h2>' + esc(t('topf.titel')) + '</h2><div class="desc">' + esc(t('topf.desc')) + '</div>';
-  if(!n) return html + '<div class="topfleer">' + esc(t('topf.leer')) + '</div>';
-  return html + '<div class="topfzahl">' + n + '</div><div class="topfwort">' + esc(tp('topf.anzahl', n)) + '</div>'
-              + '<div class="row"><button class="btn know" id="topfLos">' + esc(t('topf.start')) + '</button></div>';
-}"""
-
 FUELLEN = """([nTopf, nStern]) => {
   const ids = [...new Map(CATEGORIES.flatMap(c => c.words).map(w => [w.id, w])).keys()];
   topf = {}; stern = {};
@@ -839,60 +870,52 @@ FUELLEN = """([nTopf, nStern]) => {
   saveProgress(); homeMode = 'topf'; showHome();
 }"""
 
-KAESTEN = """() => {
-  const tb = document.getElementById('topfBox'), sb = document.getElementById('sternBox');
-  const txt = s => { const e = sb.querySelector(s); return e ? e.textContent.trim() : null; };
-  // der Aufbau: je Kind Tag, Klasse, Hoehe, Schrift und Abstaende
-  const bau = box => [...box.children].map(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect();
-    return [e.tagName, e.className, +r.height.toFixed(2), s.fontSize, s.fontWeight, s.fontFamily, s.color,
-            s.marginTop, s.marginBottom, s.textAlign]; });
-  const leer = sb.querySelector('.topfleer');
-  const titelStern = sb.querySelector('h2 > svg.sternsym');
-  const w = document.getElementById('weiterKnopf');
-  return {topfHtml: tb.innerHTML, topfKlasse: tb.className,
-          reihenfolge: tb.nextElementSibling === sb,
-          sternKlasse: sb.className, sichtbar: sb.offsetParent !== null,
-          topfBau: bau(tb), sternBau: bau(sb),
-          topfH: +tb.getBoundingClientRect().height.toFixed(2), sternH: +sb.getBoundingClientRect().height.toFixed(2),
-          titel: txt('h2'), desc: txt('.desc'), zahl: txt('.topfzahl'), wort: txt('.topfwort'),
-          knopf: txt('#sternLos'), knopfKlasse: sb.querySelector('#sternLos') && sb.querySelector('#sternLos').className,
-          titelStern: titelStern && {gold: titelStern.classList.contains('an'), w: titelStern.getAttribute('width'),
-                                      versteckt: titelStern.getAttribute('aria-hidden')},
-          leer: leer && [...leer.childNodes].map(n => n.nodeType === 3 ? n.textContent : '[' + n.getAttribute('aria-label') + ']').join(''),
-          leerStern: leer && leer.querySelector('svg') && {rolle: leer.querySelector('svg').getAttribute('role'),
-                                                          w: leer.querySelector('svg').getAttribute('width')},
+# Seit 2.0 (18.12.2026, "Meine Woerter" Fassung B) sind "Fehler" und
+# "Markiert" zwei von drei Kacheln nebeneinander (kachelZeigen): die ganze
+# Kachel ist der Knopf, sternLos/topfLos nur, wenn sie eine Runde startet.
+KACHELN = """() => {
+  const kachel = id => { const b = document.getElementById(id), k = b.querySelector('.kachel'), r = k.getBoundingClientRect();
+    return {klasse: b.className, id: k.id || null, name: k.getAttribute('aria-label'),
+            zahl: b.querySelector('.topfzahl').textContent, wort: b.querySelector('.topfwort').textContent,
+            kinder: [...k.children].map(e => e.className),
+            h: +r.height.toFixed(2), b: +r.width.toFixed(2), oben: +r.top.toFixed(2)}; };
+  const w = document.getElementById('weiterKnopf'), leben = document.getElementById('lebenBox');
+  return {topf: kachel('topfBox'), stern: kachel('sternBox'),
+          reihenfolge: document.getElementById('topfBox').nextElementSibling === document.getElementById('sternBox'),
+          bild: getComputedStyle(document.querySelector('#sternBox .kachelbild')).backgroundImage,
           notizen: document.querySelectorAll('#topfHome .note').length,
+          leben: leben.hidden ? null : leben.querySelector('.note').textContent.trim(),
           weiter: w.style.display, weiterText: w.textContent.trim()};
 }"""
 
+# Was die kurze Meldung nach dem Antippen sagt; der Stern darin als [Name]
+MELDUNG = """() => { const k = document.querySelector('.kurznote'), s = k && k.querySelector('svg');
+  return k && {text: [...k.childNodes].map(n => n.nodeType === 3 ? n.textContent : '[' + n.getAttribute('aria-label') + ']').join(''),
+               rolle: k.getAttribute('role'), stern: s && {rolle: s.getAttribute('role'), w: s.getAttribute('width')}}; }"""
+
 
 @pytest.mark.parametrize("breite", [412, 360])
-def test_reiter_wiederholen_zeigt_beide_kaesten_im_selben_aufbau(browser, basis, heute_stand, breite):
+def test_reiter_wiederholen_zeigt_beide_kacheln_im_selben_aufbau(browser, basis, heute_stand, breite):
     ctx = browser.new_context(viewport={"width": breite, "height": 915}, locale="de-DE", service_workers="block")
     seite = Seite(ctx.new_page(), basis)
     try:
         seite.starten(stand=heute_stand())
         seite.js(FUELLEN, [3, 8])
-        k = seite.js(KAESTEN)
-        assert k["topfHtml"] == seite.js(TOPF_ALT), "der Kasten fuer Fehler hat sich veraendert"
-        assert k["topfKlasse"] == "section"
-        assert k["reihenfolge"], "Markiert gehoert direkt unter den alten Kasten"
-        assert k["sichtbar"] and k["sternKlasse"] == "section"
-        assert k["titel"] == "Markiert"
-        assert k["desc"] == ("Hier landen Aufgaben, die du mit dem Stern markierst. "
-                             "Sie bleiben, bis du den Stern wieder wegnimmst.")
-        assert k["zahl"] == "8" and k["wort"] == "Aufgaben markiert"
-        assert k["knopf"] == "Runde starten" and k["knopfKlasse"] == "btn know"
-        assert k["titelStern"] == {"gold": True, "w": "22", "versteckt": "true"}
-        assert k["leer"] is None
-        # gleicher Aufbau, gleiche Masse - Kind fuer Kind und als Ganzes
-        assert len(k["topfBau"]) == len(k["sternBau"]) == 5
-        for a, b in zip(k["topfBau"], k["sternBau"]):
-            assert a[1:] == b[1:] and a[0] == b[0], (a, b)
-        assert k["topfH"] == k["sternH"], (k["topfH"], k["sternH"])
-        # Einzahl
+        k = seite.js(KACHELN)
+        assert k["reihenfolge"], "Markiert steht direkt neben Fehler"
+        assert k["topf"]["klasse"] == k["stern"]["klasse"] == "section"
+        assert (k["topf"]["id"], k["topf"]["zahl"], k["topf"]["wort"]) == ("topfLos", "3", "Fehler")
+        assert (k["stern"]["id"], k["stern"]["zahl"], k["stern"]["wort"]) == ("sternLos", "8", "Markiert")
+        assert k["stern"]["name"] == "Markiert: 8 Aufgaben markiert"
+        assert "symbole/stern.webp" in k["bild"]
+        # gleicher Aufbau, gleiche Masse, in einer Reihe
+        assert k["topf"]["kinder"] == k["stern"]["kinder"] == ["kachelbild", "topfzahl", "topfwort"]
+        for m in ("h", "b", "oben"):
+            assert abs(k["topf"][m] - k["stern"][m]) < 0.5, (m, k["topf"][m], k["stern"][m])
+        assert k["leben"] is None and k["notizen"] == 0
+        # Einzahl, im Namen
         seite.js(FUELLEN, [3, 1])
-        assert seite.js(KAESTEN)["wort"] == "Aufgabe markiert"
+        assert seite.js(KACHELN)["stern"]["name"] == "Markiert: 1 Aufgabe markiert"
         assert seite.fehler == []
     finally:
         ctx.close()
@@ -901,49 +924,53 @@ def test_reiter_wiederholen_zeigt_beide_kaesten_im_selben_aufbau(browser, basis,
 def test_reiter_wiederholen_leer(seite, heute_stand):
     seite.starten(stand=heute_stand())
     seite.js(FUELLEN, [0, 0])
-    k = seite.js(KAESTEN)
-    assert k["topfHtml"] == seite.js(TOPF_ALT)
-    assert k["sternKlasse"] == "section"
-    assert k["leer"] == "Noch nichts markiert. Tippe in einer Aufgabe oben rechts auf [Stern]."
-    assert k["leerStern"] == {"rolle": "img", "w": "17"}
-    assert k["titelStern"] == {"gold": False, "w": "22", "versteckt": "true"}
-    assert k["knopf"] is None and k["zahl"] is None
-    # Aufbau wie der leere alte Kasten: h2, .desc, .topfleer
-    assert [x[:2] for x in k["sternBau"]] == [x[:2] for x in k["topfBau"]] == \
-        [["H2", ""], ["DIV", "desc"], ["DIV", "topfleer"]]
+    k = seite.js(KACHELN)
+    assert k["stern"]["zahl"] == k["topf"]["zahl"] == "0"
+    assert k["stern"]["id"] is None and k["topf"]["id"] is None
+    assert k["stern"]["name"] == "Markiert: 0 Aufgaben markiert"
+    # Antippen sagt den Satz des alten leeren Kastens, der Stern als Bild darin
+    seite.page.click("#sternBox .kachel")
+    assert seite.js(MELDUNG) == {"text": "Noch nichts markiert. Tippe in einer Aufgabe oben rechts auf [Stern].",
+                                 "rolle": "status", "stern": {"rolle": "img", "w": "17"}}
+    assert seite.js("() => !Lx || Lx.quelle !== 'stern'")
+    seite.page.click("#topfBox .kachel")
+    assert seite.js(MELDUNG)["text"] == seite.js("() => t('topf.leer')")
+    assert k["leben"] is None
     assert seite.fehler == []
 
 
 def test_reiter_wiederholen_ohne_leben(seite, heute_stand):
-    """Ohne Leben keine Runde, auch nicht aus "Markiert": der Kasten zeigt
-    dann wie der darueber den Hinweis und die Wege zu einem Leben. Wachsen
-    Leben nach, kommt "Runde starten" in beiden zurueck."""
+    """Ohne Leben keine Runde, auch nicht aus "Markiert": unter den Kacheln
+    steht einmal der Hinweis mit den Wegen zu einem Leben, und die Kacheln
+    sagen ihn beim Antippen. Wachsen Leben nach, starten beide wieder."""
     seite.starten(stand=heute_stand(leben={"anzahl": 0, "zeit": 4102444800000}))
     seite.js(FUELLEN, [3, 2])
-    k = seite.js(KAESTEN)
-    assert k["knopf"] is None and seite.js("() => !document.getElementById('topfLos')")
-    assert k["zahl"] == "2"
-    assert k["notizen"] == 2
-    assert seite.js("() => document.querySelector('#sternBox .note').textContent === "
-                    "document.querySelector('#topfBox .note').textContent")
+    note = seite.js("() => t('level.keine_leben', {zeit: fmtMin(nextLifeIn())})")
+    k = seite.js(KACHELN)
+    assert k["stern"]["id"] is None and k["topf"]["id"] is None
+    assert k["stern"]["zahl"] == "2" and k["topf"]["zahl"] == "3"
+    assert k["notizen"] == 1 and k["leben"] == note
+    seite.page.click("#sternBox .kachel")
+    assert seite.js(MELDUNG)["text"] == note
     seite.js(FUELLEN, [0, 2])
-    k = seite.js(KAESTEN)
-    assert k["knopf"] is None
-    assert k["notizen"] == 1 and seite.js("() => !!document.querySelector('#sternBox .note')")
+    k = seite.js(KACHELN)
+    assert k["stern"]["id"] is None and k["notizen"] == 1 and k["leben"] == note
     seite.js("() => startStern()")
     assert seite.js("() => !Lx || Lx.quelle !== 'stern'"), "ohne Leben darf keine Runde starten"
     seite.js(FUELLEN, [3, 2])
     seite.js("() => { lives = {anzahl: 3, zeit: Date.now()}; topfNachziehen(); }")
     assert seite.js("() => !!document.getElementById('sternLos') && !!document.getElementById('topfLos')")
+    k = seite.js(KACHELN)
+    assert k["leben"] is None and k["notizen"] == 0
     assert seite.fehler == []
 
 
 def test_weitermachen_knopf_unveraendert(seite, heute_stand):
     seite.starten(stand=heute_stand())
     seite.js(FUELLEN, [0, 4])
-    assert seite.js(KAESTEN)["weiter"] == "none", "nur Sterne: Weitermachen startet keine Markiert-Runde"
+    assert seite.js(KACHELN)["weiter"] == "none", "nur Sterne: Weitermachen startet keine Markiert-Runde"
     seite.js(FUELLEN, [3, 4])
-    k = seite.js(KAESTEN)
+    k = seite.js(KACHELN)
     assert k["weiter"] == "" and k["weiterText"] == "Weitermachen · Wiederholen"
     seite.page.click("#weiterKnopf")
     lage = seite.js("() => ({quelle: Lx.quelle, alleImTopf: Lx.queue.every(a => topfSchluessel(a) in topf)})")

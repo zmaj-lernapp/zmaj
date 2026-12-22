@@ -229,51 +229,76 @@ function lektionVerlassen(){ if(Lx && Lx.topf) topfSeite(); else showLevelHome()
    am 29.10.2026 als dritter dazu und steht seit dem 20.11.2026 ganz oben
    (O10, Ajdin: "ja mach die heute fällig ganz nach oben"). Die Kaesten
    selbst bauen sich wie vorher; nur der Hinweis ohne Leben steht jetzt
-   zuerst bei "Heute faellig", siehe karteiKasten. */
+   zuerst bei "Heute faellig", siehe karteiKasten.
+   Seit 2.0 (Ajdin 15.12.2026: "die 3 jetzigen etwas kleiner machen", am
+   18.12.2026 Fassung B aus Release/Design_1.6/meine_woerter) sind die drei
+   Kaesten drei kleine Kacheln nebeneinander, in derselben Reihenfolge.
+   Darunter steht einmal der Hinweis ohne Leben (lebenKasten) und die Karte
+   "Meine Woerter" (meineWoerter). */
 function showTopf(){
   karteiKasten();
   topfKasten();
   sternKasten();
+  lebenKasten();
+  meineWoerter();
 }
+/* Eine Kachel (2.0): Bild, Zahl, kurzer Name, und die ganze Kachel ist der
+   Knopf. Die langen Erklaerungen der alten Kaesten (.desc) stehen nicht
+   mehr da, die Seite soll kurz bleiben. Mit etwas darin und mit Leben
+   startet sie die Runde und heisst wie der alte Knopf karteiLos, topfLos
+   oder sternLos - topfNachziehen() fragt nach diesen Kennungen. Sonst sagt
+   sie beim Antippen kurz, warum nichts kommt: leer den Satz von frueher
+   (leer), ohne Leben den Hinweis, der darunter im lebenKasten steht.
+   Vorgelesen wird alles in einem: "Heute fällig: 12 Wörter warten". */
+function kachelZeigen(box, n, name, wort, losId, start, leer){
+  const los = n > 0 && livesNow() > 0;
+  box.innerHTML = '<button type="button" class="kachel"' + (los ? ' id="' + losId + '"' : '') +
+    ' aria-label="' + esc(name + ': ' + n + ' ' + wort) + '"><span class="kachelbild" aria-hidden="true"></span>' +
+    '<span class="topfzahl" aria-hidden="true">' + n + '</span><span class="topfwort" aria-hidden="true">' + esc(name) + '</span></button>';
+  box.firstChild.addEventListener('click', los ? () => start()
+    : n ? () => kurzMeldung(t('level.keine_leben', {zeit: fmtMin(nextLifeIn())})) : () => leer());
+}
+/* Die Kachel "Fehler" (bis 2.0 der Kasten "Wiederholen"). */
 function topfKasten(){
   const box = $('topfBox');
   if(!box) return;
   topfAufraeumen();
   const n = topfAnzahl();
-  let html = '<h2>' + esc(t('topf.titel')) + '</h2><div class="desc">' + esc(t('topf.desc')) + '</div>';
-  if(!n){
-    box.innerHTML = html + '<div class="topfleer">' + esc(t('topf.leer')) + '</div>';
+  kachelZeigen(box, n, t('topf.kachel'), tp('topf.anzahl', n), 'topfLos', startTopf, () => kurzMeldung(t('topf.leer')));
+}
+/* Ohne Leben dieselben zwei Wege wie in der Levelansicht (Video,
+   Muenzen). Bis 1.5 stand der Hinweis in einem der drei Kaesten, nie in
+   mehreren (Pruefung vom 29.10.2026: sonst derselbe lange Text bis zu
+   dreimal), seit dem 20.11.2026 zuerst bei "Heute faellig" (O10). Seit
+   2.0 steht er einmal ueber die ganze Breite unter den Kacheln, sobald eine
+   von ihnen etwas hat. Die Kennungen karteiAd, karteiCoin und karteiVoll
+   bleiben: zeigeWerbung() zeichnet nach dem Video ueber karteiAd den
+   Reiter neu. */
+function lebenKasten(){
+  const box = $('lebenBox');
+  if(!box) return;
+  if(livesNow() > 0 || !(karteiHeute().length || topfAnzahl() || sternAnzahl())){
+    box.hidden = true;
+    box.innerHTML = '';
     return;
   }
-  html += '<div class="topfzahl">' + n + '</div><div class="topfwort">' + esc(tp('topf.anzahl', n)) + '</div>';
-  if(livesNow() > 0){
-    html += '<div class="row"><button class="btn know" id="topfLos"></button></div>';
-    box.innerHTML = html;
-    $('topfLos').textContent = t('topf.start');
-    $('topfLos').addEventListener('click', startTopf);
-    return;
-  }
-  /* Ohne Leben dieselben zwei Wege wie in der Levelansicht. Steht der
-     Hinweis schon im Kasten "Heute faellig" darueber (seit 20.11.2026 ganz
-     oben, O10), bleiben hier Zahl und Wort - wie dort bis dahin. */
-  if(karteiHeute().length){ box.innerHTML = html; return; }
   const herz = VERBRAUCH.find(w => w.id === 'herz');
   const perVideo = werbungErlaubt(true);
   const perMuenzen = muenzen() >= herz.preis && herz.geht();
-  html += '<div class="note">' + esc(t('level.keine_leben', {zeit: fmtMin(nextLifeIn())})) + '</div>' +
+  box.innerHTML = '<div class="note">' + esc(t('level.keine_leben', {zeit: fmtMin(nextLifeIn())})) + '</div>' +
     ((perVideo || perMuenzen) ?
       '<div class="row schmal">' +
-        (perVideo ? '<button class="btn ghost" id="topfAd"></button>' : '') +
-        (perMuenzen ? '<button class="btn ghost" id="topfCoin"></button>' : '') +
+        (perVideo ? '<button class="btn ghost" id="karteiAd"></button>' : '') +
+        (perMuenzen ? '<button class="btn ghost" id="karteiCoin"></button>' : '') +
       '</div>' : '') +
-    vollZeileLeben('topfVoll');
-  box.innerHTML = html;
-  if($('topfAd')){ $('topfAd').innerHTML = mitSymbol('herz', esc(t('werbung.leben_holen'))); $('topfAd').addEventListener('click', werbungFuerLeben); }
-  if($('topfCoin')){
-    $('topfCoin').innerHTML = t('lektion.leben_muenzen', symbolTexte({n: herz.preis}));
-    $('topfCoin').addEventListener('click', ()=>{ kaufe('herz'); renderLives(); showTopf(); });
+    vollZeileLeben('karteiVoll');
+  box.hidden = false;
+  if($('karteiAd')){ $('karteiAd').innerHTML = mitSymbol('herz', esc(t('werbung.leben_holen'))); $('karteiAd').addEventListener('click', werbungFuerLeben); }
+  if($('karteiCoin')){
+    $('karteiCoin').innerHTML = t('lektion.leben_muenzen', symbolTexte({n: herz.preis}));
+    $('karteiCoin').addEventListener('click', ()=>{ kaufe('herz'); renderLives(); showTopf(); });
   }
-  vollZeileHorchen('topfVoll');
+  vollZeileHorchen('karteiVoll');
 }
 /* Ohne Argumente: beide haengen auch direkt als Klick-Horcher und als
    onclick des Weitermachen-Knopfs, und der Klick kaeme sonst als Quelle an. */
@@ -326,10 +351,11 @@ function topfEnde(){
   abbrechenZeigen('lQuit', false);   // S18, siehe abbrechenZeigen
   $('lBody').innerHTML =
     '<div class="ergebnis-titel">' + mitKonfetti(t('topf.fertig')) + '</div><div class="celebrate"><div class="zmaj cheer">' + zmaj('cheer') + '</div></div>' +
-    '<div class="result-big">' + Lx.right + ' / ' + scored + '</div>' +
-    '<div class="stats"><div class="stat"><b>' + rest + '</b>' + esc(tp(mitStern ? 'stern.rest' : (mitKartei ? 'kartei.rest' : 'topf.rest'), rest)) + '</div>' +
-      '<div class="stat"><b>' + flammeHtml() + ' ' + streak() + '</b>' + tp('stat.tage_folge', streak()) + '</div>' +
-      '<div class="stat"><b>' + herzSymbol() + ' ' + (unlimited() ? '∞' : livesNow()) + '</b>' + t('stat.leben') + '</div></div>' +
+    (Lx.right === scored && scored > 0 ? '<div class="ergebnis-lob">' + esc(t('lektion.fehlerfrei')) + '</div>' : '') +   // wie lessonEnd (13.12.2026)
+    '<div class="result-big" data-label="' + esc(t('stat.richtig')) + '">' + Lx.right + ' / ' + scored + '</div>' +
+    '<div class="stats"><div class="stat st-neu"><b>' + rest + '</b>' + esc(tp(mitStern ? 'stern.rest' : (mitKartei ? 'kartei.rest' : 'topf.rest'), rest)) + '</div>' +
+      '<div class="stat st-serie"><b>' + flammeHtml() + ' ' + streak() + '</b>' + tp('stat.tage_folge', streak()) + '</div>' +
+      '<div class="stat st-leben"><b>' + herzSymbol() + ' ' + (unlimited() ? '∞' : livesNow()) + '</b>' + t('stat.leben') + '</div></div>' +
     (rest === 0 && !mitStern ? '<div class="feedback ok">' + esc(t(mitKartei ? 'kartei.alles' : 'topf.alles')) + '</div>' : '') +
     (newDay ? '<div class="feedback ok">' + t('lektion.heute_geuebt') + '</div>' : '') +
     questLob + erfolgLob +
@@ -523,47 +549,22 @@ function sternRunde(){
    darueber (topfKasten): dieselben Klassen, dieselbe Zahl, derselbe Knopf.
    Neu ist nur der Stern vor dem Titel - gold, sobald etwas markiert ist.
    Ohne Leben wie der Kasten darueber: kein "Runde starten", dafuer der
-   Hinweis und dieselben zwei Wege zu einem Leben. */
+   Hinweis und dieselben zwei Wege zu einem Leben.
+   Seit 2.0 die dritte Kachel (kachelZeigen), der Hinweis ohne Leben steht
+   im lebenKasten. Leer sagt sie beim Antippen den Satz des alten leeren
+   Kastens, mit dem Stern als Bild darin (sternLeerMelden). */
 function sternKasten(){
   const box = $('sternBox');
   if(!box) return;
   const n = sternAnzahl();
-  let html = '<h2 id="sternTitel">' + sternSvg(n > 0, 22) + esc(t('stern.titel')) + '</h2><div class="desc">' + esc(t('stern.desc')) + '</div>';
-  if(!n){
-    /* {stern} im Text ist der Stern selbst, als Bild mit Namen */
-    const teile = t('stern.leer').split('{stern}');
-    box.innerHTML = html + '<div class="topfleer">' + esc(teile[0]) +
-      (teile.length > 1 ? sternSvg(false, 17, true) + esc(teile.slice(1).join('')) : '') + '</div>';
-    return;
-  }
-  html += '<div class="topfzahl">' + n + '</div><div class="topfwort">' + esc(tp('stern.anzahl', n)) + '</div>';
-  if(livesNow() > 0){
-    /* aria-describedby: zwei Knoepfe "Runde starten" auf einer Seite - der
-       Screenreader sagt dazu, zu welchem Kasten dieser gehoert. */
-    html += '<div class="row"><button class="btn know" id="sternLos" aria-describedby="sternTitel"></button></div>';
-    box.innerHTML = html;
-    $('sternLos').textContent = t('topf.start');
-    $('sternLos').addEventListener('click', startStern);
-    return;
-  }
-  if(karteiHeute().length){ box.innerHTML = html; return; }   // Hinweis steht oben bei "Heute faellig" (O10)
-  const herz = VERBRAUCH.find(w => w.id === 'herz');
-  const perVideo = werbungErlaubt(true);
-  const perMuenzen = muenzen() >= herz.preis && herz.geht();
-  html += '<div class="note">' + esc(t('level.keine_leben', {zeit: fmtMin(nextLifeIn())})) + '</div>' +
-    ((perVideo || perMuenzen) ?
-      '<div class="row schmal">' +
-        (perVideo ? '<button class="btn ghost" id="sternAd"></button>' : '') +
-        (perMuenzen ? '<button class="btn ghost" id="sternCoin"></button>' : '') +
-      '</div>' : '') +
-    vollZeileLeben('sternVoll');
-  box.innerHTML = html;
-  if($('sternAd')){ $('sternAd').innerHTML = mitSymbol('herz', esc(t('werbung.leben_holen'))); $('sternAd').addEventListener('click', werbungFuerLeben); }
-  if($('sternCoin')){
-    $('sternCoin').innerHTML = t('lektion.leben_muenzen', symbolTexte({n: herz.preis}));
-    $('sternCoin').addEventListener('click', ()=>{ kaufe('herz'); renderLives(); showTopf(); });
-  }
-  vollZeileHorchen('sternVoll');
+  kachelZeigen(box, n, t('stern.titel'), tp('stern.anzahl', n), 'sternLos', startStern, sternLeerMelden);
+}
+function sternLeerMelden(){
+  const teile = t('stern.leer').split('{stern}');
+  kurzMeldung(teile.join(t('stern.symbol')));
+  /* {stern} im Text ist der Stern selbst, als Bild mit Namen */
+  const el = document.querySelector('.kurznote');
+  if(el && teile.length > 1) el.innerHTML = esc(teile[0]) + sternSvg(false, 17, true) + esc(teile.slice(1).join(''));
 }
 
 /* =================== LERNKARTEI ===================
@@ -801,51 +802,16 @@ function karteiRunde(){
   return runde;
 }
 function startKartei(){ rundeStarten('kartei'); }
-/* Der Kasten "Heute faellig: n" im Reiter Wiederholen (Ajdin am
-   28.10.2026), gebaut wie die zwei anderen: dieselben Klassen, dieselbe
-   Zahl, derselbe Knopf, ohne Leben derselbe Hinweis und dieselben Wege zu
-   einem Leben. Bis zum 20.11.2026 stand er als dritter unter "Wiederholen"
-   und "Markiert", seitdem ganz oben (O10, siehe showTopf).
-   Den Hinweis ohne Leben zeigte er bis dahin nur, wenn keiner der Kaesten
-   darueber ihn schon zeigte (29.10.2026, Pruefung): sonst stand derselbe
-   lange Text mit denselben Knoepfen bis zu dreimal untereinander. Jetzt
-   ist er oben und zeigt ihn immer; die zwei darunter lassen ihn dann weg
-   und behalten Zahl und Wort (topfKasten, sternKasten). */
+/* "Heute faellig: n" im Reiter Wiederholen (Ajdin am 28.10.2026). Bis
+   zum 20.11.2026 der dritte Kasten unter "Wiederholen" und "Markiert",
+   dann ganz oben (O10, siehe showTopf). Seit 2.0 (18.12.2026) die erste
+   der drei Kacheln (kachelZeigen); der Hinweis ohne Leben steht nicht
+   mehr hier, sondern einmal darunter im lebenKasten. */
 function karteiKasten(){
   const box = $('karteiBox');
   if(!box) return;
   const n = karteiHeute().length;
-  let html = '<h2 id="karteiTitel">' + esc(t('kartei.titel')) + '</h2><div class="desc">' + esc(t('kartei.desc')) + '</div>';
-  if(!n){
-    box.innerHTML = html + '<div class="topfleer">' + esc(t('kartei.leer')) + '</div>';
-    return;
-  }
-  html += '<div class="topfzahl">' + n + '</div><div class="topfwort">' + esc(tp('kartei.anzahl', n)) + '</div>';
-  if(livesNow() > 0){
-    /* aria-describedby wie bei "Markiert": drei Knoepfe "Runde starten". */
-    html += '<div class="row"><button class="btn know" id="karteiLos" aria-describedby="karteiTitel"></button></div>';
-    box.innerHTML = html;
-    $('karteiLos').textContent = t('topf.start');
-    $('karteiLos').addEventListener('click', startKartei);
-    return;
-  }
-  const herz = VERBRAUCH.find(w => w.id === 'herz');
-  const perVideo = werbungErlaubt(true);
-  const perMuenzen = muenzen() >= herz.preis && herz.geht();
-  html += '<div class="note">' + esc(t('level.keine_leben', {zeit: fmtMin(nextLifeIn())})) + '</div>' +
-    ((perVideo || perMuenzen) ?
-      '<div class="row schmal">' +
-        (perVideo ? '<button class="btn ghost" id="karteiAd"></button>' : '') +
-        (perMuenzen ? '<button class="btn ghost" id="karteiCoin"></button>' : '') +
-      '</div>' : '') +
-    vollZeileLeben('karteiVoll');
-  box.innerHTML = html;
-  if($('karteiAd')){ $('karteiAd').innerHTML = mitSymbol('herz', esc(t('werbung.leben_holen'))); $('karteiAd').addEventListener('click', werbungFuerLeben); }
-  if($('karteiCoin')){
-    $('karteiCoin').innerHTML = t('lektion.leben_muenzen', symbolTexte({n: herz.preis}));
-    $('karteiCoin').addEventListener('click', ()=>{ kaufe('herz'); renderLives(); showTopf(); });
-  }
-  vollZeileHorchen('karteiVoll');
+  kachelZeigen(box, n, t('kartei.titel'), tp('kartei.anzahl', n), 'karteiLos', startKartei, () => kurzMeldung(t('kartei.leer')));
 }
 /* Der rote Zaehler am Reiter Wiederholen (O10, Ajdin am 20.11.2026: "ja
    mach die heute fällig ganz nach oben und mach so eine rote mitteilung
@@ -881,6 +847,336 @@ function faelligNachziehen(){
   if(faelligTag === karteiTag() || !sichtbar('pfad')) return;
   faelligZaehler();
   if(homeMode === 'topf') showTopf();
+}
+
+/* =================== MEINE WOERTER ===================
+   Wunsch einer Nutzerin aus dem Formular vom 15.12.2026: alle gelernten
+   Woerter an einer Stelle. Ajdin: "wir machen das in den update 2.0 weil
+   es zum app design dazugehoert" und "die such funktion ist eine perfekte
+   idee"; am 18.12.2026 Fassung B gewaehlt (Release/Design_1.6/
+   meine_woerter): unter den drei Kacheln eine Karte mit Bild, Titel, Zahl
+   und Suchfeld, darunter die Stufen-Reiter und die Themen der Stufe, jedes
+   klappt auf.
+   Gezeigt wird nur Gelerntes (known) ohne den Zahnarzt-Teil, in den Zeilen
+   der Wortliste eines Levels (wortzeilen in start.js): dieselbe
+   Uebersetzung, derselbe Ton wie dort. Der Stern ist der Stern der
+   Aufgaben ('w:' + id), es gibt keinen zweiten Speicher.
+   Ueber 8.000 Woerter: gezeichnet wird nur, was aufgeklappt ist, und von
+   den Treffern je MW_STUECK; die Suche wartet MW_WARTE ms auf das naechste
+   Zeichen, sonst rechnete jeder Tastendruck die ganze Liste. */
+const MW_STUECK = 100, MW_WARTE = 160;
+const mw = {stufe: null, offen: new Set(), filter: 'alle', such: '', zeigen: MW_STUECK, uhr: 0, daten: null, sprache: null};
+const MW_ZEICHEN = /[̀-ͯ]/g;
+const mwZahl = n => typeof zahlText === 'function' ? zahlText(n) : String(n);
+/* Fuer die Suche: klein und ohne Akzente, "cevap" findet "ćevap", "cafe"
+   findet "café". đ laesst sich nicht zerlegen und bleibt; mwMuster()
+   laesst dafuer d und dj gelten. */
+const mwGlatt = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(MW_ZEICHEN, '');
+/* Aus der Eingabe ein Muster fuer den geglaetteten Text: d findet auch đ,
+   dj und đ finden beide Schreibweisen (Djak, Đak), ss und ß ebenso.
+   Mehrere Leerzeichen zaehlen wie eines. */
+function mwMuster(q){
+  const g = mwGlatt(q).replace(/\s+/g, ' ').trim();
+  if(!g) return null;
+  let s = '';
+  for(let i = 0; i < g.length; i++){
+    const c = g[i], n = g[i + 1];
+    if(c === 'd' && n === 'j'){ s += '(?:đ|dj)'; i++; }
+    else if(c === 's' && n === 's'){ s += '(?:ß|ss)'; i++; }
+    else if(c === 'đ') s += '(?:đ|dj)';
+    else if(c === 'ß') s += '(?:ß|ss)';
+    else if(c === 'd') s += '[dđ]';
+    else if(c === ' ') s += '\\s+';
+    else s += c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  const re = new RegExp(s);
+  re.ganz = new RegExp('^(?:' + s + ')$');   // fuer mwRang: genau dieses Wort
+  return re;
+}
+/* Wo eine Fundstelle beginnt und endet, gilt im geglaetteten Text. Hier
+   wird sie Zeichen fuer Zeichen auf den echten Text zurueckgelegt, damit
+   <mark> genau "ćevap" umfasst, auch wenn ein Akzent als eigenes Zeichen
+   dasteht. */
+function mwMarke(text, re){
+  text = String(text == null ? '' : text);
+  if(!re) return esc(text);
+  let g = '', i = 0;
+  const von = [];
+  for(const ch of text){
+    const k = mwGlatt(ch);
+    for(let j = 0; j < k.length; j++){ g += k[j]; von.push(i); }
+    i += ch.length;
+  }
+  const m = re.exec(g);
+  if(!m || !m[0]) return esc(text);
+  const a = von[m.index], z = m.index + m[0].length;
+  const e = Math.max(a + 1, z < von.length ? von[z] : text.length);
+  return esc(text.slice(0, a)) + '<mark>' + esc(text.slice(a, e)) + '</mark>' + esc(text.slice(e));
+}
+/* 0: genau das Gesuchte (eine der Formen "kahva / kafa", ohne Klammer
+   und Satzzeichen), 1: der Text beginnt damit, 2: ein Wort darin, 3: sonst
+   irgendwo, 9: nicht gefunden. Wer "kafa" sucht, will "kahva / kafa" vor
+   "kafana" (Pruefbild vom 18.12.2026), wer "Kaffee" sucht, "Kaffee
+   (Akk.)" vor "Kaffeemaschine". */
+const mwTeile = g => g.replace(/\([^)]*\)/g, ' ').split(/\s*[\/,;]\s*/)
+  .map(x => x.replace(/^[\s"'„“”‚‘’¿¡.!?:…-]+|[\s"'„“”‚‘’.!?:…-]+$/g, '')).filter(Boolean);
+function mwRang(re, g, teile){
+  const m = re.exec(g);
+  if(!m) return 9;
+  if(teile.some(x => re.ganz.test(x))) return 0;
+  return m.index === 0 ? 1 : (/[\s'’(\/-]/.test(g[m.index - 1]) ? 2 : 3);
+}
+/* Alles, was die Seite zeigt, einmal gerechnet und gemerkt, bis sich
+   Inhalt, Sprache oder known aendern (nach jeder Lektion). Fuer alle
+   Level etwa 25 ms. */
+function mwDaten(){
+  const d = mw.daten;
+  if(d && d.kat === CATEGORIES && d.dict === DICT && d.known === known && d.n === known.size && d.sprache === SPRACHE) return d;
+  const themen = [], stufen = {}, flach = [], doppelt = new Set(), gezaehlt = new Set();
+  STUFEN.forEach(st => { stufen[st] = {gewusst: 0, alle: 0}; });
+  CATEGORIES.forEach((c, i) => {
+    const st = stufeVon(i), s = stufen[st] || (stufen[st] = {gewusst: 0, alle: 0});
+    /* Die Zahl je Stufe zaehlt Eintraege wie das Profil (ohneZa(known)),
+       jeden nur einmal, auch wenn er in zwei Leveln steht */
+    c.words.forEach(w => {
+      if(istZa(w.id) || gezaehlt.has(w.id)) return;
+      gezaehlt.add(w.id); s.alle++;
+      if(known.has(w.id)) s.gewusst++;
+    });
+    const alle = wortzeilen(c), zeilen = alle.filter(z => z.kann);
+    zeilen.forEach(z => {
+      z.i = i; z.wo = st + ' · ' + c.label;
+      z.gb = mwGlatt(z.bs); z.gd = mwGlatt(z.de);
+      z.tb = mwTeile(z.gb); z.td = mwTeile(z.gd);
+      const k = z.bs + '|' + z.de;
+      if(!doppelt.has(k)){ doppelt.add(k); flach.push(z); }
+    });
+    if(zeilen.length) themen.push({i, st, zeilen, n: alle.length});
+  });
+  return mw.daten = {kat: CATEGORIES, dict: DICT, known, n: known.size, sprache: SPRACHE, themen, stufen, flach};
+}
+const MW_LUPE = '<svg class="mwlupe" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.8"/><path d="M13 13l4.6 4.6"/></svg>';
+const MW_KREUZ = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+const MW_PFEIL = '<svg class="mwpfeil" viewBox="0 0 12 12" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1.8 4l4.2 4.2L10.2 4"/></svg>';
+/* Das Geruest steht, solange die Sprache bleibt: so behaelt das Suchfeld
+   beim Neuzeichnen (alle 30 Sekunden ueber topfNachziehen, nach jedem
+   Stern) Fokus und Eingabe. */
+function mwGeruest(box){
+  mw.sprache = SPRACHE;
+  box.innerHTML =
+    '<div class="mwkarte">' +
+      '<div class="mwtitel"><img class="mwbild" src="symbole/geschichten.webp" alt="" aria-hidden="true">' +
+        '<div class="mwtitelz"><h2 id="mwTitel">' + esc(t('mw.titel')) + '</h2><p id="mwGelernt"></p></div></div>' +
+      '<p class="mwleer" id="mwLeer" hidden>' + esc(t('mw.leer')) + '</p>' +
+      '<div class="mwsuche" id="mwSucheFeld">' +
+        '<label class="nurleser" for="mwSuche">' + esc(t('mw.suche_name')) + '</label>' + MW_LUPE +
+        '<input id="mwSuche" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="' + esc(t('mw.suche')) + '">' +
+        '<button type="button" class="mwweg" id="mwWeg" aria-label="' + esc(t('mw.suche_weg')) + '" hidden>' + MW_KREUZ + '</button>' +
+      '</div>' +
+      '<div class="mwfilter" id="mwFilter" role="group" aria-label="' + esc(t('mw.filter')) + '">' +
+        '<button type="button" data-filter="alle" aria-pressed="true">' + esc(t('mw.alle')) + '</button>' +
+        '<button type="button" data-filter="stern" aria-pressed="false"><span class="mwfstern" id="mwFilterStern"></span>' +
+          '<span class="mwfname">' + esc(t('stern.titel')) + '</span><b id="mwSternZahl">0</b></button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="reiterleiste kstufen mwstufen" id="mwStufen" role="tablist"></div>' +
+    '<div class="mwblatt" id="mwBlatt"></div>';
+  const feld = $('mwSuche');
+  feld.value = mw.such;
+  $('mwWeg').hidden = !mw.such;
+  feld.addEventListener('input', () => {
+    $('mwWeg').hidden = !feld.value;
+    clearTimeout(mw.uhr);
+    mw.uhr = setTimeout(() => mwSuchen(feld.value), MW_WARTE);
+  });
+  /* Enter sucht sofort und schliesst die Tastatur, die sonst die Treffer
+     verdeckt */
+  feld.addEventListener('keydown', e => {
+    if(e.key !== 'Enter') return;
+    e.preventDefault();
+    clearTimeout(mw.uhr);
+    mwSuchen(feld.value);
+    feld.blur();
+  });
+  if(!box.dataset.horcht){
+    box.dataset.horcht = '1';
+    box.addEventListener('click', mwKlick);
+    box.addEventListener('animationend', e => {
+      const b = e.target.closest && e.target.closest('.mwstern');
+      if(b) b.classList.remove('pop');
+    });
+  }
+}
+function meineWoerter(){
+  const box = $('woerterBox');
+  if(!box || !CATEGORIES.length) return;
+  if(mw.sprache !== SPRACHE || !$('mwSuche')) mwGeruest(box);
+  const d = mwDaten(), leer = !d.flach.length;
+  $('mwGelernt').textContent = t('mw.gelernt', {n: mwZahl(ohneZa(known))});
+  /* Noch nichts gelernt: nur Titel und ein kurzer Satz */
+  $('mwLeer').hidden = !leer;
+  ['mwGelernt', 'mwSucheFeld', 'mwFilter', 'mwStufen', 'mwBlatt'].forEach(id => { $(id).hidden = leer; });
+  if(leer){ $('mwBlatt').innerHTML = ''; return; }
+  mwFilterZeigen(d);
+  mwListe();
+}
+function mwFilterZeigen(d){
+  const n = d.flach.filter(z => z.id && stern['w:' + z.id]).length;
+  $('mwSternZahl').textContent = mwZahl(n);
+  $('mwFilterStern').innerHTML = sternSvg(n > 0, 16);
+  $('mwFilter').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.filter === mw.filter ? 'true' : 'false'));
+}
+/* Suche oder "Markiert": eine Liste ueber alle Stufen, ohne Reiter.
+   Sonst die Reiter und die Themen der gewaehlten Stufe. Gibt die Zahl
+   der Treffer zurueck, ohne Liste -1. */
+function mwListe(){
+  const d = mwDaten(), blatt = $('mwBlatt'), leiste = $('mwStufen');
+  const re = mwMuster(mw.such);
+  if(re || mw.filter === 'stern'){
+    leiste.hidden = true;
+    blatt.removeAttribute('role'); blatt.removeAttribute('aria-labelledby');
+    return mwTreffer(d, re);
+  }
+  /* Die Stufe, in der gerade gelernt wird; hat sie noch nichts, die
+     letzte mit Woertern */
+  const mit = STUFEN.filter(st => d.themen.some(x => x.st === st));
+  if(mit.indexOf(mw.stufe) < 0){
+    const jetzt = stufeVon(firstOpen());
+    mw.stufe = mit.indexOf(jetzt) >= 0 ? jetzt : mit[mit.length - 1];
+  }
+  leiste.hidden = false;
+  mwStufenZeigen(d);
+  blatt.setAttribute('role', 'tabpanel');
+  blatt.setAttribute('aria-labelledby', 'mwSt' + mw.stufe);
+  blatt.className = 'mwblatt';
+  blatt.innerHTML = '<ul class="mwthemen">' + d.themen.filter(x => x.st === mw.stufe).map(mwThema).join('') + '</ul>';
+  return -1;
+}
+/* Die Reiter wie im Lernpfad (.reiterleiste.kstufen), nur Stufen mit
+   Leveln. Die Zahl sind die gelernten Eintraege der Stufe, der Balken ihr
+   Anteil. Eine Stufe ohne Gelerntes steht gestrichelt und laesst sich
+   nicht waehlen. */
+function mwStufenZeigen(d){
+  const leiste = $('mwStufen');
+  leiste.setAttribute('aria-label', t('reiter.leiste'));
+  leiste.innerHTML = STUFEN.filter(st => reiterLevel(st).length).map(st => {
+    const s = d.stufen[st] || {gewusst: 0, alle: 0}, an = st === mw.stufe, da = d.themen.some(x => x.st === st);
+    const balken = s.gewusst && s.alle ? '<span class="sb"><i style="width:' + Math.max(4, Math.round(s.gewusst / s.alle * 100)) + '%"></i></span>' : '';
+    return '<button type="button" role="tab" id="mwSt' + st + '" class="' + (da ? 'offen' : 'bald') + '" data-stufe="' + st + '"' +
+      ' aria-selected="' + an + '" aria-controls="mwBlatt"' + (da ? '' : ' disabled') +
+      ' aria-label="' + esc(st + ', ' + tp('mw.woerter', s.gewusst, {n: mwZahl(s.gewusst)})) + '">' +
+      '<span class="st">' + st + '</span><span class="sz"><span class="szi">' + mwZahl(s.gewusst) + '</span></span>' + balken + '</button>';
+  }).join('');
+  if(leiste.offsetParent && typeof leisteEinpassen === 'function') leisteEinpassen(leiste);
+}
+function mwThema(x){
+  const auf = mw.offen.has(x.i), k = x.zeilen.length;
+  const zahl = k < x.n ? t('mw.von', {n: mwZahl(k), m: mwZahl(x.n)}) : tp('mw.woerter', k, {n: mwZahl(k)});
+  return '<li class="mwthema' + (auf ? ' auf' : '') + '" data-i="' + x.i + '">' +
+    '<button type="button" class="mwkopf" aria-expanded="' + auf + '" aria-controls="mwt' + x.i + '">' +
+      '<span class="mwnr">' + levelNummer(x.i) + '</span>' +
+      '<span class="mwname">' + esc(CATEGORIES[x.i].label) + '</span>' +
+      '<span class="mwzahl">' + esc(zahl) + '</span>' + MW_PFEIL + '</button>' +
+    '<ul class="mwliste" id="mwt' + x.i + '"' + (auf ? '>' + mwZeilen(x) : ' hidden>') + '</ul></li>';
+}
+const mwZeilen = x => x.zeilen.map((z, j) => mwZeile(z, 'mwb' + x.i + '_' + j)).join('');
+/* Eine Zeile: Lautsprecher, Bosnisch gross, die Uebersetzung darunter,
+   der Stern. Der Ton wie im Level (level.js): eigener Ton je Bedeutung,
+   sonst das Wort. Zeilen aus einem Satz haben keine eigene Kennung und
+   darum keinen Stern; ihr Platz bleibt, damit alles buendig steht. */
+function mwZeile(z, id, re, wo){
+  const ton = eigenerTon(z.bs, z.ton), k = z.id ? 'w:' + z.id : '', an = !!(k && stern[k]);
+  return '<li class="mwwort">' +
+    (hoerbar(ton) ? '<button type="button" class="mwton" data-ton="' + esc(ton) + '" aria-label="' + esc(nurWort(t('task.hoeren'))) +
+        '" aria-describedby="' + id + '">' + symbol('lautsprecher') + '</button>' : '<span class="mwton leer" aria-hidden="true"></span>') +
+    '<span class="mwtext"><span class="bs" lang="bs" id="' + id + '">' + mwMarke(z.bs, re) + '</span>' +
+      '<span class="de">' + mwMarke(z.de, re) + '</span>' + (wo ? '<span class="wo">' + esc(z.wo) + '</span>' : '') + '</span>' +
+    (k ? '<button type="button" class="mwstern" data-k="' + esc(k) + '" aria-label="' + esc(t('stern.knopf')) + '" aria-pressed="' + an +
+        '" aria-describedby="' + id + '">' + sternSvg(an, 24) + '</button>' : '<span class="mwstern leer" aria-hidden="true"></span>') +
+  '</li>';
+}
+function mwTreffer(d, re){
+  const blatt = $('mwBlatt');
+  let liste = d.flach;
+  if(mw.filter === 'stern') liste = liste.filter(z => z.id && stern['w:' + z.id]);
+  if(re){
+    const t0 = [];
+    liste.forEach((z, j) => { const r = Math.min(mwRang(re, z.gb, z.tb), mwRang(re, z.gd, z.td)); if(r < 9) t0.push({z, r, j}); });
+    t0.sort((a, b) => (a.r - b.r) || (a.j - b.j));   // auch auf alten WebViews in fester Reihenfolge
+    liste = t0.map(x => x.z);
+  }
+  const n = liste.length;
+  if(!n){
+    blatt.className = 'mwblatt mwnichts';
+    blatt.innerHTML = '<p class="mwhinweis">' + esc(t(re ? 'mw.nichts' : 'mw.markiert_leer')) + '</p>';
+    return 0;
+  }
+  blatt.className = 'mwblatt mwflach';
+  blatt.innerHTML = (re ? '<p class="mwtreffer">' + esc(tp('mw.treffer', n, {n: mwZahl(n)})) + '</p>' : '') +
+    '<ul class="mwliste">' + liste.slice(0, mw.zeigen).map((z, j) => mwZeile(z, 'mwf' + j, re, true)).join('') + '</ul>' +
+    (n > mw.zeigen ? '<button type="button" class="mwmehr">' + esc(t('mw.mehr')) + '</button>' : '');
+  return n;
+}
+function mwSuchen(q){
+  if(q === mw.such) return;
+  mw.such = q;
+  mw.zeigen = MW_STUECK;
+  const n = mwListe();
+  /* Vorlesen, was die Suche ergab - die Liste selbst aendert sich still */
+  if(n >= 0 && mwMuster(q)) ansagen(esc(n ? tp('mw.treffer', n, {n: mwZahl(n)}) : t('mw.nichts')));
+}
+function mwKlick(e){
+  const b = e.target.closest('button');
+  if(!b || !this.contains(b)) return;
+  if(b.classList.contains('mwton')){ stilleBitte(); speak(b.dataset.ton); return; }
+  if(b.classList.contains('mwstern')){
+    sternUmschalten({currentTarget: b});
+    /* Dasselbe Wort kann zweimal zu sehen sein (zwei Themen offen) */
+    const an = !!stern[b.dataset.k];
+    this.querySelectorAll('.mwstern[data-k]').forEach(x => { if(x !== b && x.dataset.k === b.dataset.k) sternZeigen(x, an); });
+    sternKasten(); lebenKasten(); mwFilterZeigen(mwDaten());
+    return;
+  }
+  if(b.classList.contains('mwkopf')){
+    const li = b.parentNode, i = +li.dataset.i, liste = li.querySelector('.mwliste');
+    const auf = b.getAttribute('aria-expanded') !== 'true', x = mwDaten().themen.find(y => y.i === i);
+    if(auf) mw.offen.add(i); else mw.offen.delete(i);
+    liste.innerHTML = auf && x ? mwZeilen(x) : '';
+    liste.hidden = !auf;
+    b.setAttribute('aria-expanded', auf ? 'true' : 'false');
+    li.classList.toggle('auf', auf);
+    return;
+  }
+  if(b.dataset.stufe){
+    if(b.dataset.stufe !== mw.stufe){ mw.stufe = b.dataset.stufe; mwListe(); }
+    return;
+  }
+  if(b.dataset.filter){
+    if(b.dataset.filter === mw.filter) return;
+    mw.filter = b.dataset.filter;
+    mw.zeigen = MW_STUECK;
+    mwFilterZeigen(mwDaten());
+    mwListe();
+    return;
+  }
+  if(b.classList.contains('mwmehr')){
+    const vorher = mw.zeigen;
+    mw.zeigen += MW_STUECK;
+    mwListe();
+    /* Weiter beim ersten neuen Wort, nicht wieder oben */
+    const neu = this.querySelectorAll('#mwBlatt .mwwort')[vorher];
+    const ziel = neu && neu.querySelector('button');
+    if(ziel) ziel.focus({preventScroll: true});
+    return;
+  }
+  if(b.id === 'mwWeg'){
+    const feld = $('mwSuche');
+    feld.value = '';
+    b.hidden = true;
+    clearTimeout(mw.uhr);
+    mwSuchen('');
+    feld.focus();
+  }
 }
 
 var teileDa = (teileDa || 0) + 1;   // dieser Teil ist ganz gelaufen, siehe teileDa oben

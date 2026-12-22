@@ -24,12 +24,20 @@ Geprüft wird ohne Browser:
     Bild 8), liegt oben ein Streifen in der Farbe des Grunds, so hoch wie der
     Rand oben der App - vorher stand das oberste Teil dort nur 6 bis 10
     Punkte unter dem Rand.
+  - 2.0 (19.12.2026): Bild 1 und 2 zeigen die Weltkarte, Bild 3 bis 6 die
+    Lektion im neuen Aufbau. Kopfleiste, Band der Karte und Reiterleiste
+    stehen fest am Rand und decken, was darunter rollt; gemessen wird an
+    ihnen (__deckel). Kein Fest auf den Bildern (festHeute gibt '' zurück),
+    und unter der Blase der Geschichte liegt ein Streifen in der Farbe der
+    Karte.
 """
 import inspect
 import json
 import os
 import re
 import sys
+
+import pytest
 
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(WURZEL, "store", "bilder_machen"))
@@ -77,26 +85,53 @@ def test_bild2_oeffnet_b1_nur_fuer_sich():
     app = _app()
     for name in ("STUFEN", "reiterLevel", "stufeVon", "firstOpen"):
         assert re.search(r"^const %s = " % name, app, re.M), name
-    for name in ("stufeWaehlen", "sektionAufklappen"):
-        assert re.search(r"^function %s\(" % name, app, re.M), name
+    assert re.search(r"^function stufeWaehlen\(", app, re.M)
     assert re.search(r"^let [^\n]*\bpassed = new Set\(\)", app, re.M)
-    assert 'id="reiterLeiste"' in app and 'id="btnProfil"' in app
+    assert 'id="btnProfil"' in app
+
+
+def _ohne_kommentare(js):
+    return "\n".join(z.split("//")[0] for z in js.split("\n"))
+
+
+def test_bild2_und_3_finden_ihre_teile():
+    """Bis 18.12.2026 klappten Bild 2 und 3 eine Sektion im alten
+    Sektionsblatt auf und massen an der Reiterleiste darin. Beides gibt es
+    seit dem 14.12.2026 nicht mehr (Ajdin: "die soll raus dafür ist ja die
+    neue Welt ja gebaut worden um das zu ersetzen"); bis zum 19.12. stand
+    hier darum ein strenges xfail. Seit 2.0 (19.12.2026) oeffnet Bild 2 die
+    Weltkarte bei Amt & Vertraege, Bild 3 die Karte bei der Sektion von
+    Weitermachen und dann Level 13."""
+    app = _app()
+    schritte = dict(BP.SCHRITTE)
+    bild23 = _ohne_kommentare(schritte["02-amt"] + schritte["03-neues-wort"])
+    for alt in ("sektionAufklappen", "reiterLeiste", "stufeWaehlen", "__bandFrei"):
+        assert alt not in bild23, alt
+    assert "karteOeffnen(amt);" in schritte["02-amt"]
+    assert "feld.querySelector('.kschild[data-sid=\"' + amt + '\"]')" in schritte["02-amt"]
+    assert "karteOeffnen(CATEGORIES[firstOpen()].sektion);" in schritte["03-neues-wort"]
+    # Was Bild 2 und 3 auf der Karte brauchen, gibt es dort unter diesem Namen
+    assert re.search(r"^function karteOeffnen\(sid, wo\)", app, re.M)
+    assert "$('karteFeld')" in app and "$('karteBand')" in app
+    assert re.search(r"class=\"kschild' \+ \(x\.erste \? ' reiter' : ''\) \+ \(zu \? ' zu' : ''\) \+ '\" data-sid=\"", app)
+    # Die Level-Zeilen der Geschichten-Liste, an denen RAND_PRUEFUNG vorbeimisst
+    if "'.node, .skopf'" in BP.RAND_PRUEFUNG:
+        assert "b.className='node'" in app
 
 
 def test_keine_halbe_zeile_unten():
     """Bild 2 sucht einen Abstand der Reiterleiste ohne angeschnittene Zeile
     (Prüfung 16.11.2026: fr Bild 2), jetzt mit der strengeren Messung und
-    unter dem Streifen oben (siehe test_streifen_oben_auf_gerollten_seiten)."""
+    unter dem Streifen oben (siehe test_streifen_oben_auf_gerollten_seiten).
+    2.0 (19.12.2026): Bild 2 zeigt die Karte; die Lage sucht __randFrei,
+    das darf dort auch 24 Punkte hinunter. Den Streifen und __bandFrei gibt
+    es noch, aber kein Bild nimmt sie mehr."""
     schritte = dict(BP.SCHRITTE)
     assert "window.__randSchnitte = () =>" in BP.RAND_PRUEFUNG
     assert "if(!window.__randSchnitte().length) return 'Streifen +' + k;" in BP.RAND_PRUEFUNG
-    b2 = schritte["02-amt"]
-    # der Reihe nach: Reiterleiste, Leiste Lernpfad, Karte "Heute" (Handy en, nl)
-    assert "const anker = [['Reiterleiste', oben]];" in b2
-    assert "if(oben === leiste) anker.push(['Lernpfad', modus], ['Heute', document.getElementById('questBox')]);" in b2
-    assert "for(const [name, el] of anker){" in b2
-    assert "frei = await window.__bandFrei(el, 24);" in b2
-    assert 'id="modeWords"' in _app()   # die Leiste Lernpfad/Geschichten/Wiederholen
+    assert BP.SPIELRAUM["02-amt"] == {"hoch": 24}
+    assert "const hoch = Math.min(opts.hoch || 0, y0);" in BP.RAND_PRUEFUNG
+    assert "window.__randFrei(" not in schritte["02-amt"]
     assert re.search(r"^function rectFaktor\(", _app(), re.M)
 
 
@@ -114,9 +149,11 @@ def test_rand_bricht_ab():
     assert re.search(r"else:\s+raise SystemExit\(fehler\)", inspect.getsource(BP.bilder_machen))
     # die Pruefung kommt vor dem Bild
     assert quelle.index("__randSchnitte()") < quelle.index("seite.screenshot(")
-    # Bild 2, 4, 6 und 8 suchen selbst, hier wird nur nachgeprueft
-    for name in ("02-amt", "04-kacheln", "06-luecke", "08-wiederholen"):
+    # Bild 4 und 6 suchen selbst, hier wird nur nachgeprueft; Bild 2 und 8
+    # bis 18.12.2026 auch (Streifen), seit 2.0 sucht __randFrei
+    for name in ("04-kacheln", "06-luecke"):
         assert BP.SPIELRAUM[name] == {"nurPruefen": True}, name
+    assert "08-wiederholen" not in BP.SPIELRAUM
     assert set(BP.SPIELRAUM) <= {name for name, _ in BP.SCHRITTE}
     assert "if(opts.nurPruefen) return window.__randSchnitte().length ? '' : 'frei';" in BP.RAND_PRUEFUNG
 
@@ -125,11 +162,14 @@ def test_rand_oben_nur_fuer_ein_bild():
     """Steht die Seite ganz oben, darf sie nicht weiter hinunter. Statt
     dessen waechst der Rand ueber der Kopfleiste (padding-top von body) um
     ein paar Punkte - nur fuer dieses Bild: vor jedem Schritt steht er
-    wieder wie in der App (10 Zoll sv, nb Bild 1, 7 Zoll de Bild 8)."""
+    wieder wie in der App (10 Zoll sv, nb Bild 1, 7 Zoll de Bild 8).
+    2.0 (19.12.2026): nur ohne feste Kopfleiste (Lektion); mit ihr rollt die
+    Seite unter ihr durch wie in der App."""
     js = BP.RAND_PRUEFUNG
     assert "b.style.paddingTop = (pt0 + k) + 'px';" in js
     # bis zu 24 Punkte: 7 Zoll Bild 1 braucht 21 (siehe test_kopfleiste_nicht_am_rand)
-    assert "const polster = y0 < 0.5 ? (opts.polster === undefined ? 24 : opts.polster) : 0;" in js
+    assert "const fest = window.__kopfFest(), ganzOben = y0 < 0.5 && !fest;" in js
+    assert "const polster = ganzOben ? (opts.polster === undefined ? 24 : opts.polster) : 0;" in js
     quelle = inspect.getsource(BP.ein_lauf)
     zurueck = 'js("window.__polsterZurueck(); window.__bandWeg(); window.__obenStand = false; return 1")'
     assert quelle.index(zurueck) < quelle.index("ergebnis = js(code)")
@@ -155,15 +195,21 @@ def test_kopfleiste_nicht_am_rand():
     assert "window.__luftOben = () => window.__kopfRaum() / faktor() + 0.5;" in js
     frei = js.split("window.__randFrei = async", 1)[1]
     assert "window.__obenStand = y0 < 0.5;" in frei
-    assert "(y0 < 0.5 ? Math.max(0, kopf - window.__luftMin * f) : kopf)" in frei
+    assert "(ganzOben ? Math.max(0, kopf - window.__luftMin * f) : kopf)" in frei
+    # 2.0 (19.12.2026): Die Lektion steht in der App nur 10 Punkte unter dem
+    # Rand; eine Lage gilt erst mit __luftMin Luft (Rand oben +6 am Handy)
+    assert "if(ganzOben && window.__luftOben() < window.__luftMin - 0.5) continue;" in frei
     # gesetzt nur, wo __randFrei selbst sucht (nicht beim blossen Nachpruefen),
     # und nur die Seite ganz oben zaehlt: Bild 2 und Bild 8 am Handy rollen selbst
     assert frei.index("if(opts.nurPruefen)") < frei.index("window.__obenStand = y0 < 0.5;")
     quelle = inspect.getsource(BP.ein_lauf)
     assert 'luft = js("return window.__luftPruefen()")' in quelle
     assert re.search(r"if luft\[0\] < luft\[1\] - 0\.5:\s+raise SystemExit\(", quelle)
-    pruefen = js.split("window.__luftPruefen = () => {", 1)[1].split("};", 1)[0]
-    assert "return [window.__luftOben(), window.__luftMin, !!B];" in pruefen
+    pruefen = js.split("window.__luftPruefen = () => {", 1)[1].split("    };", 1)[0]
+    assert "return [window.__luftOben(), window.__luftMin, B ? 'Streifen' : ''];" in pruefen
+    # 2.0 (19.12.2026): Mit fester Kopfleiste steht sie, wo die App sie
+    # hinstellt; gemeldet ohne Mindestmass
+    assert "return [oben === Infinity ? 0 : oben, 0, 'Kopfleiste'];" in pruefen
     # vor jedem Schritt zurueckgesetzt, und geprueft wird vor dem Bild
     assert quelle.index("window.__obenStand = false;") < quelle.index("ergebnis = js(code)")
     assert quelle.index("luft = js(") < quelle.index("seite.screenshot(")
@@ -191,10 +237,11 @@ def test_luft_oben_wie_in_der_app():
 
 def test_luft_oben_in_der_ausgabe():
     """Die Ausgabe nennt je Bild die Luft ueber dem obersten Teil ("Luft
-    oben 26", mit Streifen "Luft oben 17 (Streifen)") - nach der Pruefung,
-    also nur fuer Bilder, die sie bestanden haben."""
+    oben 26", mit Streifen "Luft oben 17 (Streifen)", seit 2.0 auch "Luft
+    oben 15 (Kopfleiste)") - nach der Pruefung, also nur fuer Bilder, die
+    sie bestanden haben."""
     quelle = inspect.getsource(BP.ein_lauf)
-    zeile = 'lage += " | Luft oben %.0f%s" % (luft[0], " (Streifen)" if luft[2] else "")'
+    zeile = 'lage += " | Luft oben %.0f%s" % (luft[0], " (%s)" % luft[2] if luft[2] else "")'
     assert zeile in quelle
     assert quelle.index("raise SystemExit(\"%s %s %s: ueber dem obersten Teil") < quelle.index(zeile)
     assert quelle.index(zeile) < quelle.index('print("  %-16s %s | %s" % (name,')
@@ -241,8 +288,8 @@ def test_rand_misst_streng():
         assert sel in knoepfe.split(", "), sel
     # Level-Zeilen und Sektionskoepfe laufen als Karten unten weiter
     assert "if(b.closest('.node, .skopf')) continue;" in js
-    app = _app()
-    assert "b.className='node'" in app and '<div class="skopf" role="button"' in app
+    # Ob es die Level-Zeilen und Sektionskoepfe in der App noch gibt, steht
+    # seit dem 14.12.2026 in test_bild2_und_3_finden_ihre_teile
 
 
 def test_vor_jedem_bild_kein_fokus_und_stand_wie_bild1():
@@ -261,7 +308,8 @@ def test_vor_jedem_bild_kein_fokus_und_stand_wie_bild1():
     assert re.search(r"^let muenzenGes = 0, muenzenAus = 0;", app, re.M)
     assert re.search(r"^function renderLives\(\)", app, re.M)
     assert 'id="muenzBar"' in app and 'id="questBox"' in app
-    assert "$$('xNext').focus();" in app   # darum der Fokusrahmen auf Bild 3
+    # darum der Fokusrahmen auf Bild 3 (seit 13.12.2026 leiseFokus: nach einem Tipp ohne Rahmen)
+    assert "leiseFokus($$('xNext'));" in app
 
 
 def test_feste_geraete_kennung_fuer_die_tagesaufgaben():
@@ -322,22 +370,24 @@ def test_bild4_und_6_mischen_neu_statt_anschnitt():
 
 
 def test_bild8_ohne_halbe_zeile():
-    """Tablets ganz oben wie bisher; das Handy probiert der Reihe nach die
-    Karte "Heute" oben ("Weitermachen" mit seinem Schatten unter dem
-    Streifen), "Weitermachen" oben wie bis 16.11. und die Leiste Lernpfad/
-    Geschichten/Wiederholen oben - mit dem Knopf oben allein gab es oft
-    keinen Rand ohne halbe Zeile, und darueber hing der Drache."""
+    """Bis 18.12.2026: Tablets ganz oben wie bisher; das Handy probierte der
+    Reihe nach die Karte "Heute" oben, "Weitermachen" oben und die Leiste
+    Lernpfad/Geschichten/Wiederholen oben, jeweils unter dem Streifen.
+    2.0 (19.12.2026): Die Kopfleiste steht fest oben, die Reiterleiste fest
+    unten, dazwischen rollt die Seite wie in der App. Bild 8 steht ganz
+    oben, und __randFrei sucht wie bei den anderen Bildern eine Lage ohne
+    halbe Zeile; "Meine Woerter" soll dabei zu sehen sein."""
     b8 = dict(BP.SCHRITTE)["08-wiederholen"]
-    tablets = "if(document.documentElement.classList.contains('gross')) frei = await window.__randFrei();"
-    wege = "for(const [name, el] of [['Heute', document.getElementById('questBox')], ['Weitermachen', w], ['Leiste', leiste]]){"
-    assert b8.index(tablets) < b8.index(wege)
-    assert b8.count("frei = await window.__randFrei();") == 1
-    assert "frei = await window.__bandFrei(el, 24);" in b8
-    # der Schatten unter "Weitermachen" darf nicht unter dem Streifen hervorschauen
+    assert "window.__bandFrei(" not in b8 and "window.__randFrei(" not in b8
+    assert "homeMode = 'topf'; showHome();" in b8
+    assert "t('mw.titel')" in b8
+    assert "08-wiederholen" not in BP.SPIELRAUM
+    # der Schatten unter einer Karte darf nicht unter dem Streifen hervorschauen
     js = BP.RAND_PRUEFUNG
-    assert "r.bottom + (B ? schattenUnten(s) : 0) > B + px" in js
-    assert '<div class="quests" id="questBox"></div>' in _app()   # die Karte "Heute"
-    assert '<button class="btn know weiterknopf" id="weiterKnopf"></button>' in _app()
+    assert "r.bottom + (S ? schattenUnten(s) : 0) > B + px" in js
+    app = _app()
+    assert '<h2 id="mwTitel">\' + esc(t(\'mw.titel\'))' in app   # "Meine Woerter" im Reiter Wiederholen
+    assert '<button class="btn know weiterknopf" id="weiterKnopf"></button>' in app
 
 
 def test_streifen_oben_auf_gerollten_seiten():
@@ -360,24 +410,28 @@ def test_streifen_oben_auf_gerollten_seiten():
     assert "const raender = [['oben', B], ['unten', H]], aus = [];" in schnitte
     assert "if(oben < B && unten > B || oben < H && unten > H)" in schnitte
     assert "q.bottom > B && q.top < H" in schnitte
-    # am Streifen auch keine halbe grosse Karte
-    assert "r.height > (B ? H : H / 4)" in schnitte
+    # am Streifen auch keine halbe grosse Karte (2.0, 19.12.2026: S ist der
+    # Streifen, B die Unterkante von Streifen, Kopfleiste oder Band der Karte)
+    assert "const [B, H] = window.__deckel(), S = window.__band();" in schnitte
+    assert "r.height > (S ? HB : HB / 4)" in schnitte
     kopf = js.split("window.__kopfRaum = () => {", 1)[1].split("};", 1)[0]
     assert "if(el.id === BAND) continue;" in kopf and "r.top < B - 0.5" in kopf
+    assert "B = window.__deckel()[0];" in kopf
     # Lage: Anker k Punkte unter dem Streifen, nie hoeher
     frei = js.split("window.__bandFrei = async (anker, bis) => {", 1)[1].split("    };", 1)[0]
     assert "Math.floor((anker.getBoundingClientRect().top - B - k) * f)" in frei
     assert "if(d < k - 0.01 || d >= k + 1) continue;" in frei
     assert frei.index("window.__bandWeg();") > frei.index("for(let k = 0; k <= bis; k++){")
     # nicht ganz oben und ohne Streifen: keine Luft, das Skript bricht ab
-    assert "if(!window.__obenStand && !B) return [0, window.__luftMin, false];" in js
+    assert "if(!window.__obenStand && !B) return [0, window.__luftMin, ''];" in js
     quelle = inspect.getsource(BP.ein_lauf)
     assert quelle.index("window.__bandWeg();") < quelle.index("ergebnis = js(code)")
     assert quelle.index('luft = js("return window.__luftPruefen()")') < quelle.index("seite.screenshot(")
-    # Bild 2 und am Handy Bild 8 nehmen den Streifen, die uebrigen Bilder nicht
+    # Bis 18.12.2026 nahmen Bild 2 und am Handy Bild 8 den Streifen. Seit
+    # 2.0 (19.12.2026) steht dort die feste Kopfleiste; kein Bild nimmt ihn.
     schritte = dict(BP.SCHRITTE)
     for name, code in schritte.items():
-        assert ("window.__bandFrei(" in code) == (name in ("02-amt", "08-wiederholen")), name
+        assert "window.__bandFrei(" not in code, name
 
 
 def test_kennung_zum_nachmachen():
@@ -402,3 +456,37 @@ def test_bild8_tagesaufgaben_wie_bild1():
     app = _app()
     assert re.search(r"^let tagwerk = \{\};", app, re.M)
     assert re.search(r"^const today = \(\) =>", app, re.M)
+
+
+def test_kein_fest_im_bild():
+    """2.0 (19.12.2026): Store-Bilder gelten lange; Schnee auf der Karte oder
+    eine Muetze auf Zmaj passen nur ein paar Tage. Das Skript liefert
+    js/drache.js mit festHeute() = '' aus (web/ bleibt, wie es ist), und die
+    Pruefung vor jedem Bild bricht ab, wenn doch ein Fest zu sehen ist."""
+    assert BP.FEST_DATEI == os.path.join("js", "drache.js")
+    with open(os.path.join(WURZEL, "web", BP.FEST_DATEI), encoding="utf-8") as f:
+        assert f.read().count(BP.FEST_ZEILE) == 1
+    quelle = inspect.getsource(BP.ein_lauf)
+    assert "FEST_ZEILE + \" return '';\"" in quelle
+    assert 'seite.route(re.compile(r"/js/drache\\.js(\\?|$)"), ohne_fest)' in quelle
+    assert "if(typeof festHeute === 'function' && festHeute()) return 'Fest im Bild: '" in BP.NICHTS_IM_BILD
+    assert "if(document.body.dataset.fest) return 'Fest im Bild: '" in BP.NICHTS_IM_BILD
+    assert "document.body.dataset.fest" in _app()
+
+
+def test_feste_leisten_und_blase():
+    """2.0 (19.12.2026): Kopfleiste, Band der Karte und Reiterleiste stehen
+    fest am Rand; gemessen wird an ihren Kanten (__deckel). In der
+    Geschichte liegt unter der klebenden Blase ein Streifen in der Farbe der
+    Karte, unten gemessen wird an der Oberkante der Blase."""
+    js = BP.RAND_PRUEFUNG
+    assert "const DECKEL_OBEN = 'header, .kbandzeile', DECKEL_UNTEN = '#pfad > .mode'" in js
+    assert "window.__deckel = () => {" in js and "window.__streifenUnter = el => {" in js
+    assert "unten = Math.min(unten, window.__unterKante.getBoundingClientRect().top);" in js
+    weg = js.split("window.__bandWeg = () => {", 1)[1].split("};", 1)[0]
+    assert "getElementById('__streifenUnten')" in weg
+    b7 = dict(BP.SCHRITTE)["07-geschichte"]
+    assert "window.__streifenUnter(blase);" in b7
+    app = _app()
+    assert "#rBody .bubble{position:sticky;" in app
+    assert re.search(r"header\{[^}]*position:sticky", app)

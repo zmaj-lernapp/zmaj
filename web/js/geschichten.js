@@ -227,9 +227,10 @@ function showStory(){
      hat jede Geschichte ihre Aufnahme; das hier faengt die naechste ab, die
      vor ihrem Ton in die App kommt. Am PC gilt dasselbe, auch mit Stimme. */
   const mitTon = !!audioDatei(s.text);
-  html += '<div class="row"><button class="btn ghost" id="rTrans">'+t('gesch.zeigen')+'</button>'+
+  html += '<div class="row">'+
           (mitTon ? '<button class="btn again" id="rListen">'+mitSymbol('lautsprecher', t('gesch.vorlesen'))+'</button>'+
-          '<button class="btn ghost" id="rStop" style="flex:0 0 54px" aria-label="'+esc(nurWort(t('gesch.stopp')))+'" hidden>'+zeichen('stopp')+'</button>' : '')+'</div>';
+          '<button class="btn ghost" id="rStop" style="flex:0 0 54px" aria-label="'+esc(nurWort(t('gesch.stopp')))+'" hidden>'+zeichen('stopp')+'</button>' : '')+
+          '<button class="btn ghost" id="rTrans">'+t('gesch.zeigen')+'</button></div>';
   if(mitTon) html += '<div class="tempo" id="rTempo"></div>';
   html += '<div class="trans" id="rTransText" hidden>'+esc(s.uebersetzung||'')+'</div>';
   html += '<div class="fragenblock" id="rQ"></div>';
@@ -370,8 +371,20 @@ function showStoryQ(s, qi, right){
     const questLob = questZeilen();
     if(questLob) setTimeout(()=>sound('quest'), 850);   // nach der Fanfare, nicht darueber
     const hasNext = rIdx+1 < STORIES.length;
-    box.innerHTML='<div class="ergebnis-titel">'+t('gesch.fragen')+'</div>'+(all?'<div class="celebrate"><div class="zmaj cheer">'+zmaj('cheer')+'</div></div>':'')+
-      '<div class="feedback '+(all?'ok':'no')+'" style="text-align:center">'+t('gesch.ergebnis',{r:right, n:fragen.length})+(all?mitKonfetti(t('gesch.geschafft')):t('gesch.nochmal_lesen'))+'</div>'+erfolgLob+
+    /* Design 2.0 (14.12.2026, Ajdin zu v16i: "Beim Lesen ist noch das
+       vorherige geschafft Bildschirm und nicht das neue"): derselbe
+       Ergebnisschirm wie nach der Lektion - Titel mit Konfetti, Zmaj,
+       "Ohne Fehler", die Zahl gross mit "Richtig" darunter (karta.css,
+       auch fuer #rQ). Daneben gibt es keine Zahlenkacheln: Lesen bringt
+       keine neuen Woerter und kostet kein Leben. */
+    /* "gesch.geschafft" ist der Schluss eines Satzes (" – Geschichte
+       geschafft!" hinter "3 von 3 richtig"); als Titel ohne Strich vorn */
+    const geschafftTitel = ()=>{ const x = t('gesch.geschafft').replace(/^\s*[–—-]\s*/, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
+    box.innerHTML='<div class="ergebnis-titel">'+(all?mitKonfetti(geschafftTitel()):esc(t('gesch.fragen')))+'</div>'+
+      '<div class="celebrate"><div class="zmaj '+(all?'cheer':'sad')+'">'+zmaj(all?'cheer':'cry')+'</div></div>'+
+      (all ? '<div class="ergebnis-lob">'+esc(t('lektion.fehlerfrei'))+'</div>' : '')+
+      '<div class="result-big'+(all?'':' fail')+'" data-label="'+esc(t('stat.richtig'))+'">'+right+' / '+fragen.length+'</div>'+
+      (all ? '' : '<div class="feedback no">'+t('gesch.nochmal_lesen')+'</div>')+erfolgLob+
       '<div class="row"><button class="btn ghost" id="rAgain">'+t('gesch.fragen_nochmal')+'</button>'+(all && hasNext ? '<button class="btn know" id="rGoNext">'+t('gesch.naechste')+'</button>' : '')+'</div>'+
       /* Wie beim Vokabeltest: eine leise Reihe mit dem Weg heraus. Hier
          gab es bisher gar keinen - nur "nochmal" und "naechste". */
@@ -388,7 +401,7 @@ function showStoryQ(s, qi, right){
   const q=fragen[qi];
   box.innerHTML='<div class="kicker" style="text-align:center">'+t('gesch.frage_n',{i:qi+1, n:fragen.length})+'</div><div class="ex-q" style="text-align:center">'+esc(q.frage)+'</div>'+
     '<div class="options '+(q.optionen.every(o=>o.length<=14) ? 'waagrecht' : 'one')+'" id="rOpts"></div>'+
-    '<div class="feedback" id="rFb" style="text-align:center"></div>';
+    '<div class="feedback" id="rFb"></div>';
   // Kein eigener Weiter-Knopf mehr: nach der Antwort bringt ein Tippen
   // irgendwo im Fragenfeld die nächste Frage – genau wie in der Lektion.
   // Der Horcher sitzt nur auf dem Fragenfeld, damit das Nachschlagen eines
@@ -401,6 +414,8 @@ function showStoryQ(s, qi, right){
     rueckmeldungZeigen($('rFb'), r?'ok':'no', r?'task.richtig':'task.falsch', q.richtig, false);
     uhrTakt(true); zaehle('auf'); if(r) zaehle('ric');
     weiterBeiTipp('rQ', ()=> showStoryQ(s, qi+1, right+(r?1:0)));
+    /* Der Bogen liegt unten fest: die Antworten darueber sichtbar halten */
+    try{ $('rOpts').scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){}
   });
 }
 

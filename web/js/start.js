@@ -322,6 +322,337 @@ async function starten(){
    wuerde der Abbrechen-Knopf darunter gleich zweierlei ausloesen.
    Die Viertelsekunde Verzoegerung verhindert, dass derselbe Klick, der die
    Antwort gegeben hat, sofort weiterblaettert. */
+/* ---- Der Bogen nach der Antwort zeigt die Loesung nur einmal (Design 1.6,
+   13.12.2026) ----
+   Wunsch: die Rueckmeldung "sieht immernoch wie frueher aus also billig".
+   Im Bogen stand "Richtig waere:", darunter das Wort, darunter noch einmal
+   dasselbe Wort als Loesung mit Bedeutung, dann "x Hvala = Danke" - vier
+   Zeilen, und bei Luecke und Grammatik dazu der ganze Satz mit dem Wort.
+   Jetzt: die grosse Zeile ("Richtig waere:"), die Loesung EINMAL (Wort =
+   Bedeutung, beim Satz das gesuchte Wort darin fett), und was man selbst
+   gewaehlt hat als eigene kleine Zeile "Deine Wahl: Hvala = Danke".
+   Der Text in #xFb bleibt Zeichen fuer Zeichen gleich (Ansage, innerText,
+   Tests): was doppelt ist, macht karta.css 0 px gross (.ohnewort, .doppelt),
+   und fuer den Bildschirmleser ist es aria-hidden - er liest sonst die
+   Loesung zweimal (Pruefung vom 13.12.2026). Die Ansage ueber #ansage
+   bleibt der ganze Satz. */
+function wortImSatz(el, wort){
+  const text = el.textContent;
+  if(!wort || text.trim() === wort) return false;
+  const sicher = wort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let m = null;
+  try{ m = new RegExp('(^|[^\\p{L}])(' + sicher + ')(?=$|[^\\p{L}])', 'iu').exec(text); }catch(e){ m = null; }
+  if(!m) return false;
+  const n = el.firstChild;
+  if(el.children.length || !n || n.nodeType !== 3) return true;   // schon markiert
+  const mitte = n.splitText(m.index + m[1].length);
+  mitte.splitText(m[2].length);
+  const b = document.createElement('b');
+  b.className = 'lwort';
+  mitte.replaceWith(b);
+  b.appendChild(mitte);
+  return true;
+}
+function bogenKuerzen(unten){
+  const fb = unten.querySelector(':scope > .feedback'), rest = fb && fb.querySelector('.rmrest');
+  const lb = unten.querySelector(':scope > .loesung');
+  if(!rest || !lb) return;
+  const lbs = lb.querySelector('.lbs');
+  const loes = [...lb.querySelectorAll('.lbs, .lde')].map(e => e.textContent.trim());
+  const steht = w => !!w && (loes.includes(w) || (!!lbs && wortImSatz(lbs, w)));
+  /* "Richtig! Mit Sonderzeichen: X": nur das X faellt weg, "Mit
+     Sonderzeichen:" bleibt als kleine Zeile ueber der Loesung */
+  if(fb.classList.contains('almost')){
+    const w = rest.querySelector(':scope > [lang="bs"]');
+    if(w && steht(w.textContent.trim())){ w.classList.add('doppelt'); w.setAttribute('aria-hidden', 'true'); }
+    return;
+  }
+  const g = rest.querySelector('.gewaehlt');
+  const ganz = rest.textContent;
+  const wort = (g ? ganz.slice(0, ganz.lastIndexOf(g.textContent)) : ganz).replace(/[\s\u00a0\u00b7]+$/, '').trim();
+  if(!steht(wort)) return;
+  unten.classList.add('ohnewort');
+  rest.setAttribute('aria-hidden', 'true');
+  if(g){
+    const z = document.createElement('div');
+    z.className = 'wahlzeile';
+    const W = '\u0001', teile = esc(t('task.deine_wahl', {wort: W})).split(W);
+    z.innerHTML = teile[0] + '<span class="wahl">' + g.innerHTML + '</span>' + teile.slice(1).join('');
+    lb.after(z);
+  }
+}
+/* Der Bogen liegt fest ueber dem unteren Rand. Unter den Antworten ist
+   Platz fuer ihn frei gehalten (karta.css), meist reicht der. Ist er hoeher
+   (lange Loesung, Grammatik-Erklaerung, kleines Handy), bekommt die Karte
+   unten so viel Rand dazu und die Seite rollt so weit, dass die gewaehlte
+   Antwort bzw. das Eingabefeld ueber ihm zu sehen bleibt - vorher lag die
+   rote Antwort halb darunter, und hochrollen ging nicht (Pruefung vom
+   13.12.2026). Die Hoehe aus getBoundingClientRect: am Tablet (zoom) sind
+   offsetHeight und innerHeight verschiedene Masse. Dort ist der Platz so
+   gross, dass nichts rollen muss (tablet.css, test_tablet).
+   13.12.2026: bevor gerollt wird, nimmt der Bogen zuerst die Luft ueber den
+   Antworten. Die Karte bekommt unten mehr Rand (--bogen-hoch), ihre
+   Mindesthoehe bleibt - die Daumenzone gleitet also mit dem Bogen nach
+   oben, Titel und Zmaj bleiben stehen. Gerollt wird nur noch, was dann
+   noch fehlt (kleines Handy, Satzbau: dort liegt die Luft unter dem Satz).
+   Seit dem 14.12.2026 hat die Karte keine Mindesthoehe mehr ("viel zu viel
+   Platz in diesem kasten"): die Luft liegt jetzt unter der Karte, und dort
+   faehrt der Bogen meist herein, ohne dass hier etwas passiert. Reicht sie
+   nicht, waechst die Karte um den ganzen Rand (zuViel = alles), und Zmaj
+   gibt wie unten Platz ab.
+   Seit dem 18.12.2026 steht die Karte unten, auf Daumenhoehe (karta.css),
+   und die Luft liegt ueber ihr. Kommt der Bogen, gleitet die Karte im Takt
+   des Bogens (260 ms, dieselbe Kurve) so weit hoch, dass die Antworten
+   (alle, mit der gewaehlten) bzw. das Feld ueber ihm stehen; bei
+   reduzierter Bewegung springt sie. Das ist ruhiger, als sie von Anfang an
+   hoch zu stellen: der Bogen ist je nach Loesung 150 bis ueber 300 px hoch, ein
+   fester Abstand fuer ihn naehme die Daumenhoehe wieder weg und reichte bei
+   langen Loesungen trotzdem nicht. So bewegt sich nur, was der Tipp
+   ausloest, in einer Bewegung mit dem Bogen. Die naechste Aufgabe steht
+   wieder unten (renderTask, bogenHochWeg - ohne Zurueckgleiten).
+   Seit dem 19.12.2026 steht die Karte wieder oben (karta.css, "Oben,
+   Antworten in der Mitte") und Zmaj fuellt den Platz darunter
+   (zmajGroesse). Ajdins Fotos zu v16k: der Bogen lag ueber der Uebersetzung
+   im Lueckensatz und ueber dem Wortvorrat im Satzbau - gemessen wurde nur
+   bis zum Lueckenfeld bzw. zur Satzzeile, und --bogen-hoch hob nur eine
+   Karte, die unten stand. Jetzt muss alles ueber dem Bogen stehen, was
+   die Karte zeigt (aufgabeUnten: das unterste sichtbare Stueck - Blase mit
+   Uebersetzung, Wortvorrat, Antworten, Feld, Mikrofon mit dem Gehoerten).
+   Platz gibt zuerst Zmaj ab, im Takt des Bogens: was er gewachsen ist,
+   und dazu bis zu 45 % seiner Groesse aus der Regel (--zm-weg). Der Rest
+   wird gerollt wie bisher (kleines Handy, langer Satzbau). Die naechste
+   Aufgabe beginnt wieder mit dem ganzen Zmaj (renderTask, bogenHochWeg).
+   sofort: neu messen ohne Gleiten (die Tastatur ging zu, tastatur unten). */
+function bogenHochWeg(karte){
+  if(!karte) return;
+  karte.classList.remove('bogenhoch');
+  karte.style.removeProperty('--bogen-hoch');
+  karte.style.removeProperty('--zm-weg');
+}
+/* Das unterste sichtbare Stueck der Aufgabe in der Karte: Kinder der Karte
+   und des Aufgabenfeldes (display:contents), ohne die festen Teile unten
+   (Pruefen, Weiter, der Bogen). 19.12.2026 */
+function aufgabeUnten(karte){
+  const body = karte.querySelector(':scope > :is(#lBody, #tBody, #eBody)');
+  let wer = null, u = -Infinity;
+  for(const e of [...karte.children, ...(body ? body.children : [])]){
+    if(e === body || e.classList.contains('antwortfeld')) continue;
+    const cs = getComputedStyle(e);
+    if(cs.position === 'fixed' || cs.display === 'none' || cs.display === 'contents' || cs.visibility === 'hidden') continue;
+    const r = e.getBoundingClientRect();
+    if(r.height >= 1 && r.bottom > u){ u = r.bottom; wer = e; }
+  }
+  return wer;
+}
+/* Wo die Antworten beginnen: Auswahl, Satzzeile, Feld oder Mikrofon; beim
+   neuen Wort und im Lueckensatz (Feld in der Blase) die Blase. 19.12.2026 */
+function antwortBlock(karte){
+  const body = karte.querySelector(':scope > :is(#lBody, #tBody, #eBody)');
+  return body && (body.querySelector(':scope > :is(.options:not(.kachelbank), .kachelzeile, .type-input, .mic)') || body.querySelector(':scope > .blase'));
+}
+/* Was ueber dem Bogen stehen muss (19.12.2026): alles, was die Karte zeigt.
+   Passt das zwischen oberen Rand und Bogen (oben) nicht - langer Satzbau
+   am kleinen Handy, falsch geantwortet -, dann wenigstens die Antworten
+   selbst: die Satzzeile mit dem, was man gebaut hat, nicht der leere
+   Wortvorrat darunter (sonst rollte sie oben aus dem Bild). */
+function bogenZiel(karte, oben){
+  const unten = aufgabeUnten(karte), antw = antwortBlock(karte);
+  if(unten && antw && antw !== unten && antw.compareDocumentPosition(unten) & Node.DOCUMENT_POSITION_FOLLOWING &&
+     unten.getBoundingClientRect().bottom - antw.getBoundingClientRect().top + 20 > oben) return antw;
+  return unten;
+}
+/* ---- Zmaj bleibt gleich gross (19.12.2026, mittags) ----
+   Am Morgen des 19.12.2026 wuchs Zmaj noch in den freien Platz, bis die
+   Antworten etwa in der Mitte begannen (Ajdin zu v16k: "mach zmaj
+   größer", "so mittig vom handy"). Ajdin zu v16l: "mach es doch so wie
+   beim jetzigen Update das springt mir zu viel und da ist noch zu fett".
+   Jetzt wie in 1.5: Zmaj hat in jeder Aufgabe dieselbe Groesse (--zm,
+   karta.css), Pruefen steht in der Karte direkt unter den Antworten, und
+   was an Hoehe uebrig ist, bleibt unter der Karte frei. Nur die offene
+   Tastatur macht ihn kleiner (body.tastatur). Die Funktion raeumt nur
+   noch ab, was die fruehere Fassung gesetzt hat. */
+function zmajGroesse(karte){
+  if(karte) karte.style.removeProperty('--zm-frei');
+}
+/* Waechst oder schrumpft die Karte ohne neue Aufgabe (zweite Reihe im
+   Satzbau, "Fast richtig!", das Gehoerte beim Sprechen, spaet geladene
+   Schrift), rechnet zmajGroesse neu - im naechsten Bild, damit der
+   Beobachter nicht im selben Durchgang wieder anspringt. Solange der
+   Bogen steht, misst bogenPlatz selbst. */
+const zmajBeobachter = window.ResizeObserver ? new ResizeObserver(eintraege => eintraege.forEach(e => {
+  const k = e.target;
+  if(k._zmajBild) return;
+  k._zmajBild = requestAnimationFrame(() => {
+    k._zmajBild = 0;
+    const bogen = k.querySelector(':scope > :is(#lBody, #tBody, #eBody) > .antwortfeld');
+    if(!bogen){ zmajGroesse(k); return; }
+    /* Waechst die Karte unter dem Bogen noch (spaet geladene Schrift),
+       misst bogenPlatz noch einmal - nicht, solange Zmaj und die Seite
+       noch gleiten (k._bogenBis), sonst spraenge es ans Ende */
+    if(performance.now() < (k._bogenBis || 0) || getComputedStyle(bogen).position !== 'fixed') return;
+    const oben = innerHeight - bogen.getBoundingClientRect().height, z = bogenZiel(k, oben);
+    if(z && z.getBoundingClientRect().bottom + 12 > oben + 1) bogenPlatz(bogen.parentElement, bogen, true);
+  });
+})) : null;
+if(zmajBeobachter) document.querySelectorAll('#lesson > .card, #test > .card, #einstufungView > section > .card').forEach(k => zmajBeobachter.observe(k));
+function bogenPlatz(feld, unten, sofort){
+  const karte = feld.closest('.card');
+  if(!karte || getComputedStyle(unten).position !== 'fixed') return;
+  const seite = karte.parentElement;
+  seite.style.removeProperty('--bogen-platz');
+  bogenHochWeg(karte);
+  const aufgabe = /^(l|t|e)Body$/.test(feld.id);
+  if(aufgabe) zmajGroesse(karte);   // sichtbare Hoehe kann sich geaendert haben (Tastatur zu)
+  const oben = innerHeight - unten.getBoundingClientRect().height;
+  /* Lektion, Test, Einstufung: alles, was die Karte zeigt (bogenZiel,
+     19.12.2026). Lesen (#rQ): die gewaehlte Antwort, sonst das Feld, wie bisher. */
+  const unterste = [...feld.querySelectorAll('.opt.wrong, .opt.right')].sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
+  const ziel = aufgabe ? bogenZiel(karte, oben) : (unterste ||
+               feld.querySelector('.kachelzeile, .type-input, .blank-input, .mic') || feld.querySelector('.blase'));
+  if(!ziel) return;
+  let ueber = ziel.getBoundingClientRect().bottom + 12 - oben;
+  if(ueber <= 0) return;
+  const ruhig = sofort || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('no-anim');
+  const fz = GROSS / rectFaktor();   // Tablet: von getBoundingClientRect zu Punkten der Seite (zustand.js), am Handy 1 (18.12.2026)
+  karte._bogenBis = performance.now() + (ruhig ? 50 : 700);   // so lange gleitet es (zmajBeobachter)
+  /* Bis zum 19.12.2026 (mittags) gab Zmaj hier zuerst Platz ab (--zm-weg)
+     und schrumpfte im Takt des Bogens. Das sprang (Ajdin zu v16l). Jetzt
+     bleibt er, wie er ist, und nur was fehlt, wird gerollt. */
+  if(ueber < 1) return;   // Bruchteile eines Pixels nicht rollen (14.12.2026)
+  /* Rollen geht nur, wenn die Seite lang genug ist. --bogen-platz ist der
+     Rand unter der Seite der Aufgabe (karta.css), nur solange der Bogen da
+     ist. Seit die Karte oben steht (19.12.2026), ist die Seite oft kuerzer
+     als der Bildschirm: der Rand muss dann bis unter den Rand reichen, nicht
+     nur um das, was fehlt (am 360er-Handy rollte der lange Satzbau sonst
+     nicht, und der Bogen lag 11 px auf dem Wortvorrat). */
+  const frei = document.documentElement.scrollHeight - innerHeight - scrollY;
+  if(frei < ueber){
+    const bisRand = innerHeight + ueber - seite.getBoundingClientRect().bottom;
+    seite.style.setProperty('--bogen-platz', Math.ceil(Math.max(ueber - frei, bisRand) / fz) + 'px');
+  }
+  try{ scrollBy({top: ueber, behavior: ruhig ? 'auto' : 'smooth'}); }catch(e){ scrollBy(0, ueber); }
+}
+/* Offene Tastatur beim Schreiben (auch ganzer Saetze) und in der Luecke
+   (14.12.2026). Ajdins Foto zu v16h: Pruefen lag ueber der unteren Haelfte
+   von "Deine Antwort". Android macht die Seite niedriger, wenn die Tastatur
+   aufgeht, Pruefen steht fest unten und rueckt mit - das Feld nicht. Der
+   Browser rollt ein Feld nur ins Bild, ein fester Knopf darueber zaehlt
+   fuer ihn nicht. vh/svh/dvh helfen nicht: die bleiben in Chrome und der
+   WebView bei offener Tastatur oft so gross wie vorher. Darum hier:
+   - Die Tastatur gilt als offen, solange die Seite mindestens 120 px
+     niedriger ist als ohne sie bei dieser Breite und ein Feld der Aufgabe
+     den Fokus hat (oder eben noch hatte - nach Pruefen bleibt alles, bis
+     die Tastatur zu ist, sonst wuchs Zmaj unter dem Bogen zurueck).
+   - Passt das Feld dann nicht ganz ueber Pruefen, wird Zmaj klein
+     (body.tastatur), reicht das nicht, faellt er weg (body.tastatur-eng,
+     karta.css). Wo es passt (Ajdins Handy: fast immer), bleibt er, wie er
+     ist - er springt nicht ohne Not.
+   - Was dann noch fehlt, wird gerollt. Unter der Karte ist dafuer immer
+     Platz: 34 px Rand und 48 px unter der Seite gegen 64 px fuer Pruefen.
+   Die Tastatur geht in Schritten auf (Samsung: rund 0,3 s), darum nach
+   jedem Schritt und noch zweimal kurz danach.
+   Daumenhoehe (18.12.2026, karta.css): die Karte steht unten, ihre Seite
+   ist so hoch wie --l-sicht, der sichtbare Bereich. Ajdin: "dieser Kasten
+   sich verschiebt je nach dem ob die tastatur kommt oder nicht". Den Wert
+   setzt sicht() bei jeder Groessenaenderung sofort, ohne zu warten - auch
+   wenn nur visualViewport kleiner wird (Android ohne adjustResize, iOS) -
+   und so rueckt die Karte mit der Tastatur hoch und wieder herunter.
+   Steht dabei der Bogen (die Tastatur geht nach Pruefen zu), misst
+   bogenPlatz() noch einmal, ohne Gleiten: sonst laege das Feld nach dem
+   Zurueckwandern unter dem Bogen.
+   Seit dem 19.12.2026 steht die Karte wieder oben (karta.css, Ajdin: "nicht
+   ganz unten sondern so mittig vom handy"), und Zmaj waechst in den Platz
+   darunter (zmajGroesse). Geht die Tastatur auf, rechnet einpassen() ihn
+   zuerst fuer die Hoehe ueber ihr neu - er wird so gross wie in der Regel,
+   das Feld rueckt damit hoch -, erst dann gilt das oben (klein, weg,
+   rollen); geht sie zu, waechst er zurueck. --l-sicht bleibt als Mass der
+   sichtbaren Hoehe, sicht() merkt daran, dass sie sich geaendert hat. */
+const tastatur = (function(){
+  const FELD = ':is(#lBody, #tBody, #eBody) :is(input.type-input, input.blank-input)';
+  let breite = innerWidth, hoechste = innerHeight, uhren = [], zuletzt = '', bogenNeu = false;
+  const feld = () => { const a = document.activeElement; return a && a.matches && a.matches(FELD) && !a.disabled && a.offsetParent ? a : null; };
+  const vv = () => window.visualViewport;
+  const hoehe = () => vv() ? Math.min(innerHeight, vv().height) : innerHeight;
+  /* In Punkten der Seite (Tablet: zoom, wie --hoehe im Kopf von index.html);
+     scale: zwei Finger vergroessern im Browser, das ist keine Tastatur */
+  function sicht(){
+    const b = document.body, v = vv();
+    if(!b) return false;
+    const h = v ? Math.min(innerHeight, v.height * (v.scale || 1)) : innerHeight;
+    const wert = Math.round(h / (window.GROSS || 1) * 100) / 100 + 'px';
+    if(wert === zuletzt) return false;
+    zuletzt = wert;
+    b.style.setProperty('--l-sicht', wert);
+    return true;
+  }
+  function bogenNachmessen(){
+    const unten = [...document.querySelectorAll(':is(#lBody, #tBody, #eBody) > .antwortfeld')].find(e => e.getClientRects().length);
+    if(unten) bogenPlatz(unten.parentElement, unten, true);
+  }
+  // Unterkante des freien Bereichs: Pruefen bzw. die Tastatur, wenn sie nur ueber der Seite liegt
+  function grenze(f){
+    const v = vv();
+    let g = v ? Math.min(innerHeight, v.offsetTop + v.height) : innerHeight;
+    const karte = f.closest('.card');
+    const knopf = karte && karte.querySelector(':scope > :is(#lBody, #tBody, #eBody) > .row:not([hidden]) > #xCheck');
+    if(knopf && getComputedStyle(knopf.parentElement).position === 'fixed') g = Math.min(g, knopf.getBoundingClientRect().top);
+    return g;
+  }
+  /* Was ganz zu sehen sein soll: das Feld, beim Lueckensatz die ganze
+     Blase (Satz und Uebersetzung, die Luecke steht darin). Passt es
+     hinein, wenn die Seite oben steht? */
+  const ziel = f => {
+    /* Seit dem 19.12.2026 (mittags) steht Pruefen wieder in der Karte unter
+       dem Feld (wie in 1.5): dann soll es mit ueber der Tastatur stehen */
+    const k = f.closest('.card'), row = k && k.querySelector(':scope > :is(#lBody, #tBody, #eBody) > .row:not([hidden])');
+    if(row && row.getClientRects().length && getComputedStyle(row).position !== 'fixed') return row;
+    return f.closest('.blase') || f;
+  };
+  const passt = f => ziel(f).getBoundingClientRect().bottom + scrollY + 10 <= grenze(f) + 0.5;
+  function anpassen(){
+    einpassen();
+    if(bogenNeu) bogenNachmessen();   // erst nach den Klassen: Zmaj waechst zurueck
+  }
+  /* Zmaj fuer die sichtbare Hoehe neu (19.12.2026) - nicht, solange der
+     Bogen steht: dann misst bogenPlatz */
+  function zmajNeu(){
+    const k = [...document.querySelectorAll('#lesson > .card, #test > .card, #einstufungView > section > .card')].find(e => e.getClientRects().length);
+    if(k && !k.querySelector(':scope > :is(#lBody, #tBody, #eBody) > .antwortfeld')) zmajGroesse(k);
+  }
+  function einpassen(){
+    const b = document.body, f = feld();
+    if(!b) return;
+    const offen = hoehe() < hoechste - 120 && (!!f || b.classList.contains('tastatur') || b.classList.contains('tastatur-eng'));
+    if(!offen){ b.classList.remove('tastatur', 'tastatur-eng'); zmajNeu(); return; }
+    if(!f) return;
+    b.classList.remove('tastatur', 'tastatur-eng');
+    zmajNeu();
+    if(!passt(f)){
+      b.classList.add('tastatur');
+      if(!passt(f)) b.classList.add('tastatur-eng');
+    }
+    // rollen: die Unterkante ueber Pruefen, das Feld selbst aber nie oben hinaus
+    const r = f.getBoundingClientRect(), g = grenze(f);
+    const ueber = Math.min(ziel(f).getBoundingClientRect().bottom + 10 - g, r.top - 8);
+    if(ueber > 0.5) scrollBy(0, Math.ceil(ueber));
+    else if(r.top < 8) scrollBy(0, Math.floor(r.top - 8));
+  }
+  function setzen(){
+    const w = innerWidth, h = hoehe();
+    if(w !== breite){ breite = w; hoechste = h; }
+    hoechste = Math.max(hoechste, h);
+    if(sicht()) bogenNeu = true;
+    /* erst nach dem Zeichnen: beim Fokus aus aufgabeZeichnen() steht die
+       Blase noch nicht (blaseBauen) */
+    uhren.forEach(clearTimeout);
+    uhren = [setTimeout(anpassen, 30), setTimeout(anpassen, 150), setTimeout(() => { anpassen(); bogenNeu = false; }, 400)];
+  }
+  sicht();
+  window.addEventListener('resize', setzen);
+  if(window.visualViewport) visualViewport.addEventListener('resize', setzen);
+  document.addEventListener('focusin', e => { if(e.target && e.target.matches && e.target.matches(FELD)) setzen(); });
+  return {setzen, anpassen};
+})();
 function weiterBeiTipp(feldId, weiter){
   const feld = $(feldId);
   if(!feld){ weiter(); return; }
@@ -389,7 +720,7 @@ function weiterBeiTipp(feldId, weiter){
     const kasten = document.createElement('div');
     kasten.className = 'row weiterbox';
     kasten.innerHTML = '<button type="button" class="btn know">'+esc(t('task.weiter'))+'</button>';
-    if(feldId === 'lBody' || feldId === 'tBody' || feldId === 'eBody'){
+    if(feldId === 'lBody' || feldId === 'tBody' || feldId === 'eBody' || feldId === 'rQ'){   /* rQ: Lesen-Fragen mit demselben Bogen (Foto 13, v16j) */
       /* Rueckmeldung, Loesung und Weiter zusammen unter die Aufgabe - bei
          Schreib- und Lueckenaufgaben stand sonst der leere Pruefen-Platz
          dazwischen. Es sind dieselben Knoten (#xFb), spaetere Aenderungen
@@ -398,49 +729,24 @@ function weiterBeiTipp(feldId, weiter){
       const unten = document.createElement('div');
       unten.className = 'antwortfeld';
       feld.querySelectorAll(':scope > .feedback, :scope > .loesung').forEach(e => unten.appendChild(e));
-      unten.appendChild(kasten);
+      /* Design 1.6 (13.12.2026): die Grammatik-Erklaerung nach einer falschen
+         Antwort kommt mit in den Bogen. Im Fluss lag sie am kleinen Handy
+         ganz unter dem festen Bogen (Pruefung vom 13.12.2026). */
+      const tipp = feld.querySelector(':scope > .ex-tipp');
+      if(tipp && tipp.textContent.trim()) unten.appendChild(tipp);
+      /* Ajdin zu v16p (20.12.2026): "der weiter Knopf oben als erstes ... dann die Erklaerung" */
+      unten.prepend(kasten);
       feld.appendChild(unten);
-      /* Design 1.6 (13.12.2026): steht unter "Richtig waere:" dasselbe wie
-         in der Loesung darunter (Schreiben, Luecke, Satzbau), zeigt der
-         Bogen es nur einmal - in der Loesung. Der Text bleibt stehen
-         (Ansage, innerText), karta.css macht ihn bei .ohnewort 0 px gross.
-         Bei "Fast richtig" ("Mit Sonderzeichen: X") verschwindet nur das X
-         (.doppelt). Mit falsch gewaehltem Wort (mc, mcrev, listen: "X, Punkt, Y = Z")
-         kaeme dessen Erklaerung so allein unter "Richtig waere:" - darum
-         steht "Y = Z" dann als eigene Zeile UNTER der Loesung (.wahlzeile,
-         nur zu sehen: aria-hidden, Text und Ansage im Feld bleiben). */
-      const rest = unten.querySelector(':scope > .feedback .rmrest'), lb = unten.querySelector(':scope > .loesung');
-      if(rest && lb){
-        const loes = [...lb.querySelectorAll('.lbs, .lde')].map(e => e.textContent.trim());
-        const g = rest.querySelector('.gewaehlt');
-        if(!g){
-          const wort = rest.textContent.trim();
-          if(wort && loes.includes(wort)) unten.classList.add('ohnewort');
-          else if(rest.closest('.almost')){
-            const w = rest.querySelector(':scope > [lang="bs"]');
-            if(w && loes.includes(w.textContent.trim())) w.classList.add('doppelt');
-          }
-        } else {
-          const ganz = rest.textContent;
-          const vorn = ganz.slice(0, ganz.lastIndexOf(g.textContent)).replace(/[\s\u00a0\u00b7]+$/, '').trim();
-          if(vorn && loes.includes(vorn)){
-            unten.classList.add('ohnewort');
-            const z = document.createElement('div');
-            z.className = 'wahlzeile';
-            z.setAttribute('aria-hidden', 'true');
-            z.innerHTML = g.innerHTML;
-            unten.insertBefore(z, kasten);
-          }
-        }
-      }
+      bogenKuerzen(unten);
+      bogenPlatz(feld, unten);
     } else {
       feld.appendChild(kasten);
+      /* Ist eine Aufgabe laenger als der Schirm - kleines Handy, lange
+         Grammatikantworten -, laege Weiter sonst unter dem Rand. 'nearest'
+         bewegt nichts, solange er sichtbar ist. */
+      try{ kasten.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
     }
     kasten.querySelector('button').addEventListener('click', einmal);
-    /* Ist eine Aufgabe laenger als der Schirm - kleines Handy, lange
-       Grammatikantworten -, laege Weiter sonst unter dem Rand. 'nearest'
-       bewegt nichts, solange er sichtbar ist. */
-    try{ kasten.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
   }
   // 900 ms statt 250: nach der Antwort läuft jetzt das Wort. Wer gleich
   // tippt, soll es wenigstens angehört haben können. Der Knopf selbst
@@ -453,7 +759,7 @@ function weiterBeiTipp(feldId, weiter){
     feld.addEventListener('click', los, true);
     if(karte) karte.addEventListener('click', frei);
     const k = feld.querySelector('.weiterbox .btn');
-    if(k) try{ k.focus({preventScroll:true}); }catch(e){ k.focus(); }
+    if(k) leiseFokus(k);   // Rahmen erst, wenn eine Taste gedrueckt wird (13.12.2026)
     ansageNachFokus();
   }, WEITER_NACH);
 }
@@ -524,7 +830,9 @@ function wortzeilen(c){
       const f = wortform(String(w.bs).split(' / ')[0]);
       if(gesehen.has(f)) return;
       gesehen.add(f);
-      zeilen.push({de: w.de, bs: w.bs, ton: w.ton, kann});
+      /* id seit 2.0 (18.12.2026): "Meine Woerter" markiert die Zeile mit
+         dem Stern der Aufgaben ('w:' + id, meineWoerter in wiederholen.js) */
+      zeilen.push({de: w.de, bs: w.bs, ton: w.ton, kann, id: w.id});
       return;
     }
     const vorher = zeilen.length;

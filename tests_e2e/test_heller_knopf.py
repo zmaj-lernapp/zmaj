@@ -218,16 +218,23 @@ def test_lektion_kein_heller_knopf_nach_dem_tipp(motor, basis, heute_stand, sche
         # Wo Weiter und der kommende Knopf uebereinander liegen, dorthin tippt der Finger.
         links, oben = max(w[0], ecke[0]), max(w[1], ecke[1])
         rechts, unten = min(w[2], ecke[2]), min(w[3], ecke[3])
-        # Design 1.6, 13.12.2026: Weiter steht fest unten ueber die ganze Breite,
-        # die Antworten oben unter Zmaj und der Sprechblase - der Fall vom
-        # iPhone (der Finger landet auf dem neuen Knopf) kommt so nicht mehr vor.
-        # Getippt wird rechts auf Weiter, wo der Daumen hinkommt; danach gilt
-        # dasselbe: kein Knopf hell, keiner mit Fokus.
-        assert not (rechts - links >= 6 and unten - oben >= 6), (
-            "Weiter liegt wieder ueber dem Knopf unten rechts der Frage danach - den Finger dort pruefen", w, ecke)
-        x, y = w[0] + 0.8 * (w[2] - w[0]), (w[1] + w[3]) / 2
+        # Design 1.6 (13.12.2026) stand Weiter fest unten, der Fall vom iPhone
+        # kam nicht vor. Seit dem 19.12.2026 (mittags, wie in 1.5) steht
+        # Weiter wieder in der Karte unter dem Wort und kann ueber dem Knopf
+        # unten rechts der Frage danach liegen: dann wird genau dort getippt,
+        # und der Finger liegt nachweislich auf dem neuen Knopf. Sonst rechts
+        # auf Weiter. Danach gilt dasselbe: kein Knopf hell, keiner mit Fokus.
+        ueber = rechts - links >= 6 and unten - oben >= 6
+        if ueber:
+            x, y = (links + rechts) / 2, (oben + unten) / 2
+        else:
+            x, y = w[0] + 0.8 * (w[2] - w[0]), (w[1] + w[3]) / 2
         _tipp(s, x, y)
         s.page.wait_for_function("() => document.getElementById('lBody').dataset.i === '1'", timeout=8000)
+        if ueber:
+            unter = s.js("([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && !!e.closest('#lBody .opt'); }",
+                         [x, y])
+            assert unter, "der Finger liegt nicht auf einem neuen Antwortknopf"
         st = _alle_gleich(s, "#lBody .opt", "Frage nach dem neuen Wort")
         # Den Fokus hatte Weiter; er geht mit dem Knopf verloren, auf keinen neuen.
         assert not [k for k in st["knoepfe"] if k["fokus"]], st["knoepfe"]
@@ -426,6 +433,14 @@ def test_maus_leuchtet_weiter_finger_nicht(motor, basis, heute_stand):
                 s.page.mouse.down()
                 s.page.mouse.up()
                 _bis_weiter(s, "lBody")
+                # Seit 2.0 (18.12.2026, Daumenhoehe) gleitet die Karte mit dem
+                # Bogen hoch, seit dem 19.12.2026 gleiten die Antworten, weil Zmaj
+                # Platz abgibt; der Zeiger wird nachgefuehrt, damit er wieder auf
+                # dem beantworteten Knopf liegt.
+                neu = s.js("""(t) => { const k = [...document.querySelectorAll('#lBody .opt')].find(e => e.textContent.trim() === t);
+                    const r = k.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }""", lage["t"])
+                s.page.mouse.move(*neu)
+                s.page.wait_for_timeout(350)
                 st = s.js(STILE, "#lBody .opt")
                 ziel = [k for k in st["knoepfe"] if k["t"] == lage["t"]][0]
                 # (Design 1.6: der falsche Knopf hat den Grund von "falsch", nicht den unter der Maus)
@@ -500,6 +515,94 @@ def test_axe_nach_den_tipps(browser, basis, heute_stand, schema):
             .violations.filter(v => v.impact === 'serious' || v.impact === 'critical')
             .map(v => v.id + ' (' + v.impact + '): ' + v.nodes.map(n => n.target.join(' ')).join(', '))""")
         assert funde == [], funde
+        _ohne_fehler(s)
+    finally:
+        ctx.close()
+
+
+# Der Knopf unten nach dem Tipp auf Weiter im Bogen (13.12.2026): liegt der
+# Finger auf ihm, ist er hell? Zeigt er einen Rahmen? Dazu die Lage. Als
+# Vergleich ein frischer Knopf mit derselben Kennung und denselben Klassen
+# ausserhalb des Bildes - nie unter einem Finger, ohne Fokus.
+KNOPF_UNTEN = r"""
+([id, x, y]) => {
+  const b = document.getElementById(id);
+  if(!b) return null;
+  const e = document.elementFromPoint(x, y);
+  const probe = document.createElement('button');
+  probe.id = id; probe.className = b.className.replace('leiserfokus', '').trim();
+  probe.disabled = b.disabled; probe.textContent = b.textContent;
+  probe.style.cssText = 'position:fixed; left:-9999px; top:0; transition:none';
+  b.parentElement.appendChild(probe);
+  const frisch = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  const c = getComputedStyle(b);
+  return {unter: !!e && !!e.closest('#' + id), grund: c.backgroundColor, frisch,
+          ring: b.matches(':focus-visible') && c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0,
+          fokus: b === document.activeElement, i: document.getElementById('lBody').dataset.i,
+          fb: (document.querySelector('#lBody #xFb') || {}).textContent || ''};
+}
+"""
+ALTER = "() => typeof frisch !== 'undefined' && frisch ? performance.now() - (frisch.bis - FRISCH_MS) : 1e9"
+
+
+def _schnell_nochmal(s, x, y, ms):
+    """Ein zweiter Tipp ms nach dem Zeichnen der neuen Aufgabe."""
+    s.page.wait_for_timeout(max(0, ms - s.js(ALTER)))
+    _tipp(s, x, y)
+    s.page.wait_for_timeout(120)
+
+
+@pytest.mark.parametrize("schema", SCHEMATA)
+def test_finger_auf_dem_neuen_knopf_unten(motor, basis, heute_stand, schema):
+    """Design 1.6 (13.12.2026): Weiter im Bogen, Weiter der Wortkarte und
+    Pruefen stehen am Handy fest unten an derselben Stelle. Nach dem Tipp auf
+    Weiter liegt der Finger also nachweislich auf dem neuen Knopf - der Fall
+    vom iPhone in neuer Form. Der Knopf ist dann nicht hell, zeigt keinen
+    Rahmen (den Fokus hat Weiter der Wortkarte trotzdem, fuer Bildschirmleser),
+    und ein schneller zweiter Tipp nach 350 oder 500 ms loest ihn nicht aus -
+    die Wortkarte war sonst nie zu sehen (Pruefung vom 13.12.2026). Mit einer
+    Taste wird der Rahmen sichtbar."""
+    ctx, s = _oeffnen(motor, basis, heute_stand, schema)
+    try:
+        s.js("""async () => { const warte = ms => new Promise(r => setTimeout(r, ms));
+            openLevel(0); await warte(300); startLesson(); await warte(300);
+            const k = window.__kurz;
+            Lx.queue = [{typ:'mc', w:k[0], pool:k}, {typ:'intro', w:k[1], pool:k}, {typ:'mc', w:k[1], pool:k},
+                        {typ:'type', w:k[2], pool:k}, {typ:'mc', w:k[3], pool:k}];
+            Lx.i = 0; Lx.total = Lx.queue.length; showLessonTask(); await warte(300); }""")
+        for knopf, nr, wo in (("xNext", "1", "Wortkarte"), ("xCheck", "3", "Schreibaufgabe")):
+            soll = s.js(SOLL, "Lx")
+            _tipp_auf(s, "#lBody .opt", soll)
+            _bis_weiter(s, "lBody")
+            x, y, _ = _weiter(s, "lBody")
+            s.page.wait_for_function("(nr) => document.getElementById('lBody').dataset.i === nr", arg=nr, timeout=8000)
+            st = s.js(KNOPF_UNTEN, [knopf, x, y])
+            # Seit dem 19.12.2026 (mittags, wie in 1.5) stehen Weiter der
+            # Wortkarte und Pruefen wieder in der Karte, nur der Bogen mit
+            # seinem Weiter fest unten: der Finger liegt dann meist nicht mehr
+            # auf dem neuen Knopf. Alles hier unten gilt trotzdem - kein
+            # heller Knopf, kein Rahmen, und ein schneller zweiter Tipp an
+            # derselben Stelle loest nichts aus.
+            assert st, ("kein Knopf", wo)
+            assert st["grund"] == st["frisch"], ("heller Knopf unter dem Finger", wo, st)
+            assert not st["ring"], ("Rahmen nach einem Tipp", wo, st)
+            if knopf == "xNext":
+                assert st["fokus"], ("Weiter der Wortkarte hat den Fokus nicht", st)
+            if knopf == "xNext" and motor.browser_type.name == "chromium":
+                # Tastatur: eine Taste, und der Rahmen ist da. Seit dem
+                # 19.12.2026 (wie in 1.5) vor den schnellen zweiten Tipps:
+                # die landen jetzt neben dem Knopf und nehmen ihm den Fokus.
+                s.page.keyboard.press("Shift")
+                st = s.js(KNOPF_UNTEN, [knopf, x, y])
+                assert st["fokus"] and st["ring"], ("nach einer Taste kein sichtbarer Rahmen", st)
+            for ms in (350, 500):
+                _schnell_nochmal(s, x, y, ms)
+                st = s.js(KNOPF_UNTEN, [knopf, x, y])
+                assert st and st["i"] == nr and st["fb"] == "", ("zweiter Tipp nach %d ms hat ausgeloest" % ms, wo, st)
+            if knopf == "xNext":
+                _tipp_auf(s, "#lBody #xNext")
+                s.page.wait_for_function("() => document.getElementById('lBody').dataset.i === '2'", timeout=8000)
         _ohne_fehler(s)
     finally:
         ctx.close()

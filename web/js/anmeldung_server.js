@@ -426,7 +426,10 @@ const UMBENANNT = {
      unten faende pantalone ueber das bosnische Wort nicht mehr; radnja faende sie, aber nur,
      solange kein zweites Wort so heisst - hier steht es fest. */
   'hose:pantalone': 'hose:pantalone / hlače',
-  'geschäft:radnja': 'geschäft (kleiner laden):radnja'};
+  'geschäft:radnja': 'geschäft (kleiner laden):radnja',
+  /* Ajdin zu v16i (14.12.2026): "Das heißt ne brini se" - die Hauptform
+     ist jetzt "Ne brini se", "Ne brini" zaehlt weiter als richtig. */
+  'mach dir keine sorgen:Ne brini': 'mach dir keine sorgen:Ne brini se'};
 /* Dasselbe fuer Saetze (25.10.2026): Fehler-Topf und Sterne merken sich
    einen Satz als "s:<Level>|<Lueckentext>" bzw. "k:<Level>|<Satz>"
    (topfSchluessel). Aendert sich der bosnische Text, fuehrt der alte

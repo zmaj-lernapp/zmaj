@@ -15816,8 +15816,8 @@
    "audio": "web/audio/w0309.mp3"
   },
   {
-   "id": "mach dir keine sorgen:Ne brini",
-   "bs": "Ne brini",
+   "id": "mach dir keine sorgen:Ne brini se",
+   "bs": "Ne brini se",
    "level": "smalltalk",
    "level_position": 15,
    "section": "alltag",
@@ -15831,7 +15831,7 @@
     "da": "Du skal ikke være bekymret",
     "fr": "Ne t'inquiète pas"
    },
-   "audio": "web/audio/w0310.mp3"
+   "audio": null
   },
   {
    "id": "komm! / los!:Hajde!",

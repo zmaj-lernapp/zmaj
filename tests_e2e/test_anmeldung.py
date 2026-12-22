@@ -823,13 +823,14 @@ def test_abmelden(seite, heute_stand, cloud_html):
     _starten(seite, cloud_html, stand=_gelernt(heute_stand), attrappe=attrappe)
     _mail_anmelden(seite, "ich@probe.example", "geheim-123")
     seite.js("() => showKonto()")
-    assert seite.js("""() => [(document.querySelector('#setProfilMail img.sym-brief') ? '✉' : '')
+    # Seit 14.12.2026 ohne Briefumschlag davor (sah aus wie ein Emoji)
+    assert seite.js("""() => [(document.querySelector('#setProfilMail img') ? '✉' : '')
                               + document.getElementById('setProfilMail').textContent,
                               document.getElementById('setGesichert').textContent,
                               document.getElementById('setPwZeile').hidden,
                               document.getElementById('setProfilSub').hidden,
                               document.getElementById('setWegSub').textContent]""") == [
-        "✉ ich@probe.example",
+        "ich@probe.example",
         _t(seite, "set.gesichert", {"datum": seite.js("() => new Date().toLocaleDateString(SPRACHE)")}),
         True, True, _t(seite, "set.konto_weg_sub")]
     # Ohne Netz: nein.

@@ -36,25 +36,27 @@ HANDY = r"""
 })(%s);
 """
 
-LAGE = """() => ({
+# Seit dem 14.12.2026 ohne Sektionsblatt: Sektionen als Bildkarten auf der
+# Startseite, Level als Stationen auf der Weltkarte (auch zugeklappt gezeichnet)
+LAGE = """async () => { await weltHolen(); karteZeichnen(); return ({
   sandbox: SANDBOX,
   offen: CATEGORIES.filter((c, i) => isUnlocked(i)).length,
   level: CATEGORIES.length,
   tests: CATEGORIES.filter(c => testAllowed(c)).length,
   geschichten: STORIES.filter((s, i) => storyUnlocked(i)).length,
   alleGeschichten: STORIES.length,
-  sektionenZu: document.querySelectorAll('#sections .section.locked').length,
-  sektionen: document.querySelectorAll('#sections .section').length,
-  levelZu: document.querySelectorAll('#sections .node.locked').length,
+  sektionenZu: document.querySelectorAll('#sektionKarten .node.locked').length,
+  sektionen: document.querySelectorAll('#sektionKarten .node').length,
+  levelZu: document.querySelectorAll('#karteFeld .station.zu').length,
   // Seit den Stufen-Reitern (13.11.2026) steht nur ein Reiter im Lernpfad
   levelImReiter: reiterLevel(angezeigteStufe()).length,
-  reiter: [...document.querySelectorAll('#reiterLeiste button')].map(b => b.className),
+  reiter: [...document.querySelectorAll('#stufenLeiste button')].map(b => b.className),
   fuss: document.querySelector('footer[data-t="app.fuss"]').textContent,
   zeile: document.getElementById('ueberZeile').textContent,
   bestanden: passed.size, gewusst: known.size, gelesen: read.size,
   leben: unlimited(),
   gefragt: window.probe ? window.probe.getInfo : null,
-})"""
+}); }"""
 
 
 def _paket(wurzelordner, tmp_path_factory, test):
@@ -151,12 +153,15 @@ def test_test_app_alles_offen_ohne_lernstand(seite, heute_stand, test_paket):
     assert lage["leben"] is False, lage
     assert (lage["bestanden"], lage["gewusst"], lage["gelesen"]) == (0, 0, 0), lage
 
-    # Im letzten Reiter die letzte Sektion aufklappen und ihr letztes Level antippen
-    seite.js("() => sektionenAuf()")   # Design 1.6: Reiter und Liste im Sektionsblatt
-    seite.page.click("#reiterLeiste button[data-stufe='B2']")
-    letzte = seite.page.locator("#sections .section").last
-    letzte.locator(".skopf").click()
-    letzte.locator(".node").last.click()
+    # Im letzten Reiter die letzte Sektion oeffnen und ihr letztes Level
+    # antippen - seit dem 14.12.2026 Bildkarte und Weltkarte
+    seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
+    seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
+    seite.page.click("#stufenLeiste button[data-stufe='B2']")
+    seite.page.locator("#sektionKarten .node").last.click()
+    letztes = '#karteFeld .station[data-i="%d"]' % (seite.js("() => CATEGORIES.length") - 1)
+    seite.js("(sel) => document.querySelector(sel).scrollIntoView({block: 'center'})", letztes)
+    seite.page.click(letztes)
     assert seite.page.locator("#levelView").is_visible()
     kopf = seite.js("""() => ({i: catIdx, n: CATEGORIES.length,
         test: document.getElementById('btnTest').disabled,
