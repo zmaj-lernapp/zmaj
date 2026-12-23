@@ -20,6 +20,7 @@ const ALTER_MIN = 13;              // die einzige Stelle fuer diese Grenze
 const ALTER_ERWACHSEN = 18;
 const ALTER_WARTEN_MS = 8000;      // so lange warten Werbung und Cloud hoechstens
 const ALTER_KONTAKT = 'https://zmaj-lernapp.github.io/kontakt.html';
+const ALTER_LOESCHEN = 'https://zmaj-lernapp.github.io/konto-loeschen.html';
 
 /* '' = keine Regel, 'jugend' oder 'gesperrt'. */
 let alterGruppe = '';
@@ -91,7 +92,10 @@ function alterSetzen(neu){
 
 /* Die Karte: deckend ueber der ganzen App, wie beim Pflicht-Update. Sie
    traegt die Klasse nachfrage, damit alle anderen Fragen warten. Die
-   Zurueck-Taste schliesst die App (zurueckTaste). */
+   Zurueck-Taste schliesst die App (zurueckTaste).
+   Wer schon ein Konto oder ein Abo hat, kommt von hier nicht mehr in die
+   Einstellungen. Darum steht der Weg zum Loeschen und zum Kuendigen auf der
+   Karte selbst (Ajdin am 23.12.2026). */
 function alterKarteZeigen(){
   let k = document.querySelector('.alterssperre');
   if(!alterGesperrt()){ if(k) k.remove(); return; }
@@ -109,18 +113,27 @@ function alterKarteZeigen(){
       '<h3 id="alterTitel"></h3><div class="txt" id="alterText"></div>' +
       '<button type="button" class="btn know" id="alterNochmal"></button>' +
       '<button type="button" class="btn ghost" id="alterKontakt"></button>' +
+      '<button type="button" class="btn ghost" id="alterLoeschen"></button>' +
+      '<div class="txt" id="alterAbo"></div>' +
     '</div>';
   k.querySelector('h3').textContent = t('alter.titel', {alter: ALTER_MIN});
-  k.querySelector('.txt').textContent = t('alter.text', {alter: ALTER_MIN});
-  const nochmal = k.querySelector('#alterNochmal'), kontakt = k.querySelector('#alterKontakt');
+  k.querySelector('#alterText').textContent = t('alter.text', {alter: ALTER_MIN});
+  k.querySelector('#alterAbo').textContent = t('alter.abo');
+  const nochmal = k.querySelector('#alterNochmal'), kontakt = k.querySelector('#alterKontakt'),
+        loeschen = k.querySelector('#alterLoeschen');
   nochmal.textContent = t('alter.nochmal');
   kontakt.textContent = t('alter.kontakt');
+  loeschen.textContent = t('alter.loeschen');
   nochmal.addEventListener('click', async ()=>{
     nochmal.disabled = true;
     await Promise.race([alterPruefen(), new Promise(f => setTimeout(f, ALTER_WARTEN_MS))]);
     nochmal.disabled = false;
   });
-  kontakt.addEventListener('click', ()=>{ try{ window.open(ALTER_KONTAKT, '_blank', 'noopener'); }catch(e){} });
+  const seite = (knopf, adresse) => knopf.addEventListener('click', ()=>{
+    try{ window.open(adresse, '_blank', 'noopener'); }catch(e){}
+  });
+  seite(kontakt, ALTER_KONTAKT);
+  seite(loeschen, ALTER_LOESCHEN);
   document.body.appendChild(k);
   try{ nochmal.focus(); }catch(e){}
 }
@@ -138,7 +151,7 @@ const alterNochmalFragen = ()=>{
 document.addEventListener('visibilitychange', alterNochmalFragen);
 window.addEventListener('online', alterNochmalFragen);
 /* Mit einer Tastatur kommt man nicht an der Karte vorbei: Tasten erreichen
-   die App dahinter nicht, und der Fokus bleibt auf den beiden Knoepfen. */
+   die App dahinter nicht, und der Fokus bleibt auf ihren Knoepfen. */
 window.addEventListener('keydown', e => {
   if(document.querySelector('.alterssperre')) e.stopImmediatePropagation();
 }, true);

@@ -13,7 +13,10 @@ are in the Play Store listing. Format:
   parcels, homesickness and farewells, feelings, jobs, verb pairs and adjectives.
   409 levels, 10,809 entries.
 - Typing: *bostan* counts for watermelon.
-- The cloud backup is always compressed, so the larger vocabulary fits.
+- The card shown to children under 13 links to the page for deleting an account and
+  says where to cancel a subscription.
+- The cloud backup is compressed as soon as the larger vocabulary no longer fits
+  uncompressed; smaller backups keep the form that versions 1.1 to 1.3 can read.
 
 ### After 1.5 (goes out with 1.6)
 

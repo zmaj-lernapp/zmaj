@@ -25,6 +25,8 @@
      ist nichts mehr zu bedienen. Die Karte selbst ist die Nachfrage-Karte. */
   .nachfrage.updsperre{z-index:1002; background:var(--bg)}
   .nachfrage.alterssperre{z-index:1003; background:var(--bg)}   /* js/alter.js */
+  .alterssperre #alterAbo{margin-top:14px; font-size:13px}
+  .alterssperre #alterAbo:empty{display:none}
   /* Einwilligung: kommt beim ersten Start, bevor irgendeine Werbung läuft.
      Beide Knöpfe sind gleich groß und gleich auffällig – Ablehnen darf nach
      der DSGVO nicht umständlicher sein als Zustimmen. */

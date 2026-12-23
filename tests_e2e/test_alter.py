@@ -139,7 +139,7 @@ def test_unter_13_gesperrt(seite, heute_stand, plattform):
     assert seite.js(probe, False) == 0
     assert seite.js(probe, True) > 0
     # Auch eine eingeschaltete Erinnerung wird nicht geplant.
-    seite.page.keyboard.press("Tab"); seite.page.keyboard.press("Tab"); seite.page.keyboard.press("Tab")
+    for _ in range(4): seite.page.keyboard.press("Tab")
     assert seite.js("() => !!document.activeElement.closest('.alterssperre')")
     seite.js("""() => { window.tasten = 0; document.addEventListener('keydown', () => window.tasten++); }""")
     seite.page.keyboard.press("a")
@@ -152,6 +152,11 @@ def test_unter_13_gesperrt(seite, heute_stand, plattform):
     assert ("Apple" in text, "Google" in text) == ((True, False) if plattform == "ios" else (False, True))
     seite.page.click("#alterKontakt")
     assert seite.js("() => window.probe.offen") == ["https://zmaj-lernapp.github.io/kontakt.html"]
+    # Mit altem Konto oder Abo: loeschen und kuendigen geht auch von hier.
+    seite.page.click("#alterLoeschen")
+    assert seite.js("() => window.probe.offen")[1:] == ["https://zmaj-lernapp.github.io/konto-loeschen.html"]
+    abo = seite.page.inner_text("#alterAbo")
+    assert ("Google Play" in abo, "Abonnements" in abo) == ((False, True) if plattform == "ios" else (True, False)), abo
     seite.js("() => zurueckTaste()")
     seite.page.wait_for_function("() => window.probe.aufrufe.some(a => a[0] === 'exitApp')")
     _nichts_verraten(seite)
@@ -256,7 +261,8 @@ def test_karte_passt_auf_kleine_handys(seite, heute_stand, sprache):
     _start(seite, heute_stand, KIND, sprache=sprache)
     seite.page.wait_for_selector(".alterssperre", timeout=15000)
     m = seite.js("""() => { const b = document.querySelector('.alterssperre .nachfragebox');
-        const k = document.getElementById('alterKontakt'); k.scrollIntoView();
+        const k = document.getElementById('alterAbo'); k.scrollIntoView();
         const r = k.getBoundingClientRect();
         return [b.scrollWidth <= b.clientWidth, r.bottom <= innerHeight, r.width > 0, b.innerText]; }""")
     assert m[:3] == [True, True, True] and "alter." not in m[3] and "{" not in m[3], m
+    assert seite.page.inner_text("#alterLoeschen") and seite.page.inner_text("#alterAbo")
