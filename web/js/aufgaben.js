@@ -724,7 +724,8 @@ function aufgabeZeichnen(task, body, done, opts={}){
       (de ? '<span class="lde">'+esc(de)+'</span>' : '')+'</div>');
   };
   /* In der Loesung noch einmal hoeren: erst beim Lueckensatz (27.11.2026),
-     seit dem 23.12.2026 auch bei der Auswahl, beim Tippen und bei den Kacheln
+     seit dem 23.12.2026 auch bei der Auswahl, beim Tippen, bei den Kacheln
+     und in der Grammatik
      (Ajdin 22.12.: "die idee finde ich echt gut"). Bei "Was bedeutet ...?",
      Hoeren und Sprechen steht der Knopf schon in der Frage. Nur mit Aufnahme,
      nie vor der Antwort, und von selbst spielt er nichts. Als .listen laesst
@@ -1327,12 +1328,12 @@ function aufgabeZeichnen(task, body, done, opts={}){
     renderChoice($$('xOpts'), shuffle(g.optionen.map(o=>({k:o}))), g.richtig, o=>o.k, ok=>{
       fb(ok, g.richtig, '', bsRichtig ? undefined : false);
       const gl=gramLoesung(g); if(gl) loesung(gl[0], gl[1]);
-      const lbox = satzTon ? body.querySelector('.loesung') : null;
-      if(lbox){
-        lbox.insertAdjacentHTML('beforeend',
-          '<button type="button" class="listen satzton">'+symbol('lautsprecher')+'<span class="nurname">'+esc(t('task.hoeren'))+'</span></button>');
-        lbox.lastElementChild.addEventListener('click', ()=>{ stilleBitte(true); speak(satzTon); });
-      }
+      /* Ohne Luecke ("Mehrzahl von ...?") laesst sich seit dem 23.12.2026 auch
+         die Form allein nochmal hoeren. Eine Luecke ohne Aufnahme des ganzen
+         Satzes bekommt keinen Knopf: er spielte nur einen Teil von dem, was
+         daneben steht. */
+      const nochmal = satzTon || (bsRichtig && String(g.frage || '').indexOf('___') < 0 ? gTon : null);
+      if(nochmal && audioDatei(nochmal)){ if(!gl) loesung(g.richtig, ''); nochmalHoeren(nochmal); }
       if(!ok && g.tipp) $$('xTipp').textContent=g.tipp;
       const gesagt = satzTon || gTon;   // derselbe Text wie in aufgabeText(), dort vorgeladen
       if(bsRichtig && vorlesbar(gesagt)) spaeterSprechen(gesagt, nachAntwort(ok), ok);

@@ -123,8 +123,48 @@ def test_nach_der_antwort_spricht_emir(seite, heute_stand):
             assert r["satzDatei"] and r["datei"] == r["satzDatei"] != emir[key], (richtig, r)
             assert r["knopf"] and r["knopfDatei"] == r["satzDatei"], (richtig, r)
         else:
-            assert r["datei"] == emir[key] and not r["knopf"], (richtig, r)
+            # Seit 23.12.2026 auch ohne Luecke nochmal zu hoeren (Ajdin: ueberall)
+            assert r["datei"] == emir[key] and r["knopf"] and r["knopfDatei"] == emir[key], (richtig, r)
         if richtig == "Ko":
             assert r["satz"] == "Ko je to?" and r["datei"] == emir["ko je to?"] == "w10095.mp3", r
     assert luecken >= 3, luecken
+    assert seite.fehler == []
+
+
+# Jede Uebung einmal zeigen und richtig beantworten: Knoepfe davor und danach.
+ALLE_KNOEPFE = """async () => {
+  sound = () => {}; const gesagt = []; spaeterSprechen = x => { gesagt.push(x); };
+  let gespielt = []; speak = x => { gespielt.push(x); };
+  const raus = [], body = document.getElementById('lBody');
+  for(const id of Object.keys(GRAMMAR)) for(const g of GRAMMAR[id].uebungen || []){
+    openLevel(0); startLesson();
+    Lx.queue = [{typ: 'gram', g}]; Lx.i = 0; Lx.total = 1; Lx.results = []; Lx.right = 0;
+    showLessonTask();
+    const vor = body.querySelectorAll('.listen').length;
+    gesagt.length = 0; gespielt = [];
+    [...body.querySelectorAll('#xOpts .opt')].find(b => b.textContent === g.richtig).click();
+    const k = body.querySelectorAll('.listen');
+    if(k.length === 1) k[0].click();
+    raus.push({frage: g.frage, richtig: g.richtig, bs: gramAntwortBosnisch(g.richtig), vor, nach: k.length,
+               inLoesung: k.length === 1 && !!k[0].closest('.loesung'), gesagt: gesagt.slice(), gespielt,
+               lbs: (body.querySelector('.loesung .lbs') || {}).textContent || null});
+  }
+  return raus;
+}"""
+
+
+def test_jede_bosnische_antwort_laesst_sich_nochmal_hoeren(seite, heute_stand):
+    """Ajdin 22.12.2026: nach der Antwort ueberall nochmal hoeren. In der App
+    hat jede der 172 bosnischen Antworten genau einen Knopf, er spielt
+    dasselbe wie das Vorlesen, und vor der Antwort gibt es keinen. Die drei
+    deutschen Antworten zum Geschlecht haben keinen."""
+    seite.starten(stand=heute_stand())
+    seite.js(VORBEREITEN, [[k, d] for k, d in _emir().items()])
+    alle = seite.js(ALLE_KNOEPFE)
+    assert len(alle) == 175 and [u for u in alle if u["vor"]] == []
+    bosnisch = [u for u in alle if u["bs"]]
+    assert len(bosnisch) == 172
+    schlecht = [u for u in bosnisch if u["nach"] != 1 or not u["inLoesung"] or u["gespielt"] != u["gesagt"] or not u["gespielt"]]
+    assert schlecht == [], (len(schlecht), schlecht[:5])
+    assert [u for u in alle if not u["bs"] and u["nach"]] == []
     assert seite.fehler == []

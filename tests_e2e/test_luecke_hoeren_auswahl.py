@@ -20,6 +20,7 @@ Layout bei 375 und 360 Punkten Breite.
 """
 import pytest
 from conftest import Seite
+from test_daumenhoehe import SR
 from test_tippfehler import LEGEN, STARTEN
 
 MOTOREN = ["chromium", "webkit"]
@@ -171,9 +172,9 @@ def test_ohne_satzaufnahme_kein_knopf(handy):
     assert s.fehler == []
 
 
-# Eine Aufgabe jeder Art mit einem Wort oder Satz, der eine Aufnahme hat,
-# und sie ueber echte Knoepfe richtig oder falsch beantworten (23.12.2026).
-AUFGABE_LEGEN = r"""(typ) => {
+# Eine Aufgabe jeder Art mit einem Wort oder Satz, der eine Aufnahme hat, in
+# Lektion, Level-Test oder Einstufung (23.12.2026).
+AUFGABE_LEGEN = r"""([art, typ]) => {
   let task, text;
   if(typ === 'kacheln'){
     const s = SATZBAU.find(x => audioDatei(x.bs));
@@ -182,43 +183,116 @@ AUFGABE_LEGEN = r"""(typ) => {
     const f = wortNachId('meer:more');
     task = {typ, w: f.w, pool: f.c.words}; text = wortTon(f.w);
   }
-  Lx.queue[Lx.i] = task; showLessonTask();
+  if(art === 'Tx'){ Tx.qs[Tx.i] = task; showTestQ(); }
+  else if(art === 'Ex'){ Ex.qs[Ex.i] = task; einstufungFrageZeigen(); }
+  else { Lx.queue[Lx.i] = task; showLessonTask(); }
   return text;
 }"""
 
+# Jeder Hoeren-Knopf der Aufgabe: ganz im Bild, und trifft ihn ein Tipp in die
+# Mitte wirklich (der Bogen unten koennte ihn verdecken)?
+KNOEPFE = r"""(feld) => [...document.querySelectorAll(feld + ' .listen')].map(k => {
+  const r = k.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return {klasse: k.className, imBild: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight,
+          trifft: !!e && (e === k || k.contains(e)), x: r.left + r.width / 2, y: r.top + r.height / 2};
+})"""
 
-@pytest.mark.parametrize("typ", ["mc", "type", "kacheln"])
-def test_nochmal_hoeren_ueberall(handy, typ):
+
+def _beantworten(s, art, typ, richtig=True):
+    """Ueber die echten Knoepfe antworten und warten, bis Weiter da ist und
+    weiterBeiTipp() seinen Horcher hat."""
+    feld = FELD[art]
+    s.frisch_abwarten()
+    if typ in ("mc", "listen", "mcrev"):
+        wort = "Meer" if typ == "mcrev" else "more"
+        opt = s.page.locator(feld + " .options .opt")
+        (opt.filter(has_text=wort) if richtig else opt.filter(has_not_text=wort)).first.click()
+    elif typ == "type":
+        s.page.locator(feld + " #xIn").fill("more" if richtig else "qqqqqq")
+        s.page.locator(feld + " #xCheck").click()
+    elif typ == "speak":
+        s.js("() => { window.__sr.plan = [['more']]; }")
+        s.page.locator(feld + " .mic").click()
+    else:                                          # eine Kachel allein ist immer falsch
+        s.page.locator(feld + " .kachel:visible").first.click()
+        s.page.wait_for_timeout(400)
+        s.page.locator(feld + " #xCheck").click()
+    s.page.wait_for_selector(feld + " .weiterbox")
+    s.page.wait_for_timeout(1300)
+
+
+def _genau_ein_knopf_der_nur_spielt(s, art, text):
+    """Ein Hoeren-Knopf ist da, zu sehen und zu treffen, er spielt genau text
+    und blaettert nicht weiter."""
+    feld = FELD[art]
+    vorher = s.js(HOEREN_LAGE, feld)
+    k = s.js(KNOEPFE, feld)
+    assert len(k) == 1 and k[0]["imBild"] and k[0]["trifft"], (k, vorher)
+    s.js("() => { window.__speak = []; }")
+    s.page.touchscreen.tap(k[0]["x"], k[0]["y"])
+    s.page.wait_for_timeout(300)
+    nach = s.js(HOEREN_LAGE, feld)
+    assert nach["speak"] == [text] and nach["weiter"] and nach["i"] == vorher["i"], nach
+    return k[0], vorher
+
+
+@pytest.mark.parametrize("art, typ, richtig", [
+    ("Lx", "mc", True), ("Lx", "mc", False), ("Lx", "type", True), ("Lx", "type", False), ("Lx", "kacheln", False),
+    ("Tx", "mc", True), ("Tx", "type", False), ("Ex", "mc", False), ("Ex", "type", True)])
+def test_nochmal_hoeren_in_der_loesung(handy, art, typ, richtig):
     """Ajdin 22.12.2026: "die idee finde ich echt gut". Der Knopf aus dem
     Lueckensatz auch bei Auswahl, Tippen und Kacheln: erst mit der Loesung,
     spielt nur auf Tipp und blaettert nicht weiter."""
     s = handy
-    s.js(STARTEN["Lx"])
+    s.js(STARTEN[art])
     s.js(SPRECHEN_MITSCHREIBEN)
-    text = s.js(AUFGABE_LEGEN, typ)
+    text = s.js(AUFGABE_LEGEN, [art, typ])
     s.page.wait_for_timeout(400)
-    vorher = s.js(HOEREN_LAGE, "#lBody")
-    assert not vorher["knopf"] and vorher["hoerKnoepfe"] == 0, vorher
-    s.frisch_abwarten()
-    if typ == "mc":
-        s.page.locator("#lBody .options .opt", has_text="more").first.click()
-    elif typ == "type":
-        s.page.locator("#lBody #xIn").fill("more")
-        s.page.locator("#lBody #xCheck").click()
-    else:
-        s.page.locator("#lBody .kachel:visible").first.click()
-        s.page.wait_for_timeout(400)
-        s.page.locator("#lBody #xCheck").click()
-    s.page.wait_for_selector("#lBody .weiterbox")
-    s.page.wait_for_timeout(1000)
-    lage = s.js(HOEREN_LAGE, "#lBody")
-    assert lage["knopf"] and lage["inLoesung"] and lage["text"] == "Hören", lage
-    s.js("() => { window.__speak = []; }")
-    s.page.locator("#lBody .satzton").click()
-    s.page.wait_for_timeout(300)
-    nach = s.js(HOEREN_LAGE, "#lBody")
-    assert nach["speak"] == [text] and nach["weiter"] and nach["i"] == lage["i"], nach
+    vorher = s.js(HOEREN_LAGE, FELD[art])
+    assert not vorher["knopf"] and vorher["hoerKnoepfe"] == 0, vorher     # er verriete die Loesung
+    _beantworten(s, art, typ, richtig)
+    k, lage = _genau_ein_knopf_der_nur_spielt(s, art, text)
+    assert "satzton" in k["klasse"] and lage["inLoesung"] and lage["text"] == "Hören", (k, lage)
+    assert ("ok" in lage["klasse"].split()) == richtig, lage
     assert s.fehler == [] and s.fremd == []
+
+
+@pytest.mark.parametrize("typ", ["mc", "type", "kacheln"])
+def test_nochmal_hoeren_nur_mit_aufnahme(handy, typ):
+    s = handy
+    s.js(STARTEN["Lx"])
+    text = s.js(AUFGABE_LEGEN, ["Lx", typ])
+    s.js("(x) => { window.__echt = audioDatei; audioDatei = y => y === x ? null : window.__echt(y); }", text)
+    _beantworten(s, "Lx", typ, richtig=False)
+    lage = s.js(HOEREN_LAGE, "#lBody")
+    assert not lage["knopf"] and lage["hoerKnoepfe"] == 0 and lage["lbs"], lage
+    assert s.fehler == []
+
+
+@pytest.mark.parametrize("breite, hoehe", [(375, 667), (320, 568)])
+@pytest.mark.parametrize("typ, richtig", [("mcrev", True), ("mcrev", False), ("listen", True), ("listen", False), ("speak", True)])
+def test_knopf_in_der_frage_bleibt_nach_der_antwort(motor, basis, heute_stand, typ, richtig, breite, hoehe):
+    """Bei "Was bedeutet ...?", Hoeren und Sprechen steht der Knopf schon in
+    der Frage. Er bleibt nach der Antwort zu sehen und zu treffen, auch wenn
+    der Bogen hochkommt - und es kommt kein zweiter dazu."""
+    ctx = motor.new_context(viewport={"width": breite, "height": hoehe}, device_scale_factor=2,
+                            has_touch=True, is_mobile=True, locale="de-DE", service_workers="block")
+    ctx.add_init_script(SR)
+    s = Seite(ctx.new_page(), basis)
+    try:
+        s.starten(stand=heute_stand())
+        s.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
+        s.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
+        s.js(STARTEN["Lx"])
+        s.js(SPRECHEN_MITSCHREIBEN)
+        text = s.js(AUFGABE_LEGEN, ["Lx", typ])
+        s.page.wait_for_timeout(400)
+        _beantworten(s, "Lx", typ, richtig)
+        k, lage = _genau_ein_knopf_der_nur_spielt(s, "Lx", text)
+        assert "satzton" not in k["klasse"] and not lage["inLoesung"], (k, lage)
+        assert s.fehler == []
+    finally:
+        ctx.close()
 
 
 # Der laengste Lueckensatz mit Aufnahme, ohne wechselnde Zahl: Satz und
