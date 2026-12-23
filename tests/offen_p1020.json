@@ -1,6 +1,4 @@
 {
- "zweck": "B2 Teil 2 und 3 (Pakete 21 bis 29, 22. und 23.12.2026): Emir hat alles gesprochen und Ajdin hat die Aufnahmen am 28.11. und 13.12.2026 abgenommen (Stimme_Emir_neu\\b2_teil2_2026-11-27 und b2_teil3_2026-12-12), nur „Ćejf je užitak.“ fehlt noch. Seit 23.12.2026 liegen sie in beiden Huellen und stehen in ton_nur_emir.json.",
- "ton": [
-  "ćejf je užitak."
- ]
+ "zweck": "B2 Teil 2 und 3: Emir hat alles gesprochen, seit 23.12.2026 liegt alles in beiden Huellen.",
+ "ton": []
 }

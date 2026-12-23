@@ -35,7 +35,7 @@ ERSTE, LETZTE = 9049, 9871
 ANZAHL = LETZTE - ERSTE + 1
 GRAMMATIK_ERSTE, GRAMMATIK_LETZTE = 8956, 9048
 # B2 Teil 2 und 3 (Pakete 21 bis 29), am 23.12.2026 in die Huellen gelegt.
-B2_ERSTE, B2_LETZTE = 11821, 14395
+B2_ERSTE, B2_LETZTE = 11821, 14397
 # Die 15 Woerter aus den B1-Texten, die Emir schon als Grammatik-Antwort spricht.
 AUS_DER_GRAMMATIK = ["gdje", "ko", "ste", "doktora", "bosne", "vode", "poslu", "joj", "napisao",
                      "kuhala", "pišem", "čekam", "nemoj", "budete", "čiji"]
