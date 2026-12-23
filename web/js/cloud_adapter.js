@@ -159,7 +159,10 @@ function cloudFirestore(projekt, schluessel){
      28.10.2026: Kein Netz oder keine Antwort traegt netz - die Anmeldung
      sagt dann "Keine Verbindung" statt "hat nicht geklappt".
      17.11.2026: Dazu status, die HTTP-Antwort - kennung() erkennt daran,
-     ob Firestore die Feldmaske wirklich ablehnt (400). */
+     ob Firestore die Feldmaske wirklich ablehnt (400).
+     23.12.2026: Dazu art, Googles Fehlername (error.status, etwa
+     FAILED_PRECONDITION) - speichern() erkennt daran, dass ein anderes
+     Geraet dazwischen geschrieben hat. */
   async function senden(url, optionen, fehltOk){
     const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), 20000);
     try{
@@ -170,7 +173,11 @@ function cloudFirestore(projekt, schluessel){
       if(!r.ok){
         const f = new Error('cloud ' + r.status);
         f.status = r.status;
-        try{ const d = await r.json(); f.grund = String((d && d.error && d.error.message) || ''); }catch(e){}
+        try{
+          const d = await r.json();
+          f.grund = String((d && d.error && d.error.message) || '');
+          f.art = String((d && d.error && d.error.status) || '');
+        }catch(e){}
         throw f;
       }
       return r;
@@ -196,6 +203,14 @@ function cloudFirestore(projekt, schluessel){
     return ausweis.id;
   }
   const mitAusweis = async m => ({Authorization: 'Bearer ' + await idToken(m)});
+  /* Hat inzwischen jemand anderes geschrieben (23.12.2026)? So heisst es,
+     wenn die Vorbedingung in speichern() nicht zutrifft. Welchen HTTP-Code
+     Firestore dafuer schickt, steht nicht in der Doku, darum gelten alle, die
+     dafuer in Frage kommen: der Stand ist neuer (FAILED_PRECONDITION), es
+     gibt ihn schon (ALREADY_EXISTS) oder nicht mehr (NOT_FOUND), oder zwei
+     schrieben im selben Augenblick (ABORTED). */
+  const istKonflikt = e => !!e && (e.status === 404 || e.status === 409 || e.status === 412
+    || /^(FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND|ABORTED)$/.test(e.art || ''));
   /* Googles Ausweis aus der Huelle bei Firebase eintauschen - beim Anmelden
      und noch einmal vor dem Loeschen des Kontos. */
   async function mitGoogle(){
@@ -282,16 +297,20 @@ function cloudFirestore(projekt, schluessel){
       await senden(KONTO + 'sendOobCode?key=' + schluessel, post({requestType: 'VERIFY_EMAIL', idToken: id}, sprachKopf()));
       return true;
     },
+    /* zeit (23.12.2026): Firestores updateTime, wann zuletzt geschrieben
+       wurde - die Vorbedingung fuer speichern(). */
     async laden(m){
       const r = await senden(dokument(m.uid), {headers: await mitAusweis(m)}, true);
       if(!r) return null;
-      const f = (await r.json()).fields || {};
-      return {text: (f.daten && f.daten.stringValue) || '', rev: (f.rev && f.rev.stringValue) || ''};
+      const d = await r.json(), f = d.fields || {};
+      return {text: (f.daten && f.daten.stringValue) || '', rev: (f.rev && f.rev.stringValue) || '',
+              zeit: d.updateTime || ''};
     },
     /* Nur rev, fuer "erst nachsehen" (13.11.2026): Firestore schickt mit
        der Feldmaske (DocumentMask, mask.fieldPaths) nur dieses Feld. Es ist
        ein gewoehnliches get, die Regel "allow get" gilt unveraendert, und es
-       zaehlt als ein Lesevorgang. null: es gibt noch kein Dokument.
+       zaehlt als ein Lesevorgang. null: es gibt noch kein Dokument, sonst
+       {rev, zeit} (zeit seit 23.12.2026, wie bei laden).
        17.11.2026 (Pruefbefund): Ein Fehler traegt maske nur, wenn Firestore
        die Feldmaske selbst abweist (400) - nicht bei 5xx, 429 oder wenn
        schon der Ausweis (securetoken) scheitert; der traegt ausweis. Vorher
@@ -305,8 +324,8 @@ function cloudFirestore(projekt, schluessel){
       try{ r = await senden(dokument(m.uid) + '?mask.fieldPaths=rev', {headers: kopf}, true); }
       catch(e){ if(e && typeof e === 'object' && e.status === 400) e.maske = true; throw e; }
       if(!r) return null;
-      const f = (await r.json()).fields || {};
-      return (f.rev && f.rev.stringValue) || '';
+      const d = await r.json(), f = d.fields || {};
+      return {rev: (f.rev && f.rev.stringValue) || '', zeit: d.updateTime || ''};
     },
     /* 20.11.2026 (Optimierung Punkt 4): Ohne Maske schickt Firestore auf
        das PATCH das ganze Dokument zurueck - beim Vollstand rund 0,9 MB,
@@ -314,11 +333,29 @@ function cloudFirestore(projekt, schluessel){
        verbrauchen. mask.fieldPaths=rev ist die Antwortmaske (laut Doku die
        Felder, die zurueckkommen): zurueck kommt nur rev. NICHT updateMask.fieldPaths - das
        hiesse "nur rev schreiben", daten bliebe alt, und die Sicherung waere
-       still veraltet. Geschrieben wird weiter das ganze Dokument. */
-    async speichern(m, dok){
-      await senden(dokument(m.uid) + '?mask.fieldPaths=rev', {method: 'PATCH',
-        headers: Object.assign({'Content-Type': 'application/json'}, await mitAusweis(m)),
-        body: JSON.stringify({fields: {daten: {stringValue: dok.text}, rev: {stringValue: dok.rev}}})});
+       still veraltet. Geschrieben wird weiter das ganze Dokument.
+       23.12.2026, die Schreib-Luecke bei zwei Geraeten: vorher ist, was
+       laden() oder kennung() eben geliefert hat (null: kein Dokument).
+       Firestore schreibt nur, wenn sich daran nichts geaendert hat
+       (currentDocument, "Precondition"). Bis dahin konnte ein Geraet, das
+       zwischen Nachsehen und Schreiben eines anderen schrieb, still
+       ueberschrieben werden. Hat jemand dazwischen geschrieben, traegt der
+       Fehler konflikt, und cloudAbgleich() liest neu. Ohne zeit (nicht zu erwarten)
+       gilt wenigstens "es gibt das Dokument". An firestore.rules aendert das
+       nichts.
+       War hier schon einmal ein Stand (m.rev) und ist er weg, wurde
+       vielleicht das Konto auf einem anderen Geraet geloescht. Der alte
+       Ausweis gilt dann noch bis zu einer Stunde und legte die Sicherung
+       wieder an. Darum hier immer ein frischer: ohne Konto gibt es keinen
+       (USER_NOT_FOUND), und dieses Geraet ist abgemeldet. */
+    async speichern(m, dok, vorher){
+      if(!vorher && m.rev) ausweis = null;
+      const nurWenn = !vorher ? 'exists=false' : vorher.zeit ? 'updateTime=' + encodeURIComponent(vorher.zeit) : 'exists=true';
+      const kopf = Object.assign({'Content-Type': 'application/json'}, await mitAusweis(m));
+      try{
+        await senden(dokument(m.uid) + '?mask.fieldPaths=rev&currentDocument.' + nurWenn, {method: 'PATCH', headers: kopf,
+          body: JSON.stringify({fields: {daten: {stringValue: dok.text}, rev: {stringValue: dok.rev}}})});
+      }catch(e){ if(istKonflikt(e)) e.konflikt = true; throw e; }
       return true;
     },
     /* 19.10.2026: Zuerst die Sicherung - scheitert das, wirft es, und es
@@ -393,7 +430,9 @@ function cloudFirestore(projekt, schluessel){
    einem Anbieter und zaehlt, wie oft wirklich gelesen und geschrieben
    wurde. ablage.offline = true laesst jede Anfrage scheitern wie ohne
    Netz. Nur tests_e2e/test_cloud.py reicht ihn herein; cloudAdapter()
-   waehlt ihn nie. */
+   waehlt ihn nie.
+   23.12.2026: Auch er schreibt nur, wenn niemand dazwischen war. Als zeit
+   dient ihm rev, die wechselt mit jedem Schreiben. */
 function cloudSpeicherAdapter(ablage){
   ablage.zaehler = ablage.zaehler || {anmelden: 0, laden: 0, speichern: 0, loeschen: 0};
   const netz = was => {
@@ -408,13 +447,19 @@ function cloudSpeicherAdapter(ablage){
     async registrieren(email){ netz('registrieren'); return {uid: ablage.uid || 'probe-neu', token: 'probe', email, idToken: 'probe-id'}; },
     async passwortVergessen(){ netz('vergessen'); return true; },
     async bestaetigungSchicken(){ netz('bestaetigen'); return true; },
-    async laden(){ netz('laden'); return ablage.dok ? {text: ablage.dok.text, rev: ablage.dok.rev} : null; },
-    async speichern(m, dok){ netz('speichern'); ablage.dok = {text: dok.text, rev: dok.rev}; return true; },
+    async laden(){ netz('laden'); return ablage.dok ? {text: ablage.dok.text, rev: ablage.dok.rev, zeit: ablage.dok.rev} : null; },
+    async speichern(m, dok, vorher){
+      netz('speichern');
+      const da = ablage.dok || null;
+      if(vorher ? !da || da.rev !== vorher.zeit : !!da){ const f = new Error('konflikt'); f.konflikt = true; throw f; }
+      ablage.dok = {text: dok.text, rev: dok.rev};
+      return true;
+    },
     async loeschen(){ netz('loeschen'); ablage.dok = null; return true; },
     /* "Erst nachsehen" wie Firestore (13.11.2026), aber nur mit
        ablage.mitKennung - ohne laedt er alles wie vorher, und die
        Zaehler der Tests vom 19.10. stimmen weiter. */
-    ...(ablage.mitKennung ? {async kennung(){ netz('kennung'); return ablage.dok ? ablage.dok.rev : null; }} : {}),
+    ...(ablage.mitKennung ? {async kennung(){ netz('kennung'); return ablage.dok ? {rev: ablage.dok.rev, zeit: ablage.dok.rev} : null; }} : {}),
   };
 }
 

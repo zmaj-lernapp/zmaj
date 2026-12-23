@@ -29,6 +29,11 @@
        Versuche, auch wenn keiner ankommt. Nachgesehen wird bei jedem
        Oeffnen, nur rev, hoechstens alle CLOUD_NACHSEHEN_MS. Siehe
        cloudAbgleich().
+       Seit 23.12.2026 (2.1) bei jedem Verlassen, hoechstens alle
+       CLOUD_ABSTAND_MS und nur, wenn sich etwas geaendert hat (Ajdin am
+       08.12.: das zweite Geraet soll sehen, was auf dem ersten eben gelernt
+       wurde). Geschrieben wird nur noch, wenn seit dem Nachsehen niemand
+       anderes geschrieben hat. Die Rechnung dazu steht bei CLOUD_ABSTAND_MS.
      - In der Cloud steht dasselbe JSON wie in der Sicherungsdatei
        (sicherungObjekt), als ein Text in users/{uid}. Keine
        Firebase-Sonderfunktionen: fuer einen anderen Anbieter genuegt ein
@@ -44,8 +49,8 @@
        eigenen alten Sicherung wieder zurueck.
      - Fehler oder kein Netz: still, beim naechsten Anlass noch einmal.
    Angestossen wird der Abgleich beim Start (nur lesen) und wenn die App in
-   den Hintergrund geht (schreiben, hoechstens einmal am Tag) - dann ist der
-   Stand des Tages am vollstaendigsten. Seit 17.11.2026 auch bei jeder
+   den Hintergrund geht (schreiben) - dann ist der Stand am
+   vollstaendigsten. Seit 17.11.2026 auch bei jeder
    Rueckkehr in den Vordergrund und nach dem Lernen, siehe cloudAbgleich(). */
 /* CLOUD_AN steht im Bauwerte-Block vor diesem Skript. */
 /* Platzhalter wie beim Dauer-Pruefwert: app_bauen.py (cloud_einsetzen)
@@ -74,8 +79,18 @@
                Seit 17.11.2026 zaehlt das Nachholen beim Oeffnen als das
                Schreiben beim Verlassen (tag), und ende ist der Tag des
                letzten Schreibens gleich nach dem Lernen (cloudNachLernen)
-     versuche  {tag, n}: so oft wurde an diesem Tag zu schreiben versucht,
-               ob es ankam oder nicht (CLOUD_SCHREIBVERSUCHE, 17.11.2026) */
+     versuche  {tag, n, f}: so oft wurde an diesem Tag zu schreiben versucht,
+               ob es ankam oder nicht (n, CLOUD_SCHREIBEN_TAG), und so oft
+               zuletzt hintereinander, ohne dass es ankam (f,
+               CLOUD_SCHREIBVERSUCHE). Bis 2.0 gab es nur n
+     zuletzt   Date.now() des letzten Schreibens beim Verlassen, fuer
+               CLOUD_ABSTAND_MS (23.12.2026)
+     offen     Schreibvorgaenge, von denen noch nicht feststeht, ob sie
+               ankamen, mit allem, was cloudGeschrieben() dann braucht
+               (23.12.2026). Steht einer davon in der Cloud, war es dieses
+               Geraet selbst und kein fremdes
+     sparen    bis wann dieses Geraet wieder seltener schreibt, nachdem
+               Google "zu viel" gesagt hat (CLOUD_SPAREN_MS, 23.12.2026) */
 const CLOUD_MERKER = 'zmaj_cloud';
 /* Wer sich abgemeldet hat oder dessen Konto von aussen weg ist, sieht beim
    naechsten Start gleich die Anmeldung - auch mit leerem Lernstand. */
@@ -523,8 +538,72 @@ const cloudBillig = (adapter, m) => !!m.rev && typeof adapter.kennung === 'funct
    Oeffnen am naechsten Tag nach. Anmelden und Abmelden zaehlen nicht und
    sind nie gesperrt. Vier: die zwei, die ankommen sollen, und Luft fuer
    zwei, die nicht ankamen - etwa das Schreiben beim Verlassen, das Android
-   beim Wegwischen abwuergt. */
+   beim Wegwischen abwuergt.
+   23.12.2026: Mit dem Schreiben bei jedem Verlassen zaehlen nur noch die
+   Versuche HINTEREINANDER, die nicht ankamen (m.versuche.f). Kommt einer an,
+   oder stellt sich beim naechsten Nachsehen heraus, dass er doch ankam
+   (m.offen), geht es von vorn los. */
 const CLOUD_SCHREIBVERSUCHE = 4;
+/* Schreiben bei jedem Verlassen (2.1, Ajdin am 08.12.2026: "Bei jedem
+   Verlassen der App hochladen, hoechstens alle 10 Minuten, nur bei
+   Aenderung"). Bis 2.0 war es einmal am Tag, und wer abends vom Handy aufs
+   Tablet wechselte, sah dort den Stand vom Morgen.
+   Der Abstand gilt von einem Schreiben beim Verlassen (oder beim Oeffnen
+   nachgeholt) zum naechsten. Das eine gleich nach dem Lernen ('ende') zaehlt
+   nicht mit: Wer nach der ersten Lektion noch eine zweite macht und geht,
+   hat sonst die zweite nicht in der Cloud.
+   Die Grenze (Firestore, Tarif Spark, fuer alle Lernenden zusammen): 20 000
+   Schreiben und 50 000 Lesen am Tag. Geschaetzt vier bis fuenf Schreiben und
+   zehn bis vierzehn Lesen (jedes Oeffnen, dazu eins vor jedem Schreiben) je
+   Lernendem und Tag - reicht fuer 3 500 bis 5 000 Lernende am Tag.
+   Drosseln, wenn es zu viel wird (Ajdin: "dann tun wir etwas
+   zurueckschrauben"): CLOUD_ABSTAND_MS hoeher setzen, etwa auf eine Stunde,
+   fuers Lesen CLOUD_NACHSEHEN_MS.
+   Bis ein Update alle erreicht, bremst jedes Geraet von selbst: Sagt Google
+   "zu viel" (429), schreibt es CLOUD_SPAREN_MS lang wieder wie 2.0, einmal
+   am Tag beim Verlassen und einmal nach dem Lernen.
+   CLOUD_SCHREIBEN_TAG ist nur ein Riegel gegen Fehler: so viele Versuche am
+   Tag und Geraet, ob sie ankommen oder nicht. Mit zehn Minuten Abstand
+   braucht es dafuer fuenf Stunden Hin und Her. */
+let CLOUD_ABSTAND_MS = 10 * 60 * 1000;     // die Tests setzen sie herunter
+const CLOUD_SCHREIBEN_TAG = 30;
+const CLOUD_SPAREN_MS = 7 * 24 * 60 * 60 * 1000;
+/* So oft faengt ein Abgleich von vorn an, wenn zwischen Nachsehen und
+   Schreiben ein anderes Geraet geschrieben hat (e.konflikt): neu lesen,
+   zusammenfuehren, noch einmal schreiben. Danach gilt er als gescheitert und
+   der naechste Anlass holt ihn nach. */
+const CLOUD_KONFLIKTE = 2;
+/* Darf dieses Geraet jetzt schreiben? nachLernen: das eine am Tag gleich
+   nach dem Lernen (m.ende). Anmelden und Abmelden fragen nicht. Geht die Uhr
+   zurueck, sperrt ein Zeitpunkt in der Zukunft nichts. Laesst sich nicht nur
+   rev holen (cloudBillig), kaeme vor jedem Schreiben der ganze Stand - dann
+   wie bis 2.0 einmal am Tag. */
+function cloudDarf(adapter, m, nachLernen){
+  const heute = today(), v = (m.versuche && m.versuche.tag === heute) ? m.versuche : {};
+  if((Number(v.n) || 0) >= CLOUD_SCHREIBEN_TAG || (Number(v.f) || 0) >= CLOUD_SCHREIBVERSUCHE) return false;
+  if(nachLernen) return m.ende !== heute;
+  const rest = Number(m.sparen) - Date.now();
+  if((rest > 0 && rest <= CLOUD_SPAREN_MS) || !cloudBillig(adapter, m)) return m.tag !== heute;
+  const seit = Date.now() - Number(m.zuletzt);
+  return !(seit >= 0 && seit < CLOUD_ABSTAND_MS);
+}
+/* Einen Schreibversuch zaehlen, siehe CLOUD_SCHREIBVERSUCHE. */
+function cloudVersuch(m){
+  const heute = today(), v = (m.versuche && m.versuche.tag === heute) ? m.versuche : {};
+  m.versuche = {tag: heute, n: (Number(v.n) || 0) + 1, f: (Number(v.f) || 0) + 1};
+}
+/* Das eigene Schreiben o (aus m.offen) steht in der Cloud: weil Firestore es
+   bestaetigt hat, oder weil beim naechsten Nachsehen genau dieses rev dort
+   steht. Bis 2.0 galt der zweite Fall als fremdes Schreiben - der ganze
+   Stand kam herunter, und ein hier inzwischen weggenommener Stern kam aus der
+   eigenen Sicherung zurueck. */
+function cloudGeschrieben(m, o){
+  m.rev = o.rev; m.fp = o.fp; m.fremd = o.fremd; m.gesichert = o.tag;
+  if(o.anlass === 'ende') m.ende = o.tag;
+  else if(o.anlass !== 'anmelden' && o.anlass !== 'abmelden'){ m.tag = o.tag; m.zuletzt = o.zeit; }   // 'pause', oder nachgeholt beim Oeffnen
+  if(m.versuche) m.versuche.f = 0;
+  delete m.offen;
+}
 /* Steht in der Cloud (s, wie cloudStandLesen ihn liefert) schon alles,
    was dieses Geraet hat? Rein, vor dem Einarbeiten: Der eigene Stand mit
    der Cloud zusammengefuehrt ergibt dasselbe wie die Cloud mit sich selbst
@@ -534,7 +613,9 @@ const CLOUD_SCHREIBVERSUCHE = 4;
    17.11.2026, siehe cloudAbgleich() bei !schreiben. Bewusst nicht nur "seit
    dem letzten Hochladen nichts Neues" (m.fp): Schreiben zwei Geraete im
    selben Augenblick, fehlt dem spaeteren Stand in der Cloud, was das
-   fruehere hochgeladen hatte - das muss wieder hoch. Laeuft nur, wenn ein
+   fruehere hochgeladen hatte - das muss wieder hoch. Seit 23.12.2026 kann
+   das nur noch ein Geraet mit 2.0 oder aelter ausloesen, das ohne
+   Vorbedingung schreibt. Laeuft nur, wenn ein
    anderes Geraet geschrieben hat; wirft etwas, gilt es als nein. */
 function cloudHatAlles(s, cloudVorher){
   try{
@@ -549,8 +630,8 @@ function cloudHatAlles(s, cloudVorher){
      'start'     die App startet, und seit 17.11.2026
      'vorn'      sie kommt zurueck in den Vordergrund: beide nachsehen und,
                  wenn noetig, das Schreiben des Tages nachholen (unten)
-     'pause'     sie geht in den Hintergrund: schreiben, hoechstens einmal am
-                 Tag (m.tag)
+     'pause'     sie geht in den Hintergrund: schreiben, hoechstens alle
+                 CLOUD_ABSTAND_MS (seit 23.12.2026, bis 2.0 einmal am Tag)
      'ende'      seit 17.11.2026 gleich nach dem Lernen (cloudNachLernen):
                  schreiben, hoechstens einmal am Tag (m.ende)
      'anmelden'  lesen und schreiben, zaehlt nicht als der eine am Tag
@@ -560,16 +641,20 @@ function cloudHatAlles(s, cloudVorher){
    den Hintergrund. Wischt man die App danach weg, beendet Android sie, bevor
    die Anfragen fertig sind - im Befund kam drei Tage lang nichts in der
    Cloud an, obwohl auf dem Handy gelernt wurde. Hat sich der Stand seit
-   dem letzten Hochladen geaendert (m.fp) und ist das Schreiben beim
-   Verlassen heute noch nicht gelungen (m.tag), holt das Oeffnen es nach,
-   genau wie 'pause', und es zaehlt dann als dieses eine. Weil das Oeffnen
+   dem letzten Hochladen geaendert (m.fp) und darf es schreiben
+   (cloudDarf), holt das Oeffnen es nach,
+   genau wie 'pause', und es zaehlt dann als dieses. Weil das Oeffnen
    oft erst am naechsten Tag kommt, schreibt die App ausserdem einmal am Tag
    gleich nach dem Lernen ('ende'), solange sie noch vorn ist: Ein zweites
-   Geraet kennt den Lerntag dann noch am selben Tag. Zusammen hoechstens zwei
-   Schreibvorgaenge je Nutzer und Tag (dazu An- und Abmelden), jeder nur,
-   wenn sich etwas geaendert hat - bei Spark (20 000 am Tag fuer alle) reicht
-   das fuer rund 10 000 Lernende am Tag. Enger wird jetzt das Lesen (50 000
-   am Tag): rund ein Lesevorgang je Oeffnen und einer je Schreiben.
+   Geraet kennt den Lerntag dann noch am selben Tag. Jeder schreibt nur,
+   wenn sich etwas geaendert hat. Gelesen wird rund einmal je Oeffnen und
+   einmal je Schreiben.
+   Zwei Geraete zugleich (23.12.2026): Geschrieben wird nur, wenn seit dem
+   Nachsehen niemand anderes geschrieben hat - das prueft Firestore selbst
+   (speichern() mit dem, was kennung() oder laden() eben lieferte). War jemand
+   dazwischen, faengt der Abgleich von vorn an, hoechstens CLOUD_KONFLIKTE
+   Mal. Ein Geraet mit 2.0 schreibt weiter ohne diese Bedingung; was es dabei
+   ueberschreibt, bringt cloudHatAlles() beim naechsten Oeffnen wieder hoch.
    Nachbesserung nach dem Pruefbefund vom 17.11.2026: hoechstens
    CLOUD_SCHREIBVERSUCHE Versuche am Tag, auch wenn keiner ankommt; reines
    Einarbeiten gilt als hochgeladen (m.fp, unten); und ein einzelner Fehler
@@ -581,20 +666,21 @@ async function cloudAbgleich(anlass, adapter = cloudAdapter()){
   const heute = today(), erstes = anlass === 'anmelden', zuletzt = anlass === 'abmelden';
   const oeffnen = anlass === 'start' || anlass === 'vorn', nachLernen = anlass === 'ende';
   const geaendert = () => m.fp !== cloudFingerabdruck(standAlsObjekt());
-  // Heute schon so oft zu schreiben versucht, siehe CLOUD_SCHREIBVERSUCHE.
-  const versucht = () => (m.versuche && m.versuche.tag === heute && Number(m.versuche.n)) || 0;
-  const frei = versucht() < CLOUD_SCHREIBVERSUCHE;
-  let schreiben = erstes || zuletzt || (anlass === 'pause' && m.tag !== heute && frei);
+  const darf = () => erstes || zuletzt || cloudDarf(adapter, m, nachLernen);
+  // Eigene Schreibvorgaenge, von denen noch nicht feststeht, ob sie ankamen.
+  const offen = () => Array.isArray(m.offen) ? m.offen : [];
+  const eigenes = rev => offen().find(o => o && o.rev === rev);
+  let schreiben = erstes || zuletzt || (anlass === 'pause' && darf());
   if(oeffnen){
     // Gedrosselt; geht die Uhr des Geraets zurueck, wird nachgesehen.
     const seit = Date.now() - cloudNachgesehen;
     if(cloudNachgesehen && seit >= 0 && seit < CLOUD_NACHSEHEN_MS) return 'nichts';
-    schreiben = frei && m.tag !== heute && geaendert();
+    schreiben = darf() && geaendert();
     /* Billig ist nur rev. Ohne (cloudBillig) kaeme bei jedem Oeffnen der
        ganze Stand - dann wie bisher hoechstens einmal am Tag. */
     if(!schreiben && m.gelesen === heute && !cloudBillig(adapter, m)) return 'nichts';
   }else if(nachLernen){
-    if(!frei || m.ende === heute || !geaendert()) return 'nichts';
+    if(!darf() || !geaendert()) return 'nichts';
     schreiben = true;
   }else{
     if(!schreiben && m.gelesen === heute) return 'nichts';
@@ -605,121 +691,142 @@ async function cloudAbgleich(anlass, adapter = cloudAdapter()){
   cloudLaeuft = true;
   cloudNachgesehen = Date.now();
   try{
-    /* Erst nachsehen (13.11.2026, Empfehlung Punkt 3): zuerst nur rev.
-       Den ganzen Stand gibt es nur, wenn ein anderes Geraet geschrieben hat
-       oder dieses noch keinen kennt (m.rev leer). Sonst kaeme er Tag fuer
-       Tag umsonst - bis zu 900 000 Bytes, und der Datenverkehr ist die
-       engste Grenze des Gratis-Tarifs (cloud.md, Kosten). Ein Adapter ohne
-       kennung laedt wie bisher alles. Scheitert das Nachsehen aus einem
-       anderen Grund als Netz oder Anmeldung - etwa weil Firestore die
-       Feldmaske einmal nicht annimmt -, wird wie bisher alles geladen.
-       Sonst bliebe jeder Abgleich an dieser einen Anfrage haengen. */
-    let dok, kennung, maske = '';
-    if(cloudBillig(adapter, m)){
-      try{ kennung = await adapter.kennung(m); }
-      catch(e){
-        if(!e || e.netz || e.abgemeldet || e.name === 'AbortError') throw e;
-        kennung = undefined;
-        maske = e.ausweis ? 'ausweis' : (e.maske ? 'abgelehnt' : 'fehler');
+    // Von vorn nur, wenn ein anderes Geraet dazwischen geschrieben hat.
+    for(let runde = 0; ; runde++){
+      /* Erst nachsehen (13.11.2026, Empfehlung Punkt 3): zuerst nur rev.
+         Den ganzen Stand gibt es nur, wenn ein anderes Geraet geschrieben hat
+         oder dieses noch keinen kennt (m.rev leer). Sonst kaeme er Tag fuer
+         Tag umsonst - bis zu 900 000 Bytes, und der Datenverkehr ist die
+         engste Grenze des Gratis-Tarifs (cloud.md, Kosten). Ein Adapter ohne
+         kennung laedt wie bisher alles. Scheitert das Nachsehen aus einem
+         anderen Grund als Netz oder Anmeldung - etwa weil Firestore die
+         Feldmaske einmal nicht annimmt -, wird wie bisher alles geladen.
+         Sonst bliebe jeder Abgleich an dieser einen Anfrage haengen. */
+      let dok, kennung, maske = '';
+      if(cloudBillig(adapter, m)){
+        try{ kennung = await adapter.kennung(m); }
+        catch(e){
+          if(!e || e.netz || e.abgemeldet || e.name === 'AbortError') throw e;
+          kennung = undefined;
+          maske = e.ausweis ? 'ausweis' : (e.maske ? 'abgelehnt' : 'fehler');
+        }
       }
-    }
-    if(kennung === undefined) dok = await adapter.laden(m);
-    else dok = kennung === null ? null : (kennung === m.rev ? {rev: kennung, text: null} : await adapter.laden(m));
-    /* Ging das Nachsehen nicht, das ganze Lesen aber schon: mitzaehlen,
-       ob Firestore die Feldmaske nicht annimmt - sonst kaeme mit dem
-       Nachsehen bei jedem Oeffnen (17.11.2026) jedesmal der ganze Stand.
-       Ging es, von vorn. Siehe cloudMaskeAus(). */
-    if(maske === 'abgelehnt' || maske === 'fehler'){
-      const x = cloudMaskeFehler.get(adapter), vorher = (x && x.tag === heute) ? x.n : 0;
-      cloudMaskeFehler.set(adapter, {tag: heute, n: maske === 'abgelehnt' ? CLOUD_MASKE_FEHLER : vorher + 1});
-    }else if(kennung !== undefined) cloudMaskeFehler.delete(adapter);
-    m.gelesen = heute;
-    const fremd = !!dok && dok.rev !== m.rev;
-    let schonOben = false;
-    if(fremd){
-      /* Ist der Text dort kaputt, gibt es nichts einzuarbeiten - dann
-         ersetzt ihn unten der eigene Stand. Wirft das Einarbeiten, wird
-         lieber nicht geschrieben: dort koennte ein anderes Geraet stehen.
-         Seit 13.11.2026 alt oder gepackt, siehe cloudStandLesen(). */
-      const s = await cloudStandLesen(dok.text);
-      if(s && !schreiben && m.rev) schonOben = cloudHatAlles(s, m.fremd);
-      if(s && !cloudUebernehmen(s, m.fremd, !m.rev)) return 'fehler';
-      m.rev = dok.rev;
-      m.fremd = fremdNamen(s);
-    }
-    if(!dok) m.fremd = [];
-    if(!schreiben){
-      /* Pruefbefund 17.11.2026: Hatte die Cloud schon alles, was dieses
-         Geraet hat (cloudHatAlles), gilt der zusammengefuehrte Stand als
-         hochgeladen (m.fp). Bis dahin hielt das naechste Oeffnen ihn fuer
-         neu (sortierte Listen genuegten) und lud ihn noch einmal hoch, mit
-         dem Schreiben des Tages (m.tag): Gerade im Zwei-Geraete-Fall des
-         Befunds kostete jedes Einarbeiten so den zweiten Schreibvorgang, und
-         was danach gelernt wurde, kam erst am naechsten Tag hoch. Was
-         cloudUebernehmen() dabei selbst nachtraegt (Serienschutz, Abzeichen),
-         kommt mit der naechsten eigenen Aenderung mit; das andere Geraet
-         rechnet es ohnehin selbst. Fehlt der Cloud etwas von hier - eigenes
-         Neues, oder ein anderes Geraet hat im selben Augenblick darueber
-         geschrieben -, bleibt m.fp, und das Nachholen bringt es hoch. */
-      if(schonOben) m.fp = cloudFingerabdruck(standAlsObjekt());
+      if(kennung === undefined) dok = await adapter.laden(m);
+      else if(kennung === null) dok = null;
+      else dok = kennung.rev === m.rev || eigenes(kennung.rev) ? {rev: kennung.rev, zeit: kennung.zeit, text: null}
+                                                               : await adapter.laden(m);
+      /* Ging das Nachsehen nicht, das ganze Lesen aber schon: mitzaehlen,
+         ob Firestore die Feldmaske nicht annimmt - sonst kaeme mit dem
+         Nachsehen bei jedem Oeffnen (17.11.2026) jedesmal der ganze Stand.
+         Ging es, von vorn. Siehe cloudMaskeAus(). */
+      if(maske === 'abgelehnt' || maske === 'fehler'){
+        const x = cloudMaskeFehler.get(adapter), vorher = (x && x.tag === heute) ? x.n : 0;
+        cloudMaskeFehler.set(adapter, {tag: heute, n: maske === 'abgelehnt' ? CLOUD_MASKE_FEHLER : vorher + 1});
+      }else if(kennung !== undefined) cloudMaskeFehler.delete(adapter);
+      m.gelesen = heute;
+      /* Steht dort ein eigenes Schreiben, dessen Antwort nie ankam, ist es
+         gelungen (cloudGeschrieben) - und vielleicht gerade erst. */
+      const selbst = dok && dok.rev !== m.rev ? eigenes(dok.rev) : null;
+      if(selbst){ cloudGeschrieben(m, selbst); schreiben = schreiben && darf(); }
+      const fremd = !!dok && dok.rev !== m.rev;
+      let schonOben = false;
+      if(fremd){
+        /* Ist der Text dort kaputt, gibt es nichts einzuarbeiten - dann
+           ersetzt ihn unten der eigene Stand. Wirft das Einarbeiten, wird
+           lieber nicht geschrieben: dort koennte ein anderes Geraet stehen.
+           Seit 13.11.2026 alt oder gepackt, siehe cloudStandLesen(). */
+        const s = await cloudStandLesen(dok.text);
+        if(s && !schreiben && m.rev) schonOben = cloudHatAlles(s, m.fremd);
+        if(s && !cloudUebernehmen(s, m.fremd, !m.rev)) return 'fehler';
+        m.rev = dok.rev;
+        m.fremd = fremdNamen(s);
+        /* Pruefbefund 17.11.2026: Hatte die Cloud schon alles, was dieses
+           Geraet hat (cloudHatAlles), gilt der zusammengefuehrte Stand als
+           hochgeladen (m.fp). Bis dahin hielt das naechste Oeffnen ihn fuer
+           neu (sortierte Listen genuegten) und lud ihn noch einmal hoch, mit
+           dem Schreiben des Tages (m.tag): Gerade im Zwei-Geraete-Fall des
+           Befunds kostete jedes Einarbeiten so den zweiten Schreibvorgang, und
+           was danach gelernt wurde, kam erst am naechsten Tag hoch. Was
+           cloudUebernehmen() dabei selbst nachtraegt (Serienschutz, Abzeichen),
+           kommt mit der naechsten eigenen Aenderung mit; das andere Geraet
+           rechnet es ohnehin selbst. Fehlt der Cloud etwas von hier - eigenes
+           Neues, oder ein anderes Geraet hat im selben Augenblick darueber
+           geschrieben -, bringt das Nachholen es hoch. Seit dem 24.12.2026 ist
+           m.fp dafuer leer, bis das gelungen ist: Aenderte das Einarbeiten
+           hier nichts, passte der alte Fingerabdruck noch, der Stand galt als
+           gesichert, und Abmelden loeschte das Einzige, was noch da war. */
+        m.fp = schonOben ? cloudFingerabdruck(standAlsObjekt()) : '';
+      }
+      if(!dok) m.fremd = [];
+      if(!schreiben){
+        cloudMerkerSetzen(m, true);
+        return fremd ? 'zusammengefuehrt' : 'gelesen';
+      }
+      /* Traegt der eigene Stand noch gepackt1 (Update von 1.3), erst
+         auspacken und einarbeiten, siehe gepacktEinarbeiten(). Wirft das
+         Einarbeiten, wird lieber nicht geschrieben - wie oben. */
+      if(await gepacktEinarbeiten() === 'fehler'){ cloudMerkerSetzen(m, true); return 'fehler'; }
+      const stand = standAlsObjekt(), fp = cloudFingerabdruck(stand);
+      if(!erstes && dok && !fremd && fp === m.fp){ cloudMerkerSetzen(m, true); return 'unveraendert'; }
+      /* Passt der Stand nicht in die Cloud, bleiben dort Felder einer
+         neueren Fassung weg, Feld fuer Feld, bis er passt (Pruefbefund
+         28.10.2026). Auf dem Geraet bleiben sie, und die neuere Fassung hat
+         ihre eigene Kopie. Vorher scheiterte dann jedes Hochladen still mit
+         'zu gross': der Lernfortschritt dieses Geraets kam nie mehr in die
+         Cloud, und Abmelden ging nicht mehr. 'zu gross' heisst jetzt, schon
+         der eigene Stand ist groesser als CLOUD_GROESSE_MAX - mit echtem
+         Lernen unerreichbar, siehe dort.
+         13.11.2026: Davor wird gepackt, wenn die alte Form nicht passt (nach
+         Schritt 2 immer, CLOUD_IMMER_PACKEN). Erst wenn auch das nicht geht
+         oder nicht passt, bleiben fremde Felder weg. Ein gepackt1, das hier
+         jetzt noch im Stand steht, liess sich oben nicht auspacken
+         (gepacktEinarbeiten, 'kaputt'): Nur dann kommt es nicht mit in das
+         Gepackte, das neue gepackt1 ersetzt es. In der alten Form bleibt es
+         stehen, und auf dem Geraet auch. (Bis zum Pruefbefund vom 13.11.2026
+         hiess es hier, ein mitgetragenes gepackt1 sei immer kaputt. Ein
+         Geraet, das es noch unter 1.3 bekommen hat, hat es aber nie
+         auszupacken versucht.) */
+      let oben = stand, text = JSON.stringify(sicherungObjekt(stand)), gepackt = false;
+      if(CLOUD_IMMER_PACKEN || utf8Laenge(text) > CLOUD_GROESSE_MAX){
+        const innen = Object.fromEntries(Object.entries(stand).filter(([k]) => k !== CLOUD_PACK_FELD));
+        const p = await cloudPacken(sicherungObjekt(innen));
+        if(p && utf8Laenge(p) <= CLOUD_GROESSE_MAX){ oben = innen; text = p; gepackt = true; }
+      }
+      if(!gepackt && utf8Laenge(text) > CLOUD_GROESSE_MAX){
+        const eigen = Object.fromEntries(Object.entries(stand).filter(([k]) => STAND_FELDER.has(k)));
+        const platz = CLOUD_GROESSE_MAX - utf8Laenge(JSON.stringify(sicherungObjekt(eigen)));
+        oben = Object.assign(eigen, standFremdAus(stand, platz));
+        text = JSON.stringify(sicherungObjekt(oben));
+        /* Mit B2 kann schon der eigene Stand ungepackt zu gross sein
+           (22.12.2026). Dann gepackt ohne die fremden Felder, sonst hielte
+           ein grosses fremdes Feld den Lernfortschritt fest ('zu gross'). */
+        if(utf8Laenge(text) > CLOUD_GROESSE_MAX){
+          const nurEigen = Object.fromEntries(Object.entries(stand).filter(([k]) => STAND_FELDER.has(k)));
+          const p = await cloudPacken(sicherungObjekt(nurEigen));
+          if(p && utf8Laenge(p) <= CLOUD_GROESSE_MAX){ oben = nurEigen; text = p; }
+        }
+      }
+      if(utf8Laenge(text) > CLOUD_GROESSE_MAX){ cloudMerkerSetzen(m, true); return 'zu gross'; }
+      const rev = cloudRev(), neu = {rev, fp, fremd: fremdNamen(oben), anlass, tag: heute, zeit: Date.now()};
+      // Den Versuch merken, bevor er losgeht - siehe CLOUD_SCHREIBVERSUCHE.
+      m.offen = offen().concat(neu).slice(-CLOUD_SCHREIBVERSUCHE);
+      if(!erstes && !zuletzt) cloudVersuch(m);
       cloudMerkerSetzen(m, true);
-      return fremd ? 'zusammengefuehrt' : 'gelesen';
-    }
-    /* Traegt der eigene Stand noch gepackt1 (Update von 1.3), erst
-       auspacken und einarbeiten, siehe gepacktEinarbeiten(). Wirft das
-       Einarbeiten, wird lieber nicht geschrieben - wie oben. */
-    if(await gepacktEinarbeiten() === 'fehler'){ cloudMerkerSetzen(m, true); return 'fehler'; }
-    const stand = standAlsObjekt(), fp = cloudFingerabdruck(stand);
-    if(!erstes && dok && !fremd && fp === m.fp){ cloudMerkerSetzen(m, true); return 'unveraendert'; }
-    /* Passt der Stand nicht in die Cloud, bleiben dort Felder einer
-       neueren Fassung weg, Feld fuer Feld, bis er passt (Pruefbefund
-       28.10.2026). Auf dem Geraet bleiben sie, und die neuere Fassung hat
-       ihre eigene Kopie. Vorher scheiterte dann jedes Hochladen still mit
-       'zu gross': der Lernfortschritt dieses Geraets kam nie mehr in die
-       Cloud, und Abmelden ging nicht mehr. 'zu gross' heisst jetzt, schon
-       der eigene Stand ist groesser als CLOUD_GROESSE_MAX - mit echtem
-       Lernen unerreichbar, siehe dort.
-       13.11.2026: Davor wird gepackt, wenn die alte Form nicht passt (nach
-       Schritt 2 immer, CLOUD_IMMER_PACKEN). Erst wenn auch das nicht geht
-       oder nicht passt, bleiben fremde Felder weg. Ein gepackt1, das hier
-       jetzt noch im Stand steht, liess sich oben nicht auspacken
-       (gepacktEinarbeiten, 'kaputt'): Nur dann kommt es nicht mit in das
-       Gepackte, das neue gepackt1 ersetzt es. In der alten Form bleibt es
-       stehen, und auf dem Geraet auch. (Bis zum Pruefbefund vom 13.11.2026
-       hiess es hier, ein mitgetragenes gepackt1 sei immer kaputt. Ein
-       Geraet, das es noch unter 1.3 bekommen hat, hat es aber nie
-       auszupacken versucht.) */
-    let oben = stand, text = JSON.stringify(sicherungObjekt(stand)), gepackt = false;
-    if(CLOUD_IMMER_PACKEN || utf8Laenge(text) > CLOUD_GROESSE_MAX){
-      const innen = Object.fromEntries(Object.entries(stand).filter(([k]) => k !== CLOUD_PACK_FELD));
-      const p = await cloudPacken(sicherungObjekt(innen));
-      if(p && utf8Laenge(p) <= CLOUD_GROESSE_MAX){ oben = innen; text = p; gepackt = true; }
-    }
-    if(!gepackt && utf8Laenge(text) > CLOUD_GROESSE_MAX){
-      const eigen = Object.fromEntries(Object.entries(stand).filter(([k]) => STAND_FELDER.has(k)));
-      const platz = CLOUD_GROESSE_MAX - utf8Laenge(JSON.stringify(sicherungObjekt(eigen)));
-      oben = Object.assign(eigen, standFremdAus(stand, platz));
-      text = JSON.stringify(sicherungObjekt(oben));
-      /* Mit B2 kann schon der eigene Stand ungepackt zu gross sein
-         (22.12.2026). Dann gepackt ohne die fremden Felder, sonst hielte
-         ein grosses fremdes Feld den Lernfortschritt fest ('zu gross'). */
-      if(utf8Laenge(text) > CLOUD_GROESSE_MAX){
-        const nurEigen = Object.fromEntries(Object.entries(stand).filter(([k]) => STAND_FELDER.has(k)));
-        const p = await cloudPacken(sicherungObjekt(nurEigen));
-        if(p && utf8Laenge(p) <= CLOUD_GROESSE_MAX){ oben = nurEigen; text = p; }
+      try{ await adapter.speichern(m, {text, rev}, dok); }
+      catch(e){
+        /* Jemand war dazwischen: von vorn. neu bleibt in m.offen stehen -
+           schickt der Browser eine Anfrage nach einem Abriss selbst noch
+           einmal, war der "Jemand" dieses Schreiben. */
+        if(e && e.konflikt && runde < CLOUD_KONFLIKTE && darf()) continue;
+        throw e;
       }
+      cloudGeschrieben(m, neu);
+      cloudMerkerSetzen(m, true);
+      return 'gespeichert';
     }
-    if(utf8Laenge(text) > CLOUD_GROESSE_MAX){ cloudMerkerSetzen(m, true); return 'zu gross'; }
-    const rev = cloudRev();
-    // Den Versuch merken, bevor er losgeht - siehe CLOUD_SCHREIBVERSUCHE.
-    if(!erstes && !zuletzt){ m.versuche = {tag: heute, n: versucht() + 1}; cloudMerkerSetzen(m, true); }
-    await adapter.speichern(m, {text, rev});
-    m.rev = rev; m.fp = fp; m.gesichert = heute; m.fremd = fremdNamen(oben);
-    if(nachLernen) m.ende = heute;
-    else if(!erstes && !zuletzt) m.tag = heute;     // 'pause', oder nachgeholt beim Oeffnen
-    cloudMerkerSetzen(m, true);
-    return 'gespeichert';
   }catch(e){
+    // Google sagt "zu viel": eine Weile seltener schreiben, siehe CLOUD_SPAREN_MS.
+    if(e && e.status === 429) m.sparen = Date.now() + CLOUD_SPAREN_MS;
     // Kein Netz oder abgelehnt: der Tag ist nicht verbraucht.
     cloudMerkerSetzen(m, true);
     cloudFehlerGrund = cloudGrund(e);   // fuers Abmelden: Netz oder Firebase?

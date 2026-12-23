@@ -21,7 +21,8 @@ Rechner. Sie kann, was die App braucht:
   - je Konto ein Dokument users/{uid} lesen, schreiben, loeschen, beim
     Lesen und Schreiben mit der Antwortmaske mask.fieldPaths und beim
     Schreiben mit updateMask.fieldPaths (nur diese Felder schreiben) - beide
-    wie Firestore (20.11.2026),
+    wie Firestore (20.11.2026), dazu updateTime und die Vorbedingungen
+    currentDocument.updateTime und currentDocument.exists (23.12.2026),
   - Konten loeschen, auch mit CREDENTIAL_TOO_OLD_LOGIN_AGAIN,
   - und auf Wunsch jede Anfrage abbrechen wie ohne Netz (abbruch).
 Seit 01.11.2026 dazu das Feedback der App ueber das Kontaktformular
@@ -104,7 +105,14 @@ class Attrappe:
     maske_fehler und token_fehler_folge (Pruefbefund 17.11.2026): Statuscodes
     wie 503, mit denen die naechsten Lesevorgaenge mit Feldmaske bzw. die
     naechsten Anfragen an securetoken je einmal scheitern - ein Fehler, der
-    vorbeigeht, keine abgelehnte Maske."""
+    vorbeigeht, keine abgelehnte Maske.
+    vor_schreiben, schreib_fehler und konflikt_art (23.12.2026): Funktionen,
+    die je einmal laufen, bevor das naechste Schreiben (PATCH) geprueft wird -
+    so schreibt "im selben Augenblick" ein anderes Geraet dazwischen; Paare
+    (Status, Fehlername), mit denen die naechsten Schreiben je einmal
+    scheitern; und welche Antwort eine nicht erfuellte Vorbedingung gibt.
+    Google nennt den HTTP-Code dafuer nicht, darum probieren die Tests alle
+    durch, die in Frage kommen."""
 
     def __init__(self):
         self.doks = {}
@@ -152,6 +160,13 @@ class Attrappe:
         # Punkt 4): die rohe Query, mask.fieldPaths, updateMask.fieldPaths
         # (je None, wenn nicht gesetzt) und der Koerper der Antwort.
         self.schreiben = []
+        # Wann users/{uid} zuletzt geschrieben wurde (updateTime, 23.12.2026):
+        # uid -> (Inhalt, Zeit). Auch wenn ein Test das Dokument selbst setzt,
+        # gilt es als neu geschrieben, siehe zeit().
+        self.zeiten = {}
+        self.vor_schreiben = []
+        self.schreib_fehler = []
+        self.konflikt_art = None
 
     # Das Dokument des Probekontos UID - so lesen es die Tests vom 19.10.
     @property
@@ -164,6 +179,36 @@ class Attrappe:
             self.doks.pop(UID, None)
         else:
             self.doks[UID] = wert
+
+    def zeit(self, uid=UID):
+        """updateTime von users/{uid}: neu bei jeder Aenderung, sonst gleich."""
+        inhalt = json.dumps(self.doks[uid], sort_keys=True)
+        if self.zeiten.get(uid, ("", ""))[0] != inhalt:
+            self.n += 1
+            self.zeiten[uid] = (inhalt, "2026-12-23T20:15:01.%06dZ" % self.n)
+        return self.zeiten[uid][1]
+
+    def _vorbedingung(self, uid, abfrage):
+        """None, wenn currentDocument.* zutrifft (oder fehlt), sonst (Status,
+        Fehlername), wie Firestore ablehnt."""
+        da = uid in self.doks
+        wann, gibt = abfrage.get("currentDocument.updateTime"), abfrage.get("currentDocument.exists")
+        if wann is not None and gibt is not None:
+            return 400, "INVALID_ARGUMENT"
+        if wann is not None:
+            if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,9})?Z", wann[0]):
+                return 400, "INVALID_ARGUMENT"
+            if not da:
+                return self.konflikt_art or (404, "NOT_FOUND")
+            if wann[0] != self.zeit(uid):
+                return self.konflikt_art or (400, "FAILED_PRECONDITION")
+        if gibt is not None and gibt[0] not in ("true", "false"):
+            return 400, "INVALID_ARGUMENT"
+        if gibt == ["false"] and da:
+            return self.konflikt_art or (409, "ALREADY_EXISTS")
+        if gibt == ["true"] and not da:
+            return self.konflikt_art or (404, "NOT_FOUND")
+        return None
 
     def _ausweis(self, uid):
         self.n += 1
@@ -339,7 +384,8 @@ class Attrappe:
                 felder = self.doks[uid]
                 if maske is not None:
                     felder = {k: v for k, v in felder.items() if k in maske}
-                return antwort(200, {"fields": felder} if felder else {})
+                kopfdaten = {"updateTime": self.zeit(uid)}
+                return antwort(200, dict(kopfdaten, fields=felder) if felder else kopfdaten)
             if art == "PATCH":
                 # Zwei aehnliche Parameter wie bei Firestore (20.11.2026,
                 # geprueft_netz.md B1): updateMask.fieldPaths schreibt NUR die
@@ -350,10 +396,17 @@ class Attrappe:
                 abfrage = urllib.parse.parse_qs(teile.query)
                 maske = abfrage.get("mask.fieldPaths")
                 schreibmaske = abfrage.get("updateMask.fieldPaths")
-                eintrag = {"query": teile.query, "mask": maske, "updateMask": schreibmaske, "antwort": None}
+                eintrag = {"query": teile.query, "mask": maske, "updateMask": schreibmaske, "antwort": None,
+                           "abgelehnt": None}
                 self.schreiben.append(eintrag)
                 if self.schreib_abbruch == "verloren":
                     return route.abort()
+                if self.vor_schreiben:
+                    self.vor_schreiben.pop(0)()
+                nein = self.schreib_fehler.pop(0) if self.schreib_fehler else self._vorbedingung(uid, abfrage)
+                if nein:
+                    eintrag["abgelehnt"] = nein[1]
+                    return antwort(nein[0], {"error": {"code": nein[0], "message": "Probe.", "status": nein[1]}})
                 neu = json.loads(request.post_data)["fields"]
                 if schreibmaske is None:
                     felder = neu
@@ -369,7 +422,7 @@ class Attrappe:
                     return route.abort()
                 if maske is not None:
                     felder = {k: v for k, v in felder.items() if k in maske}
-                eintrag["antwort"] = {"fields": felder} if felder else {}
+                eintrag["antwort"] = dict({"fields": felder} if felder else {}, updateTime=self.zeit(uid))
                 return antwort(200, eintrag["antwort"])
             if art == "DELETE":
                 if self.dok_fehler:

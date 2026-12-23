@@ -19,6 +19,10 @@ are in the Play Store listing. Format:
   says where to cancel a subscription.
 - The cloud backup is compressed as soon as the larger vocabulary no longer fits
   uncompressed; smaller backups keep the form that versions 1.1 to 1.3 can read.
+- Progress is backed up every time you leave the app if something has changed, at
+  most every ten minutes (before: once a day). Two devices used at the same moment
+  no longer overwrite each other: a device only writes if nobody else has written
+  since it last looked, otherwise it merges first.
 
 ### After 1.5 (goes out with 1.6)
 

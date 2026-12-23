@@ -119,8 +119,8 @@ Sprachsynthese zu trainieren. Mehr in data/DATASHEET.md. -->
   stored on the device and can be exported to a file. Since v109 the Android
   app has a mandatory account that backs progress up to Firebase (Cloud
   Firestore in Frankfurt): on opening it only checks whether another device
-  has written, and it uploads at most twice a day (after learning and on
-  leaving), plus on signing in and out; the web demo has no account.
+  has written, and it uploads only changes: once a day right after learning
+  and on leaving, at most every ten minutes, plus on signing in and out; the web demo has no account.
 - **Funding, openly**: the Google Play build shows ads via Google AdMob behind
   Google's consent dialog, and an optional subscription removes them. Every
   exercise is free; nothing in the course is paywalled. What is sent to whom

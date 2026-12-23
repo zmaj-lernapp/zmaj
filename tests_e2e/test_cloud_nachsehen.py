@@ -15,8 +15,10 @@ Levelstand, waehrend in der Cloud laengst mehr stand. Ajdin: "ja ist gut so
   - Nachholen: Das Schreiben beim Verlassen kommt nicht an (verloren, oder
     angekommen ohne Antwort), die App wird beendet - der naechste Start
     schreibt nach, und die Cloud hat alles.
-  - Hoechstens zwei Schreibvorgaenge am Tag (Verlassen oder Nachholen, dazu
-    einer gleich nach dem Lernen), keiner ohne Aenderung.
+  - Beim Verlassen oder Nachholen hoechstens ein Schreibvorgang je zehn
+    Minuten (seit 23.12.2026, davor einer am Tag; mehr dazu in
+    test_cloud_verlassen.py), dazu einer am Tag gleich nach dem Lernen,
+    keiner ohne Aenderung.
   - Adapter ohne kennung und eine abgelehnte Feldmaske: wie bisher hoechstens
     einmal am Tag der ganze Stand, kein voller Download je Oeffnen.
   - Ohne Netz, mit kaputtem Firebase oder abgemeldet: still, keine Meldung.
@@ -25,7 +27,8 @@ Nachbesserung nach dem Pruefbefund vom 17.11.2026:
   - Ein einzelner Fehler beim Nachsehen (503 von Firestore oder vom
     Ausweis) schaltet es nicht ab; erst eine Ablehnung (400) oder zwei
     Fehler hintereinander, und dann nur fuer diesen Tag.
-  - Hoechstens vier Schreibversuche am Tag, auch wenn keiner ankommt.
+  - Hoechstens vier Schreibversuche hintereinander, die nicht ankommen, dann
+    erst am naechsten Tag wieder.
   - Reines Einarbeiten verbraucht das Schreiben des Tages nicht.
 Firebase beantwortet firebase_attrappe.py, kein Byte verlaesst den Rechner.
 """
@@ -214,16 +217,17 @@ def test_verlorenes_schreiben_holt_der_naechste_start_nach(seite, heute_stand, c
     seite.page.reload()
     seite.page.wait_for_function(BEREIT, timeout=30000)
     seite.page.wait_for_function("() => !cloudLaeuft && (cloudMerker() || {}).tag === today()")
-    # Neuer Ausweis, rev nachsehen - war es doch angekommen, erst den Stand
-    # aus der Cloud einarbeiten -, dann schreiben.
+    # Neuer Ausweis, rev nachsehen, schreiben. War es doch angekommen, steht
+    # dort das eigene Schreiben (m.offen, 23.12.2026): kein zweites, und der
+    # ganze Stand kommt auch nicht herunter.
     soll = [("POST", "securetoken.googleapis.com/v1/token"), ("GET", DOK)]
-    soll += [("GET", DOK)] if abbruch == "angekommen" else []
-    assert wege(attrappe) == soll + [("PATCH", DOK)]
+    assert wege(attrappe) == soll + ([("PATCH", DOK)] if abbruch == "verloren" else [])
+    assert attrappe.masken[-1] == ["rev"]
     assert "probe:abends" in _im_dok(attrappe)["gewusst"]
     z = seite.js("() => ({rev: cloudMerker().rev, fp: cloudMerker().fp === cloudFingerabdruck(standAlsObjekt())})")
     assert z == {"rev": attrappe.dok["rev"]["stringValue"], "fp": True}, z
 
-    # Das war das Schreiben des Tages: beim naechsten Verlassen keins mehr.
+    # Eben erst geschrieben: beim Verlassen gleich danach keins mehr.
     seite.js("() => known.add('probe:spaeter')")
     attrappe.anfragen.clear()
     seite.js(WEG)
@@ -232,7 +236,7 @@ def test_verlorenes_schreiben_holt_der_naechste_start_nach(seite, heute_stand, c
     assert seite.fehler == []
 
 
-# ------------------------------------ hoechstens zwei am Tag, nie umsonst ---
+# ------------------------------- hoechstens alle zehn Minuten, nie umsonst ---
 
 ADAPTER = """(kennung) => { window.ablage = {mitKennung: kennung}; window.adapter = cloudSpeicherAdapter(window.ablage);
                             CLOUD_NACHSEHEN_MS = 0; }"""
@@ -241,11 +245,14 @@ ZAEHLER = "() => Object.assign({}, ablage.zaehler)"
 LERNEN = "(w) => { known.add(w); }"
 
 
-def _uhr(seite, tag, stunde):
-    seite.page.clock.set_fixed_time(datetime.datetime.combine(tag, datetime.time(stunde, 0)))
+def _uhr(seite, tag, stunde, minute=0):
+    seite.page.clock.set_fixed_time(datetime.datetime.combine(tag, datetime.time(stunde, minute)))
 
 
-def test_hoechstens_zwei_am_tag_und_keiner_ohne_aenderung(seite, heute_stand):
+def test_hoechstens_alle_zehn_minuten_und_keiner_ohne_aenderung(seite, heute_stand):
+    """Die Uhr steht still: Alles unter einer _uhr() ist derselbe Augenblick,
+    also hoechstens ein Schreiben beim Verlassen oder Nachholen und eins nach
+    dem Lernen."""
     tag1 = datetime.date.today()
     _uhr(seite, tag1, 9)
     seite.starten(stand=heute_stand())
@@ -265,7 +272,7 @@ def test_hoechstens_zwei_am_tag_und_keiner_ohne_aenderung(seite, heute_stand):
     m = seite.js("() => cloudMerker()")
     assert m["ende"] == tag1.isoformat() and "tag" not in m
     # Das Schreiben beim Verlassen kam nicht an (ohne Netz) - die Rueckkehr
-    # holt es nach, und es zaehlt als das des Tages.
+    # holt es nach, und ab da zaehlen die zehn Minuten.
     seite.js("() => { ablage.offline = true; }")
     assert seite.js(ABGLEICH, "pause") == "fehler"
     seite.js("() => { ablage.offline = false; }")
@@ -499,9 +506,10 @@ def test_ein_fehler_beim_nachsehen_schaltet_es_nicht_ab(seite, heute_stand, clou
         assert wege(attrappe) == [("GET", DOK), ("GET", DOK)] and attrappe.masken[masken:] == [["rev"], None]
     else:
         # Neu geladen ist der Ausweis weg, und sein Erneuern scheitert einmal.
-        # Heute schon geschrieben: Weder das Verlassen der alten Seite noch der
+        # Eben erst geschrieben: Weder das Verlassen der alten Seite noch der
         # Start schreiben etwas, gezaehlt wird nur das Nachsehen.
-        seite.js("() => { const m = cloudMerker(); m.tag = today(); localStorage.setItem('zmaj_cloud', JSON.stringify(m)); }")
+        seite.js("""() => { const m = cloudMerker(); m.tag = today(); m.zuletzt = Date.now();
+                            localStorage.setItem('zmaj_cloud', JSON.stringify(m)); }""")
         attrappe.token_fehler_folge = [503]
         attrappe.anfragen.clear()
         masken = len(attrappe.masken)
@@ -561,13 +569,15 @@ def test_maske_erst_nach_zwei_fehlern_hintereinander_aus(seite, heute_stand, clo
 
 
 @pytest.mark.parametrize("abbruch", ["verloren", "angekommen"])
-def test_hoechstens_vier_schreibversuche_am_tag(seite, heute_stand, cloud_html, abbruch):
+def test_hoechstens_vier_schreibversuche_hintereinander(seite, heute_stand, cloud_html, abbruch):
     """Probe P15 des Pruefers: Kommt keine Antwort aufs Schreiben, verbrauchte
     das den Tag nicht, und jeder Anlass schrieb neu - drei Lektionen, sechsmal
     weg und sechsmal zurueck ergaben 15 Schreibvorgaenge (und bei
     "angekommen" 14 volle Ladungen). Jetzt hoechstens CLOUD_SCHREIBVERSUCHE
-    (4) am Tag; der naechste Tag holt den Rest nach. Anmelden und Abmelden
-    sind nie gesperrt."""
+    (4) hintereinander; der naechste Tag holt den Rest nach. Anmelden und
+    Abmelden sind nie gesperrt. Seit 23.12.2026 erkennt das naechste Nachsehen
+    ein Schreiben, das doch ankam: dann ist es gezaehlt wie jedes andere, und
+    der ganze Stand kommt nicht herunter."""
     attrappe = Attrappe()
     tag1 = datetime.date.today()
     _uhr(seite, tag1, 9)
@@ -586,13 +596,22 @@ def test_hoechstens_vier_schreibversuche_am_tag(seite, heute_stand, cloud_html, 
             seite.js(VORN)
             _fertig(seite)
     arten = [a for a, _ in wege(attrappe)]
-    assert arten.count("PATCH") == 4, arten
-    voll = attrappe.masken[masken:].count(None)
-    assert voll == (4 if abbruch == "angekommen" else 0), attrappe.masken[masken:]
+    assert attrappe.masken[masken:].count(None) == 0, attrappe.masken[masken:]
     m = seite.js(MERKER)
-    assert m["versuche"] == {"tag": tag1.isoformat(), "n": 4}
-    assert m.get("tag") != tag1.isoformat() and m.get("ende") != tag1.isoformat()
     assert seite.js(STILL) == {"fehler": False, "karte": False, "pfad": True, "merker": True}
+    if abbruch == "angekommen":
+        # Eins nach dem Lernen, eins beim Verlassen; die dritte Lektion fiel in
+        # dieselben zehn Minuten (die Uhr steht).
+        assert arten.count("PATCH") == 2, arten
+        assert m["versuche"] == {"tag": tag1.isoformat(), "n": 2, "f": 0}
+        assert m["tag"] == m["ende"] == tag1.isoformat() and "offen" not in m
+        assert "probe:lektion1" in _im_dok(attrappe)["gewusst"]
+        assert m["rev"] == attrappe.dok["rev"]["stringValue"]
+        assert seite.fehler == []
+        return
+    assert arten.count("PATCH") == 4, arten
+    assert m["versuche"] == {"tag": tag1.isoformat(), "n": 4, "f": 4}
+    assert m.get("tag") != tag1.isoformat() and m.get("ende") != tag1.isoformat()
     # Weiter nur nachsehen, nie mehr schreiben - auch wenn das Netz wieder geht.
     attrappe.schreib_abbruch = None
     attrappe.anfragen.clear()
@@ -607,9 +626,9 @@ def test_hoechstens_vier_schreibversuche_am_tag(seite, heute_stand, cloud_html, 
     assert wege(attrappe) == [("POST", TOKEN), ("GET", DOK), ("PATCH", DOK)]   # der Ausweis von gestern ist abgelaufen
     assert {"probe:lektion0", "probe:lektion1", "probe:lektion2"} <= set(_im_dok(attrappe)["gewusst"])
     m = seite.js(MERKER)
-    assert m["versuche"] == {"tag": (tag1 + datetime.timedelta(days=1)).isoformat(), "n": 1}
-    # Sind die Versuche des Tages aufgebraucht, schreibt das Abmelden trotzdem.
-    seite.js("""() => { const m = cloudMerker(); m.versuche = {tag: today(), n: 4};
+    assert m["versuche"] == {"tag": (tag1 + datetime.timedelta(days=1)).isoformat(), "n": 1, "f": 0}
+    # Sind die Versuche aufgebraucht, schreibt das Abmelden trotzdem.
+    seite.js("""() => { const m = cloudMerker(); m.versuche = {tag: today(), n: 4, f: 4};
                         localStorage.setItem('zmaj_cloud', JSON.stringify(m)); }""")
     assert seite.js(LERNEN_UND_ENDE, "probe:vor-dem-abmelden") == "nichts"
     assert seite.js("async () => await cloudAbgleich('abmelden')") == "gespeichert"
@@ -652,7 +671,7 @@ def test_reines_einarbeiten_kostet_kein_schreiben(seite, heute_stand, cloud_html
     _a_schreibt(attrappe, "probe:von-a2", "a.2")
     seite.js("() => { known.add('probe:b3'); saveProgress(); }")
     attrappe.anfragen.clear()
-    assert seite.js("async () => await cloudAbgleich('vorn')") == "zusammengefuehrt"   # heute schon zweimal
+    assert seite.js("async () => await cloudAbgleich('vorn')") == "zusammengefuehrt"   # keine zehn Minuten her
     assert wege(attrappe) == [("GET", DOK), ("GET", DOK)]
     assert seite.js(gleich) is False
     # ... und der naechste Tag holt es nach, mit allem von beiden.
@@ -664,8 +683,9 @@ def test_reines_einarbeiten_kostet_kein_schreiben(seite, heute_stand, cloud_html
 
 def test_ueberschriebenes_kommt_wieder_hoch(seite, heute_stand, cloud_html):
     """Schreiben zwei Geraete im selben Augenblick, fehlt dem spaeteren Stand
-    in der Cloud, was das fruehere hochgeladen hatte (Firestore schreibt ohne
-    Vorbedingung). Dann gilt das Einarbeiten nicht als hochgeladen, und das
+    in der Cloud, was das fruehere hochgeladen hatte - seit 23.12.2026 nur
+    noch, wenn das spaetere 2.0 oder aelter hat und ohne Vorbedingung
+    schreibt. Dann gilt das Einarbeiten nicht als hochgeladen, und das
     Nachholen bringt es wieder hoch - darum prueft cloudHatAlles() den
     Inhalt und nicht nur, ob hier seit dem letzten Hochladen etwas dazukam."""
     attrappe = Attrappe()

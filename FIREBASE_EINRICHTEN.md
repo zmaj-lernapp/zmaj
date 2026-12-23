@@ -31,7 +31,7 @@ ohne Anmeldung bauen will, schreibt `--ohne-anmeldung` dazu.
 |---|---|
 | Schalter, Platzhalter `CLOUD_PROJEKT`, `CLOUD_SCHLUESSEL`, `CLOUD_CLIENT` | `web/index.html`, Abschnitt CLOUD-SICHERUNG UND ANMELDUNG |
 | Firebase über REST, ohne Firebase-Bibliothek: Google, E-Mail/Passwort, Konto anlegen, Passwort vergessen, Bestätigungsmail | `cloudFirestore()` |
-| Abgleich: bei jedem Öffnen nur die Revisionskennung nachsehen (höchstens alle 2 Minuten), höchstens 2× schreiben am Tag (nach dem Lernen und beim Verlassen), dazu beim An- und Abmelden | `cloudAbgleich()`, `cloudNachLernen()` |
+| Abgleich: bei jedem Öffnen nur die Revisionskennung nachsehen (höchstens alle 2 Minuten), schreiben nur nach einer Änderung (1× am Tag gleich nach dem Lernen, sonst beim Verlassen höchstens alle 10 Minuten), dazu beim An- und Abmelden; geschrieben wird nur, wenn seit dem Nachsehen niemand anderes geschrieben hat | `cloudAbgleich()`, `cloudNachLernen()` |
 | Zusammenführen zweier Lernstände | `standZusammenfuehren()` |
 | Das Tor nach der ersten Lektion, die Anmeldeseite, Abmelden, Konto löschen | `anmeldungFaellig()`, `anmeldungZeigen()`, `cloudAbmeldenGanz()`, `cloudKontoLoeschen()` |
 | Plugin `ZmajAnmeldung`: Google über den Credential Manager, Kopie der Sitzung, Restore-Schlüssel | Hülle, `android/app/src/main/java/de/smartdragon/zmaj/ZmajAnmeldung.java` |
@@ -234,8 +234,9 @@ Nachrichten bleiben liegen.
    sein. Dabei auch prüfen, ob der Restore-Schlüssel ohne
    `assetlinks.json` angelegt wird.
 4. In der Konsole unter **Firestore Database** → **Nutzung** nachsehen, dass
-   es höchstens zwei Schreibvorgänge je Gerät und Tag gibt (nach dem Lernen
-   und beim Verlassen), dazu je einen beim An- und Abmelden.
+   es beim Verlassen höchstens alle zehn Minuten einen Schreibvorgang je Gerät gibt
+   und nur nach einer Änderung, dazu einen am Tag gleich nach dem Lernen und
+   je einen beim An- und Abmelden.
 5. Danach den Freigabe-Bau (R8) aus dem internen Test einmal ganz
    durchspielen: Anmeldung, Kauf, Werbung, Erinnerung, Sprechaufgabe,
    Sicherung.
@@ -284,14 +285,23 @@ Kontos) wird von Hand bearbeitet, innerhalb von 30 Tagen:
 ## 13. Grenzen im Spark-Tarif
 
 - Firestore: 20.000 Schreibvorgänge und 50.000 Lesevorgänge am Tag für alle
-  zusammen. Die App schreibt bis zu zweimal am Tag je Gerät (nach dem Lernen
-  und beim Verlassen, höchstens vier Versuche), dazu beim An- und Abmelden –
-  das trägt etwa 10.000 täglich aktive Geräte. Enger sind die Lesevorgänge:
-  Seit dem 17.11.2026 sieht die App bei jedem Öffnen nach (nur die
-  Revisionskennung, höchstens alle zwei Minuten, jedes Nachsehen ist ein
-  Lesevorgang), und vor jedem Schreiben liest sie einmal. Mit etwa
-  10 Lesevorgängen je Nutzer und Tag wird es ab etwa 5.000 täglich aktiven
-  Nutzern eng. Dann Blaze mit Budget-Warnung.
+  zusammen. Seit 2.1 (23.12.2026) schreibt die App bei jedem Verlassen,
+  höchstens alle zehn Minuten und nur nach einer Änderung, dazu einmal am Tag
+  gleich nach dem Lernen und beim An- und Abmelden. Gerechnet mit 4 bis 5
+  Schreibvorgängen je aktivem Gerät und Tag (einer nach dem Lernen, zwei bis
+  drei beim Verlassen, einer für nachgewachsene Leben) reicht das für 4.000
+  bis 5.000 täglich aktive Geräte. Gelesen wird bei jedem Öffnen (nur die
+  Revisionskennung, höchstens alle zwei Minuten) und einmal vor jedem
+  Schreiben: etwa 10 bis 14 Lesevorgänge, das reicht für 3.500 bis 5.000.
+  Die Zahlen je Gerät sind geschätzt.
+  Gemessen am 10.12.2026 mit 2.0: 413 Schreibvorgänge in 24 Stunden, 2 % der
+  Grenze; auch das Dreifache wären erst gut 6 %.
+- Drosseln: Meldet Firestore „zu viel“ (429), schreibt das Gerät von selbst
+  sieben Tage lang wieder höchstens einmal am Tag beim Verlassen (und einmal
+  nach dem Lernen). Für alle dauerhaft: `CLOUD_ABSTAND_MS` in
+  `web/js/cloud_stand.js` anheben, etwa auf eine Stunde, das kommt mit dem
+  nächsten Update. Werden die Lesevorgänge knapp: `CLOUD_NACHSEHEN_MS`. Je Gerät sind höchstens 30 Versuche am Tag möglich
+  (`CLOUD_SCHREIBEN_TAG`). Reicht das nicht: Blaze mit Budget-Warnung.
 - Authentication: 150 Mails zum Zurücksetzen und 1.000 Bestätigungsmails am
   Tag, 100 neue Konten je Stunde und IP-Adresse.
 - Wird eine Grenze überschritten, meldet Firebase `RESOURCE_EXHAUSTED` bzw.

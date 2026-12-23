@@ -100,8 +100,8 @@ def test_schreiben_mit_antwortmaske_nicht_mit_updatemask(index_html):
     Antwortmaske mask.fieldPaths=rev nur rev zurueck statt des ganzen
     Dokuments. updateMask hiesse "nur rev schreiben" - daten bliebe alt.
     Das Verhalten pruefen tests_e2e/test_cloud_antwortmaske.py."""
-    speichern = re.search(r"async speichern\(m, dok\)\{.*?\n    \},", index_html, re.S).group(0)
-    assert "senden(dokument(m.uid) + '?mask.fieldPaths=rev', {method: 'PATCH'," in speichern
+    speichern = re.search(r"async speichern\(m, dok, vorher\)\{.*?\n    \},", index_html, re.S).group(0)
+    assert "senden(dokument(m.uid) + '?mask.fieldPaths=rev&currentDocument.' + nurWenn, {method: 'PATCH'," in speichern
     assert "fields: {daten: {stringValue: dok.text}, rev: {stringValue: dok.rev}}" in speichern
     # Nirgends in der App eine Adresse mit updateMask (nur der Kommentar nennt es).
     assert not re.search(r"['\"`][^'\"`\n]*updateMask", index_html)
@@ -138,18 +138,35 @@ def test_nachsehen_bei_jedem_oeffnen_und_nach_dem_lernen(index_html):
     # Ohne CLOUD_AN tut es nichts, und es wartet nicht.
     nach = _funktion(index_html, "cloudNachLernen")
     assert "if(CLOUD_AN) setTimeout(() => cloudAbgleich('ende'), 0);" in nach
-    # Zwei Schreibvorgaenge am Tag hoechstens: m.tag (Verlassen oder
-    # Nachholen) und m.ende (nach dem Lernen), nie beide zugleich.
+    # m.zuletzt (Verlassen oder Nachholen, hoechstens alle zehn Minuten) und
+    # m.ende (nach dem Lernen, einmal am Tag), nie beide zugleich.
+    geschrieben = _funktion(index_html, "cloudGeschrieben")
+    assert "if(o.anlass === 'ende') m.ende = o.tag;" in geschrieben
+    assert ("else if(o.anlass !== 'anmelden' && o.anlass !== 'abmelden'){ m.tag = o.tag; m.zuletzt = o.zeit; }"
+            in geschrieben)
+
+
+def test_sichern_beim_verlassen(index_html):
+    """23.12.2026 (2.1, Regeln von Ajdin am 08.12.): bei jedem Verlassen,
+    hoechstens alle zehn Minuten und nur nach einer Aenderung; geschrieben
+    wird nur, wenn seit dem Nachsehen niemand anderes geschrieben hat. Das
+    Verhalten pruefen tests_e2e/test_cloud_verlassen.py."""
+    assert index_html.count("let CLOUD_ABSTAND_MS = 10 * 60 * 1000;") == 1
+    assert index_html.count("const CLOUD_SCHREIBEN_TAG = 30;") == 1
+    assert index_html.count("const CLOUD_SPAREN_MS = 7 * 24 * 60 * 60 * 1000;") == 1
+    assert index_html.count("const CLOUD_KONFLIKTE = 2;") == 1
     abgleich = re.search(r"async function cloudAbgleich\(.*?\n\}", index_html, re.S).group(0)
-    assert "if(nachLernen) m.ende = heute;" in abgleich
-    assert "else if(!erstes && !zuletzt) m.tag = heute;" in abgleich
+    # Immer mit dem, was eben gelesen wurde - sonst ueberschreibt es blind.
+    assert abgleich.count("adapter.speichern(") == 1
+    assert "await adapter.speichern(m, {text, rev}, dok);" in abgleich
+    assert index_html.count(".speichern(m,") == 1
 
 
 def test_nachbesserung_nach_dem_pruefbefund(index_html):
     """Pruefbefund 17.11.2026 zum Nachsehen bei jedem Oeffnen, das Verhalten
     pruefen tests_e2e/test_cloud_nachsehen.py und test_cloud_packen.py:
-      - hoechstens vier Schreibversuche am Tag, gezaehlt VOR dem Schreiben,
-        Anmelden und Abmelden ausgenommen;
+      - hoechstens vier Schreibversuche hintereinander ohne Erfolg, gezaehlt
+        VOR dem Schreiben, Anmelden und Abmelden ausgenommen;
       - reines Einarbeiten gilt als hochgeladen (m.fp), nur wenn die Cloud
         schon alles hatte, was das Geraet hat (cloudHatAlles);
       - nur eine Ablehnung der Feldmaske (400) schaltet das Nachsehen sofort
@@ -158,17 +175,17 @@ def test_nachbesserung_nach_dem_pruefbefund(index_html):
     assert index_html.count("const CLOUD_MASKE_FEHLER = 2;") == 1
     assert "cloudMaskeKaputt" not in index_html
     abgleich = re.search(r"async function cloudAbgleich\(.*?\n\}", index_html, re.S).group(0)
-    merken = "if(!erstes && !zuletzt){ m.versuche = {tag: heute, n: versucht() + 1}; cloudMerkerSetzen(m, true); }"
-    assert abgleich.count(merken) == 1
-    assert abgleich.index(merken) < abgleich.index("await adapter.speichern(m, {text, rev});")
-    assert "schreiben = frei && m.tag !== heute && geaendert();" in abgleich
-    assert "if(!frei || m.ende === heute || !geaendert()) return 'nichts';" in abgleich
-    assert "(anlass === 'pause' && m.tag !== heute && frei)" in abgleich
-    # Geprueft vor dem Einarbeiten, m.fp nur ohne Schreiben danach
+    merken = re.search(r"if\(!erstes && !zuletzt\) cloudVersuch\(m\);\r?\n\s+cloudMerkerSetzen\(m, true\);", abgleich)
+    assert merken and merken.end() < abgleich.index("await adapter.speichern(m, {text, rev}, dok);")
+    assert "schreiben = darf() && geaendert();" in abgleich
+    assert "if(!darf() || !geaendert()) return 'nichts';" in abgleich
+    assert "(anlass === 'pause' && darf())" in abgleich
+    # Geprueft vor dem Einarbeiten; fehlt der Cloud etwas, ist m.fp leer, bis
+    # es oben ist (Prueferbefund 24.12.2026)
     pruefen = "if(s && !schreiben && m.rev) schonOben = cloudHatAlles(s, m.fremd);"
     assert abgleich.count(pruefen) == 1
     assert abgleich.index(pruefen) < abgleich.index("cloudUebernehmen(s, m.fremd, !m.rev)")
-    assert "if(schonOben) m.fp = cloudFingerabdruck(standAlsObjekt());" in abgleich
+    assert "m.fp = schonOben ? cloudFingerabdruck(standAlsObjekt()) : '';" in abgleich
     hat = _funktion(index_html, "cloudHatAlles")
     assert "sicherungPlausibel(s)" in hat and "mit.getragen = nur.getragen;" in hat
     maske = _funktion(index_html, "cloudMaskeAus")

@@ -14,6 +14,7 @@ still veraltete Sicherung. Geprueft wird hier:
 Firebase beantwortet firebase_attrappe.py, kein Byte verlaesst den Rechner.
 """
 import json
+import urllib.parse
 
 import pytest
 from firebase_attrappe import FIREBASE, PROJEKT, UID, Attrappe
@@ -21,6 +22,15 @@ from gepackt import stand_aus
 
 ADRESSE = ("https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/users/%s"
            "?mask.fieldPaths=rev" % (PROJEKT, UID))
+# Seit 23.12.2026 mit Vorbedingung: beim ersten Mal "es gibt noch keins",
+# danach "seit dem Nachsehen hat niemand geschrieben".
+NOCH_KEINS = "&currentDocument.exists=false"
+
+
+def _seit(zeit):
+    return "&currentDocument.updateTime=" + urllib.parse.quote(zeit, safe="")
+
+
 # Wie die Home-Taste: in den Hintergrund mit etwas Neuem.
 WEG_MIT_NEUEM = """(woerter) => {
     woerter.forEach(w => known.add(w));
@@ -66,17 +76,20 @@ def _ganz_gesichert(attrappe, gesendet):
 def test_schreiben_fragt_nur_rev_zurueck(seite, heute_stand, cloud_html):
     attrappe, gesendet = _starten(seite, heute_stand, cloud_html)
     # Das erste Schreiben gleich nach der Anmeldung (es gibt noch kein Dokument).
-    assert [u for u, _ in gesendet] == [ADRESSE]
-    assert attrappe.schreiben[0]["query"] == "mask.fieldPaths=rev"
+    assert [u for u, _ in gesendet] == [ADRESSE + NOCH_KEINS]
+    assert attrappe.schreiben[0]["query"] == "mask.fieldPaths=rev" + NOCH_KEINS
     assert attrappe.schreiben[0]["mask"] == ["rev"] and attrappe.schreiben[0]["updateMask"] is None
-    assert attrappe.schreiben[0]["antwort"] == {"fields": {"rev": attrappe.dok["rev"]}}
+    zeit = attrappe.zeit()
+    assert attrappe.schreiben[0]["antwort"] == {"fields": {"rev": attrappe.dok["rev"]}, "updateTime": zeit}
     assert set(attrappe.dok) == {"daten", "rev"}
 
     # Das naechste Schreiben (beim Verlassen) ebenso.
     _zweites_schreiben(seite, attrappe, ["neu:maske-eins"])
-    assert [u for u, _ in gesendet] == [ADRESSE, ADRESSE]
-    assert [s["query"] for s in attrappe.schreiben] == ["mask.fieldPaths=rev"] * 2
-    assert attrappe.schreiben[1]["antwort"] == {"fields": {"rev": attrappe.dok["rev"]}}
+    assert [u for u, _ in gesendet] == [ADRESSE + NOCH_KEINS, ADRESSE + _seit(zeit)]
+    assert [s["mask"] for s in attrappe.schreiben] == [["rev"]] * 2
+    assert [s["abgelehnt"] for s in attrappe.schreiben] == [None, None]
+    assert attrappe.schreiben[1]["antwort"] == {"fields": {"rev": attrappe.dok["rev"]},
+                                                "updateTime": attrappe.zeit()}
     merker = seite.js("() => JSON.parse(localStorage.getItem('zmaj_cloud'))")
     assert merker["rev"] == attrappe.dok["rev"]["stringValue"]
     assert seite.fehler == []
@@ -134,7 +147,10 @@ class _Weg:
 def _patch(attrappe, abfrage, felder):
     weg = _Weg()
     attrappe(weg, _Anfrage(abfrage, felder))
-    return weg.antwort
+    status, antwort = weg.antwort
+    if status == 200:
+        assert antwort.pop("updateTime") == attrappe.zeit()      # immer dabei, auch mit Maske
+    return status, antwort
 
 
 ALT = {"daten": {"stringValue": "alt"}, "rev": {"stringValue": "r1"}}
@@ -170,3 +186,31 @@ def test_attrappe_updatemask_schreibt_nur_rev():
     a.dok = dict(ALT)
     assert _patch(a, "?updateMask.fieldPaths=rev&mask.fieldPaths=rev", NEU) == (200, {"fields": {"rev": NEU["rev"]}})
     assert a.dok["daten"] == ALT["daten"]
+
+
+@pytest.mark.parametrize("abfrage, dok, soll", [
+    ("?currentDocument.exists=false", None, None),
+    ("?currentDocument.exists=false", ALT, (409, "ALREADY_EXISTS")),
+    ("?currentDocument.exists=true", ALT, None),
+    ("?currentDocument.exists=true", None, (404, "NOT_FOUND")),
+    ("?currentDocument.updateTime=ZEIT", ALT, None),
+    ("?currentDocument.updateTime=2026-12-23T00%3A00%3A00.000001Z", ALT, (400, "FAILED_PRECONDITION")),
+    ("?currentDocument.updateTime=2026-12-23T00%3A00%3A00.000001Z", None, (404, "NOT_FOUND")),
+    ("?currentDocument.updateTime=gestern", ALT, (400, "INVALID_ARGUMENT")),
+    ("?currentDocument.exists=vielleicht", ALT, (400, "INVALID_ARGUMENT")),
+    ("?currentDocument.exists=true&currentDocument.updateTime=ZEIT", ALT, (400, "INVALID_ARGUMENT")),
+])
+def test_attrappe_vorbedingung(abfrage, dok, soll):
+    """23.12.2026: Trifft die Vorbedingung nicht zu, bleibt das Dokument, wie
+    es war. Welche Codes Google schickt, steht nicht in der Doku; die hier
+    sind die ueblichen, die App nimmt alle, die in Frage kommen."""
+    a = Attrappe()
+    if dok:
+        a.dok = dict(dok)
+        abfrage = abfrage.replace("ZEIT", urllib.parse.quote(a.zeit(), safe=""))
+    status, antwort = _patch(a, abfrage, NEU)
+    if soll is None:
+        assert (status, antwort) == (200, {"fields": NEU}) and a.dok == NEU
+    else:
+        assert (status, antwort["error"]["status"]) == soll and a.dok == dok
+        assert a.schreiben[-1]["abgelehnt"] == soll[1]
