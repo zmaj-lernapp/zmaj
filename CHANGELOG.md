@@ -12,6 +12,8 @@ are in the Play Store listing. Format:
   looks, cooking, children and old age, weather, garden and village, phone and
   parcels, homesickness and farewells, feelings, jobs, verb pairs and adjectives.
   409 levels, 10,809 entries.
+- After every answer the solution can be played again, in all exercise types and in
+  the grammar units.
 - Typing: *bostan* counts for watermelon.
 - The card shown to children under 13 links to the page for deleting an account and
   says where to cancel a subscription.

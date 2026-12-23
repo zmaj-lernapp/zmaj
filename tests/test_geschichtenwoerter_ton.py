@@ -34,6 +34,8 @@ import pytest
 ERSTE, LETZTE = 9049, 9871
 ANZAHL = LETZTE - ERSTE + 1
 GRAMMATIK_ERSTE, GRAMMATIK_LETZTE = 8956, 9048
+# B2 Teil 2 und 3 (Pakete 21 bis 29), am 23.12.2026 in die Huellen gelegt.
+B2_ERSTE, B2_LETZTE = 11821, 14395
 # Die 15 Woerter aus den B1-Texten, die Emir schon als Grammatik-Antwort spricht.
 AUS_DER_GRAMMATIK = ["gdje", "ko", "ste", "doktora", "bosne", "vode", "poslu", "joj", "napisao",
                      "kuhala", "pišem", "čekam", "nemoj", "budete", "čiji"]
@@ -126,7 +128,7 @@ def test_b_nummern_lueckenlos_in_der_reihenfolge_von_sammle(monkeypatch):
     # Seit dem 28.11.2026 dahinter die ganzen Grammatik-Lueckensaetze (tests/test_gram_saetze_ton.py).
     from test_gram_saetze_ton import ERSTE as G_ERSTE, LETZTE as G_LETZTE
     assert dahinter == (list(range(TON_ERSTE, TON_LETZTE + 1)) + [_nummer(TON_HOSE["datei"])]
-                        + list(range(G_ERSTE, G_LETZTE + 1)))
+                        + list(range(G_ERSTE, G_LETZTE + 1)) + list(range(B2_ERSTE, B2_LETZTE + 1)))
     # sammle() kennt alle als Wort aus einer Geschichte, mit demselben Text, und die Nummern
     # folgen seiner Reihenfolge vom 16.11.2026. Heute bringt sammle() dieselben Woerter,
     # nur steht ein Wort vielleicht zuerst gross in einer anderen Geschichte ("Boli").
