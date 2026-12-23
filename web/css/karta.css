@@ -1265,6 +1265,8 @@
   :is(#lBody, #tBody, #eBody) > .blase.tonunten:has(> .big:not(.long)):has(> .listen:not(.bigplay)) > .listen:not(.bigplay){margin:0}
   #lBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #tBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen), #eBody > .blase:has(> .big:not(.long)) > .big ~ :not(.listen){flex:none}
   #lBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #tBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big), #eBody > .blase:has(> .big:not(.long)) > :not(.big, .listen):has(~ .big){flex:none}
+  /* Nach der Antwort steht der Lautsprecher in der Loesung (aufgaben.js, nochmalHoeren) */
+  :is(#lBody, #tBody, #eBody) > .blase > .listen.tonweg{visibility:hidden}
   #lBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #tBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
   #eBody > .blase > .listen:focus-visible{outline:3px solid var(--k-petrol-text); outline-offset:3px}
@@ -1446,8 +1448,8 @@
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung{display:block; position:relative; margin:4px 0 0 46px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; text-align:left; color:var(--rm-text)}
   /* (align-items: ab 560 px setzt level.css fuer das alte Raster center - am Tablet stand die Loesung dann mittig) */
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:has(> .satzton){min-height:44px; padding-right:56px; display:flex; flex-direction:column; justify-content:center; align-items:stretch}
-  /* Ein Wort mit Hoeren-Knopf (Auswahl, Tippen, seit 23.12.2026): weiter in einer Zeile */
-  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:not(.satz):not(.rev):has(> .satzton){flex-flow:row wrap; align-items:baseline; align-content:center; justify-content:center; column-gap:.3em}
+  /* Ein Wort mit Hoeren-Knopf (seit 23.12.2026 bei jeder Aufgabe): weiter in einer Zeile */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:not(.satz):has(> .satzton){flex-flow:row wrap; align-items:baseline; align-content:center; justify-content:center; column-gap:.3em}
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:not(.satz):has(> .satzton) .lauch{flex:0 0 100%}
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung :is(.lbs, .lde, .lauch){color:var(--rm-text)}
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lauch{font:800 12.5px/1.3 var(--font-ui); opacity:.85}

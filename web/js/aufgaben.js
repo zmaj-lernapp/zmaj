@@ -726,16 +726,23 @@ function aufgabeZeichnen(task, body, done, opts={}){
   /* In der Loesung noch einmal hoeren: erst beim Lueckensatz (27.11.2026),
      seit dem 23.12.2026 auch bei der Auswahl, beim Tippen, bei den Kacheln
      und in der Grammatik
-     (Ajdin 22.12.: "die idee finde ich echt gut"). Bei "Was bedeutet ...?",
-     Hoeren und Sprechen steht der Knopf schon in der Frage. Nur mit Aufnahme,
-     nie vor der Antwort, und von selbst spielt er nichts. Als .listen laesst
-     weiterBeiTipp() den Tipp durch, er blaettert nicht weiter. */
+     (Ajdin 22.12.: "die idee finde ich echt gut"). Ajdin 23.12. nach dem
+     Handytest: "mal ist es bei richtig mal muss man auf das wort druecken das
+     muss einheitlich sein". Seitdem steht er bei JEDER Aufgabe in der Loesung,
+     auch bei "Was bedeutet ...?", Hoeren und Sprechen. Der kleine Lautsprecher
+     neben dem Wort in der Blase geht dafuer nach der Antwort weg (.tonweg,
+     unsichtbar statt entfernt, damit nichts springt); der grosse der
+     Hoeraufgabe ist die Frage selbst und bleibt. Nur mit Aufnahme - ohne sie
+     bleibt der Lautsprecher am Wort -, nie vor der Antwort, und von selbst
+     spielt er nichts. Als .listen laesst weiterBeiTipp() den Tipp durch, er
+     blaettert nicht weiter. */
   const nochmalHoeren = (text)=>{
     const lbox = body.querySelector('.loesung');
     if(!lbox || !text || !audioDatei(text)) return;
     lbox.insertAdjacentHTML('beforeend',
       '<button type="button" class="listen satzton">'+symbol('lautsprecher')+'<span class="nurname">'+esc(t('task.hoeren'))+'</span></button>');
     lbox.lastElementChild.addEventListener('click', ()=>{ stilleBitte(true); speak(text); });
+    body.querySelectorAll('.blase > .listen:not(.bigplay)').forEach(b => b.classList.add('tonweg'));
   };
   /* Ist gezeigt eine andere Form als die Hauptform haupt (" / " getrennt)? */
   const andereForm = (gezeigt, haupt)=> !String(haupt).split(' / ').includes(gezeigt);
@@ -831,7 +838,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
       '<button class="listen" data-hoer="1">'+mitSymbol('lautsprecher', t('task.hoeren'))+'</button>');
     const hoerKnopf = body.querySelector('[data-hoer]');
     if(hoerKnopf) hoerKnopf.addEventListener('click',()=>{ stilleBitte(); speak(wortTon(w)); });
-    renderChoice(body.querySelector('.options'), shuffle([w, ...distractors(w, pool, 3)]), w.de, o=>o.de, (ok, o)=>{ fb(ok, w.de, '', false, o); loesung(w.bs, w.de, false, true); spaeterSprechen(wortTon(w), nachAntwort(ok), ok); done({ok}); });
+    renderChoice(body.querySelector('.options'), shuffle([w, ...distractors(w, pool, 3)]), w.de, o=>o.de, (ok, o)=>{ fb(ok, w.de, '', false, o); loesung(w.bs, w.de, false, true); nochmalHoeren(wortTon(w)); spaeterSprechen(wortTon(w), nachAntwort(ok), ok); done({ok}); });
     return;
   }
   if(task.typ==='type'){
@@ -874,7 +881,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
   if(task.typ==='listen'){
     body.innerHTML = kick(t('task.hoerfrage'))+'<button class="listen bigplay" id="xPlay" aria-label="'+t('task.abspielen')+'">'+symbol('lautsprecher')+'</button><div class="options" id="xOpts"></div><div class="feedback" id="xFb"></div>'+skipBtn(t('task.hoeren_skip'));
     $$('xPlay').addEventListener('click',()=>speak(wortTon(w))); spaeterSprechen(wortTon(w), BEIM_ERSCHEINEN);
-    renderChoice($$('xOpts'), shuffle([w, ...distractors(w, pool, 3)]), w.bs, o=>o.bs, (ok, o)=>{ fb(ok, w.bs, '', undefined, o); loesung(w.bs, w.de); done({ok}); }, 'bs');
+    renderChoice($$('xOpts'), shuffle([w, ...distractors(w, pool, 3)]), w.bs, o=>o.bs, (ok, o)=>{ fb(ok, w.bs, '', undefined, o); loesung(w.bs, w.de); nochmalHoeren(wortTon(w)); done({ok}); }, 'bs');
     wireSkip();
     return;
   }
@@ -918,6 +925,9 @@ function aufgabeZeichnen(task, body, done, opts={}){
       if(treffer){
         fin = true;
         heard.innerHTML = '<span style="color:var(--good-text)">'+t('task.gehoert_ok',{text:esc(erstes)})+'</span>';
+        /* Der Bogen wie bei den anderen Aufgaben (23.12.2026): Tacno!, die
+           Loesung und Hoeren. Bis dahin stand dort nur ein gruener Haken. */
+        fb(true); loesung(w.bs, w.de); nochmalHoeren(wortTon(w));
         ansagen(esc(heard.textContent), WEITER_NACH + 80);   // wie bei den anderen Aufgaben (17.10.2026)
         sound('ok'); done({ok:true});
       } else if(!erstes){

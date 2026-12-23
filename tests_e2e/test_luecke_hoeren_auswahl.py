@@ -189,9 +189,9 @@ AUFGABE_LEGEN = r"""([art, typ]) => {
   return text;
 }"""
 
-# Jeder Hoeren-Knopf der Aufgabe: ganz im Bild, und trifft ihn ein Tipp in die
+# Jeder sichtbare Hoeren-Knopf der Aufgabe: ganz im Bild, und trifft ihn ein Tipp in die
 # Mitte wirklich (der Bogen unten koennte ihn verdecken)?
-KNOEPFE = r"""(feld) => [...document.querySelectorAll(feld + ' .listen')].map(k => {
+KNOEPFE = r"""(feld) => [...document.querySelectorAll(feld + ' .listen')].filter(k => getComputedStyle(k).visibility !== 'hidden').map(k => {
   const r = k.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   return {klasse: k.className, imBild: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight,
           trifft: !!e && (e === k || k.contains(e)), x: r.left + r.width / 2, y: r.top + r.height / 2};
@@ -269,12 +269,30 @@ def test_nochmal_hoeren_nur_mit_aufnahme(handy, typ):
     assert s.fehler == []
 
 
-@pytest.mark.parametrize("breite, hoehe", [(375, 667), (320, 568)])
-@pytest.mark.parametrize("typ, richtig", [("mcrev", True), ("mcrev", False), ("listen", True), ("listen", False), ("speak", True)])
-def test_knopf_in_der_frage_bleibt_nach_der_antwort(motor, basis, heute_stand, typ, richtig, breite, hoehe):
-    """Bei "Was bedeutet ...?", Hoeren und Sprechen steht der Knopf schon in
-    der Frage. Er bleibt nach der Antwort zu sehen und zu treffen, auch wenn
-    der Bogen hochkommt - und es kommt kein zweiter dazu."""
+# Wo der Knopf im Bogen steht: Abstand zum rechten Rand, zur Unterkante des
+# Bogens und zur Mitte der Loesung. Dazu, was von der Frage noch zu sehen ist.
+STELLE = r"""(feld) => {
+  const body = document.querySelector(feld), k = body.querySelector('.antwortfeld > .loesung > .satzton');
+  if(!k) return null;
+  const r = k.getBoundingClientRect(), b = k.closest('.antwortfeld').getBoundingClientRect(), l = k.parentElement.getBoundingClientRect();
+  const sicht = e => !!e && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().width > 0;
+  const text = [...k.parentElement.querySelectorAll('.lbs, .lde')].map(e => e.getBoundingClientRect());
+  return {rechts: Math.round(innerWidth - r.right), unten: Math.round(b.bottom - r.bottom), breit: Math.round(r.width), hoch: Math.round(r.height),
+          mitte: Math.abs((r.top + r.bottom) / 2 - (l.top + l.bottom) / 2), frei: Math.min(...text.map(x => r.left - x.right)),
+          klein: sicht(body.querySelector('.blase > .listen:not(.bigplay)')), gross: sicht(body.querySelector('.bigplay')),
+          blase: (body.querySelector('.blase') || k).getBoundingClientRect().height,
+          fb: body.querySelector('#xFb .rmkopf') ? body.querySelector('#xFb .rmkopf').textContent : null, breitseite: document.documentElement.scrollWidth <= innerWidth};
+}"""
+ALLE_ARTEN = ("mc", "mcrev", "type", "listen", "speak", "kacheln")
+
+
+@pytest.mark.parametrize("breite, hoehe", [(375, 667), (360, 726), (320, 568)])
+def test_hoeren_steht_bei_jeder_aufgabe_an_derselben_stelle(motor, basis, heute_stand, breite, hoehe):
+    """Ajdin 23.12.2026 nach dem Handytest: "mal ist es bei richtig mal muss
+    man auf das wort druecken das muss einheitlich sein". Nach der Antwort
+    steht der Knopf bei jeder Art rechts in der Loesung, der kleine am Wort
+    ist weg (die Blase springt dabei nicht), er spielt genau das Wort und
+    blaettert nicht weiter."""
     ctx = motor.new_context(viewport={"width": breite, "height": hoehe}, device_scale_factor=2,
                             has_touch=True, is_mobile=True, locale="de-DE", service_workers="block")
     ctx.add_init_script(SR)
@@ -283,16 +301,62 @@ def test_knopf_in_der_frage_bleibt_nach_der_antwort(motor, basis, heute_stand, t
         s.starten(stand=heute_stand())
         s.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
         s.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
-        s.js(STARTEN["Lx"])
-        s.js(SPRECHEN_MITSCHREIBEN)
-        text = s.js(AUFGABE_LEGEN, ["Lx", typ])
-        s.page.wait_for_timeout(400)
-        _beantworten(s, "Lx", typ, richtig)
-        k, lage = _genau_ein_knopf_der_nur_spielt(s, "Lx", text)
-        assert "satzton" not in k["klasse"] and not lage["inLoesung"], (k, lage)
-        assert s.fehler == []
+        stellen = {}
+        for typ in ALLE_ARTEN:
+            for richtig in ((True,) if typ == "speak" else (False,) if typ == "kacheln" else (True, False)):
+                s.js(STARTEN["Lx"])
+                s.js(SPRECHEN_MITSCHREIBEN)
+                text = s.js(AUFGABE_LEGEN, ["Lx", typ])
+                s.page.wait_for_timeout(400)
+                hoch = s.js("() => { const b = document.querySelector('#lBody .blase'); return b ? b.getBoundingClientRect().height : null; }")
+                _beantworten(s, "Lx", typ, richtig)
+                st = s.js(STELLE, "#lBody")
+                assert st, (typ, richtig, s.js(HOEREN_LAGE, "#lBody"))
+                assert st["breit"] == st["hoch"] == 44 and st["mitte"] <= 1 and st["frei"] >= 4 and st["breitseite"], (typ, richtig, st)
+                assert not st["klein"] and st["gross"] == (typ == "listen") and st["fb"], (typ, richtig, st)
+                if hoch and typ != "listen":
+                    assert abs(st["blase"] - hoch) <= 1, (typ, richtig, hoch, st)
+                k = [x for x in s.js(KNOEPFE, "#lBody") if "satzton" in x["klasse"]]
+                assert len(k) == 1 and k[0]["imBild"] and k[0]["trifft"], (typ, richtig, k)
+                i = s.js(HOEREN_LAGE, "#lBody")["i"]
+                s.js("() => { window.__speak = []; }")
+                s.page.touchscreen.tap(k[0]["x"], k[0]["y"])
+                s.page.wait_for_timeout(250)
+                nach = s.js(HOEREN_LAGE, "#lBody")
+                assert nach["speak"] == [text] and nach["weiter"] and nach["i"] == i, (typ, richtig, nach)
+                stellen[typ, richtig] = st
+        assert len({st["rechts"] for st in stellen.values()}) == 1, stellen
+        # Ein Wort, richtig beantwortet: auch auf derselben Hoehe
+        assert len({st["unten"] for (typ, ok), st in stellen.items() if ok}) == 1, stellen
+        assert s.fehler == [] and s.fremd == []
     finally:
         ctx.close()
+
+
+@pytest.mark.parametrize("art, typ", [("Tx", "mcrev"), ("Tx", "listen"), ("Ex", "mcrev"), ("Ex", "listen")])
+def test_hoeren_im_test_und_in_der_einstufung_genauso(handy, art, typ):
+    s = handy
+    s.js(STARTEN[art])
+    s.js(SPRECHEN_MITSCHREIBEN)
+    s.js(AUFGABE_LEGEN, [art, typ])
+    s.page.wait_for_timeout(400)
+    _beantworten(s, art, typ, richtig=True)
+    st = s.js(STELLE, FELD[art])
+    assert st and st["breit"] == 44 and not st["klein"], st
+    assert s.fehler == []
+
+
+def test_ohne_aufnahme_bleibt_der_lautsprecher_am_wort(handy):
+    """Gibt es keine Aufnahme (Computerstimme im Web), steht in der Loesung
+    kein Knopf - dann darf der am Wort nicht verschwinden."""
+    s = handy
+    s.js(STARTEN["Lx"])
+    text = s.js(AUFGABE_LEGEN, ["Lx", "mcrev"])
+    s.js("(x) => { window.__echt = audioDatei; audioDatei = y => y === x ? null : window.__echt(y); }", text)
+    _beantworten(s, "Lx", "mcrev", richtig=True)
+    k = s.js(KNOEPFE, "#lBody")
+    assert len(k) == 1 and "satzton" not in k[0]["klasse"] and k[0]["trifft"], k
+    assert s.fehler == []
 
 
 # Der laengste Lueckensatz mit Aufnahme, ohne wechselnde Zahl: Satz und
