@@ -134,11 +134,10 @@ function weltPlaetze(weg, m, seite, von, bis, gew){
    gibt es keine Naht. karten/band/band.json (band_bauen.py) sagt, welches
    Stueck zu welcher Sektion gehoert (plan: Sektion 1 bis 27 wie karteNr),
    wo der Weg laeuft (ueber das ganze Band gemessen) und welche Stuecke es
-   nachts und im Winter gibt. */
+   nachts und im Winter gibt. folge: die Stuecke von unten nach oben. Die
+   sechs vom 23.12.2026 haben hohe Nummern, liegen aber zwischen alten. */
 function bandStuecke(nr){
-  const ks = [];
-  WELT.plan.forEach((s, k) => { if(s === nr) ks.push(k); });
-  return ks;
+  return (WELT.folge || WELT.plan.map((s, k) => k)).filter(k => WELT.plan[k] === nr);
 }
 /* Die Stuecke einer Sektion der Karte. Der Zahnarzt steht oben am Reiter, der
    gerade dran ist, und hat dort sein eigenes Stueck, aus dem obersten des
@@ -153,7 +152,9 @@ function weltStuecke(s, st){
 }
 /* Die Stuecke einer Sektion in der Reihenfolge der Karte. Bis zehn Level je
    gemaltem Stueck reichen die vorhandenen, darueber kommen die letzten noch
-   einmal (B2 hat seit Teil 3 bis zu 14 Level je Stueck, 23.12.2026). Die
+   einmal. Seit dem 23.12.2026 hat B2 dafuer eigene Stuecke, es wiederholt
+   sich keines mehr (Ajdin sah die Stellen als "schwarze Uebergaenge"); das
+   hier greift nur, wenn eine Sektion spaeter noch einmal waechst. Die
    letzten, nicht die ersten: so gibt es nur eine Stelle, an der die Bilder
    nicht aneinander passen, und oben geht es passend zur naechsten Sektion.
    naht: vor diesem Stueck liegt so eine Stelle, dort laufen beide Bilder

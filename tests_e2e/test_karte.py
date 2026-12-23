@@ -489,7 +489,10 @@ def test_flamme_herz_heute(browser, basis, heute_stand, dunkel):
 def test_b2_mit_vielen_leveln_je_stueck(browser, basis, heute_stand):
     """B2 Teil 3 (23.12.2026): bis zu 14 Level je gemaltem Stueck. Vorher
     lagen an den Naehten zwei Kreise aufeinander, und jede Wiederholung
-    begann wieder beim ersten Stueck, mit zwei harten Bildkanten."""
+    begann wieder beim ersten Stueck, mit zwei harten Bildkanten. Seit dem
+    Abend desselben Tages hat jede Sektion genug eigene Stuecke: kein Bild
+    kommt zweimal, nirgends laeuft eines ins Leere aus (Ajdin sah das als
+    "schwarze Uebergaenge")."""
     for breite in (320, 360, 412):
         ctx, seite = _seite(browser, basis, breite, 800)
         try:
@@ -506,7 +509,12 @@ def test_b2_mit_vielen_leveln_je_stueck(browser, basis, heute_stand):
                 assert nah == [], (breite, fest, nah)
             je = seite.js("""() => weltSektionen().filter(x => x.st === 'B2').map(x =>
                 document.querySelectorAll('#karteFeld .kstueck.naht[data-sid="' + x.s.id + '"]').length)""")
-            assert je == [0, 0, 1, 0, 1, 1, 0, 1, 1], je
+            assert je == [0] * 9, je
+            # von unten nach oben die Reihenfolge aus band.json, jedes Stueck einmal
+            ks = seite.js("() => [...document.querySelectorAll('#karteFeld .kstueck')].reverse().map(e => +e.dataset.k)")
+            assert len(ks) == len(set(ks)), ks
+            for unten, neu, oben in ((37, 58, 38), (41, 59, 42), (43, 60, 44), (47, 61, 48), (50, 62, 51), (51, 63, 52)):
+                assert ks[ks.index(unten):ks.index(unten) + 3] == [unten, neu, oben], ks
         finally:
             ctx.close()
 
