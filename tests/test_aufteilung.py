@@ -3,7 +3,7 @@
 
 Plan: Release/Aufteilung/PLAN.md (3.2 und die Gegenpruefung G1, G4, G6, G8).
 Ajdin am 20.11.2026: "am besten ist es das du die app jetzt aufteilst damit
-es effizienter wird". Die App laedt dann 35 klassische Skripte und 13
+es effizienter wird". Die App laedt dann 36 klassische Skripte und 13
 Stilblaetter der Reihe nach; die Bauwerte bleiben als kleiner Block in
 index.html, und app_quelle.lesen() setzt fuer Tests und Werkzeuge alles
 wieder zu der alten Einzeldatei zusammen.
@@ -464,7 +464,7 @@ def test_teile_zaehlen_sich_bis_zum_start():
     zeilen = ganz.splitlines()
     zaehler = [i for i, z in enumerate(zeilen) if z.startswith("var teileDa = (teileDa || 0) + 1;")]
     erwartet = int(re.search(r"^const TEILE_ERWARTET = (\d+);\r?$", ganz, re.M).group(1))
-    assert len(zaehler) == erwartet == 35
+    assert len(zaehler) == erwartet == 36
     assert all(zeilen[i + 1].startswith("/* ") for i in zaehler)
     assert ganz.count("\nlet skripteDa = false;") == 1 and ganz.count("\nvar teileDa = 0;") == 1
     assert ganz.index("\nvar teileDa = 0;") < ganz.index("\n" + zeilen[zaehler[0]])
@@ -478,7 +478,7 @@ def test_teile_zaehlen_sich_bis_zum_start():
 @geteilt
 def test_jeder_teil_endet_mit_seinem_zaehler():
     js = _js_teile()
-    assert len(js) == 35 + 1
+    assert len(js) == 36 + 1
     for teil in js[:-1]:
         letzte = _lesen(os.path.join(WEB, teil)).rstrip("\r\n").splitlines()[-1]
         assert letzte.startswith("var teileDa = (teileDa || 0) + 1;"), teil

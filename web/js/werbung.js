@@ -95,6 +95,7 @@ function einwilligungFragen(){
      zmaj_voll auf '0' - in beiden Faellen griff der dortige Ausstieg
      nicht, das Fenster kam trotzdem. */
   if(unlimited()) return false;
+  if(alterGruppe) return false;    // Minderjaehrige werden nicht gefragt (alter.js)
   if(admobDa()) return false;      // dann fragt Googles eigenes Fenster
   /* Punkt 7 aus WERBUNG_PRUEFUNG.md: kam Googles UMP nicht durch, sprang
      frueher unser eigenes Fenster ein. Das ist kein zertifiziertes CMP.
@@ -123,6 +124,7 @@ function einwilligungFragen(){
 let persWahl = null;
 try{ const v = localStorage.getItem('zmaj_pers'); if(v==='an'||v==='aus') persWahl = (v==='an'); }catch(e){}
 function werbungPersonalisiert(){
+  if(alterGruppe) return false;    // unter 18 nie, egal was gewaehlt ist (alter.js)
   if(persWahl !== null) return persWahl;
   return einwilligungGueltig() && einwilligung.wahl === 'ja';
 }
@@ -169,6 +171,7 @@ function zeigeEinwilligung(){
    "Leben holen" von der ersten Sekunde an weg. */
 function werbungErlaubt(belohnt){
   if(!WERBUNG_AN || unlimited()) return false;   // Vollversion: nie
+  if(alterGesperrt()) return false;              // siehe alter.js
   if(admobDa() && !admobDarf) return false;      // Google sagt nein
   /* Punkt 7: auf dem Geraet ohne laufendes AdMob gibt es nichts zu zeigen.
      Seit das eigene Einwilligungsfenster dort nicht mehr einspringt, waere
@@ -337,7 +340,12 @@ window.addEventListener('online', admobWiederOeffnen);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) admobWiederOeffnen(); });
 
 /* Reihenfolge nach Googles Vorgabe: erst fragen, dann das SDK starten. */
-async function admobStart(){
+let admobStartLaeuft = null;      // nie zwei Starts nebeneinander, sonst fragt Google doppelt
+function admobStart(){
+  if(!admobStartLaeuft) admobStartLaeuft = admobStarten().finally(()=>{ admobStartLaeuft = null; });
+  return admobStartLaeuft;
+}
+async function admobStarten(){
   const P = window.Capacitor && window.Capacitor.Plugins;
   if(!P || !P.AdMob || !WERBUNG_ECHT) return;
   /* Bei aktiver Vollversion faehrt AdMob gar nicht erst hoch. werbungErlaubt()
@@ -354,10 +362,16 @@ async function admobStart(){
      wollte. Gefunden am 26.09.2026. */
   dauerVollLaden();   // frisch aus dem Geraetespeicher, wie eine Zeile tiefer
   if(vollversionGemerkt() || dauerVoll || geschenkLaeuft()) return;
+  /* Erst die Altersgruppe (alter.js): unter ALTER_MIN gar keine Werbung,
+     bis 17 weder Googles Einwilligungsfenster noch Apples Tracking-Frage.
+     Verlangt Google die Einwilligung (EWR), bleibt canRequestAds dann
+     false, und es kommt keine Anzeige. 22.12.2026 */
+  await alterBereit();
+  if(alterGesperrt()) return;
   try{
     const A = P.AdMob;
     let info = await A.requestConsentInfo();
-    if(info.isConsentFormAvailable && info.status === 'REQUIRED'){
+    if(!alterGruppe && info.isConsentFormAvailable && info.status === 'REQUIRED'){
       info = await A.showConsentForm();
     }
     // AdMobP wird gesetzt, sobald Google gefragt HAT - auch wenn die Antwort
@@ -369,7 +383,7 @@ async function admobStart(){
     admobDarf = !!info.canRequestAds;
     admobOptionen = info.privacyOptionsRequirementStatus === 'REQUIRED';
     // Nur iOS, und nur wenn Googles Fenster Apples Frage nicht schon gestellt hat.
-    if(admobDarf) await attNachfragen(A);
+    if(admobDarf && !alterGruppe) await attNachfragen(A);
     /* maxAdContentRating: ohne diese Angabe entscheidet allein die
        Voreinstellung im AdMob-Konto, welche Anzeigen kommen duerfen -
        und die steht nirgends im Projekt. Punkt 3 aus WERBUNG_PRUEFUNG.md,
@@ -534,9 +548,10 @@ async function admobZeigen(belohnt, darfNoch){
          Der Grund fuer den Fehlschlag wird mitgenommen statt verschluckt,
          sonst sucht man beim naechsten Mal wieder von vorn. */
       let ladeFehler = null;
+      const npa = !werbungPersonalisiert();
       const geladen = await Promise.race([
         AdMobP.prepareRewardVideoAd({adId: ADMOB_ID.belohnt, isTesting: ADMOB_TEST,
-                                     npa: !werbungPersonalisiert()})
+                                     npa})
           .then(()=> true, e => { ladeFehler = e; return false; }),
         new Promise(f => setTimeout(()=> f(null), 15000))]);
       if(!geladen){
@@ -549,6 +564,8 @@ async function admobZeigen(belohnt, darfNoch){
          weggelegt hat, bekaeme das Video sonst beim Zurueckkommen.
          Punkt 1, nachgezogen fuers belohnte Video. */
       if(darfNoch && !darfNoch()) return false;
+      // Kam die Altersgruppe erst waehrend des Ladens, passt das Video nicht mehr.
+      if(alterGesperrt() || npa !== !werbungPersonalisiert()) return false;
       /* Punkt 11 und 16 aus WERBUNG_PRUEFUNG.md.
          Vorher entschied hier ein Rennen gegen zwei Minuten darueber, ob
          es ein Leben gibt. Zwei Wege liefen schief: wer waehrend des
@@ -599,6 +616,8 @@ async function admobZeigen(belohnt, darfNoch){
        markiert, obwohl sie bereitlag, und wer immer schnell weitertippte,
        sah die ganze Sitzung keine. Gefunden bei der Pruefung am 05.10.2026. */
     if(darfNoch && !darfNoch()) return false;
+    // Wie oben: die Altersgruppe kann waehrend des Ladens gekommen sein.
+    if(alterGesperrt() || interNpa !== !werbungPersonalisiert()) return false;
     interVorrat = 0;               // wird jetzt gezeigt - beim naechsten Mal neu laden
     /* GEZAEHLT wird, sobald die Anzeige wirklich auf dem Schirm stand, und
        GEWARTET wird, bis der Nutzer sie geschlossen hat. Das sind zwei

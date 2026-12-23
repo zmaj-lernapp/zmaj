@@ -32,6 +32,10 @@ const FALLBACK = {   // nur nötig, wenn der Server gar nicht antwortet
   'upd.pflicht_titel':'Wichtiges Update · Important update',
   'upd.pflicht_text':'Zmaj braucht ein Update, bevor es weitergeht. · Zmaj needs an update before you can continue.',
   'upd.pflicht_knopf':'Jetzt aktualisieren · Update now',
+  'alter.titel':'Zmaj ist ab {alter} Jahren · Zmaj is for ages {alter} and up',
+  'alter.text':'Du kannst Zmaj noch nicht benutzen. · You cannot use Zmaj yet.',
+  'alter.nochmal':'Nochmal prüfen · Check again',
+  'alter.kontakt':'Schreib uns · Write to us',
   'err.datei':'<b>So geht es nicht:</b> Die Datei index.html wurde direkt geöffnet. Die App braucht den Server aus <b>start.py</b>.<br><br><b>So geht es:</b> Auf dem Desktop die Verknüpfung <b>„Bosnisch lernen“</b> doppelklicken. Oder in Thonny <b>start.py</b> öffnen und auf Run (F5) drücken.<br>Der Browser öffnet dann von selbst <b>http://localhost:8000</b>. Diese Adresse benutzen, nicht die Datei.',
   /* Auf dem Handy gibt es weder Thonny noch start.py. Als Getter, damit
      window.Capacitor sicher schon da ist, und zweisprachig: welche Sprache

@@ -577,6 +577,7 @@ function cloudHatAlles(s, cloudVorher){
 async function cloudAbgleich(anlass, adapter = cloudAdapter()){
   const m = cloudMerker();
   if(!adapter || !m || cloudLaeuft || !standGeladen || MIT_SERVER) return 'nichts';
+  if((alterGesperrt() || alterOffen) && anlass !== 'abmelden') return 'nichts';   // alter.js
   const heute = today(), erstes = anlass === 'anmelden', zuletzt = anlass === 'abmelden';
   const oeffnen = anlass === 'start' || anlass === 'vorn', nachLernen = anlass === 'ende';
   const geaendert = () => m.fp !== cloudFingerabdruck(standAlsObjekt());
@@ -752,6 +753,8 @@ function cloudGrund(e){
    sonst eben beim naechsten Anlass. */
 async function cloudAnmelden(art, adapter = cloudAdapter(), daten){
   cloudFehlerGrund = '';
+  if(alterOffen) await alterBereit();
+  if(alterGesperrt()) return false;      // unter ALTER_MIN kein Konto (alter.js)
   if(!adapter || !standGeladen || MIT_SERVER || cloudLaeuft) return false;
   let konto = null;
   try{

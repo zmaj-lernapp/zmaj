@@ -323,10 +323,10 @@ def test_ios_datenschutz_google_eigener_verantwortlicher(sprachcodes, monkeypatc
 # Vom 19.11.2026 (Android 1.4, Abschnitt 3 „Wie oft“) bis zum 21.11. galt der
 # spaetere Stand der Android-Fassung. Seit dem neuen Satz zu Google
 # (21.11.2026) ist IOS_STAND der spaetere (stand_setzen).
-STAND_DS_IOS = {"de": "Stand: 21.11.2026", "en": "Last updated: November 21, 2026",
-                "tr": "Son güncelleme: 21.11.2026", "sv": "Senast uppdaterad: 21.11.2026",
-                "nl": "Laatst bijgewerkt: 21 november 2026", "nb": "Sist oppdatert: 21.11.2026",
-                "da": "Senest opdateret: 21.11.2026", "fr": "Dernière mise à jour : 21.11.2026"}
+STAND_DS_IOS = {"de": "Stand: 23.12.2026", "en": "Last updated: December 23, 2026",
+                "tr": "Son güncelleme: 23.12.2026", "sv": "Senast uppdaterad: 23.12.2026",
+                "nl": "Laatst bijgewerkt: 23 december 2026", "nb": "Sist oppdatert: 23.12.2026",
+                "da": "Senest opdateret: 23.12.2026", "fr": "Dernière mise à jour : 23.12.2026"}
 
 
 def _stand(text):
@@ -361,10 +361,10 @@ def test_ios_stand_nimmt_den_spaeteren(monkeypatch):
         sprachen.texte("de")
 
 
-STAND_AGB_IOS = {"de": "Stand: 16.11.2026", "en": "Last updated: November 16, 2026",
-                 "tr": "Son güncelleme: 16.11.2026", "sv": "Senast uppdaterad: 16.11.2026",
-                 "nl": "Laatst bijgewerkt: 16.11.2026", "nb": "Sist oppdatert: 16.11.2026",
-                 "da": "Senest opdateret: 16.11.2026", "fr": "Dernière mise à jour : 16.11.2026"}
+STAND_AGB_IOS = {"de": "Stand: 23.12.2026", "en": "Last updated: December 23, 2026",
+                 "tr": "Son güncelleme: 23.12.2026", "sv": "Senast uppdaterad: 23.12.2026",
+                 "nl": "Laatst bijgewerkt: 23.12.2026", "nb": "Sist oppdatert: 23.12.2026",
+                 "da": "Senest opdateret: 23.12.2026", "fr": "Dernière mise à jour : 23.12.2026"}
 
 
 def test_ios_agb_mit_s30(sprachcodes):
@@ -386,7 +386,7 @@ def test_ios_agb_mit_s30(sprachcodes):
         assert not re.search(r"zahn|tooth|dental|diş hekim|tandarts|tandlæge|tandlege|tandläkare|dentiste",
                              punkt2, re.I), code
         assert _stand(t["set.agb_text_ios"]) == [STAND_AGB_IOS[code]], code
-        assert _stand(t["set.agb_text"])[0].endswith(("14.11.2026", "November 14, 2026")), code
+        assert _stand(t["set.agb_text"])[0].endswith(("23.12.2026", "December 23, 2026")), code
 
 
 def test_ios_rechtstexte_brechen_ab_bei_fremder_plattform(monkeypatch):
@@ -1078,3 +1078,19 @@ def test_ios_geschichte_von_aussen_angehalten(index_html):
     aussen = _funktion(index_html, "function tonVonAussenAngehalten(){")
     assert aussen.index("if(spieler.ended || (d && t >= d - 0.25)) return;") < aussen.index("geschichteStelle =")
     assert aussen.index("geschichteStelle =") < aussen.index("spieler.pause();")
+
+
+def test_altersgrenze_in_den_rechtstexten(sprachcodes):
+    """Die Grenze steht als Zahl in den Rechtstexten und als ALTER_MIN in
+    web/js/alter.js. Beide muessen gleich sein, in jeder Sprache."""
+    import io, os, sprachen
+    pfad = os.path.join(os.path.dirname(sprachen.__file__), "web", "js", "alter.js")
+    grenze = re.search(r"ALTER_MIN\s*=\s*(\d+)", io.open(pfad, encoding="utf-8").read()).group(1)
+    for code in sprachcodes:
+        t = sprachen.texte(code)
+        for k in ("set.agb_text", "set.agb_text_ios"):
+            punkt2 = t[k].split("<b>2.")[1].split("<b>3.")[0]
+            assert len(re.findall(r"\b%s\b" % grenze, punkt2)) == 2, (code, k)
+        for k in ("set.datenschutz_text", "set.datenschutz_text_ios"):
+            punkt2 = t[k].split("<b>2.")[1].split("<b>3.")[0]
+            assert len(re.findall(r"\b%s\b" % grenze, punkt2)) == 3, (code, k)

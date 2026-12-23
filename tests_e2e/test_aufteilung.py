@@ -31,7 +31,7 @@ def test_alle_teile_geladen(motor, basis, heute_stand):
         s = Seite(ctx.new_page(), basis)
         s.starten(stand=heute_stand())
         teile, erwartet, da = s.js(ZUSTAND)
-        assert teile == erwartet == 35 and da is True
+        assert teile == erwartet == 36 and da is True
         assert s.fehler == [] and s.fremd == []
     finally:
         ctx.close()
@@ -44,10 +44,10 @@ def test_fehlt_ein_teil_startet_die_app_nicht(seite, basis, heute_stand, wurzelo
     Hintergrund, der sonst speichert."""
     app = os.path.join(wurzelordner, "app")
     datei = [d for d in app_quelle.dateien(app)
-             if "const TEILE_ERWARTET = 35;" in io.open(os.path.join(app, d), encoding="utf-8").read()]
+             if "const TEILE_ERWARTET = 36;" in io.open(os.path.join(app, d), encoding="utf-8").read()]
     assert len(datei) == 1, datei
     text = io.open(os.path.join(app, datei[0]), encoding="utf-8", newline="").read()
-    text = text.replace("const TEILE_ERWARTET = 35;", "const TEILE_ERWARTET = 36;")
+    text = text.replace("const TEILE_ERWARTET = 36;", "const TEILE_ERWARTET = 37;")
     art = "text/html" if datei[0].endswith(".html") else "text/javascript"
     seite.page.route("**/app/" + datei[0], lambda r: r.fulfill(
         status=200, content_type=art + "; charset=utf-8", body=text))
@@ -57,9 +57,9 @@ def test_fehlt_ein_teil_startet_die_app_nicht(seite, basis, heute_stand, wurzelo
         localStorage.setItem('zmaj_sprache', 'de'); }""", json.dumps(stand))
     seite.page.goto(basis + "/app/index.html")
     seite.page.wait_for_function("() => document.getElementById('err').style.display === 'block'", timeout=15000)
-    assert any("Zmaj startet nicht: App-Teile: 35 von 36" in f for f in seite.fehler), seite.fehler
+    assert any("Zmaj startet nicht: App-Teile: 36 von 37" in f for f in seite.fehler), seite.fehler
     assert seite.js("() => [skripteDa, document.getElementById('btnSettings').style.display]") == [False, "none"]
-    assert "35 von 36" in seite.js("() => document.getElementById('err').textContent")
+    assert "36 von 37" in seite.js("() => document.getElementById('err').textContent")
     seite.js("""() => { Object.defineProperty(document, 'hidden', {value: true, configurable: true});
         document.dispatchEvent(new Event('visibilitychange')); }""")
     seite.page.wait_for_timeout(300)
@@ -143,10 +143,10 @@ def test_fruehe_abo_meldung_nicht_wenn_die_app_nicht_startet(seite, basis, heute
     nichts - auch nicht die Vollversion aus einer fruehen Abo-Meldung."""
     app = os.path.join(wurzelordner, "app")
     datei = [d for d in app_quelle.dateien(app)
-             if "const TEILE_ERWARTET = 35;" in io.open(os.path.join(app, d), encoding="utf-8").read()]
+             if "const TEILE_ERWARTET = 36;" in io.open(os.path.join(app, d), encoding="utf-8").read()]
     assert len(datei) == 1, datei
     text = io.open(os.path.join(app, datei[0]), encoding="utf-8", newline="").read()
-    text = text.replace("const TEILE_ERWARTET = 35;", "const TEILE_ERWARTET = 36;")
+    text = text.replace("const TEILE_ERWARTET = 36;", "const TEILE_ERWARTET = 37;")
     art = "text/html" if datei[0].endswith(".html") else "text/javascript"
     seite.page.route("**/app/" + datei[0], lambda r: r.fulfill(
         status=200, content_type=art + "; charset=utf-8", body=text))
@@ -158,7 +158,7 @@ def test_fruehe_abo_meldung_nicht_wenn_die_app_nicht_startet(seite, basis, heute
     seite.page.wait_for_function("() => document.getElementById('err').style.display === 'block'", timeout=15000)
     seite.page.wait_for_timeout(500)
     assert seite.js("() => [window.__voll, localStorage.getItem('zmaj_voll'), skripteDa]") == [[], None, False]
-    assert any("Zmaj startet nicht: App-Teile: 35 von 36" in f for f in seite.fehler), seite.fehler
+    assert any("Zmaj startet nicht: App-Teile: 36 von 37" in f for f in seite.fehler), seite.fehler
 
 
 @pytest.mark.parametrize("datei", ["schriften.css", "lottie.min.js"])

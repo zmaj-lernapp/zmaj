@@ -206,6 +206,7 @@ async function googlesAntwort(){
    weiter oben sagt es selbst: solange niemand geschaltet hat, zaehlt die
    Antwort aus dem Einwilligungsfenster - danach nicht mehr. */
 async function werbungAbgleichen(){
+  if(alterGruppe) return;          // unter 18 gilt keine Wahl (alter.js)
   const eigenerSchalter = !(admobDa() && admobOptionen);
   if(!eigenerSchalter || persWahl === null){
     const g = await googlesAntwort();

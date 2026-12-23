@@ -39,10 +39,15 @@ HALBSATZ = {
            "l'identifiant App Set (un identifiant valable uniquement pour les applis d'un même développeur), ",
            "ton adresse IP,"),
 }
-STAND = {"de": "Stand: 19.11.2026", "en": "Last updated: November 19, 2026",
-         "tr": "Son güncelleme: 19.11.2026", "sv": "Senast uppdaterad: 19.11.2026",
-         "nl": "Laatst bijgewerkt: 19 november 2026", "nb": "Sist oppdatert: 19.11.2026",
-         "da": "Senest opdateret: 19.11.2026", "fr": "Dernière mise à jour : 19.11.2026"}
+# Ohne Konto (Web-Demo) gibt es keine Altersabfrage, dort bleibt der Stand.
+STAND_OHNE_KONTO = {"de": "Stand: 19.11.2026", "en": "Last updated: November 19, 2026",
+                    "tr": "Son güncelleme: 19.11.2026", "sv": "Senast uppdaterad: 19.11.2026",
+                    "nl": "Laatst bijgewerkt: 19 november 2026", "nb": "Sist oppdatert: 19.11.2026",
+                    "da": "Senest opdateret: 19.11.2026", "fr": "Dernière mise à jour : 19.11.2026"}
+STAND = {"de": "Stand: 23.12.2026", "en": "Last updated: December 23, 2026",
+         "tr": "Son güncelleme: 23.12.2026", "sv": "Senast uppdaterad: 23.12.2026",
+         "nl": "Laatst bijgewerkt: 23 december 2026", "nb": "Sist oppdatert: 23.12.2026",
+         "da": "Senest opdateret: 23.12.2026", "fr": "Dernière mise à jour : 23.12.2026"}
 # Der Name der Kennung je Sprache
 NAME = {"de": "App-Set-ID", "en": "app set ID", "tr": "uygulama seti kimliğ", "sv": "app set-id",
         "nl": "app set-ID", "nb": "app set-ID", "da": "app set-id", "fr": "identifiant App Set"}
@@ -89,7 +94,8 @@ def test_s23_stand(sprachcodes, schluessel):
     for code in sprachcodes:
         stand = re.findall(r"<i>([^<]*)</i>$", sprachen.TEXTE[code][schluessel])
         # Im französischen Text ohne Konto steht vor dem Doppelpunkt ein geschütztes Leerzeichen.
-        assert [s.replace(chr(160), " ") for s in stand] == [STAND[code]], (code, schluessel, stand)
+        soll = (STAND_OHNE_KONTO if schluessel.endswith("_ohne_konto") else STAND)[code]
+        assert [s.replace(chr(160), " ") for s in stand] == [soll], (code, schluessel, stand)
 
 
 def test_s23_in_der_fertigen_erklaerung(sprachcodes):

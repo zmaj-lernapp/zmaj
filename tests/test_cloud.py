@@ -128,7 +128,9 @@ def test_nachsehen_bei_jedem_oeffnen_und_nach_dem_lernen(index_html):
     horcher = re.search(r"if\(CLOUD_AN\)\{\r?\n  document\.addEventListener\('visibilitychange', \(\)=>\{(.*?)\}\);",
                         index_html, re.S).group(1)
     assert "cloudAbgleich('pause')" in horcher and horcher.index("return;") < horcher.index("cloudAbgleich('vorn')")
-    assert index_html.count("if(CLOUD_AN) cloudAbgleich('start');") == 1
+    # Beim Start erst nach der Altersabfrage (alter.js, 22.12.2026), ohne sie sofort.
+    assert index_html.count("if(alterPlugin()) alterBereit().then(()=> cloudAbgleich('start'));") == 1
+    assert index_html.count("    else cloudAbgleich('start');") == 1
     for name in ("lessonEnd", "topfEnde", "showTestResult", "sprungEnde"):
         assert _funktion(index_html, name).count("cloudNachLernen();") == 1, name
     story = _funktion(index_html, "showStoryQ")

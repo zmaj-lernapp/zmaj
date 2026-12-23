@@ -75,6 +75,7 @@ SCHNITTE_JS = [
     ("grundwerte", "/* Der Inhalt kommt aus vokabeln.py, grammatik.py und geschichten.py \u2013 hier muss nichts "
                    "ge\u00e4ndert werden. */"),
     ("werbung", "/* =================== WERBUNG ==================="),
+    ("alter", "/* =================== ALTERSGRUPPE ==================="),
     ("sprache", "/* ---------------- Sprache ----------------"),
     ("zustand", "/* ---- Fundament f\u00fcr die Wegmarken (19.09.2026) ----"),
     ("stufen", "/* ---- Stufen-Reiter (13.11.2026) ----"),
