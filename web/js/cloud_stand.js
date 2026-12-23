@@ -113,10 +113,10 @@ const utf8Laenge = s => { try{ return new TextEncoder().encode(s).length; }catch
         nicht. Ein Geraet mit 1.3 merkt davon nichts.
      2. Ein bis zwei Monate spaeter, wenn kaum noch jemand 1.3 hat:
         CLOUD_IMMER_PACKEN auf true. Das spart Platz und Datenverkehr.
-        Seit 22.12.2026 (fuer 2.1, vor den B2-Woertern) ist es so weit.
-        1.4 bis 2.0 lesen gepackt seit dem 19.11.2026 und schreiben ihren
-        Stand weiter in der alten Form, bis sie aktualisiert sind - beides
-        wechselt sich dann im selben Dokument ab, ohne dass etwas fehlt.
+        Fuer 2.1 war das am 22.12.2026 schon eingeschaltet und ist seit dem
+        23.12.2026 wieder aus (Ajdin): Sonst traefe der Randfall unten auch
+        Konten mit kleinem Stand, solange es Geraete mit 1.1 bis 1.3 gibt.
+        Mit den B2-Woertern packen darum nur die sehr grossen Staende.
    Auch gepackt ist das Dokument eine gewoehnliche Sicherung,
    {app:'zmaj', version:1, datum, stand:{gepackt1:'<Base64>'}}. Darum
    verliert ein Geraet mit 1.1 bis 1.3 nichts: Es haelt gepackt1 fuer das

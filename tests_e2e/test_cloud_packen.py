@@ -107,18 +107,16 @@ def _geraet(browser, basis):
     return ctx, Seite(ctx.new_page(), basis)
 
 
-# Seit 22.12.2026 (2.1) packt die Quelle immer (CLOUD_IMMER_PACKEN, Schritt 2).
-# seite und zweites sind hier Geraete mit 1.4 bis 2.0 (Schritt 1): Die gibt es
-# noch lange, und sie teilen sich das Dokument mit 2.1. Der Cloud-Code ist
-# derselbe, nur der Schalter steht auf aus. Geraete mit 2.1: geraet_immer.
+# seite und zweites sind Geraete mit der App, wie sie im Store ist: gepackt
+# wird erst ueber der Grenze (Schritt 1). geraet_immer hat Schritt 2
+# (CLOUD_IMMER_PACKEN an), den gibt es bisher nur in der Test-App.
 @pytest.fixture(scope="session")
 def html_schritt1(wurzelordner):
     import app_bauen
     with open(os.path.join(wurzelordner, "app", "index.html"), "rb") as f:
         html = f.read()
-    an, aus = app_bauen.PACKEN_AN.encode("utf-8"), app_bauen.PACKEN_AUS.encode("utf-8")
-    assert html.count(an) == 1 and aus not in html
-    return html.replace(an, aus)
+    assert html.count(app_bauen.PACKEN_AUS.encode("utf-8")) == 1
+    return html
 
 
 def _mit(s, html):
@@ -589,8 +587,8 @@ def test_schutz_des_kontos_bleibt_neben_einem_geraet_mit_13(seite, heute_stand):
 
 @pytest.fixture(scope="session")
 def html_immer(wurzelordner, tmp_path_factory):
-    """Die App ab 2.1: CLOUD_IMMER_PACKEN steht in der Quelle auf an, und
-    immer_packen_einschalten() (--immer-packen) laesst sie dann so."""
+    """Die Test-App mit --immer-packen (Schritt 2): dieselbe Kopie, dieselbe
+    Funktion wie im Bau."""
     import app_bauen
     kopie = tmp_path_factory.mktemp("immerpacken") / "index.html"
     shutil.copyfile(os.path.join(wurzelordner, "app", "index.html"), str(kopie))
@@ -607,9 +605,9 @@ def geraet_immer(browser, basis, html_immer):
     ctx.close()
 
 
-def test_21_packt_auch_kleine_staende_und_wechselt_sich_mit_20_ab(geraet_immer, seite, heute_stand):
-    """Handy mit 2.1, Tablet noch mit 2.0, dasselbe Konto, mehrere Tage: 2.1
-    schreibt gepackt, 2.0 die alte Form, beide lesen beides. Nach jedem
+def test_schritt_2_packt_auch_kleine_staende_und_wechselt_sich_mit_schritt_1_ab(geraet_immer, seite, heute_stand):
+    """Handy mit Schritt 2, Tablet mit Schritt 1, dasselbe Konto, mehrere Tage:
+    das eine schreibt gepackt, das andere die alte Form, beide lesen beides. Nach jedem
     Abgleich haben beide alles, auch Sterne, Kartei, Muenzen und Level."""
     neu, alt = geraet_immer, seite
     tag = datetime.date.today()
@@ -651,7 +649,7 @@ def test_21_packt_auch_kleine_staende_und_wechselt_sich_mit_20_ab(geraet_immer, 
     assert neu.fehler == [] and alt.fehler == []
 
 
-def test_21_ohne_gzip_oder_mit_falscher_probe_schreibt_die_alte_form(geraet_immer, heute_stand):
+def test_schritt_2_ohne_gzip_oder_mit_falscher_probe_schreibt_die_alte_form(geraet_immer, heute_stand):
     """Kann das Geraet nicht packen oder stimmt die Probe nicht, geht der Stand
     in der alten Form hoch - nie gar nichts und nie etwas Unlesbares."""
     s = geraet_immer

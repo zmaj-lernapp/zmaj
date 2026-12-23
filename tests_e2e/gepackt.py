@@ -1,5 +1,5 @@
 """Liest einen Cloud-Stand so, wie er im Dokument liegt: alte Form oder
-gepackt (gepackt1, seit 2.1 immer). Bewusst in Python nachgebaut und nicht
+gepackt (gepackt1, ueber der Grenze). Bewusst in Python nachgebaut und nicht
 ueber cloudAuspacken() der App: Packt und entpackt die App auf dieselbe Art
 falsch, faellt es hier auf."""
 import base64
