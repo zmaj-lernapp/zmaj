@@ -285,7 +285,7 @@ def test_sektion_und_level(grunddaten_vor_umzug):
 
 def test_alle_sektionen(grunddaten):
     assert len(grunddaten["sektionen"]) == 27       # seit 13.11.2026 (Sätze bauen 2, B2 in neun)
-    assert len(grunddaten["kategorien"]) == 333     # seit 13.11.2026 (zwei Grundwort-Level), 27.11.2026 Ordnungszahlen
+    assert len(grunddaten["kategorien"]) == 409     # seit 13.11.2026 (zwei Grundwort-Level), 27.11.2026 Ordnungszahlen
 
 
 @pytest.mark.parametrize("a, b", [("sav", "cijeli"), ("tu", "ovdje"), ("tako", "ovako"), ("vrlo / veoma", "jako"),

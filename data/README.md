@@ -13,7 +13,7 @@ language:
   - fr
 multilinguality: multilingual
 size_categories:
-  - 1K<n<10K
+  - 10K<n<100K
 # 06.10.2026: text-to-speech als Aufgabe gestrichen. Die Tonspur ist Ausgabe
 # von Azure TTS, und Microsofts Bedingungen verbieten, sie zum Bauen oder
 # Trainieren von Sprachsynthese zu nutzen - die Karte darf dafür nicht werben.
@@ -41,7 +41,7 @@ configs:
 
 # Zmaj: open Bosnian course
 
-**9,101 words and phrases, 300 cloze sentences, 52 graded stories, 3,637
+**10,809 words and phrases, 300 cloze sentences, 52 graded stories, 3,637
 glossary entries and 26 grammar lessons in Bosnian (Ijekavian, Latin
 script), each translated into German, English, Turkish, Swedish, Dutch,
 Norwegian Bokmål, Danish and French**, with a synthetic Bosnian audio file for

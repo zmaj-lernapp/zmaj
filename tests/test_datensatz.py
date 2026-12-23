@@ -58,12 +58,12 @@ def test_datenkarte_passt_zum_manifest(wurzel):
     assert "license: cc-by-sa-4.0" in kopf
     sprachen = set(re.findall(r"^  - ([a-z]{2})$", kopf, re.M))
     assert sprachen == {"bs"} | set(manifest["translation_languages"])
-    groesse = "1K<n<10K" if 1000 <= n["words"] < 10000 else None
+    groesse = "10K<n<100K" if 10000 <= n["words"] < 100000 else None
     assert groesse and groesse in kopf, n["words"]
     for datei in re.findall(r"data_files: (\S+)", kopf):
         assert datei in manifest["files"], datei
 
-    for zahl, schluessel in [("9,101 words", "words"), ("300 cloze", "sentences"),
+    for zahl, schluessel in [("10,809 words", "words"), ("300 cloze", "sentences"),
                              ("52 graded", "stories"), ("3,637", "glossary_entries"),
                              ("26 grammar", "grammar_lessons")]:
         assert zahl in karte, zahl

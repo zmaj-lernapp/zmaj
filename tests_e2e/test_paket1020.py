@@ -119,5 +119,5 @@ def test_sektionen_achtzehn_bis_einunddreissig_im_lernpfad(seite, heute_stand):
                                "hauswohnung", "gesundheitsport", "schulewissen", "stadtreisen",
                                "handelnveraendern"],
                  "farben": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-                 "level": [22, 12, 11, 14, 8, 14, 12, 13, 23], "tun": 39, "letzte": "mengen_masse"}
+                 "level": [50, 16, 23, 14, 24, 27, 12, 27, 47], "tun": 39, "letzte": "probe_mahnung"}
     assert seite.fehler == []

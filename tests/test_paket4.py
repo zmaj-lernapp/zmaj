@@ -138,10 +138,13 @@ def test_auch_genau_nach_dem_paket(grunddaten_vor_umzug):
 
 @pytest.mark.parametrize("wort, form", sorted(ZAEHLT_NICHT.items()))
 def test_was_ajdin_ausgeschlossen_hat_zaehlt_nicht(grunddaten, wort, form):
-    """ranac ist nach Ajdin serbisch, seljak ist nicht der Landwirt."""
+    """ranac ist nach Ajdin serbisch, seljak ist nicht der Landwirt.
+    Seit B2 Teil 3 (23.12.2026) ist seljak ein eigenes Wort (Bauer / Dorfbewohner), zaehlt
+    beim Landwirt aber weiter nicht."""
     w = {x["bs"]: x for x in _neu(grunddaten)}[wort]
     assert form not in w.get("auch", [])
-    assert not [x for x in _alle(grunddaten) if form in x["bs"].split(" / ") or form in x.get("auch", [])], form
+    eigene = [x["id"] for x in _alle(grunddaten) if form in x["bs"].split(" / ") or form in x.get("auch", [])]
+    assert eigene == {"seljak": ["bauer / dorfbewohner:seljak"]}.get(form, []), form
 
 
 def test_paare_und_spaetere_gegenstuecke(grunddaten):

@@ -171,6 +171,56 @@ def test_ohne_satzaufnahme_kein_knopf(handy):
     assert s.fehler == []
 
 
+# Eine Aufgabe jeder Art mit einem Wort oder Satz, der eine Aufnahme hat,
+# und sie ueber echte Knoepfe richtig oder falsch beantworten (23.12.2026).
+AUFGABE_LEGEN = r"""(typ) => {
+  let task, text;
+  if(typ === 'kacheln'){
+    const s = SATZBAU.find(x => audioDatei(x.bs));
+    task = {typ, s}; text = s.bs;
+  } else {
+    const f = wortNachId('meer:more');
+    task = {typ, w: f.w, pool: f.c.words}; text = wortTon(f.w);
+  }
+  Lx.queue[Lx.i] = task; showLessonTask();
+  return text;
+}"""
+
+
+@pytest.mark.parametrize("typ", ["mc", "type", "kacheln"])
+def test_nochmal_hoeren_ueberall(handy, typ):
+    """Ajdin 22.12.2026: "die idee finde ich echt gut". Der Knopf aus dem
+    Lueckensatz auch bei Auswahl, Tippen und Kacheln: erst mit der Loesung,
+    spielt nur auf Tipp und blaettert nicht weiter."""
+    s = handy
+    s.js(STARTEN["Lx"])
+    s.js(SPRECHEN_MITSCHREIBEN)
+    text = s.js(AUFGABE_LEGEN, typ)
+    s.page.wait_for_timeout(400)
+    vorher = s.js(HOEREN_LAGE, "#lBody")
+    assert not vorher["knopf"] and vorher["hoerKnoepfe"] == 0, vorher
+    s.frisch_abwarten()
+    if typ == "mc":
+        s.page.locator("#lBody .options .opt", has_text="more").first.click()
+    elif typ == "type":
+        s.page.locator("#lBody #xIn").fill("more")
+        s.page.locator("#lBody #xCheck").click()
+    else:
+        s.page.locator("#lBody .kachel:visible").first.click()
+        s.page.wait_for_timeout(400)
+        s.page.locator("#lBody #xCheck").click()
+    s.page.wait_for_selector("#lBody .weiterbox")
+    s.page.wait_for_timeout(1000)
+    lage = s.js(HOEREN_LAGE, "#lBody")
+    assert lage["knopf"] and lage["inLoesung"] and lage["text"] == "Hören", lage
+    s.js("() => { window.__speak = []; }")
+    s.page.locator("#lBody .satzton").click()
+    s.page.wait_for_timeout(300)
+    nach = s.js(HOEREN_LAGE, "#lBody")
+    assert nach["speak"] == [text] and nach["weiter"] and nach["i"] == lage["i"], nach
+    assert s.fehler == [] and s.fremd == []
+
+
 # Der laengste Lueckensatz mit Aufnahme, ohne wechselnde Zahl: Satz und
 # Uebersetzung zusammen, damit die Loesung so hoch wie moeglich wird.
 LAENGSTER_SATZ = r"""() => {

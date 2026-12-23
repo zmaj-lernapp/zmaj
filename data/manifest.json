@@ -18,9 +18,9 @@
  ],
  "counts": {
   "sections": 27,
-  "levels": 333,
-  "words": 9101,
-  "words_with_audio": 1755,
+  "levels": 409,
+  "words": 10809,
+  "words_with_audio": 1787,
   "sentences": 300,
   "sentences_with_audio": 299,
   "stories": 52,
@@ -30,36 +30,36 @@
  },
  "files": {
   "anki/zmaj-bs-da.tsv": {
-   "sha256": "d59059baf68b042f66f4a3712ba60fb187f8267469843c2cd3b033bc57bb9c16",
-   "bytes": 649517
+   "sha256": "16d48fd8f4e8e3a4786dcb65ce7823fc7956d1c971c3e17c1ccfdadff7aa4ad9",
+   "bytes": 809456
   },
   "anki/zmaj-bs-de.tsv": {
-   "sha256": "bc07bfa8b34d558838472cb167e485d4a68d5f5a47ce18a92bbc1a4753c210e9",
-   "bytes": 668898
+   "sha256": "2a5b858c7f97e857667559e1da5d50a8ea9ce5cd3d6f30cd70174107ba71a0c8",
+   "bytes": 835139
   },
   "anki/zmaj-bs-en.tsv": {
-   "sha256": "b183a0570e8fb912bd5462d27b3a3db91c40d07600332aa1e3c9c0363c55b561",
-   "bytes": 650509
+   "sha256": "06399e2e96610698a345f8998df47ecfac3f28a9ea344b4a7e46d8e207202e77",
+   "bytes": 811234
   },
   "anki/zmaj-bs-fr.tsv": {
-   "sha256": "e94b461fcaa65e7671425dd249415a625f4d259f9c936059aa0a55941ac4c7d5",
-   "bytes": 675416
+   "sha256": "24d770de7a8bc4a777660744b777399053af515b5a04c3fbceb68d07ca4a17a4",
+   "bytes": 844542
   },
   "anki/zmaj-bs-nb.tsv": {
-   "sha256": "e8dbf2a32b35b2dfe1a611d48d995571ccc4497edc6202714ddfed1ed3ccd34a",
-   "bytes": 643168
+   "sha256": "a948d8174c10827f89a9e1c2ec83f48ec5ccd9a13bde5def26f5e8da79562d34",
+   "bytes": 802807
   },
   "anki/zmaj-bs-nl.tsv": {
-   "sha256": "6099537d3326c7a8d8dddd0fd250cccbbfcce8657502a7609a2a0df2c0932d81",
-   "bytes": 658865
+   "sha256": "0e0f524bd299d897e8def1620e078b729b1ffd7ed489b048766fe35974ec6737",
+   "bytes": 821875
   },
   "anki/zmaj-bs-sv.tsv": {
-   "sha256": "b8ae5a84cf8591f6f6db76652ba92090349cd3fc6f4ce503c3f9c314ec8c1a2d",
-   "bytes": 648498
+   "sha256": "a88308c4eb8fcf33dcd8082e8fae6e4bba2fef3f6e9b66caca9680ee3a8c9321",
+   "bytes": 809047
   },
   "anki/zmaj-bs-tr.tsv": {
-   "sha256": "25552cca0664726c927005ce669b56ad32735333c93976fca7a2ec23059744a8",
-   "bytes": 649661
+   "sha256": "6dfbbe1e0dc64b7b923fb6892f6229a787d2a5ef00b7ca722c823290fb62b7e1",
+   "bytes": 811085
   },
   "glossary.json": {
    "sha256": "7bac493da97c8779d84c9b42ecbc4bb0b686742893d030a6e088768a372e80e6",
@@ -70,44 +70,44 @@
    "bytes": 637184
   },
   "parallel.jsonl": {
-   "sha256": "7cca360741cb2ad9cb00c539cc4e098293d48c89aa1524b7b5f1c70008de81bb",
-   "bytes": 4259102
+   "sha256": "83c099912aa72a0d9db61237945bc2ac30d6cdc1d8fb8c9ba110457f36e288b5",
+   "bytes": 5113652
   },
   "parallel.tmx": {
-   "sha256": "a7bc6c2a8846919aa7ab56cc5f4fcb4ad99acec82b77ce434260ff078912cda1",
-   "bytes": 7090471
+   "sha256": "388aaa193d861e18c19f2c13949c790d3ad62c4f7c7aca95993e250334f59025",
+   "bytes": 8457421
   },
   "parallel/bs-da.tsv": {
-   "sha256": "dbc15785d97370cc415c6415763855619fbb44218bae01dd9f7343fb496cd928",
-   "bytes": 855994
+   "sha256": "6ecbf91e9664ff6146932cae81d294d4bf7d7106349d9231db85ee63e0e1e515",
+   "bytes": 1083266
   },
   "parallel/bs-de.tsv": {
-   "sha256": "c0bc94946c03e49a44e7dbeadbef2efc355c5a5884928998c8246a5b3878876a",
-   "bytes": 876079
+   "sha256": "b8a0b2a4f97829af6487e16094ae27ebe821a3cab280a70c784099a98cfa464b",
+   "bytes": 1109653
   },
   "parallel/bs-en.tsv": {
-   "sha256": "0bf13a2a3f7c59e577ee3ee6265b772d6352e4695123c891c28b387e45343aa4",
-   "bytes": 857420
+   "sha256": "47f9985e3fa614be5658bbf1e145f0cf7742a41b0340b5a1edaabcbd73811d5b",
+   "bytes": 1085478
   },
   "parallel/bs-fr.tsv": {
-   "sha256": "9fc3ceaf8419104ea8e22f06bb9a06edd6256f22e848a5d6794a2c50fa27dabb",
-   "bytes": 882985
+   "sha256": "1422547362f068b25cd003adc24e893c88a3b36e235e01292cef907e33aeda37",
+   "bytes": 1119444
   },
   "parallel/bs-nb.tsv": {
-   "sha256": "e7409b446fbdc55e77a36bff45b81a9c396c79555ce795acfa806553cc0b3f09",
-   "bytes": 849524
+   "sha256": "816a898a6312f5092202be9ab2b467638419614101b0c8bbcb980c73ab60f649",
+   "bytes": 1076496
   },
   "parallel/bs-nl.tsv": {
-   "sha256": "dd2da746039bde0519847c36aadd96f08521699a72e6a7846cb1efdff292bdb5",
-   "bytes": 865604
+   "sha256": "5f1d9f44de0e1f2dc78f7a2196ddb96902e91564288ff05450007a327bf23765",
+   "bytes": 1095947
   },
   "parallel/bs-sv.tsv": {
-   "sha256": "8aee38342ec408a5c51728c414ab77d2d060de871bffe04cf6bc93026ec3b506",
-   "bytes": 855110
+   "sha256": "c8d9d1b98149ebf60cbf30adf3452b62dcb9692e39debe5e3d2b749297218ace",
+   "bytes": 1082992
   },
   "parallel/bs-tr.tsv": {
-   "sha256": "89ecb92ea91121f326c6fb45022e6c81631cac75e0daf7dbf97543682de640a0",
-   "bytes": 855895
+   "sha256": "1ff14ded5ca35b5293b8d0644122cd4948a1e2084abcf9b8987be4e24b8af38a",
+   "bytes": 1084652
   },
   "sentences.csv": {
    "sha256": "6a061fd546137d129a4a8f39bfb1d756e99f1bff4d78370ef80bddc3fad03a54",
@@ -122,12 +122,12 @@
    "bytes": 1350394
   },
   "vocabulary.csv": {
-   "sha256": "1460e6947f86f1f5927ad3137cf3ace44971cb9409af0850e63c7590d66fb51d",
-   "bytes": 2634466
+   "sha256": "21067f85b3279dbae35a67aaaf7ca4528352701108299f1c00a6d8bfa36477cb",
+   "bytes": 3341787
   },
   "vocabulary.json": {
-   "sha256": "70bbc1b5b005a1785a2d23aa5b23d5133650bb8dd6d2e07750d90b4c83eaf6a8",
-   "bytes": 5183334
+   "sha256": "d7323f810e1c200bd86591808c767de38906f34fcfeaf28468ad40232a165b4d",
+   "bytes": 6383995
   }
  }
 }

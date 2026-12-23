@@ -50,10 +50,10 @@ GRENZE = 900000
 # So viele erfundene Woerter dazu, und die alte Form passt nicht mehr (der
 # volle Stand unten hat seit B2 Teil 2 rund 1 000 000 Bytes, jedes dazu rund 23).
 MEHR = 5000
-# Der volle Stand passt seit B2 Teil 2 (22.12.2026, 9 101 Eintraege) schon allein
+# Der volle Stand passt seit B2 Teil 2 (22.12.2026; Teil 3: 10 809 Eintraege) schon allein
 # nicht mehr in die alte Form. KNAPP laesst so viele Woerter weg, dass er gerade
 # noch passt (rund 840 000 Bytes) und mit MEHR nicht mehr.
-KNAPP = -1500
+KNAPP = -3208
 
 # Ein Stand wie bei einem, der alles kann (wie test_kartei.py, Groesse): alle
 # Woerter gewusst und in der Kartei, Topf und Sterne voll, alle Level
@@ -201,7 +201,8 @@ def test_voller_stand_gepackt_ein_viertel_und_jedes_wort_einmal(seite, heute_sta
           % (v["ids"], z["alt"], z["neu"], 100.0 * z["neu"] / GRENZE))
     assert z["gleich"] is True
     assert z["vorher"] == 2 and z["nachher"] == 1, z          # gewusst und Kartei -> nur gewusst
-    assert z["neu"] < GRENZE * 0.3 and z["neu"] * 3 < z["alt"], z
+    # seit B2 Teil 3 (23.12.2026) 1 309 Woerter mehr: 292 000 gepackt
+    assert z["neu"] < GRENZE * 0.35 and z["neu"] * 3 < z["alt"], z
     assert seite.fehler == []
 
 

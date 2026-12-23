@@ -23,6 +23,7 @@ Geprueft wird:
     bisher das Mailprogramm, keine Anfrage an Firebase.
 """
 from firebase_attrappe import COMMIT, Attrappe, wege
+from gepackt import stand_aus
 from test_anmeldung import _gelernt, _mail_anmelden, _starten, _t
 
 SIGNUP = "identitytoolkit.googleapis.com/v1/accounts:signUp"
@@ -99,7 +100,7 @@ def test_feedback_geht_ueber_das_formular(seite, heute_stand, cloud_html):
     assert seite.js("async () => { known.add('probe:nach-feedback'); return await cloudAbgleich('abmelden'); }") \
         == "gespeichert"
     assert [w[0] for w in wege(attrappe)] == ["GET", "PATCH"]
-    assert "probe:nach-feedback" in attrappe.doks[uid]["daten"]["stringValue"]
+    assert "probe:nach-feedback" in stand_aus(attrappe.doks[uid]["daten"]["stringValue"])["gewusst"]
     assert seite.fehler == []
 
 

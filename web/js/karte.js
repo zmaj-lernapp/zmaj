@@ -151,6 +151,36 @@ function weltStuecke(s, st){
   }
   return bandStuecke(karteNr(s.id));
 }
+/* Die Stuecke einer Sektion in der Reihenfolge der Karte. Bis zehn Level je
+   gemaltem Stueck reichen die vorhandenen, darueber kommen die letzten noch
+   einmal (B2 hat seit Teil 3 bis zu 14 Level je Stueck, 23.12.2026). Die
+   letzten, nicht die ersten: so gibt es nur eine Stelle, an der die Bilder
+   nicht aneinander passen, und oben geht es passend zur naechsten Sektion.
+   naht: vor diesem Stueck liegt so eine Stelle, dort laufen beide Bilder
+   ins Helle aus (karta.css). */
+function weltFolge(ks, level){
+  const n = level / ks.length <= 10 ? ks.length : Math.ceil(level / 9);
+  let folge = ks.map(k => ({k, naht: false}));
+  while(folge.length < n) folge = folge.concat(ks.slice(-Math.min(ks.length, n - folge.length)).map((k, i) => ({k, naht: i === 0})));
+  return folge;
+}
+/* Zwei Stuecke derselben Sektion: der letzte Kreis unten und der erste oben
+   lagen bei vielen Leveln aufeinander (23.12.2026, B2 auf jeder Breite).
+   Dann enden die Stationen unten etwas frueher und beginnen oben spaeter,
+   bis 54 Punkte zwischen den Mitten liegen. */
+function weltNahtLuft(teile, lagen, breite){
+  for(let z = 0; z + 1 < lagen.length; z++){
+    const u = lagen[z], o = lagen[z + 1];
+    if(teile[z + 1].j === 0 || u.m < 2 || o.m < 2) continue;
+    for(let r = 0; r < 8; r++){
+      const a = u.plaetze[u.m - 1], b = o.plaetze[0];
+      if(Math.hypot((a[0] - b[0]) / 100 * breite, a[1] / 100 * breite * u.seite + (100 - b[1]) / 100 * breite * o.seite) >= 54) break;
+      u.bis -= 0.01; o.von += 0.01;
+      u.plaetze = weltPlaetze(u.weg, u.m, u.seite, u.von, u.bis);
+      o.plaetze = weltPlaetze(o.weg, o.m, o.seite, o.von, o.bis);
+    }
+  }
+}
 /* Schnee nur, wenn jedes Stueck des Reiters seinen Winter hat - eine halb
    verschneite Karte sah aus wie vergessen. Je Reiter, damit ein Reiter mit
    fertigen Winterbildern nicht auf den letzten warten muss. */
@@ -352,8 +382,8 @@ function karteZeichnen(){
   sek.forEach((x, xi) => {
     let ks = weltStuecke(x.s, x.st);
     if(!ks.length) ks = [0];
-    /* Mehr Level, als die gemalten Stuecke fassen: dieselben noch einmal */
-    const n = Math.max(ks.length, Math.ceil(x.levels.length / 9));
+    /* Mehr Level, als die gemalten Stuecke fassen: die letzten noch einmal */
+    const folge = weltFolge(ks, x.levels.length), n = folge.length;
     /* Ohne Boden (A1) bleibt im untersten Stueck nur sein oberer Teil fuer
        Stationen (weltVonOhneBoden). Die Level einer Sektion mit mehreren
        Stuecken verteilen sich nach dem freien Sandweg je Stueck
@@ -366,7 +396,7 @@ function karteZeichnen(){
       vonUnten = weltVonOhneBoden(weltWeg(ks[0], s0, variante), s0.seite || 1.78, breite, 0.24, n > 1 ? 0.95 : 0.9);
     }
     const anteil = n > 1 && x.levels.length > n ? Array.from({length: n}, (_, j) => {
-      const k = ks[j % ks.length], s = WELT.stuecke['c' + k] || WELT.stuecke.c0;
+      const k = folge[j].k, s = WELT.stuecke['c' + k] || WELT.stuecke.c0;
       return weltWegFrei(weltWeg(k, s, variante), s.seite || 1.78, j === 0 ? (xi === 0 ? vonUnten : 0.17) : 0.05, j === n - 1 ? 0.9 : 0.95);
     }) : null;
     let rest = x.levels.slice();
@@ -380,7 +410,7 @@ function karteZeichnen(){
         const bis = j === n - 1 ? x.levels.length : Math.max(schon + 1, Math.min(x.levels.length - (n - 1 - j), Math.round(x.levels.length * bisher / summe)));
         m = bis - schon;
       }
-      teile.push({x, j, k: ks[j % ks.length], levels: rest.slice(0, m)}); rest = rest.slice(m); schon += m;
+      teile.push({x, j, k: folge[j].k, naht: folge[j].naht, levels: rest.slice(0, m)}); rest = rest.slice(m); schon += m;
     }
   });
   const vorschau = (st, oben) => {
@@ -411,6 +441,7 @@ function karteZeichnen(){
     const bis = !ueber || ueber.j === 0 ? 0.9 : 0.95;
     return {st, seite, m, weg, von, bis, plaetze: m ? weltPlaetze(weg, m, seite, von, bis) : []};
   });
+  weltNahtLuft(teile, lagen, breite);
   weltPlatzFuerZmaj(teile, lagen, breite);
   const html = teile.map((tl, z) => {
     const {st, seite, plaetze} = lagen[z];
@@ -430,7 +461,7 @@ function karteZeichnen(){
        naechste Stueck malte sich darueber - auf Ajdins Fotos fehlte B2 41,
        88, 101 und vielen anderen die untere Haelfte. Jetzt liegen alle
        Stationen ueber allen Bildern. */
-    const stueck = '<div class="kstueck' + (z === 0 ? ' unten' : '') + '" data-sid="' + esc(tl.x.s.id) + '" data-stufe="' + tl.x.st + '" data-k="' + tl.k + '"' +
+    const stueck = '<div class="kstueck' + (z === 0 ? ' unten' : '') + (tl.naht ? ' naht' : '') + '" data-sid="' + esc(tl.x.s.id) + '" data-stufe="' + tl.x.st + '" data-k="' + tl.k + '"' +
       ' style="aspect-ratio:1 / ' + seite + '"><div class="kbilder">' + weltBilder(tl.k) + '</div>' + stationen + '</div>';
     /* Unter dem untersten Stueck ab A2 der Weg zurueck zum Reiter davor
        (14.12.2026, Ajdin: "Lass es auch möglich sein das man auch in der
@@ -542,7 +573,7 @@ function weltMessen(feld){
    unten, bis 12 Punkte Luft sind (der weisse Ring um den Kreis liegt
    ausserhalb seines Rechtecks). Je Schild der Versatz, null wenn keiner
    frei ist. knapp: findet sich auf schmalen Geraeten kein Platz mit 12
-   Punkten, darf es auch zur Seite ruecken, dann reichen 8 und 5 Punkte -
+   Punkten, darf es auch zur Seite ruecken, dann reichen 8, 5 und 3 Punkte -
    blieb das Schild liegen, verdeckte es den Kreis (17.12.2026: A2 auf 360
    Punkten im Winter, B1 "Grundbegriffe" auf 320 Punkten nachts). Je Schild
    [dx, dy] oder null. */
@@ -554,7 +585,7 @@ function weltSchilderPlan(mass, flaechen, knapp){
     const rand = 6 / f * GROSS, seit = [0];
     for(let n = 1; n <= 20; n++) for(const dx of [-n * 8 * schritt, n * 8 * schritt])
       if(r.left + dx >= mass.feld.left + rand && r.right + dx <= mass.feld.right - rand) seit.push(dx);
-    for(const punkte of knapp ? [12, 8, 5] : [12])
+    for(const punkte of knapp ? [12, 8, 5, 3] : [12])
       for(const dx of knapp ? seit : [0]){
         const luft = punkte / f * GROSS;
         const trifft = dy => hindernisse.some(k => k.left < r.right + dx + luft && k.right > r.left + dx - luft &&

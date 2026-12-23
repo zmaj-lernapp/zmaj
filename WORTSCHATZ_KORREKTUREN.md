@@ -1625,3 +1625,15 @@ Ajdins 49 Antworten und die Nachfragen vom 27.11.2026 stehen wörtlich in
 - *test* zählt bei *pismeni rad* mit, *oguliti* und *guliti* bei *oljuštiti* und *ljuštiti*.
 - Familie am Satzanfang mit Besitzwort: „Moja nana …“, „Moj babo …“; „u ljeto“, „u zimi“.
 - *bostan* zählt beim Tippen für Wassermelone (Ajdin, Offen-Liste).
+
+## 23.12.2026 – B2 Teil 3: Wetter, Handy, Heimweh, Gefühle, Verben und Adjektive
+
+854 Wörter mit je einem Beispielsatz in 76 neuen Leveln der Stufe B2 (Pakete 24 bis 29,
+`Release/Wortschatz/b2_teil3_2026-12-12`, von Ajdin durchgesehen).
+
+- *ćejf* ist neu neben *užitak* (Ajdin 12.12.: „40 nimm in die app rein“). Es heißt
+  „Vergnügen (was man gern tut)“, damit beide in der Auswahl unterscheidbar sind.
+- Wo Deutsch und Bestand gleich hießen, steht jetzt ein Zusatz in Klammern: *nepogoda*
+  „Unwetter (mit Schäden)“, *sloj* „Schicht (Farbe, Erde)“, *zasluga* „Verdienst (Leistung)“ und
+  19 weitere. Am Bosnischen ist nichts geändert.
+- *sam* heißt in sechs neuen Sätzen „allein“ oder „selbst“, nicht „bin“ (ton_bedeutung.json).

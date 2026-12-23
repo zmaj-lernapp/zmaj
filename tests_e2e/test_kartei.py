@@ -768,8 +768,8 @@ def test_groesse_bleibt_weit_unter_der_cloud_grenze(seite, heute_stand):
     # Je neuem Paket waechst sie leicht (22.12.2026: gut 60), weil die Kennung die
     # deutsche Bedeutung traegt. Entscheidend ist die gepackte Groesse darunter.
     assert je_wort < 65, je_wort
-    # B2 Teil 2 (22.12.2026, 9 101 Eintraege): ungepackt gut eine Million Byte, gepackt
+    # B2 Teil 2 und 3 (23.12.2026, 10 809 Eintraege): ungepackt gut 1,2 Millionen Byte, gepackt
     # weit unter der Grenze - und nur gepackt geht der Stand noch in die Cloud.
     gepackt = seite.js("async () => utf8Laenge(await cloudPacken(sicherungObjekt()))")
-    assert gepackt < z["max"] * 0.4 and z["ganz"] < z["max"] * 1.25, (gepackt, z)
+    assert gepackt < z["max"] * 0.4 and z["ganz"] < z["max"] * 1.5, (gepackt, z)
     assert seite.fehler == []

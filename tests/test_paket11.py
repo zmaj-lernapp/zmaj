@@ -100,6 +100,8 @@ PARTNER = {
     "pridružiti se": "pridruživati se", "pridruživati se": "pridružiti se", "susresti": "susretati",
     "susretati": "susresti", "upoznavati": "upoznati", "posvetiti": "posvećivati", "posvećivati": "posvetiti",
     "odvojiti": "odvajati", "odvajati": "odvojiti",
+    # seit B2 Teil 3 (23.12.2026)
+    "zabavljati se": "zabaviti se",
 }
 
 

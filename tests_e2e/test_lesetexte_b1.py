@@ -25,7 +25,7 @@ def test_hinter_a1_und_a2_in_einer_kette(seite, heute_stand):
               vorher: [...new Set(STORIES.slice(0, i).map(s => s.stufe))], offen: storyUnlocked(i)}; }""")
     assert lage["i"] == 11 and lage["n"] >= 32, lage
     assert lage["davor"] == "pismo"
-    assert lage["stufen"] == ["B1"] and lage["vorher"] == ["A1", "A2"]
+    assert lage["stufen"] == ["B1", "B2"] and lage["vorher"] == ["A1", "A2"]
     assert lage["offen"] is False, "erst nach der letzten von A2 frei"
     assert seite.js("() => { read.add('pismo'); return storyUnlocked(11); }") is True
     assert seite.fehler == []

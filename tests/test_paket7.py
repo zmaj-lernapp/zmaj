@@ -123,7 +123,8 @@ PARTNER = {
 WARTET = []
 NACHGEKOMMEN = ["dići", "dizati"]
 # Seit dem 07.11.2026: dići und dizati sind ein Paar, tvrditi hat sein Gegenstueck ustvrditi (Paket 19)
-SEIT_P1020 = {"dići": "dizati", "dizati": "dići", "tvrditi": "ustvrditi"}
+SEIT_P1020 = {"dići": "dizati", "dizati": "dići", "tvrditi": "ustvrditi",
+              "planirati": "isplanirati"}      # das letzte seit B2 Teil 3 (23.12.2026)
 
 
 def _level(daten):

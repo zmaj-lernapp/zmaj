@@ -1446,6 +1446,9 @@
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung{display:block; position:relative; margin:4px 0 0 46px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; text-align:left; color:var(--rm-text)}
   /* (align-items: ab 560 px setzt level.css fuer das alte Raster center - am Tablet stand die Loesung dann mittig) */
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:has(> .satzton){min-height:44px; padding-right:56px; display:flex; flex-direction:column; justify-content:center; align-items:stretch}
+  /* Ein Wort mit Hoeren-Knopf (Auswahl, Tippen, seit 23.12.2026): weiter in einer Zeile */
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:not(.satz):not(.rev):has(> .satzton){flex-flow:row wrap; align-items:baseline; align-content:center; justify-content:center; column-gap:.3em}
+  :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung:not(.satz):has(> .satzton) .lauch{flex:0 0 100%}
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung :is(.lbs, .lde, .lauch){color:var(--rm-text)}
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lauch{font:800 12.5px/1.3 var(--font-ui); opacity:.85}
   :is(#lBody, #tBody, #eBody, #rQ) .antwortfeld > .loesung .lbs{font:800 20px/1.35 var(--k-titel)}
@@ -1844,6 +1847,10 @@
   .kboden.ohnebild{height:calc(var(--k-kartenende) + 84px + 26px)}
   .kboden.ohnebild::before, .kboden.ohnebild::after{content:none}
   .kartefeld .kstueck:has(+ .kboden) .kbilder, .kartefeld .kstueck:has(+ .kgrenze + .kboden) .kbilder{-webkit-mask-image:linear-gradient(#000 94%, transparent); mask-image:linear-gradient(#000 94%, transparent)}
+  /* Ein gemaltes Stueck zum zweiten Mal (weltFolge): dort passt das Bild
+     nicht ans vorige, beide laufen ins Helle aus wie an den Reitergrenzen */
+  .kartefeld .kstueck.naht .kbilder{-webkit-mask-image:linear-gradient(#000 92%, transparent); mask-image:linear-gradient(#000 92%, transparent)}
+  .kartefeld .kstueck.naht + .kstueck .kbilder{-webkit-mask-image:linear-gradient(transparent, #000 8%); mask-image:linear-gradient(transparent, #000 8%)}
   .kboden .kzurueck-stufe{position:absolute; z-index:2; left:0; right:0; margin:0 auto; width:min(calc(100% - 32px), 340px);
     bottom:var(--k-kartenende)}
   /* A1 ohne Boden: das unterste Schild steht ganz hinuntergerollt 16 Punkte

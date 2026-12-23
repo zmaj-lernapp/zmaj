@@ -54,7 +54,7 @@ still works as a re-export for older scripts.)
 ```mermaid
 erDiagram
   SECTION ||--|{ LEVEL : "groups (17)"
-  LEVEL ||--|{ WORD : "teaches (9,101)"
+  LEVEL ||--|{ WORD : "teaches (10,809)"
   LEVEL ||--o{ SENTENCE : "cloze (300)"
   LEVEL ||--o| GRAMMAR_LESSON : "explains (26)"
   LEVEL }o--o{ LEVEL : "baut_auf (review)"

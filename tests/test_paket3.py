@@ -89,7 +89,8 @@ ALTE_PARTNER = {"iznositi": "iznijeti", "pomisliti": "misliti", "saznavati": "sa
                 "porazgovarati": "razgovarati", "promiješati": "miješati", "zalijevati": "zaliti"}
 # Seit Paket 8 (06.11.2026) haben slomiti und propisati ihr Gegenstueck, seit
 # Paket 15 (07.11.2026) zamijeniti (zamjenjivati)
-SEIT_PAKET8 = {"slomiti": "lomiti", "propisati": "propisivati", "zamijeniti": "zamjenjivati"}
+SEIT_PAKET8 = {"slomiti": "lomiti", "propisati": "propisivati", "zamijeniti": "zamjenjivati",
+               "naplatiti": "naplaćivati", "znojiti se": "oznojiti se"}      # die letzten zwei seit B2 Teil 3
 # Seit den Paketen 7 und 8 eigene Woerter mit eigener Bedeutung: odabrati
 # „aussuchen“ neben izabrati, pogađati se „verhandeln (Preis)“ neben cjenkati se.
 # Beim Tippen zaehlen sie dort weiter nicht (keine auch-Form, kein Partner, andere
@@ -203,7 +204,7 @@ def test_partner_in_beide_richtungen(grunddaten):
     for wort, gegen in soll.items():
         assert bs.count(gegen) == 1, gegen
         assert nach_bs[gegen].get("partner") == wort, (gegen, wort)
-    assert len({frozenset(p) for p in soll.items()}) == 28
+    assert len({frozenset(p) for p in soll.items()}) == 30
     # Jedes Wort hat hoechstens ein Gegenstueck
     zaehler = {}
     for w in alle:

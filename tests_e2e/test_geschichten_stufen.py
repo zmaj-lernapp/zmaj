@@ -5,7 +5,8 @@ Ajdin: "lass sie auch in 1.4 rein machen das da steht amtssprache lass raus es s
 einfach von kinderleicht zu schwerer sein usw also nur A1, A2 usw". Oben im Reiter
 Geschichten stehen dieselben Stufen-Reiter wie im Lernpfad, darunter nur die
 Geschichten der gewaehlten Stufe, von leicht nach schwer, gezaehlt je Reiter. Eine
-Stufe ohne Geschichten (B2, C1) steht als "bald" da wie C1 im Lernpfad.
+Stufe ohne Geschichten (C1) steht als "bald" da wie im Lernpfad. Seit 2.1 hat
+B2 zwanzig Geschichten.
 
 Frei bleibt, was vorher frei war: storyUnlocked() kennt die Folge bis zum 17.11.2026
 (GESCH_ALTE_FOLGE). Geprueft mit jedem Lernstand, den die alte Kette zuliess.
@@ -28,6 +29,10 @@ A2 = ["opcina", "jucer", "grad", "kuca", "put", "pismo"]
 B1 = ["b1_vrijeme", "b1_voz", "b1_stan", "b1_ljeto", "b1_svadba", "b1_rafting", "b1_rodjendan",
       "b1_doktor", "b1_posao", "b1_jahorina", "b1_utakmica", "b1_struja", "b1_zmaj", "b1_pita",
       "b1_kahva", "b1_dijaspora", "b1_telefon", "b1_selidba", "b1_zanat", "b1_mejl", "intervju"]
+B2 = ["b2_zmaj_reklamacija", "b2_pcelarka", "b2_ajvar", "b2_videopoziv", "b2_pekara", "b2_trotoar",
+      "b2_mobiteli", "b2_dijaspora", "b2_san", "b2_lift", "b2_reklamacija", "b2_medvjed", "b2_predstava",
+      "b2_rjesenje", "b2_zalba", "b2_ekskurzija", "b2_lijek", "b2_poplava", "b2_osiguranje",
+      "b2_biblioteka"]
 
 LEISTE = """() => [...document.querySelectorAll('#geschReiter button')].map(b => ({
   st: b.dataset.stufe, art: b.className, an: b.getAttribute('aria-selected') === 'true',
@@ -51,20 +56,20 @@ def _geschichten(seite):
 def test_reihenfolge_und_stufen_in_der_app(seite, heute_stand):
     seite.starten(stand=heute_stand())
     r = seite.js("() => STORIES.map(s => [s.id, s.stufe])")
-    assert r == [[i, "A1"] for i in A1] + [[i, "A2"] for i in A2] + [[i, "B1"] for i in B1]
+    assert r == [[i, "A1"] for i in A1] + [[i, "A2"] for i in A2] + [[i, "B1"] for i in B1] + [[i, "B2"] for i in B2]
     assert seite.fehler == []
 
 
 def test_reiter_wie_im_lernpfad(seite, heute_stand):
     """Fuenf Reiter A1 bis C1 mit denselben Klassen wie im Lernpfad: A1 offen und
-    gewaehlt, A2 und B1 zu (Schloss), B2 und C1 bald. Darunter nur die fuenf von A1,
+    gewaehlt, A2, B1 und B2 zu (Schloss), C1 bald. Darunter nur die fuenf von A1,
     gezaehlt von 1."""
     seite.starten(stand=heute_stand())
     _geschichten(seite)
     leiste = seite.js(LEISTE)
     assert [(x["st"], x["art"], x["an"], x["rolle"]) for x in leiste] == [
         ("A1", "offen", True, "tab"), ("A2", "zu", False, "tab"), ("B1", "zu", False, "tab"),
-        ("B2", "bald", False, "tab"), ("C1", "bald", False, "tab")]
+        ("B2", "zu", False, "tab"), ("C1", "bald", False, "tab")]
     assert leiste[0]["text"] == "0/5"
     assert seite.js("() => document.getElementById('geschReiter').getAttribute('aria-label')") == "Stufen"
     li = seite.js(LISTE)
@@ -94,10 +99,15 @@ def test_reiter_wechseln_zu_und_bald(seite, heute_stand):
     z = seite.js("() => [...document.querySelectorAll('#storyList .node .state')].slice(0, 2).map(x => x.textContent)")
     assert z == ["Zuerst A1 abschließen", "Zuerst Geschichte 1 lesen"], z
     assert seite.js("() => sichtbar('storyView')") is False
-    # B2 hat noch keine Geschichten: nur die Karte "kommt bald", keine Liste
+    # B2 ist zu, bis B1 fertig ist
     seite.page.click("#geschReiter button[data-stufe='B2']")
     li = seite.js(LISTE)
-    assert li["sichtbar"] is False and li["knoten"] == [] and li["karte"] == "B2 kommt bald", li
+    assert len(li["knoten"]) == 20 and all("locked" in k["klasse"] for k in li["knoten"])
+    assert "B2 ist noch zu" in li["karte"] and "Schließ erst B1 ab." in li["karte"], li["karte"]
+    # C1 hat noch keine Geschichten: nur die Karte "kommt bald", keine Liste
+    seite.page.click("#geschReiter button[data-stufe='C1']")
+    li = seite.js(LISTE)
+    assert li["sichtbar"] is False and li["knoten"] == [] and li["karte"] == "C1 kommt bald", li
     seite.page.click("#geschReiter button[data-stufe='A1']")
     assert len(seite.js(LISTE)["knoten"]) == 5
     assert seite.fehler == []
@@ -108,7 +118,7 @@ def test_leiste_bleibt_stehen(browser, basis, heute_stand, breite, hoehe):
     """Wie im Lernpfad (Ajdin 14.11.2026, tests_e2e/test_reiter.py): ein Tipp auf einen
     Reiter wechselt nur, was darunter steht. Die Leiste bleibt, wo sie war (hoechstens
     2 px) - oben, in der Mitte oder unten im Bild, in den langen Reiter B1, den kurzen
-    A1 und in B2, das nur "kommt bald" zeigt. Getippt wird echt, mit der Maus."""
+    A1 und in C1, das nur "kommt bald" zeigt. Getippt wird echt, mit der Maus."""
     ctx = browser.new_context(viewport={"width": breite, "height": hoehe}, locale="de-DE",
                               service_workers="block", reduced_motion="reduce")
     try:
@@ -134,8 +144,8 @@ def test_leiste_bleibt_stehen(browser, basis, heute_stand, breite, hoehe):
                 if abs(nachher["oben"] - vorher["oben"]) > 2:
                     gesprungen.append((ziel, vorher["an"], st, round(vorher["oben"]), round(nachher["oben"])))
         assert gesprungen == [], gesprungen
-        # Die Startseite neu: oben, ohne leeren Bildschirm unter B2
-        seite.page.click("#geschReiter button[data-stufe='B2']")
+        # Die Startseite neu: oben, ohne leeren Bildschirm unter C1
+        seite.page.click("#geschReiter button[data-stufe='C1']")
         seite.js("() => showHome()")
         assert seite.js("() => [scrollY, document.getElementById('storiesHome').style.minHeight]") == [0, ""]
         assert seite.js("() => document.documentElement.scrollWidth") <= breite
@@ -164,13 +174,24 @@ def test_geoeffnet_wird_der_reiter_der_naechsten(seite, heute_stand, gelesen, st
     assert seite.fehler == []
 
 
-def test_alle_gelesen_fertig(seite, heute_stand):
+def test_alle_alten_gelesen_macht_b2_auf(seite, heute_stand):
+    """Wer vor 2.1 alles gelesen hatte, landet gleich in B2."""
     seite.starten(stand=heute_stand(gelesen=ALTE_FOLGE))
     _geschichten(seite)
     leiste = seite.js(LEISTE)
     assert [(x["st"], x["art"]) for x in leiste] == [("A1", "fertig"), ("A2", "fertig"), ("B1", "fertig"),
-                                                    ("B2", "bald"), ("C1", "bald")]
-    assert [x["st"] for x in leiste if x["an"]] == ["B1"]
+                                                    ("B2", "offen"), ("C1", "bald")]
+    assert [x["st"] for x in leiste if x["an"]] == ["B2"]
+    assert seite.fehler == []
+
+
+def test_alle_gelesen_fertig(seite, heute_stand):
+    seite.starten(stand=heute_stand(gelesen=ALTE_FOLGE + B2))
+    _geschichten(seite)
+    leiste = seite.js(LEISTE)
+    assert [(x["st"], x["art"]) for x in leiste] == [("A1", "fertig"), ("A2", "fertig"), ("B1", "fertig"),
+                                                    ("B2", "fertig"), ("C1", "bald")]
+    assert [x["st"] for x in leiste if x["an"]] == ["B2"]
     assert seite.fehler == []
 
 

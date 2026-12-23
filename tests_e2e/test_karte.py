@@ -173,7 +173,7 @@ def test_welt_mit_stationen(browser, basis, heute_stand, dunkel):
         soll = seite.js("""() => { const st = document.getElementById('karteFeld').dataset.stufe;
             const s = weltSektionen().filter(x => x.st === st);
             return {level: s.reduce((a, x) => a + x.levels.length, 0), sektionen: s.length,
-                    stuecke: s.reduce((a, x) => a + Math.max(bandStuecke(karteNr(x.s.id)).length || 1, Math.ceil(x.levels.length / 9)), 0),
+                    stuecke: s.reduce((a, x) => a + weltFolge(bandStuecke(karteNr(x.s.id)), x.levels.length).length, 0),
                     erste: s[0].levels.length, stufe: st}; }""")
         assert soll["stufe"] == "A1", soll
         st = seite.js(STATIONEN)
@@ -484,6 +484,31 @@ def test_flamme_herz_heute(browser, basis, heute_stand, dunkel):
         assert seite.fehler == []
     finally:
         ctx.close()
+
+
+def test_b2_mit_vielen_leveln_je_stueck(browser, basis, heute_stand):
+    """B2 Teil 3 (23.12.2026): bis zu 14 Level je gemaltem Stueck. Vorher
+    lagen an den Naehten zwei Kreise aufeinander, und jede Wiederholung
+    begann wieder beim ersten Stueck, mit zwei harten Bildkanten."""
+    for breite in (320, 360, 412):
+        ctx, seite = _seite(browser, basis, breite, 800)
+        try:
+            seite.starten(stand=heute_stand())
+            seite.js("() => { const v = document.getElementById('vorspann'); if(v) v.click(); }")
+            seite.page.wait_for_function("() => !document.getElementById('vorspann')", timeout=15000)
+            for fest in ("", "weihnachten"):
+                seite.js("(f) => { festHeute = () => f; SANDBOX = true; homeMode = 'words'; showHome(); }", fest)
+                seite.js("() => karteOeffnen(weltSektionen().find(x => x.st === 'B2').s.id)")
+                nah = seite.js("""() => { const p = [...document.querySelectorAll('#karteFeld .station')].map(b => {
+                    const r = b.getBoundingClientRect(); return [b.dataset.i, r.left, r.top, r.width]; });
+                    const out = []; p.forEach((a, i) => p.slice(i + 1).forEach(b => {
+                      if(Math.hypot(a[1] - b[1], a[2] - b[2]) < a[3]) out.push([a[0], b[0]]); })); return out; }""")
+                assert nah == [], (breite, fest, nah)
+            je = seite.js("""() => weltSektionen().filter(x => x.st === 'B2').map(x =>
+                document.querySelectorAll('#karteFeld .kstueck.naht[data-sid="' + x.s.id + '"]').length)""")
+            assert je == [0, 0, 1, 0, 1, 1, 0, 1, 1], je
+        finally:
+            ctx.close()
 
 
 @pytest.mark.parametrize("fest, dunkel", [("weihnachten", False), ("", False), ("", True)], ids=["winter", "tag", "nacht"])

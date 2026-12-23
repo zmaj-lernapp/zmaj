@@ -35,6 +35,8 @@ import varianten
 
 # Schreibaufgabe: Kennung des Wortes -> zusätzliche Antworten
 WOERTER = {
+    "gastgarten:ljetna bašta": ["ljetna bašča"],
+    "screenshot:snimak ekrana": ["snimak zaslona"],
     "braun:kafena": ["smeđa", "kahvena", "braon"],
     "rosa:roza": ["ružičasta"],
     "jetzt:sada": ["sad"],
@@ -209,6 +211,7 @@ WOERTER = {
     "wohnzimmer:dnevna soba": ["dnevni boravak"],
     "tisch:sto": ["stol"],
     "wassermelone:lubenica": ["bostan"],
+    "schön:lijepo": ["fino"],
     "herd:šporet": ["štednjak"],
     "warm:toplo": ["topao", "topla"],
     "kalt:hladno": ["hladan", "hladna"],
@@ -1067,6 +1070,8 @@ LUECKEN = {
 # über "auch" und " / " der Wörter (kahva / kafa, majka mit auch mama); neu
 # ist puno neben mnogo.
 KACHELN = {
+    "Kako je porodica?": ["familija"],             # familija ist seit B2 Teil 3 ein eigenes Wort
+    "Moja porodica je iz Bosne": ["familija"],
     "Kako si, mama?": ["majka"],
     "Kahva je crna.": ["kafa"],
     "Mama je u kuhinji.": ["majka"],

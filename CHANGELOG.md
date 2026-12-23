@@ -8,8 +8,10 @@ are in the Play Store listing. Format:
 
 ### For 2.1 (not released yet)
 
-- 455 new B2 words, each with an example sentence, in 35 new levels: clothes and
-  looks, cooking and the kitchen, children and old age. 333 levels, 9,101 entries.
+- 1,309 new B2 words, each with an example sentence, in 111 new levels: clothes and
+  looks, cooking, children and old age, weather, garden and village, phone and
+  parcels, homesickness and farewells, feelings, jobs, verb pairs and adjectives.
+  409 levels, 10,809 entries.
 - Typing: *bostan* counts for watermelon.
 - The cloud backup is always compressed, so the larger vocabulary fits.
 

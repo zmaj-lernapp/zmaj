@@ -95,7 +95,8 @@ def test_keine_emojis_mehr_alle_bilder_geladen(browser, basis, schema):
         for name, liste in bilder.items():
             assert liste, "%s: kein einziges Symbol zu sehen" % name
             for b in liste:
-                assert b["src"].startswith("symbole/") and b["geladen"], (name, b)
+                # auf der Startseite auch Zmajs Kopf (2.0)
+                assert b["src"].startswith(("symbole/", "maskottchen/teile/kopf_")) and b["geladen"], (name, b)
                 assert abs(b["b"] - b["h"]) < 0.5, ("verzerrt", name, b)
         # Wo welches Symbol steht
         srcs = {name: {b["src"] for b in liste} for name, liste in bilder.items()}
@@ -183,7 +184,7 @@ def test_bildschirmleser(browser, basis):
         assert a["muenzen"] == [["", "true"], "500"], a
         assert a["leben"] == [["Leben", None], "5"], a
         assert a["fuss"] == ["⚙"], a
-        assert a["vorrat"] == "18:true", a   # mit konfetti und play (15.11.2026)
+        assert a["vorrat"] == "19:true", a   # mit konfetti und play (15.11.2026)
         # Laden: der Preisknopf zeigt "100" und heisst "100 🪙, Herz auffuellen"
         preise = seite.js("""() => { showLaden(); return [...document.querySelectorAll('#ladenWaren button[data-ware]')]
             .map(b => [b.innerText.trim(), b.getAttribute('aria-label')]); }""")

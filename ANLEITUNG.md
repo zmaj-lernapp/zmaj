@@ -401,7 +401,7 @@ Münzladen – er steht weiter unten unter „Münzen und Laden“. Der Geschich
 Reiter verschwindet, wenn es gar keine Geschichten gibt; Lernpfad und Laden
 sind immer da.
 
-## Der Lernpfad: fünf Reiter, 27 Sektionen, 333 Levels
+## Der Lernpfad: fünf Reiter, 27 Sektionen, 409 Levels
 
 Seit dem 13.11.2026 steht der Lernpfad in Reitern je Stufe: **A1 · A2 · B1 ·
 B2 · C1** (C1 noch leer, „bald“). Jeder Reiter zeigt seine Sektionen mit ihren
@@ -537,7 +537,7 @@ eine je Farbe, damit im Reiter keine Farbe doppelt vorkommt. Zusammengelegt
 wurden die alten Sektionen 18+19, 21+22, 23+24, 28+29 und 30+31; die
 Reihenfolge der Levels blieb, und der Lernstand hängt nicht an der Sektion.
 
-**Sektion 1 · Denken, Fühlen und Beziehungen** (34 Levels, seit 07.11.2026,
+**Sektion 1 · Denken, Fühlen und Beziehungen** (50 Levels, seit 07.11.2026,
 Wortschatz-Pakete 10 und 11): Grundlage und Rahmen, Arten und Einzelheiten,
 Forschen und verstehen, Überlegen und einschätzen, Vorhersehen und erkennen,
 Meinung und Kritik, Sagen und hervorheben, Daher, damit und bevor, Einerseits
@@ -551,18 +551,32 @@ Krabbeln und laufen lernen, Schaukel und Rutsche, Verstecken und Schlitten
 fahren, Klassenlehrer und Schulranzen, Große Pause und Nachhilfe, Verwöhnen
 und schimpfen, Nachgeben und überreden, Altenheim und Pflege, Urenkel und
 Großeltern.
+Seit 23.12.2026 dazu 16 Levels aus B2 Teil 3:
+Erraten, einsehen, ahnen, Sich trauen oder zögern, Erwidern, fluchen, nicken,
+Aufzählen und verraten, Schock und Begeisterung, Zweifel und Leere, Genuss,
+Rache und Scham, Chaos und Gerücht, Bewundern und beneiden, Ärger und Mühe,
+Ehrlichkeit und Humor, Talent, Trick und Lektion, Chance, Irrtum, Vorurteil,
+Gewissen und Moral, Teilnehmer, Leser, Fotograf, Held, Dame und Spitzname.
 
-**Sektion 2 · Arbeit und Wirtschaft** (12 Levels, seit 07.11.2026,
+**Sektion 2 · Arbeit und Wirtschaft** (16 Levels, seit 07.11.2026,
 Wortschatz-Paket 12): Firma und Leitung, Abteilung und Mitarbeiter, Produktion
 und Handel, Liefern und beschaffen, Geld und Preise, Wachstum und Rückgang,
 Schulden und Verluste, Anlegen und Vermögen, Investieren und beitragen, Beruf
 und Karriere, Aufstieg und Weiterbildung, Rechte bei der Arbeit. Zweite Farbe.
+Seit 23.12.2026 dazu 4 Levels aus B2 Teil 3:
+Händler, Wächter und Profi, Jurist, Designer und Imker, Filiale, Bonus,
+Abrechnung, Routine, Quartal und Titel.
 
-**Sektion 3 · Medien, Kultur und Technik** (11 Levels, seit 07.11.2026,
+**Sektion 3 · Medien, Kultur und Technik** (23 Levels, seit 07.11.2026,
 Wortschatz-Paket 13): Zeitung und Fernsehen, Berichten und verbreiten, Werbung,
 Theater und Musik, Regie und Premiere, Bücher und Kunst, Literatur und Malerei,
 Geschichte, Klima und Energie, Naturkatastrophen, Computer und Dateien. Dritte
 Farbe.
+Seit 23.12.2026 dazu 12 Levels aus B2 Teil 3:
+Verpasster Anruf und Vorwahl, Telefonieren ins Ausland, Sprachnachricht und
+Profilbild, Screenshot und live, Datenpaket, WLAN, SIM-Karte, Ladekabel und
+Powerbank, Paket, Kurier und Klebeband, Über die Grenze zu Besuch, Heimweh und
+Heimat, Zwei Sprachen, Abschied und winken, Wiedersehen und Freudentränen.
 
 **Sektion 4 · Staat, Recht und Behörden** (14 Levels, seit 07.11.2026,
 Wortschatz-Pakete 14 und 15): Staat und Institutionen, Wahlen und Parlament,
@@ -571,7 +585,7 @@ Polizei und Anzeige, Ämter und Zuständigkeit, Bescheid und Einspruch, Verträg
 Auf dem Amt, Post und Abmeldung, Bank und Darlehen, Versicherung und Zinsen.
 Vierte Farbe.
 
-**Sektion 5 · Haus, Wohnung und Kleidung** (19 Levels, seit 07.11.2026, Wortschatz-Paket
+**Sektion 5 · Haus, Wohnung und Kleidung** (24 Levels, seit 07.11.2026, Wortschatz-Paket
 15): Dinge im Haushalt, Bürste und Kamm, Räume und Möbel, Sauber und kaputt,
 Rohre, Strom und Schäden, Bauen und einbauen, Färben, kleben, nähen, Wohnen und
 Miete. Fünfte Farbe. Seit 22.12.2026 dazu 11 Levels Kleidung und Aussehen
@@ -580,8 +594,11 @@ Bluse und Anzug, Unterhemd und Badehose, Absatz, Gürtel, Schleife, Ärmel und
 Kragen, Wolle, Seide, gestreift, Anziehen und umziehen, Kürzen, flicken,
 bügeln, Ketten und Ohrringe, Locken, Glatze, Zopf, Beim Friseur, Rasieren und
 schminken.
+Seit 23.12.2026 dazu 5 Levels aus B2 Teil 3:
+Filter, Kupfer und Balken, Maske, Statue und Knoten, Parkett, Pumpe und Blech,
+Flamme, Asche und Ecke, Schmücken, drucken, schenken.
 
-**Sektion 6 · Gesundheit, Sport und Essen** (26 Levels, seit 07.11.2026,
+**Sektion 6 · Gesundheit, Sport und Essen** (27 Levels, seit 07.11.2026,
 Wortschatz-Paket 16): Der Körper genauer, Von der Augenbraue bis zum Knöchel,
 Krankheiten, Asthma, Migräne, Bruch, Ärzte und Krankenhaus, Chirurgie und
 Pflege, Leiden und lindern, Geburt und Behandlung, Psyche und Wohlbefinden,
@@ -592,6 +609,8 @@ Schüssel, Sieb und Reibe, Trichter, Topf und Backform, Schälen und hacken,
 Schmelzen und abwiegen, Teig kneten und ausrollen, Krapfen und Pfannkuchen,
 Dünsten, salzen, braten, Soße und Rührei, Einfrieren und aufwärmen, Reste und
 Vorrat, Knusprig oder versalzen, Salat, Püree und Pudding.
+Seit 23.12.2026 dazu 1 Level aus B2 Teil 3:
+Korn, Mohn und Sauerstoff.
 
 **Sektion 7 · Schule und Wissen** (12 Levels, seit 07.11.2026,
 Wortschatz-Paket 17): Schule und Klasse, Abitur und Klassenfahrt, An der
@@ -600,13 +619,19 @@ messen, Entdecken und erfinden, Lesen und aussprechen, Sprache und Grammatik,
 Reden und sich verständigen, Beschreiben und erklären, Begründen und
 zusammenfassen. Siebte Farbe.
 
-**Sektion 8 · Stadt, Land und unterwegs** (13 Levels, seit 07.11.2026,
+**Sektion 8 · Stadt, Land und unterwegs** (27 Levels, seit 07.11.2026,
 Wortschatz-Paket 18): In der Stadt, Straßen und Bahn, Kreisverkehr und Fähre,
 Autofahren, Unfälle und Pannen, Reisen und Unterkunft, Ankommen und ansehen,
 Landschaft und Boden, Ozean und Schlucht, Jagen und fischen, Tiere genauer,
 Pflanzen und Anbau, Ernten und pflanzen. Achte Farbe.
+Seit 23.12.2026 dazu 14 Levels aus B2 Teil 3:
+Hügel, Turm und Staudamm, Durchgang und Abstand, Regen, Sturm und Blitz,
+Pfütze und Schneematsch, Hitze und kühler Schatten, Kälte und Eiszapfen, Vom
+Sommer bis zum Schneemann, Von morgens bis nachts, Rasen, Hecke und Hummel,
+Hacke und Unkraut, Hühnerstall und Hirte, Heu, Stroh und Traktor, Jahrmarkt im
+Dorf, Glühwürmchen und Grille.
 
-**Sektion 9 · Handeln und genauer sagen** (23 Levels, seit 07.11.2026,
+**Sektion 9 · Handeln und genauer sagen** (47 Levels, seit 07.11.2026,
 Wortschatz-Pakete 19 und 20): Bewegen und verschieben, Folgen und bewältigen,
 Durchführen und schaffen, Anpassen und verstärken, Stärken und verbessern,
 Verbinden und trennen, Bestimmen und hindern, Mit Menschen umgehen, Erkennen
@@ -615,6 +640,16 @@ sicher, Ganz oder teilweise, Wie man etwas tut, Wann und wie lange, Schon immer
 und in Zukunft, Wo und wohin, Gut oder schlecht, Fest und sichtbar, Streng und
 zuverlässig, Feste Wendungen, Keine Ahnung und alle Achtung, Mengen und Maße.
 Neunte Farbe.
+Seit 23.12.2026 dazu 24 Levels aus B2 Teil 3:
+Drücken, klopfen, schütteln, Beißen, losrennen, platzen, Umdrehen und
+wegziehen, Umstellen und wegräumen, Erledigen und nachholen, Einteilen und
+veranstalten, Wende und Höhepunkt, Alltag, Tempo und Flucht, Eventuell und
+kein bisschen, Wahr, überzeugt, extrem, Gestrig, damalig, ewig, Nachts und
+langfristig, Im Westen und gleich nebenan, Solide, typisch, legal, Riskant,
+logisch oder sinnlos, Spannend und unvergesslich, Aus Gold, Holz und Glas,
+Wild, giftig, unsichtbar, Kreativ, romantisch, empfindlich, Grob, neutral,
+unschuldig, Zahlen und Maße, Einkommen und Ausgabe, Augenblick und Gegenwart,
+Probe, Sprung und Mahnung.
 
 Auch in B1 ab „Arzt & Gesundheit“ und in ganz B2 steht jedes Wort direkt
 vor seinem Beispielsatz. Was Ajdin als zweite Form freigegeben hat (*nogomet* bei
@@ -1323,7 +1358,7 @@ Muttersprachler gesucht (Issues mit dem Label `translation`).
 Zwei Dinge werden bei jeder Änderung automatisch geprüft und waren zuletzt
 sauber:
 
-- Jedes der 9101 Wörter hat eine eigene Fortschritts-Kennung.
+- Jedes der 10809 Wörter hat eine eigene Fortschritts-Kennung.
 - In keiner Sprache hat ein Level zwei Wörter mit derselben Bedeutung, außer
   den Aspektpaaren (*ostati* / *ostajati*), die mit Absicht gleich heißen.
   Keine Übungsfrage hat zwei gleiche Antwortmöglichkeiten.

@@ -17,6 +17,7 @@ import json
 
 import pytest
 from firebase_attrappe import FIREBASE, PROJEKT, UID, Attrappe
+from gepackt import stand_aus
 
 ADRESSE = ("https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/users/%s"
            "?mask.fieldPaths=rev" % (PROJEKT, UID))
@@ -97,14 +98,14 @@ def test_mit_antwortmaske_wird_der_ganze_stand_geschrieben(seite, heute_stand, c
     assert len(gesendet) == 2
     geschickt = json.loads(gesendet[-1][1])["fields"]
     assert set(geschickt) == {"daten", "rev"}
-    assert set(neu) <= set(json.loads(geschickt["daten"]["stringValue"])["stand"]["gewusst"])
+    assert set(neu) <= set(stand_aus(geschickt["daten"]["stringValue"])["gewusst"])
     if falle:
         assert attrappe.schreiben[-1]["updateMask"] == ["rev"]
         assert attrappe.dok["daten"] == vorher                  # daten still alt
         assert not _ganz_gesichert(attrappe, gesendet)
     else:
         assert _ganz_gesichert(attrappe, gesendet)
-        assert set(neu) <= set(json.loads(attrappe.dok["daten"]["stringValue"])["stand"]["gewusst"])
+        assert set(neu) <= set(stand_aus(attrappe.dok["daten"]["stringValue"])["gewusst"])
     assert seite.fehler == []
 
 

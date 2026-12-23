@@ -111,10 +111,11 @@ def test_posve_gestrichen_und_dosada_daneben(grunddaten, index_html):
 def test_alle_sektionen(grunddaten):
     """27 Sektionen und 297 Level seit den Stufen-Reitern (13.11.2026; vorher 31 und 295
     seit den Paketen 10 bis 20); Stufe B2 hinter B1, 9 Sektionen (Frage 6a). 298 Level seit
-    dem 27.11.2026 (K7: Ordnungszahlen in B1), 333 seit dem 22.12.2026 (B2 Teil 2)."""
+    dem 27.11.2026 (K7: Ordnungszahlen in B1), 333 seit dem 22.12.2026 (B2 Teil 2),
+    409 seit dem 23.12.2026 (B2 Teil 3)."""
     assert len(grunddaten["sektionen"]) == 27
-    assert len(grunddaten["kategorien"]) == 333
+    assert len(grunddaten["kategorien"]) == 409
     s = [x["id"] for x in grunddaten["sektionen"]]
     assert s[17] == "wiewowann" and s[18] == "denkenmeinen" and s[-1] == "handelnveraendern"
     assert [x["stufe"] for x in grunddaten["sektionen"]].count("B2") == 9
-    assert grunddaten["kategorien"][-1]["id"] == "mengen_masse"
+    assert grunddaten["kategorien"][-1]["id"] == "probe_mahnung"      # bis 23.12.2026 mengen_masse

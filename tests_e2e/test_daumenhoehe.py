@@ -601,7 +601,8 @@ def test_weiter_oben_im_bogen(browser, basis, heute_stand, breite, hoehe):
             m = s.js("""() => { const u = document.querySelector('#lBody > .antwortfeld'), w = u.querySelector('.weiterbox .btn'), f = u.querySelector('.feedback');
               const a = u.getBoundingClientRect(), mx = (a.left + a.right) / 2;
               const text = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
-              const k = text(f.querySelector('.rmkopf')), l = text(u.querySelector('.loesung'));
+              const k = text(f.querySelector('.rmkopf')), ls = [...u.querySelectorAll('.loesung :is(.lbs, .lde)')].map(text),   // ohne den Hoeren-Knopf am Rand (23.12.2026)
+                    l = {left: Math.min(...ls.map(q => q.left)), right: Math.max(...ls.map(q => q.right))};
               return {erstes: u.firstElementChild.classList.contains('weiterbox'), weiterUeber: w.getBoundingClientRect().bottom <= f.getBoundingClientRect().top,
                       unten: Math.abs(a.bottom - innerHeight), fest: getComputedStyle(u).position,
                       kopf: Math.round((k.left + k.right) / 2 - mx), loesung: Math.round((l.left + l.right) / 2 - mx)}; }""")

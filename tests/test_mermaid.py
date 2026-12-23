@@ -57,8 +57,8 @@ def test_kuchen_woerter_je_sektion_stimmt(wurzel):
 
 def test_zahlen_in_den_diagrammen_passen_zum_manifest(wurzel):
     n = json.load(io.open(os.path.join(wurzel, "data", "manifest.json"), encoding="utf-8"))["counts"]
-    erwartet = {"9,101": n["words"], "300": n["sentences"], "3,637": n["glossary_entries"],   # 9 101 und 333
-                "4,103": n["audio_files"], "26": n["grammar_lessons"], "333": n["levels"]}     # seit 22.12.2026
+    erwartet = {"10,809": n["words"], "300": n["sentences"], "3,637": n["glossary_entries"],   # 10 809 und 409
+                "4,103": n["audio_files"], "26": n["grammar_lessons"], "409": n["levels"]}     # seit 23.12.2026
     alles = "\n".join(b for _, b in bloecke(wurzel))
     for text, wert in erwartet.items():
         if text in alles:

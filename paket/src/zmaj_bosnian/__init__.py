@@ -22,12 +22,12 @@ def _lade(name):
 
 
 def vocabulary():
-    """All 9,101 words: id, bs, level, level_position, section, translations, audio."""
+    """All 10,809 words: id, bs, level, level_position, section, translations, audio."""
     return _lade("vocabulary")["entries"]
 
 
 def levels():
-    """The 333 levels in course order, with labels and tips in 8 languages."""
+    """The 409 levels in course order, with labels and tips in 8 languages."""
     return _lade("vocabulary")["levels"]
 
 

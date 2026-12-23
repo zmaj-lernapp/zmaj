@@ -117,7 +117,8 @@ PARTNER = {
 WARTET = []
 NACHGEKOMMEN = ["plakati"]
 # Seit Paket 19 (07.11.2026) haben sadržati und sakriti ihr Gegenstueck
-SEIT_P1020 = {"sadržati": "sadržavati", "sakriti": "sakrivati"}
+SEIT_P1020 = {"sadržati": "sadržavati", "sakriti": "sakrivati",
+              "vikati": "viknuti", "čuditi se": "začuditi se"}      # die letzten zwei seit B2 Teil 3 (23.12.2026)
 
 
 def _level(daten):

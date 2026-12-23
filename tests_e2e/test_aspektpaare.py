@@ -130,7 +130,7 @@ def test_sektion_zehn_im_lernpfad(seite, heute_stand):
     Sektion 10, 17 Sektionen, 136 Paare mehr. Seit den Paketen 10 bis 20 (07.11.2026):
     31 Sektionen, Stufe B2 hinter B1, 202 Paare mehr. Seit den Stufen-Reitern
     (13.11.2026): 27 Sektionen (B2 in neun), Farben je Reiter, Tun und Lassen ist Sektion 2
-    von B1 und traegt die zweite Farbe."""
+    von B1 und traegt die zweite Farbe. Seit B2 Teil 2 und 3 (23.12.2026): 278 mehr."""
     seite.starten(stand=heute_stand())
     e = seite.js("""() => ({n: SECTIONS.length, letzte: SECTIONS[SECTIONS.length - 1].id,
         farbe: sektionsNummer('tunlassen'), level: CATEGORIES.filter(c => c.sektion === 'tunlassen').length,
@@ -138,7 +138,7 @@ def test_sektion_zehn_im_lernpfad(seite, heute_stand):
         farben12: ['koerpergesundheit', 'zeitfreizeit', 'lernenarbeiten'].map(sektionsNummer),
         partnerFeld: CATEGORIES.flatMap(c => c.words).filter(w => w.partner).length})""")
     assert e == {"n": 27, "letzte": "handelnveraendern", "farbe": "2", "level": 39, "farbe11": "3",
-                 "farben12": ["4", "5", "6"], "partnerFeld": 877}
+                 "farben12": ["4", "5", "6"], "partnerFeld": 1155}
     assert seite.fehler == []
 
 

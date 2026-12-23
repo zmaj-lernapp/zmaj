@@ -164,7 +164,43 @@ const NIE_NEBENEINANDER = [['sav', 'cijeli'], ['tu', 'ovdje'], ['tako', 'ovako']
   ['popuštati', 'popust'], ['nagluh', 'gluh'], ['praunuk', 'unuk'], ['praunuk', 'praunuka'],
   ['praunuka', 'unuka'], ['pridržati', 'pridržavati se'], ['čitati naglas', 'naglasak / akcenat'],
   ['čitati naglas', 'naglasiti'], ['čitati naglas', 'čitati'], ['banja', 'Banja Luka'],
-  ['plišana igračka', 'igračka'], ['školska torba', 'torba'], ['promijeniti pelenu', 'pelena']];
+  ['plišana igračka', 'igračka'], ['školska torba', 'torba'], ['promijeniti pelenu', 'pelena'],
+  /* Wortschatz-Pakete 24 bis 29 (23.12.2026), B2 Teil 3: was die Paketdateien beim Einbau
+     ausdruecklich nicht zusammen in eine Auswahl stellen (nie_nebeneinander, einbau_hinweis). */
+  ['hladovina', 'hlad'], ['kositi', 'kosa'], ['pokositi', 'kosa'], ['kosilica', 'kosa'], ['kosidba', 'kosa'],
+  ['rasad', 'sadnica'], ['uzvratiti poziv', 'nazvati'], ['uzvratiti poziv', 'zvati'], ['imenik', 'imenica'],
+  ['signal', 'mreža'], ['sim kartica', 'kartica'], ['adapter', 'adaptirano mlijeko'],
+  ['punjenje', 'punjene paprike'], ['maska za mobitel', 'maskara'], ['kurir', 'poštar'], ['karton', 'kutija'],
+  ['raspakovati', 'spakovati'], ['musafir', 'gost'], ['počastiti', 'ugostiti'], ['počastiti', 'pozvati'],
+  ['čežnja', 'sevdah'], ['sjeta', 'sjetiti se'], ['sjeta', 'nostalgičan'], ['zavičaj', 'domovina'],
+  ['zemljak', 'zemlja'], ['tuđina / gurbet', 'stranac'], ['rastanak', 'oproštaj'], ['oproštaj', 'oprostiti'],
+  ['ispratiti', 'isprati'], ['ispratiti', 'otpratiti'], ['mahati', 'mahala'], ['zbogom', 'zbog'],
+  ['čuvaj se', 'Čuvaj se psa!'], ['zaplakati', 'plakati'], ['izljubiti', 'poljubiti'], ['heroj', 'junak'],
+  ['ribolovac', 'ribar'], ['familija', 'porodica'], ['prah', 'šećer u prahu'], ['bilje', 'biljka'],
+  ['brijeg', 'brdo'], ['vidik', 'pogled'], ['brojka', 'cifra'], ['brojka', 'broj'],
+  ['kvadrat', 'kvadratni metar'], ['tren', 'trenutak'], ['trgovac', 'trgovina'],
+  ['profesionalac', 'profesionalan'], ['biznis', 'posao'], ['biznis', 'trgovina'], ['rezerva', 'rezervacija'],
+  ['zvanje', 'zanimanje'], ['jad', 'jadan'], ['misterija', 'tajna'], ['pumpa', 'benzinska pumpa'],
+  ['gel', 'gel za tuširanje'], ['sjemenka', 'koštica'], ['dlaka', 'kosa'], ['oporavak', 'oporaviti se'],
+  ['ulazak', 'ulaz'], ['izlazak', 'izlaz'], ['pomak', 'napredak'], ['povrat', 'povratak'],
+  ['dodirnuti', 'dirati'], ['dodirivati', 'dirati'], ['vrtjeti', 'okretati'], ['vrtjeti', 'okrenuti'],
+  ['potrčati', 'trčati'], ['odseliti se', 'preseliti se'], ['upotrijebiti', 'koristiti'],
+  ['upotrebljavati', 'koristiti'], ['smisliti', 'izmisliti'], ['smisliti', 'izmišljati'],
+  ['smišljati', 'izmisliti'], ['smišljati', 'izmišljati'], ['maštati', 'sanjati'],
+  ['sekirati se', 'brinuti se'], ['sekirati se', 'ljutiti se'], ['nasmijati', 'smijati se'],
+  ['ometati', 'smetati'], ['omesti', 'smetati'], ['nekadašnji', 'bivši'], ['iznova', 'opet'],
+  ['dugotrajan', 'trajan'], ['human', 'ljudski'], ['radostan', 'veseo'], ['nimalo', 'uopšte'],
+  ['istinski', 'pravi'], ['ostali', 'drugi'], ['identičan', 'isti'], ['nepovoljan', 'povoljan'],
+  ['kompleksan', 'komplikovan'], ['kompleksan', 'složen'], ['pristupačan', 'dostupan'], ['precizan', 'tačan'],
+  ['veličanstven', 'sjajan'], ['nepogoda', 'nevrijeme'], ['procenat', 'posto'], ['vlažnost', 'vlaga'],
+  ['dohodak', 'prihod'], ['pomisao', 'misao'], ['slavlje', 'proslava'], ['slavlje', 'veselje'],
+  ['sugovornik', 'sagovornik'], ['produžetak', 'produženje'], ['spas', 'spašavanje'], ['pući', 'puknuti'],
+  ['sagraditi', 'graditi'], ['sagraditi', 'izgraditi'], ['zasaditi', 'saditi'], ['zasaditi', 'posaditi'],
+  ['zapaliti', 'paliti'], ['zapaliti', 'upaliti'], ['saslušati', 'slušati'], ['saslušati', 'poslušati'],
+  ['pomiješati', 'miješati'], ['pomiješati', 'promiješati'], ['travnjak', 'juriti'], ['stid', 'sram'],
+  ['ćejf', 'užitak'], ['ćejf', 'zadovoljstvo'], ['zahvala', 'zahvaljujući'], ['obećanje', 'obećati'],
+  ['obećanje', 'obećavati'], ['težnja', 'težiti'], ['ozbiljnost', 'ozbiljan'], ['šutnja', 'šutjeti / šutiti'],
+  ['nasmiješiti se', 'osmijeh'], ['smiješiti se', 'osmijeh'], ['halo', 'Zdravo'], ['zbogom', 'Doviđenja'], ['seljak', 'poljoprivrednik']];
 /* Pruefbericht 1.4 (14.11.2026), B5: Ćao ist auch „Hallo“ (Ajdin, F16). Es stand als
    falscher Knopf neben „Hallo“, in 46 bis 57 von 400 Ziehungen. Bei Merhaba und, nach
    Ajdins „passt“ (Offen-Liste, Punkt 2), auch bei Zdravo („Hallo (neutral, überall)“)
@@ -687,6 +723,19 @@ function aufgabeZeichnen(task, body, done, opts={}){
       '<span class="lbs" lang="bs">'+esc(bs)+'</span>'+
       (de ? '<span class="lde">'+esc(de)+'</span>' : '')+'</div>');
   };
+  /* In der Loesung noch einmal hoeren: erst beim Lueckensatz (27.11.2026),
+     seit dem 23.12.2026 auch bei der Auswahl, beim Tippen und bei den Kacheln
+     (Ajdin 22.12.: "die idee finde ich echt gut"). Bei "Was bedeutet ...?",
+     Hoeren und Sprechen steht der Knopf schon in der Frage. Nur mit Aufnahme,
+     nie vor der Antwort, und von selbst spielt er nichts. Als .listen laesst
+     weiterBeiTipp() den Tipp durch, er blaettert nicht weiter. */
+  const nochmalHoeren = (text)=>{
+    const lbox = body.querySelector('.loesung');
+    if(!lbox || !text || !audioDatei(text)) return;
+    lbox.insertAdjacentHTML('beforeend',
+      '<button type="button" class="listen satzton">'+symbol('lautsprecher')+'<span class="nurname">'+esc(t('task.hoeren'))+'</span></button>');
+    lbox.lastElementChild.addEventListener('click', ()=>{ stilleBitte(true); speak(text); });
+  };
   /* Ist gezeigt eine andere Form als die Hauptform haupt (" / " getrennt)? */
   const andereForm = (gezeigt, haupt)=> !String(haupt).split(' / ').includes(gezeigt);
   /* Der Hinweis "Fast richtig!" (24.10.2026, siehe fastRichtig()) fuer die
@@ -766,7 +815,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
   }
   if(task.typ==='mc'){
     body.innerHTML = kick(t('task.was_heisst'))+'<div class="prompt'+(w.de.length>18?' long':'')+'">'+esc(w.de)+'</div><div class="options" id="xOpts"></div><div class="feedback" id="xFb"></div>';
-    renderChoice($$('xOpts'), shuffle([w, ...distractors(w, pool, 3)]), w.bs, o=>o.bs, (ok, o)=>{ fb(ok, w.bs, '', undefined, o); loesung(w.bs, w.de); spaeterSprechen(wortTon(w), nachAntwort(ok), ok); done({ok}); }, 'bs');
+    renderChoice($$('xOpts'), shuffle([w, ...distractors(w, pool, 3)]), w.bs, o=>o.bs, (ok, o)=>{ fb(ok, w.bs, '', undefined, o); loesung(w.bs, w.de); nochmalHoeren(wortTon(w)); spaeterSprechen(wortTon(w), nachAntwort(ok), ok); done({ok}); }, 'bs');
     return;
   }
   if(task.typ==='mcrev'){
@@ -814,6 +863,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
       if(r==='ok') rueckmeldung('ok', 'task.richtig');
       else rueckmeldung(r==='almost' ? 'almost' : 'no', r==='almost' ? 'task.fast' : 'task.falsch', gezeigt);
       loesung(w.bs, w.de, andereForm(gezeigt, w.bs));
+      nochmalHoeren(wortTon(w));
       sound(ok?'ok':'no'); spaeterSprechen(wortTon(w), nachAntwort(ok), ok); done({ok});
     };
     inp.addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.repeat) check(); });   // festgehalten ist kein zweiter Versuch
@@ -1122,12 +1172,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
          danach nur auf Tipp. Als .listen laesst weiterBeiTipp() den Tipp
          durch, er blaettert nicht weiter. Er steht in der Loesung und wandert
          mit ihr ins Antwortfeld. */
-      const lbox = body.querySelector('.loesung');
-      if(lbox && audioDatei(ganz)){
-        lbox.insertAdjacentHTML('beforeend',
-          '<button type="button" class="listen satzton">'+symbol('lautsprecher')+'<span class="nurname">'+esc(t('task.hoeren'))+'</span></button>');
-        lbox.lastElementChild.addEventListener('click', ()=>{ stilleBitte(true); speak(ganz); });
-      }
+      nochmalHoeren(ganz);
       sound(ok?'ok':'no');
       /* Erst jetzt den FERTIGEN Satz sprechen - vorher waere die Loesung
          verraten. Gehoert wird der Satz mit eingesetztem Wort, nicht der
@@ -1256,6 +1301,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
       if(pruef.parentElement) pruef.parentElement.hidden = true;
       fb(ok, s.bs);
       loesung(s.bs, s.de);
+      nochmalHoeren(s.bs);
       sound(ok?'ok':'no');
       // Erst jetzt vorlesen - vorher waere die Loesung verraten.
       if(hoerbar(s.bs)) spaeterSprechen(s.bs, nachAntwort(ok), ok);
