@@ -354,6 +354,7 @@ let karteStufe = '';
 function karteZeichnen(){
   const feld = $('karteFeld'), band = $('karteBand');
   if(!feld || !band || !CATEGORIES.length) return;
+  festTeileHolen();
   heuteZeichnen();
   sektionKartenZeichnen();
   if(!WELT){ weltHolen(); return; }
@@ -374,7 +375,7 @@ function karteZeichnen(){
      Schildern (weltBisUnterSchild) und ohne Boden (A1) die untersten ab
      (weltVonOhneBoden) */
   const breite = Math.round(weltBreiteMessen());
-  const schluessel = [stufe, next, zaNext, passed.size, festHeute(), variante, sek.length, ALLE_FREI ? 1 : 0, breite, sek.map(x => x.levels.filter(l => isUnlocked(l.i)).length).join(',')].join('|');
+  const schluessel = [stufe, next, zaNext, passed.size, festHeute(), FEST_TEILE ? 1 : 0, variante, sek.length, ALLE_FREI ? 1 : 0, breite, sek.map(x => x.levels.filter(l => isUnlocked(l.i)).length).join(',')].join('|');
   if(schluessel === weltSchluessel && feld.children.length){ weltBandZeichnen(); return; }
   weltSchluessel = schluessel;
   const anfang = WELT.anfang || [];
@@ -463,7 +464,7 @@ function karteZeichnen(){
        88, 101 und vielen anderen die untere Haelfte. Jetzt liegen alle
        Stationen ueber allen Bildern. */
     const stueck = '<div class="kstueck' + (z === 0 ? ' unten' : '') + (tl.naht ? ' naht' : '') + '" data-sid="' + esc(tl.x.s.id) + '" data-stufe="' + tl.x.st + '" data-k="' + tl.k + '"' +
-      ' style="aspect-ratio:1 / ' + seite + '"><div class="kbilder">' + weltBilder(tl.k) + '</div>' + stationen + '</div>';
+      ' style="aspect-ratio:1 / ' + seite + '"><div class="kbilder">' + weltBilder(tl.k) + '</div>' + festFeld('karte', FEST_TEILE && (FEST_TEILE.karte || {})['c' + tl.k]) + stationen + '</div>';
     /* Unter dem untersten Stueck ab A2 der Weg zurueck zum Reiter davor
        (14.12.2026, Ajdin: "Lass es auch möglich sein das man auch in der
        welt zurück zum vorherigen gehen kann also von B1 zu A2 zb"). Bis zum
@@ -533,7 +534,8 @@ function stufeZurueckAufKarte(st){
    die Schilder von Kreisen und Zmaj wegruecken. Laeuft nach dem Zeichnen,
    beim Oeffnen der Karte und wenn sich die Breite aendert. Ist die Karte
    nicht zu sehen, misst es nichts - dann beim naechsten Mal. */
-function weltNachLayout(){
+function weltNachLayout(){ weltStellen(); festTeileFrei(); }
+function weltStellen(){
   const feld = $('karteFeld');
   const st = weltDracheSetzen();
   if(!feld || !feld.offsetParent) return;
@@ -879,6 +881,7 @@ function heuteZeichnen(){
         '<i class="kz-balken" aria-hidden="true"><u style="width:' + Math.round(n / q.ziel * 100) + '%"></u></i></li>';
     }).join('') + '</ul>';
   festEier();
+  festTeileStart();
 }
 
 /* ---- Blaetter (unten aufgehend) ---- */
@@ -1064,7 +1067,7 @@ function sektionKartenZeichnen(){
       '<div class="txt" aria-hidden="true"><div class="label"><span class="titel">' + esc(sektionKurz(x.s.label)) + '</span></div>' +
       '<div class="tipp">' + esc((teil ? x.st + ' · ' + teil[1].trim() + ' · ' : '') + t('pfad.sektion_stand', {done: fertig, n: levels.length})) + '</div>' +
       '<div class="mini"><i style="width:' + Math.round(fertig / levels.length * 100) + '%"></i></div></div>' +
-      '<div class="state" aria-hidden="true">' + esc(zustand) + '</div></button>';
+      '<div class="state" aria-hidden="true">' + esc(zustand) + '</div>' + festFeld('bild', FEST_TEILE && (FEST_TEILE.sektionen || {})[karteNr(x.s.id)]) + '</button>';
   }).join('');
   box.querySelectorAll('.node').forEach(b => b.addEventListener('click', () => sektionKarteAntippen(b)));
   box.querySelectorAll('img.gbild').forEach(im => im.addEventListener('error', () => im.remove()));
@@ -1142,6 +1145,7 @@ function serieKarte(){
   if(wo) wo.innerHTML = wocheTage().map(x => '<span><i class="' + x.art + '"></i>' + esc(x.name) + '</span>').join('');
   festBand();
   festSeite();
+  festTeileStart();
 }
 
 /* ---- Feste: die ganze Startseite verwandelt sich ----
@@ -1204,6 +1208,57 @@ function festSeite(){
   if(id === 'halloween') hinten = [[8, .6, 0], [26, 1, -14], [44, .9, -6], [62, 1, -20], [80, .8, -9]].map(([y, o, v]) => '<i class="nebel" style="top:' + y + '%;opacity:' + o + ';animation-delay:' + v + 's"></i>').join('');
   el.innerHTML = '<div class="fshinten">' + bild + '<div class="fstonung"></div>' + hinten + '</div><div class="fsvorn">' + vorn + '</div>';
   el.hidden = false;
+}
+/* ---- Fest-Teile mit festen Plaetzen (24.12.2026, fuer 2.2) ----
+   Gemalte Teile (Korb, Laterne, Kuerbis ...) liegen auf der Weltkarte, den
+   Sektionskarten, dem Kasten Ziele und im Festband. Welche und wo, steht
+   allein in karten/fest/<fest>.json, ausgerechnet mit fest_plaetze.py:
+     teile:     Name -> {datei, breite, schwebt}, breite in % der Flaeche
+     karte:     c<k> -> [[Name, x, y], ...] je Kartenstueck aus band.json
+     sektionen: Nummer der Sektion -> [[Name, x, y], ...] auf ihrem Bild
+     ziele, band: [[Name, x, y], ...]
+   x ist die Mitte, y der Fuss des Teils, beides in % der Flaeche. So liegt
+   jedes Teil auf jedem Geraet an derselben Stelle der Wiese.
+   Ein Fest nimmt teil, wenn es in FESTE (drache.js) plaetze: true hat.
+   Noch hat es keines: Weihnachten ist in den Winterbildern schon gemalt,
+   Ostern, Bajram und Halloween warten auf Ajdins Ja. */
+let FEST_TEILE = null, festTeileFuer = '';
+function festTeileHolen(){
+  const f = festHeute(), id = FESTE[f] && FESTE[f].plaetze ? f : '';
+  if(id === festTeileFuer) return;
+  festTeileFuer = id; FEST_TEILE = null;
+  if(!id) return;
+  fetch('karten/fest/' + id + '.json', {cache: 'no-cache'})
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { if(!d || !d.teile || festTeileFuer !== id) return;
+      FEST_TEILE = d; if(sichtbar('pfad')) karteZeichnen(); festTeileStart(); })
+    .catch(() => {});   // ohne Teile ist die Karte einfach die gewohnte
+}
+function festFeld(art, liste){
+  if(!FEST_TEILE || !liste || !liste.length) return '';
+  return '<span class="ffeld ' + art + '" aria-hidden="true">' + liste.map(([name, x, y]) => {
+    const s = FEST_TEILE.teile[name];
+    return !s ? '' : '<img class="fteil' + (s.schwebt ? ' schwebt' : '') + '" src="karten/fest/' + esc(s.datei) + '" alt="" loading="lazy" decoding="async" style="left:' + x + '%;top:' + y + '%;width:' + s.breite + '%">';
+  }).join('') + '</span>';
+}
+/* Ziele und Festband werden getrennt von der Karte gezeichnet */
+function festTeileStart(){
+  [['ziele', $('heuteKnopf')], ['band', document.querySelector('#pfad .festgruss')]].forEach(([art, wo]) => {
+    if(!wo) return;
+    const alt = wo.querySelector(':scope > .ffeld');
+    if(alt) alt.remove();
+    wo.insertAdjacentHTML('beforeend', festFeld(art, FEST_TEILE && FEST_TEILE[art]));
+  });
+}
+/* Die Plaetze meiden Weg und Haeuser. Kreise, Schilder, Zmaj und die Karten
+   "Weiter mit" stehen aber je nach Breite und Stand woanders: ein Teil, das
+   eines davon beruehrt, bleibt weg. */
+function festTeileFrei(){
+  const feld = $('karteFeld');
+  if(!FEST_TEILE || !feld || !feld.offsetParent) return;
+  const teile = [...feld.querySelectorAll('.fteil')].map(e => ({e, r: e.getBoundingClientRect()}));
+  const fest = [...feld.querySelectorAll('.station, .kschild, .kweiter-stufe, .kbald, #zmajHome')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+  teile.forEach(({e, r}) => e.classList.toggle('aus', fest.some(q => r.right > q.left - 4 && r.left < q.right + 4 && r.bottom > q.top - 4 && r.top < q.bottom + 4)));
 }
 /* Ostern: ein paar Eier liegen herum, halb hinter den Kaesten versteckt */
 function festEier(){
