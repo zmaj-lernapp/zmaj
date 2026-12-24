@@ -194,7 +194,7 @@ def test_oberflaechentexte_in_acht_sprachen():
     schluessel = ["reiter.leiste", "reiter.fertig", "reiter.stand", "reiter.zu", "reiter.bald", "reiter.zu_titel",
                   "reiter.zu_text", "reiter.zu_erst", "reiter.bald_titel", "sprung.starten", "sprung.regel",
                   "sprung.titel", "sprung.offen", "sprung.nicht", "sprung.zum_reiter", "sprung.abbrechen_frage",
-                  "sprung.abbrechen_text", "sprung.keine_leben", "pfad.sektion_zu", "pfad.erst_stufe"]
+                  "sprung.abbrechen_text", "sprung.keine_leben", "pfad.erst_stufe"]
     codes = [s["code"] for s in sprachen.SPRACHEN]
     assert len(codes) == 8
     for c in codes:

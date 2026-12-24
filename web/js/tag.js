@@ -406,8 +406,7 @@ function renderSerie(){
      n wird weiter gebraucht: schutzMeldung haengt daran. */
   /* Seit dem 24.10.2026 Entwurf B, "zwei Plaetze" (Stil bei
      .schutzplaetze): je Platz ein Schild, dazu kurz "1 Schutz" und
-     "noch 9 Tage" bzw. "voll". Die lange Fassung "noch 9 Tage bis zum
-     naechsten" (serie.schutz_naechster) bleibt den Einstellungen.
+     "noch 9 Tage" bzw. "voll", in den Einstellungen genauso.
      Zwischen den zwei Zeilen ein Komma nur fuer den Bildschirmleser,
      sonst liest er "1 Schutz noch 9 Tage" in einem Zug. */
   const unten = s >= SCHUTZ_MAX ? '<small class="voll">'+t('serie.schutz_voll')+'</small>'

@@ -54,7 +54,7 @@ function profilZahlen(){
   /* Ein Tipp auf die Muenzen fuehrt in den Laden, Zurueck wieder hierher */
   $('pzMuenzen').setAttribute('aria-label', m + ' ' + tp('profil.muenzen', m) + ', ' + t('laden.titel'));
   /* Fortschritt: geschaffte Levels und sitzende Woerter von allen, wie
-     frueher die Zeile auf der Startseite (pfad.summary) */
+     frueher die Zeile auf der Startseite */
   const zahl = x => typeof zahlText === 'function' ? zahlText(x) : String(x);
   $('pzLevels').textContent = zahl(CATEGORIES.filter(c => passed.has(c.id)).length);
   $('pzLevelsName').textContent = t('profil.levels_von', {n: zahl(CATEGORIES.length)});

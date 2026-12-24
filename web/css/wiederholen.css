@@ -101,10 +101,8 @@
      er (siehe topfKasten und sternKasten): .section, h2, .desc, .topfzahl,
      .topfwort, .row mit .btn.know - gleiche Schrift, Abstaende, Knopf und
      Hoehe. Neu ist nur der kleine Stern vor dem Titel, 22 px, gold, sobald
-     etwas markiert ist, und im leeren Kasten der 17-px-Stern im Satz.
-     Beide sitzen auf der Mitte der Versalhoehe (gemessen ueber die
-     Schriftmetrik von Nunito 800 18 px bzw. 14 px): top -1px im Titel,
-     vertical-align -3.5px im Satz, die Zeilenhoehe bleibt. */
+     etwas markiert ist. Er sitzt auf der Mitte der Versalhoehe (gemessen
+     ueber die Schriftmetrik von Nunito 800 18 px): top -1px im Titel. */
   #sternBox h2{display:flex; align-items:center; gap:7px}
   #sternBox h2 .sternsym{flex:none; color:var(--muted); position:relative; top:-1px}
 

@@ -45,9 +45,9 @@ def test_serienschutz_ohne_schneeflocke(sprachcodes):
     """Seit dem 24.10.2026 steht vor dem Serienschutz das gemalte Schild
     (web/symbole/serienschutz.webp), Entwurf B "zwei Plaetze". Die
     Schneeflocke in den Texten ist deshalb in allen acht Sprachen weg -
-    sonst stuende sie neben dem Bild. Neu ist die Kurzform "noch {zeit}"
-    fuer die Zeile unter der Serie; sie muss kuerzer sein als die lange
-    Fassung der Einstellungen."""
+    sonst stuende sie neben dem Bild. Unter der Serie steht die Kurzform
+    "noch {zeit}" - die lange Fassung ist seit 2.2 weg, darum hoechstens
+    16 Zeichen neben der Zeit."""
     import sprachen
     fehler = []
     for code in sprachcodes:
@@ -55,9 +55,9 @@ def test_serienschutz_ohne_schneeflocke(sprachcodes):
         for k, v in texte.items():
             if k.startswith(("serie.", "laden.schutz", "set.serie")) and isinstance(v, str) and "❄" in v:
                 fehler.append((code, k))
-        kurz, lang = texte["serie.schutz_noch"], texte["serie.schutz_naechster"]
-        if "{zeit}" not in kurz or len(kurz) >= len(lang):
-            fehler.append((code, "serie.schutz_noch", kurz, lang))
+        kurz = texte["serie.schutz_noch"]
+        if "{zeit}" not in kurz or len(kurz.replace("{zeit}", "")) > 16:
+            fehler.append((code, "serie.schutz_noch", kurz))
     assert not fehler, fehler
 
 
