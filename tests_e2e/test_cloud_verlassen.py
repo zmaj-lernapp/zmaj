@@ -426,7 +426,8 @@ def test_kaputte_sicherung_wird_ersetzt(seite, heute_stand, cloud_html):
 def test_update_von_20_auf_21_am_selben_tag(seite, heute_stand, cloud_html, cloud_20):
     """2.0 hat heute schon alles verbraucht (m.tag, m.ende, vier Versuche).
     Nach dem Update sichert das naechste Verlassen trotzdem, mit dem alten
-    Merker im Geraetespeicher und ohne den ganzen Stand zu laden."""
+    Merker im Geraetespeicher. Den ganzen Stand laedt es dabei seit dem
+    24.12.2026 genau einmal, siehe cloudStandVerloren()."""
     attrappe = Attrappe()
     tag1 = datetime.date.today()
     _mit_20(seite, cloud_20)
@@ -444,7 +445,7 @@ def test_update_von_20_auf_21_am_selben_tag(seite, heute_stand, cloud_html, clou
     seite.page.wait_for_function(BEREIT, timeout=30000)
     seite.page.wait_for_function("() => typeof cloudGeschrieben === 'function' && !cloudLaeuft && !!cloudMerker().zuletzt")
     assert "probe:abends" in _woerter(attrappe)
-    assert None not in attrappe.masken[masken:]
+    assert attrappe.masken[masken:].count(None) == 1
     assert seite.js(MERKER)["versuche"] == {"tag": tag1.isoformat(), "n": 5, "f": 0}
     assert seite.fehler == []
 
