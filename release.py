@@ -56,9 +56,12 @@ MUSTER_DATEI = os.path.join(ZEUGS, "zugaenge", "privat_muster.txt")
 PROTOKOLL = os.path.join(RELEASE, "Pakete_Protokoll.md")
 PY = sys.executable
 
-# Die vier Arbeitskopien. Ob eine davon öffentlich ist, sagt die Adresse von
-# origin (huelle_oder_oeffentlich), nicht diese Liste.
-REPOS = ("zmaj-v113", "zmaj-android", "zmaj-huelle-ios", "zmaj-ios-web")
+# Die Arbeitskopien: zuerst der Ordner, aus dem dieses Skript läuft (daraus
+# wird gebaut; bis 24.12.2026 fehlte er, wenn er nicht zmaj-v113 hieß), dann die
+# festen vier. Ob eine davon öffentlich ist, sagt die Adresse von origin
+# (huelle_oder_oeffentlich), nicht diese Liste.
+REPOS = tuple(dict.fromkeys((os.path.basename(HIER),
+                             "zmaj-v113", "zmaj-android", "zmaj-huelle-ios", "zmaj-ios-web")))
 IOS_HUELLE = os.path.join(ZEUGS, "zmaj-huelle-ios")
 IOS_WEB = os.path.join(ZEUGS, "zmaj-ios-web")
 LAUFBUCH = os.path.join(IOS_HUELLE, "ios", "ci_laufbuch.md")
