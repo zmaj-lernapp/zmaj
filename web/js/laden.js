@@ -174,6 +174,7 @@ function renderLaden(){
     + (r === 'vorrat'
        ? VERBRAUCH.map(w => zeile(w, knoepfe(w), w.id === 'herz' ? 'zweiwege' : '')).join('') + vollZeileLaden()
        : raster(r));
+  ladenwahlEng();
   box.querySelectorAll('button[data-wahl]').forEach(b => b.addEventListener('click', ()=>{
     if(b.dataset.wahl === ladenReiter) return;
     ladenReiter = b.dataset.wahl;
@@ -193,6 +194,28 @@ function renderLaden(){
   box.querySelectorAll('button[data-vollstueck]').forEach(b =>
     b.addEventListener('click', ()=>{ vollKaufOeffnen(); }));
 }
+/* Die Namen der sechs Bereiche ganz zeigen (24.12.2026). Bei grosser
+   Systemschrift brachen sie mitten im Wort um: "Auffüll/en" bei 320
+   Punkten und 130 %, "Påfyllnin/g" noch bei 360 (Durchsicht 2.2). Drei
+   nebeneinander bleibt (Ajdin 20.12.2026), also wird wie bei den Reitern
+   unten (reiterEng) die Schrift in allen sechs gleich so weit kleiner,
+   dass das laengste Wort passt. Bei normaler Schrift aendert sich nichts. */
+function ladenwahlEng(){
+  const namen = [...document.querySelectorAll('#ladenWaren .wahl > span')];
+  namen.forEach(n => { n.style.fontSize = ''; });
+  let faktor = 1;
+  namen.forEach(n => {
+    const b = n.parentElement, s = getComputedStyle(b);
+    if(!b.clientWidth) return;            // versteckt: nichts zu messen
+    const platz = b.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    n.style.overflowWrap = 'normal';      // so breit wie das laengste Wort
+    if(n.offsetWidth > platz) faktor = Math.min(faktor, platz / n.offsetWidth);
+    n.style.overflowWrap = '';
+  });
+  if(faktor < 1) namen.forEach(n => { n.style.fontSize = Math.floor(15 * faktor * .98 * 10) / 10 + 'px'; });
+}
+window.addEventListener('resize', ladenwahlEng);
+if(document.fonts) document.fonts.ready.then(ladenwahlEng);
 /* Ein Doppeltipp ist ein Tipp. Ohne Sperre kostete er beim Herz 200 statt 100
    Muenzen, und Zierrat wurde gekauft und sofort wieder abgenommen. renderLaden()
    zeichnet die Knoepfe nach jedem Tipp neu, der zweite traf also einen frischen

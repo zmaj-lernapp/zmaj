@@ -361,3 +361,58 @@ def test_breiter_schirm_mit_ganzem_wort(browser, basis, heute_stand):
         assert seite.fehler == []
     finally:
         ctx.close()
+
+
+# So stellt Chrome die grosse Systemschrift des Handys nach (wie test_reiter.py)
+GROSSE_SCHRIFT = """document.addEventListener('DOMContentLoaded', () => {
+  document.documentElement.style.cssText += ';text-size-adjust:%d%%;-webkit-text-size-adjust:%d%%'; });"""
+
+# Alle Seiten mit Zuruecktaste, je mit drei Muenzstaenden und einer
+# dreistelligen Serie, in einem Rutsch gemessen (ohne Rundreise je Fall)
+SCHMAL_MESSEN = """async (faelle) => { const lage = %s, aus = [];
+  const ruhig = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  for(const [name, js] of faelle){
+    stilleBitte(); new Function(js)(); await ruhig();
+    for(const km of [0, 700, 99999]){
+      muenzenGes = km; muenzenAus = 0; renderLives(); await ruhig();
+      const h = document.querySelector('header'), z = document.getElementById('btnBack');
+      aus.push({fall: [name, km], k: lage(), knapp: h.classList.contains('knapp'),
+                wort: z.scrollWidth - z.clientWidth, breit: z.getBoundingClientRect().width,
+                /* Zahl der Leben und der Flamme ganz in ihrer Pille */
+                zahlen: ['livesBar', 'kopfFlamme'].map(id => { const e = document.getElementById(id), g = document.createRange();
+                  g.selectNodeContents(e); return g.getBoundingClientRect().right - e.getBoundingClientRect().right; })});
+    }
+  }
+  return aus; }""" % KOPF
+
+
+@pytest.mark.parametrize("breite,prozent", [(320, 100), (340, 100), (320, 130), (360, 130), (390, 130), (360, 200)])
+def test_schmal_mit_zuruecktaste_ueberlappt_nichts(browser, basis, heute_stand, breite, prozent):
+    """Durchsicht 2.2, Fund 3 (24.12.2026): im zweizeiligen Kopf kam das ganze
+    Wort der Zuruecktaste zurueck, und geprueft wurde nur, ob etwas ueber den
+    Rand ragt. Das Raster gab vorher nach: bei 320 Punkten lag die Flamme auf
+    dem Herz (Daenisch 37 px, die Zahl der Leben war verdeckt), bei grosser
+    Schrift noch bei 390. Jetzt weicht dort das Wort dem Pfeil. In allen 8
+    Sprachen auf jeder Seite mit Taste ueberlappt nichts, und Leben und Serie
+    stehen ganz in ihrer Pille."""
+    ctx = browser.new_context(viewport={"width": breite, "height": 780}, locale="de-DE", service_workers="block",
+                              device_scale_factor=2, is_mobile=True, has_touch=True, reduced_motion="reduce")
+    try:
+        ctx.add_init_script(GROSSE_SCHRIFT % (prozent, prozent))
+        seite = Seite(ctx.new_page(), basis)
+        pfeile = 0
+        for sprache in SPRACHEN:
+            seite.starten(sprache=sprache, stand=heute_stand())
+            seite.js("() => document.fonts.ready.then(() => true)")
+            seite.js(SERIE_365)
+            for m in seite.js(SCHMAL_MESSEN, [list(a) for a in ANSICHTEN[1:]]):
+                fall = (sprache, m["fall"])
+                assert sorted(x["id"] for x in m["k"]["teile"]) == sorted(LEISTE + ["btnBack"]), (fall, m)
+                pruefen(m["k"], eine_zeile=False)
+                assert max(m["zahlen"]) <= 0.5, (fall, "Zahl ragt aus der Pille", m)
+                assert m["knapp"] or m["wort"] <= 0, (fall, "Wort abgeschnitten", m)
+                pfeile += m["knapp"]
+        assert pfeile > 0
+        assert seite.fehler == []
+    finally:
+        ctx.close()

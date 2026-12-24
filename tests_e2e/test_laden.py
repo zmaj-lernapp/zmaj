@@ -12,6 +12,9 @@ den Knopf nach dem ersten Tipp neu.
 """
 import time
 
+import pytest
+from conftest import Seite
+
 ZUSTAND = """() => ({m: muenzen(), leben: lives.anzahl, schutz: schutz.anzahl,
                     besitz: [...besitz], getragen: getragenRoh()})"""
 SPERRE_VORBEI_MS = 450
@@ -196,3 +199,43 @@ def test_schutz_im_laden_springt_zum_schutz(seite, heute_stand):
       return {reiter: ladenReiter, ware: w.dataset.w, sichtbar: r.top >= 0 && r.bottom <= innerHeight}; }""")
     assert z == {"reiter": "vorrat", "ware": "schutz", "sichtbar": True}, z
     assert seite.fehler == []
+
+
+# Jedes Wort auf den sechs Kacheln: steht es in einer Zeile und ganz in der Kachel?
+WAHL_WORTE = """() => [...document.querySelectorAll('#ladenWaren .wahl > span')].map(s => {
+  const n = s.firstChild, k = s.parentElement.getBoundingClientRect(), w = [];
+  for(const m of n.data.matchAll(/\\S+/g)){ const g = document.createRange();
+    g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length);
+    const r = [...g.getClientRects()];
+    w.push([m[0], new Set(r.map(x => Math.round(x.top))).size, Math.max(...r.map(x => x.right)) - k.right]); }
+  return {w, grad: parseFloat(getComputedStyle(s).fontSize), links: k.left, oben: k.top}; })"""
+
+
+@pytest.mark.parametrize("breite,prozent", [(320, 100), (320, 130), (360, 130), (360, 200)])
+def test_namen_der_bereiche_brechen_nicht_im_wort(browser, basis, heute_stand, breite, prozent):
+    """Durchsicht 2.2 (24.12.2026): bei grosser Systemschrift stand auf der
+    ersten Kachel "Auffuell/en", auf Schwedisch noch bei 360 Punkten
+    "Pafyllnin/g". Jetzt wird die Schrift in allen sechs gleich kleiner, bis
+    das laengste Wort passt; drei nebeneinander bleiben es, und bei normaler
+    Schrift aendert sich nichts."""
+    ctx = browser.new_context(viewport={"width": breite, "height": 780}, locale="de-DE", service_workers="block",
+                              device_scale_factor=2, is_mobile=True, has_touch=True, reduced_motion="reduce")
+    try:
+        ctx.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
+          document.documentElement.style.cssText += ';text-size-adjust:%d%%;-webkit-text-size-adjust:%d%%'; });"""
+                            % (prozent, prozent))
+        seite = Seite(ctx.new_page(), basis)
+        for sprache in ("de", "en", "tr", "sv", "nl", "nb", "da", "fr"):
+            seite.starten(sprache=sprache, stand=heute_stand())
+            seite.js("() => document.fonts.ready.then(() => { stilleBitte(); showLaden(); })")
+            m = seite.js(WAHL_WORTE)
+            assert len(m) == 6 and len({round(k["oben"]) for k in m}) == 2, (sprache, m)
+            for k in m:
+                for wort, zeilen, ueber in k["w"]:
+                    assert zeilen == 1 and ueber <= 0, (sprache, wort, m)
+            assert len({k["grad"] for k in m}) == 1, (sprache, "ungleich gross", m)
+            if prozent == 100:
+                assert not seite.js("() => [...document.querySelectorAll('#ladenWaren .wahl > span')].some(s => s.style.fontSize)"), sprache
+        assert seite.fehler == []
+    finally:
+        ctx.close()

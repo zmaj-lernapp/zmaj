@@ -235,8 +235,9 @@ function testKnopf(n){
    Steht die Zuruecktaste mit in der Leiste (iPhone, Browser), kommt davor
    ein Zwischenschritt (16.11.2026, Offen-Liste 9): passt es mit dem Wort
    nicht, zeigt sie nur den Pfeil (header.knapp, siehe dort im Stil). Erst
-   wenn auch das nicht reicht, gilt header.eng - dann wie bisher mit dem
-   ganzen Wort. Android zeigt die Taste nie, dort aendert sich nichts.
+   wenn auch das nicht reicht, gilt header.eng - mit dem ganzen Wort, wenn
+   es dann neben Herz und Flamme passt, sonst auch dort nur mit dem Pfeil.
+   Android zeigt die Taste nie, dort aendert sich nichts.
    Seit dem 14.12.2026 steht die Flamme auf jeder Seite im Kopf (Ajdin:
    "bei den Einstellungen sind auch nicht alle oben da also Herzen Streak
    usw"). Damit es bei 320 Punkten in einer Zeile bleibt, kommt vor
@@ -248,11 +249,11 @@ function kopfEng(){
   const h = document.querySelector('header');
   if(!h || !h.offsetParent) return;
   h.classList.remove('eng', 'knapp', 'dicht');
-  const passt = () => {
+  const passt = spalten => {
     /* So viele Spalten wie sichtbare Teile: die Flamme steht als vierter
        Teil mit drin (Design 1.6, seit dem 14.12.2026 auf jeder Seite). */
     const teile = [...h.children].filter(e => getComputedStyle(e).display !== 'none').length;
-    h.style.gridTemplateColumns = 'repeat(' + Math.max(3, teile) + ', auto)'; h.style.width = 'max-content';
+    h.style.gridTemplateColumns = 'repeat(' + (spalten || Math.max(3, teile)) + ', auto)'; h.style.width = 'max-content';
     const noetig = h.offsetWidth;
     h.style.gridTemplateColumns = ''; h.style.width = '';
     return noetig <= h.offsetWidth;
@@ -267,9 +268,18 @@ function kopfEng(){
   if(passt()) return;
   h.classList.remove('knapp', 'dicht');
   h.classList.add('eng');
-  /* Zweizeilig und immer noch zu breit: dann nur der Pfeil. Bei doppelter
-     Schrift ragte "← Tillbaka" 8 px hinaus (Durchsicht 24.12.2026). */
-  if(zurueck && zurueck.style.display !== 'none' && h.scrollWidth > h.clientWidth) h.classList.add('knapp');
+  /* Zweizeilig, und die erste Zeile (Herz, Flamme, Knoepfe: drei Spalten)
+     ist immer noch zu breit: dann nur der Pfeil, danach die knapperen
+     Luecken. Bis zum 24.12.2026 zaehlte hier nur, ob etwas ueber den Rand
+     ragt - das Raster gab aber vorher nach, und die Flamme lag auf dem
+     Herz: bei 320 Punkten auf Daenisch 37 px, die Zahl der Leben war
+     verdeckt; mit grosser Schrift noch bei 390 (Durchsicht 2.2, F3). */
+  if(passt(3)) return;
+  if(zurueck && zurueck.style.display !== 'none'){
+    h.classList.add('knapp');
+    if(passt(3)) return;
+  }
+  h.classList.add('dicht');
 }
 window.addEventListener('resize', kopfEng);
 if(document.fonts) document.fonts.ready.then(kopfEng);
