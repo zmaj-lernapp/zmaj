@@ -57,7 +57,6 @@ CSS_ENTWURF = [
     '.kastenkopf .stern.v1:active{transform:scale(.92)}',
     '#sternBox h2{display:flex; align-items:center; gap:7px}',
     '#sternBox h2 .sternsym{flex:none; color:var(--muted); position:relative; top:-1px}',
-    '.topfleer .sternsym{display:inline-block; vertical-align:-3.5px; margin:0 1px; color:var(--muted)}',
     # Versteckt haelt er seinen Platz; !important gegen [hidden]{display:none !important}
     '.kastenkopf .stern[hidden]{display:flex !important; visibility:hidden}',
 ]

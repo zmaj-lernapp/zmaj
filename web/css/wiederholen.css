@@ -7,7 +7,6 @@
   .topfzahl{font-family:var(--font-ui); font-weight:800; font-size:48px; line-height:1;
     letter-spacing:-1px; color:var(--primary); text-align:center; margin:16px 0 2px}
   .topfwort{text-align:center; font-weight:800; color:var(--muted); font-size:13px; margin-bottom:4px}
-  .topfleer{font-size:14px; line-height:1.6; color:var(--muted); margin-top:12px}
 
   /* ---- Stern: eine Aufgabe markieren (19.10.2026) ----
      Ajdins Wahl aus dem Entwurf vom 19.10.2026: Variante 1 "Ring". Rund,
@@ -108,5 +107,4 @@
      vertical-align -3.5px im Satz, die Zeilenhoehe bleibt. */
   #sternBox h2{display:flex; align-items:center; gap:7px}
   #sternBox h2 .sternsym{flex:none; color:var(--muted); position:relative; top:-1px}
-  .topfleer .sternsym{display:inline-block; vertical-align:-3.5px; margin:0 1px; color:var(--muted)}
 

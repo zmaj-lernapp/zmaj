@@ -122,13 +122,6 @@
   .kband .kname.lang{font-size:15px}
   .kband .kzahl{flex:none; font:800 15px var(--k-titel); background:hsl(200 45% 12% / .32); border-radius:10px; padding:4px 10px; white-space:nowrap}
 
-  /* ---- "Heute": drei Punkte fuer die drei Tagesaufgaben ---- */
-  .kheute-knopf{display:none}
-  .kheute-knopf .sym{--sg:1.4em}
-  .kheute-knopf span{margin-right:2px}
-  .kheute-knopf i{width:9px; height:9px; border-radius:50%; background:var(--k-erhaben); box-shadow:inset 0 0 0 1.5px var(--k-linie)}
-  .kheute-knopf i.voll{background:var(--k-richtig); box-shadow:none}
-
   /* ---- Die Karte ---- */
   .kartefeld{display:none}
   body.kartaKarte .kartefeld{display:block; margin:0 -12px; border-radius:0}
@@ -232,8 +225,6 @@
   .kherzen{display:flex; gap:10px; margin:16px 0 14px}
   .kherzen img{width:40px; height:40px; object-fit:contain}
   .kherzen img.leer{filter:grayscale(1) opacity(.3)}
-  /* "Heute": die Tagesaufgaben aus #questBox */
-  .kheute .qkopf{font:800 22px var(--k-titel)}
 
   /* Das Blatt mit der Liste der Sektionen ist am 14.12.2026 weggefallen */
 
@@ -289,14 +280,6 @@
   body.karta:not(.kartaKarte) #weiterKnopf{position:relative; left:auto; bottom:auto; transform:none; flex:1; min-width:0; width:auto;
     height:60px; margin:0; padding:0 16px; border:0; border-radius:16px; background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
     font:800 18px var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  body.karta:not(.kartaKarte) .kheute-knopf:not([hidden]){display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-    position:relative; width:auto; min-width:104px; max-width:42%; flex:none; margin:0; padding:4px 6px; border:0; border-radius:16px;
-    background:var(--k-karte); box-shadow:var(--k-schatten); font:800 12px var(--font-ui); color:var(--k-text2); cursor:pointer}
-  .kheute-knopf .kz-wort, .kheute-knopf .kz-punkte{display:flex; align-items:center; gap:4px}
-  /* grosse Systemschrift: das Wort kuerzt sich, statt die Seite zu verbreitern */
-  .kheute-knopf .kz-wort{max-width:100%; min-width:0}
-  .kheute-knopf .kz-wort > span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .kheute-knopf .kz-wort .sym{--sg:1.5em}
 
   /* ---- Reiter A1-C1 ueber der Liste ---- */
   body.karta .kstufen{margin:0 0 10px}
@@ -316,11 +299,6 @@
   .kstufe-hinweis .kbl-knopf{margin-top:6px; background:var(--k-petrol); color:#fff}
 
   /* ---- Sektionen als Karten mit einem Stueck Landschaft ---- */
-  .ksek{position:relative; display:block; width:100%; min-height:92px; margin:0 0 10px; padding:0; border:0; border-radius:18px;
-    background:var(--k-karte); box-shadow:var(--k-schatten); color:var(--k-text); text-align:left; cursor:pointer;
-    font:inherit; -webkit-tap-highlight-color:transparent}
-  .ksek:focus-visible{outline:3px solid var(--k-gelb); outline-offset:2px}
-  .ksbilder{position:absolute; inset:0; border-radius:18px; overflow:hidden; pointer-events:none}
   .ksbild{position:absolute; right:0; top:0; width:62%; height:100%; object-fit:cover; display:block}
   .ksbild.nacht{display:none}
   @media (prefers-color-scheme: dark){
@@ -329,35 +307,11 @@
   }
   :root[data-theme="dark"] .ksbild.tag{display:none}
   :root[data-theme="dark"] .ksbild.nacht{display:block}
-  .ksblende{position:absolute; inset:0; background:linear-gradient(90deg, var(--k-karte) 0%, var(--k-karte) 40%,
-    color-mix(in srgb, var(--k-karte) 70%, transparent) 55%, transparent 80%)}
-  .kst{position:relative; z-index:1; display:block; width:64%; padding:12px 0 12px 14px}
-  .kst small{display:block; font:800 10px var(--font-ui); color:var(--k-text3); letter-spacing:.03em; text-transform:uppercase;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .kst b{display:block; font:800 17px/1.15 var(--k-titel); margin:2px 0 8px; overflow-wrap:anywhere}
-  .ksbar{display:flex; align-items:center; gap:10px}
-  .ksb{display:block; width:120px; max-width:70%; height:8px; border-radius:4px; background:var(--k-erhaben); overflow:hidden}
-  .ksb i{display:block; height:100%; background:var(--k-petrol); border-radius:4px}
-  .ksz{font:800 11px var(--font-ui); color:var(--k-text3)}
-  .ksek.jetzt{box-shadow:0 0 0 3px var(--k-petrol), var(--k-schatten)}
-  .ksek.jetzt .ksb i{background:var(--k-gelb)}
-  .kspin{position:absolute; z-index:2; right:12px; bottom:10px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
-    background:var(--k-karte); color:var(--k-petrol); box-shadow:0 0 0 3px #fff, var(--k-schatten); font:800 15px var(--k-titel)}
-  :root[data-theme="dark"] .kspin{color:var(--k-petrol-dunkel)}
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .kspin{color:var(--k-petrol-dunkel)} }
-  .kspin .sym{--sg:min(1.34em, 20px)}
-  .ksek.jetzt .kspin{background:var(--k-gelb); color:var(--k-gelb-text)}
-  .ksek.fertig .kspin{background:var(--k-petrol)}
-  .ksek.zu .kspin img{opacity:.55}
-  .ksek.zu .ksbild{filter:grayscale(.85) brightness(1.05); opacity:.8}
-  .ksek.zu .kst b{color:var(--k-text2)}
 
   /* ---- Die offene Karte: Band mit Pfeil zurueck ---- */
   body.kartaKarte .kbandzeile{position:sticky; top:calc(var(--k-kopf-oben) + var(--k-kopf-hoch) + 8px + env(safe-area-inset-top, 0px)); z-index:25;
     display:flex; gap:8px; margin:0 0 8px}
   body.kartaKarte .kbandzeile .kband{position:static; flex:1; min-width:0; margin:0}
-  .kzurueck{flex:none; display:grid; place-items:center; width:52px; border:0; border-radius:16px; background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
-    cursor:pointer; padding:0}
   body.karta:not(.kartaKarte) .kartefeld{display:none}
   /* Keine feste Mindesthoehe 0 mehr: die Reiter ueber den Bildkarten
      halten die Seite mit #wordsHome.style.minHeight still (stufeWaehlen,
@@ -382,11 +336,6 @@
   body.karta #pfad .festgruss b{color:#fff; font:800 19px/1.1 var(--k-titel); padding:0}
   body.karta #pfad .festgruss span{color:hsl(0 0% 100% / .88); padding:0; font:800 11px var(--font-ui)}
   body.karta #pfad .festgruss .fchips{display:flex; gap:6px; flex:none}
-  body.karta #pfad .festgruss .fchip{display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:54px;
-    padding:5px 7px; border-radius:12px; background:hsl(0 0% 0% / .25); color:#fff; font:800 10px/1.25 var(--font-ui); text-align:center}
-  body.karta #pfad .festgruss .fchip b{font:800 16px/1.1 var(--k-titel)}
-  body.karta #pfad .festgruss .fchip.geschafft{background:hsl(48 95% 55% / .9); color:hsl(35 60% 22%)}
-  body.karta #pfad .festgruss .fchip.geschafft b{color:hsl(35 60% 22%)}
   /* Das Winterbild im Band (24.12.2026, Ajdin zum Entwurf: "Passt so"). Links
      bleibt es rot, dort steht die Schrift. */
   body.karta[data-fest="weihnachten"] #pfad .festgruss{background:linear-gradient(90deg, hsl(355 58% 38%) 38%, transparent 92%), url(../karten/fest_weihnachten.webp) 50% 70% / 150% auto}
@@ -448,7 +397,7 @@
     :root:not([data-theme="light"]) body[data-fest="weihnachten"] .fstonung{background:linear-gradient(hsl(225 40% 12% / .82), hsl(225 35% 14% / .9))}
     :root:not([data-theme="light"]) body[data-fest="ostern"] .fstonung{background:linear-gradient(hsl(140 25% 12% / .84), hsl(150 20% 13% / .9))}
     :root:not([data-theme="light"]) body[data-fest="bajram"] .fstonung{background:linear-gradient(hsl(260 30% 12% / .8), hsl(270 25% 12% / .9))}
-    :root:not([data-theme="light"]) body[data-fest="weihnachten"] :is(header, .festgruss, .kzeile, .ksek, .kheute-karte)::after{filter:brightness(.88)}
+    :root:not([data-theme="light"]) body[data-fest="weihnachten"] :is(header, .festgruss, .kzeile, .kheute-karte)::after{filter:brightness(.88)}
     :root:not([data-theme="light"]) .festseite .verweht{filter:drop-shadow(0 -2px 2px hsl(210 30% 10% / .5)) brightness(.86)}
     :root:not([data-theme="light"]) body[data-fest="halloween"] .fsbild.tag{display:none}
     :root:not([data-theme="light"]) body[data-fest="halloween"] .fsbild.nacht{display:block}
@@ -456,7 +405,7 @@
   :root[data-theme="dark"] body[data-fest="weihnachten"] .fstonung{background:linear-gradient(hsl(225 40% 12% / .82), hsl(225 35% 14% / .9))}
   :root[data-theme="dark"] body[data-fest="ostern"] .fstonung{background:linear-gradient(hsl(140 25% 12% / .84), hsl(150 20% 13% / .9))}
   :root[data-theme="dark"] body[data-fest="bajram"] .fstonung{background:linear-gradient(hsl(260 30% 12% / .8), hsl(270 25% 12% / .9))}
-  :root[data-theme="dark"] body[data-fest="weihnachten"] :is(header, .festgruss, .kzeile, .ksek, .kheute-karte)::after{filter:brightness(.88)}
+  :root[data-theme="dark"] body[data-fest="weihnachten"] :is(header, .festgruss, .kzeile, .kheute-karte)::after{filter:brightness(.88)}
   :root[data-theme="dark"] .festseite .verweht{filter:drop-shadow(0 -2px 2px hsl(210 30% 10% / .5)) brightness(.86)}
   :root[data-theme="dark"] body[data-fest="halloween"] .fsbild.tag{display:none}
   :root[data-theme="dark"] body[data-fest="halloween"] .fsbild.nacht{display:block}
@@ -518,7 +467,7 @@
     --font-display:var(--k-titel);
   }
   body{background:var(--k-grund)}
-  .card, .section, .level, #levelHome details, .tbox{box-shadow:var(--k-schatten)}
+  .card, .section, .level, #levelHome details{box-shadow:var(--k-schatten)}
   :is(.card, .section, .level, #levelHome details){border-color:transparent; border-radius:18px}
   .big{font-weight:800}
   .sentence{font-weight:700}
@@ -565,11 +514,7 @@
   }
   :root[data-theme="dark"] :is(.kartefeld.winter .kbild, .ksbild.winter, .lvbild.winter .ksbild){filter:brightness(.6) saturate(.8) hue-rotate(8deg)}
   .ksbild.winter{display:block}
-  /* Karte oeffnen: erst das Bild, dann ploppen die Level nacheinander auf */
-  @keyframes stationPlopp{0%{scale:0; opacity:0} 70%{scale:1.18; opacity:1} 100%{scale:1}}
 
-  /* Ohne Weitermachen (nichts offen) traegt "Ziele" die ganze Zeile */
-  body.karta .kzeile:has(> #weiterKnopf[style*="none"]) .kheute-knopf:not([hidden]){flex:1; max-width:none; flex-direction:row; gap:14px; height:48px}
   body[data-fest="weihnachten"].karta:not(.kartaKarte) .kzeile:has(> #weiterKnopf[style*="none"])::after{display:none}
 
   /* Lektion und Test: bis 13.12.2026 stand hier ein Stueck der Sektionskarte
@@ -591,9 +536,6 @@
      oben hin"), die Serienkarte und die Liste der Sektionen sind weg. */
   body.karta .obenreihe, body.karta .kliste{display:none !important}
   body.kartaKarte .kbandzeile .kband{margin:0}
-  body.kartaKarte .kbandzeile .kheute-knopf:not([hidden]){display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-    flex:none; position:relative; min-width:84px; max-width:40%; margin:0; padding:4px 10px; border:0; border-radius:16px;
-    background:var(--k-karte); box-shadow:var(--k-schatten); font:800 12px var(--font-ui); color:var(--k-text2); cursor:pointer}
   /* Die Stuecke sind nahtlos gemalt und stehen dicht untereinander (seit
      12.12.2026 ohne Ueberlappen). Flex statt Block, damit die Raender nicht
      durch die leeren Schild-Zeilen (.kgrenze) hindurch zusammenfallen.
@@ -603,7 +545,6 @@
     padding-bottom:calc(var(--k-unten) + 100px + env(safe-area-inset-bottom, 0px))}
   .kartefeld .kstueck{flex:none}
   .kartefeld .kbilder{content-visibility:auto}
-  .kstueck.spiegel .kbild{transform:scaleX(-1)}
   .kbild.winter{display:block}
   /* Nachts: wo noch kein gemaltes Nachtbild da ist, das Tagbild in Blau */
   @media (prefers-color-scheme: dark){
@@ -953,7 +894,6 @@
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"]::before{background-color:hsl(0 0% 100% / .14)}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wt, body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wd{color:#fff !important}
   body:not(.vorAnmeldung) #ladenWaren .ware[data-w="voll"] .wd{opacity:.85}
-  body:not(.vorAnmeldung) #ladenWahl .sprachkopf{border-radius:14px; border:0; box-shadow:0 3px 0 hsl(230 20% 50% / .14); background:var(--k-karte); font:800 16px var(--k-titel)}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege{display:grid; grid-template-columns:58px 1fr; align-items:center; column-gap:12px; row-gap:12px}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege::before{align-self:center}
   body:not(.vorAnmeldung) #ladenWaren .ware.zweiwege .kaufwege{grid-column:1 / -1; margin:0; display:grid; grid-template-columns:minmax(96px, auto) minmax(0, 1fr); gap:10px; width:100%}
@@ -978,7 +918,6 @@
      44 px Inhalt: 63 bzw. 72 px; hier 72 px Inhalt: 96 bzw. 110 - mit 103
      stiessen Kopfhoerer und Ohrenschuetzer an den Rand des Kastens). */
   body:not(.vorAnmeldung) #ladenWaren > .ladenteil{margin:10px 2px -2px; font:800 21px/1.2 var(--k-titel); color:var(--k-text); -webkit-tap-highlight-color:transparent}
-  body:not(.vorAnmeldung) #ladenWaren > .ladengruppe{margin:0 2px -4px; font:800 15px/1.2 var(--font-ui); color:var(--k-text2)}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware{flex-direction:column; align-items:stretch; justify-content:flex-start; gap:8px; padding:12px; text-align:center}
   body:not(.vorAnmeldung) #ladenWaren > .ladenraster > .ware::before{align-self:center; width:96px; height:96px; border-radius:20px}
@@ -1047,15 +986,15 @@
     --l-ok-rand:hsl(145 42% 52%); --l-ok-grund:hsl(135 48% 92%); --l-ok-text:hsl(146 60% 24%);
     --l-no-rand:hsl(4 62% 64%); --l-no-grund:hsl(5 80% 95%); --l-no-text:hsl(3 64% 38%);
     --l-herz-text:hsl(3 66% 40%);
-    --l-blase-rand:var(--k-erhaben); --l-laut:hsl(200 42% 93%); --l-laut-rand:hsl(200 30% 80%);
+    --l-blase-rand:var(--k-erhaben); --l-laut:hsl(200 42% 93%);
     --l-stern-grund:hsl(40 28% 85%);   /* Stern-Scheibe (--bg): mind. 1,25:1 zur Karte, test_stern */
     /* 14.12.2026: die Aufgabe steht wieder in einer Karte (Kante unten wie
        die Kacheln), die Sprechblase leicht petrol getoent */
     --l-karte-kante:hsl(40 28% 86%); --l-karte-schatten:0 10px 26px hsl(30 30% 25% / .10);
     --l-blase-grund:hsl(200 42% 96%); --l-blase-linie:hsl(200 28% 84%);
   }
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--l-balken:hsl(194 46% 52%); --l-balken-kante:hsl(197 46% 37%); --l-knopf-kante:hsl(200 40% 16%); --l-wahl-rand:hsl(195 45% 58%); --l-wahl-grund:hsl(200 30% 22%); --l-ok-rand:hsl(145 40% 46%); --l-ok-grund:hsl(150 30% 18%); --l-ok-text:hsl(140 55% 76%); --l-no-rand:hsl(4 58% 58%); --l-no-grund:hsl(4 30% 19%); --l-no-text:hsl(4 85% 80%); --l-herz-text:hsl(4 85% 74%); --l-blase-rand:hsl(203 22% 30%); --l-laut:hsl(200 26% 25%); --l-laut-rand:hsl(200 22% 36%); --l-stern-grund:var(--k-erhaben); --l-karte-kante:hsl(205 34% 7%); --l-karte-schatten:0 10px 26px hsl(230 40% 3% / .35); --l-blase-grund:hsl(201 27% 23%); --l-blase-linie:hsl(201 22% 31%)} }
-  :root[data-theme="dark"]{--l-balken:hsl(194 46% 52%); --l-balken-kante:hsl(197 46% 37%); --l-knopf-kante:hsl(200 40% 16%); --l-wahl-rand:hsl(195 45% 58%); --l-wahl-grund:hsl(200 30% 22%); --l-ok-rand:hsl(145 40% 46%); --l-ok-grund:hsl(150 30% 18%); --l-ok-text:hsl(140 55% 76%); --l-no-rand:hsl(4 58% 58%); --l-no-grund:hsl(4 30% 19%); --l-no-text:hsl(4 85% 80%); --l-herz-text:hsl(4 85% 74%); --l-blase-rand:hsl(203 22% 30%); --l-laut:hsl(200 26% 25%); --l-laut-rand:hsl(200 22% 36%); --l-stern-grund:var(--k-erhaben); --l-karte-kante:hsl(205 34% 7%); --l-karte-schatten:0 10px 26px hsl(230 40% 3% / .35); --l-blase-grund:hsl(201 27% 23%); --l-blase-linie:hsl(201 22% 31%)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--l-balken:hsl(194 46% 52%); --l-balken-kante:hsl(197 46% 37%); --l-knopf-kante:hsl(200 40% 16%); --l-wahl-rand:hsl(195 45% 58%); --l-wahl-grund:hsl(200 30% 22%); --l-ok-rand:hsl(145 40% 46%); --l-ok-grund:hsl(150 30% 18%); --l-ok-text:hsl(140 55% 76%); --l-no-rand:hsl(4 58% 58%); --l-no-grund:hsl(4 30% 19%); --l-no-text:hsl(4 85% 80%); --l-herz-text:hsl(4 85% 74%); --l-blase-rand:hsl(203 22% 30%); --l-laut:hsl(200 26% 25%); --l-stern-grund:var(--k-erhaben); --l-karte-kante:hsl(205 34% 7%); --l-karte-schatten:0 10px 26px hsl(230 40% 3% / .35); --l-blase-grund:hsl(201 27% 23%); --l-blase-linie:hsl(201 22% 31%)} }
+  :root[data-theme="dark"]{--l-balken:hsl(194 46% 52%); --l-balken-kante:hsl(197 46% 37%); --l-knopf-kante:hsl(200 40% 16%); --l-wahl-rand:hsl(195 45% 58%); --l-wahl-grund:hsl(200 30% 22%); --l-ok-rand:hsl(145 40% 46%); --l-ok-grund:hsl(150 30% 18%); --l-ok-text:hsl(140 55% 76%); --l-no-rand:hsl(4 58% 58%); --l-no-grund:hsl(4 30% 19%); --l-no-text:hsl(4 85% 80%); --l-herz-text:hsl(4 85% 74%); --l-blase-rand:hsl(203 22% 30%); --l-laut:hsl(200 26% 25%); --l-stern-grund:var(--k-erhaben); --l-karte-kante:hsl(205 34% 7%); --l-karte-schatten:0 10px 26px hsl(230 40% 3% / .35); --l-blase-grund:hsl(201 27% 23%); --l-blase-linie:hsl(201 22% 31%)}
   /* Die Karte bleibt im Dokument (renderChoice misst an ihr). Ohne Aufgabe
      (Ergebnis, "Keine Leben mehr") traegt sie nichts: kein Grund, kein
      Rand, kein Schatten. Mit Aufgabe ist sie seit dem 14.12.2026 wieder ein
@@ -1746,11 +1685,6 @@
   .kziele{display:none}
   body.karta:not(.kartaKarte) .kziele{display:block; position:relative; margin-top:56px}
   body.kartaKarte .kziele, body.kartaKarte #heuteKnopf{display:none !important}
-  body.karta:not(.kartaKarte) .kziele .kheute-knopf:not([hidden]){display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:12px;
-    width:100%; max-width:none; min-width:0; height:56px; padding:0 112px 0 14px; border-radius:18px; font:800 17px var(--k-titel); color:var(--k-text)}
-  body.karta:not(.kartaKarte) .kziele .kheute-knopf .kz-wort .sym{--sg:min(1.8em, 30px)}
-  body.karta:not(.kartaKarte) .kziele .kheute-knopf .kz-punkte{gap:6px; margin-left:auto}
-  body.karta:not(.kartaKarte) .kziele .kheute-knopf .kz-punkte i{width:12px; height:12px}
   .kzmaj{position:absolute; right:10px; bottom:18px; width:100px; height:100px; z-index:3; pointer-events:none}
   .kzmaj #zmajHome.aufziele{position:static; width:100px; height:100px; margin:0; flex:none; filter:drop-shadow(0 4px 4px hsl(204 40% 10% / .28))}
   body.kartaKarte .kzmaj{display:none}
@@ -1797,7 +1731,6 @@
      es verschwomen und fehlerhaft"): den Boden gibt es nur noch ab A2, mit
      dem echten Ende des Reiters davor (karteZeichnen), Masse unten. */
   .kboden{flex:none; position:relative; overflow:hidden}
-  .kboden-bild{position:relative; width:100%}
 
   /* ---- Ziele offen (13.12.2026) ----
      Ajdin: "mach die Ziele auf das man die wieder direkt sieht". Eine Karte

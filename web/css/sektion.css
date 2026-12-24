@@ -99,67 +99,8 @@
                 box-shadow .55s ease, fill .55s ease !important;
   }
 
-  /* ---- Auf- und Zuklappen ----
-     Es ist immer genau eine Sektion offen. Die anderen zeigen nur ihren
-     Kopf. Das kuerzt den Lernpfad von fast viertausend Pixeln auf gut
-     einen Bildschirm und macht das Aufklappen zu der Geste, an der die
-     Farbe der App haengt. */
-  .skopf{cursor:pointer; -webkit-user-select:none; user-select:none;
-         position:relative; padding-right:24px}
-  /* Das Dreieck ist gezeichnet, nicht als Zeichen gesetzt. Als Schriftzeichen
-     kam es je nach Geraet als duenner Strich heraus. Aus vier Raendern
-     gebaut sieht es ueberall gleich aus.
-     Es dreht sich, statt dass zwei Formen getauscht werden: so ist die
-     Bewegung sichtbar. */
-  .skopf::after{content:''; position:absolute; right:2px; top:10px;
-                width:0; height:0; border:6px solid transparent;
-                border-top-color:var(--muted); transition:transform .25s}
-  .section:not(.zu) > .skopf::after{transform:rotate(180deg)}
-  .skopf:focus-visible{outline:3px solid var(--accent); outline-offset:3px;
-                       border-radius:8px}
-  /* Eingeklappt faellt die Beschreibung weg, nicht nur die Level: sonst
-     waere der Kopf immer noch drei Zeilen hoch. */
-  .section.zu > .skopf .desc, .section.zu .levels{display:none}
-  .section.zu{padding-bottom:14px}
-
-  .section.sek1, .section.sek2, .section.sek3, .section.sek4, .section.sek5, .section.sek6, .section.sek7, .section.sek8, .section.sek9{ position:relative }
-  /* Der Streifen laeuft von der eigenen Farbe in die der naechsten Sektion.
-     Scrollt man den Lernpfad hinunter, gehen die Farben ineinander ueber,
-     statt hart zu springen. Bei der letzten bleibt er einfarbig, dafuer
-     sorgt renderPath().
-     Ein Rahmen kann keinen Verlauf tragen, deshalb ein eigenes Element.
-     Es liegt zwei Pixel weiter links und oben, damit es den Rahmen der
-     Karte an dieser Seite ueberdeckt statt neben ihm zu stehen. */
-  .section.sek1::before, .section.sek2::before, .section.sek3::before, .section.sek4::before, .section.sek5::before, .section.sek6::before, .section.sek7::before, .section.sek8::before, .section.sek9::before{
-    content:''; position:absolute; left:-2px; top:-2px; bottom:-2px; width:5px;
-    border-radius:var(--radius) 0 0 var(--radius);
-    background:linear-gradient(180deg, var(--sek), var(--sek-next, var(--sek)));
-  }
-  .section.sek1{--sek:var(--sek1)}
-  .section.sek2{--sek:var(--sek2)}
-  .section.sek3{--sek:var(--sek3)}
-  .section.sek4{--sek:var(--sek4)}
-  .section.sek5{--sek:var(--sek5)}
-  .section.sek6{--sek:var(--sek6)}
-  .section.sek7{--sek:var(--sek7)}
-  .section.sek8{--sek:var(--sek8)}
-  .section.sek9{--sek:var(--sek9)}
-  /* Bis zum 26.09.2026 stand hier opacity:.6 - die gesperrten Sektionen
-     waren also zu 40 Prozent durchsichtig, und der Grund schien hindurch.
-     Der Tester am selben Tag: "weil die Boxen durchsichtig sind mischt
-     sich ihr Dunkelgrau mit dem Hintergrund und deshalb wirken die Farben
-     so matt". Er hatte recht, und opacity faerbt ausserdem alles mit -
-     Schrift, Rahmen, Balken.
-     Jetzt bleibt der Kasten blickdicht, und gesperrt wird ueber die Farbe
-     gesagt: gedaempfte Schrift, blasserer Rand. */
-  .section.locked{border-color:var(--primary-soft)}
-  .section.locked h2, .section.locked .skopf::after{color:var(--muted)}
-  .section.locked .sbar i{background:var(--muted)}
   .section h2{font-family:var(--font-ui); font-weight:800; font-size:18px; margin:0 0 2px; color:var(--sek, var(--primary))}
   .section .desc{font-size:13px; color:var(--muted); margin-bottom:10px}
-  .section .sbar{height:8px; background:var(--primary-soft); border-radius:99px; overflow:hidden; margin-bottom:6px}
-  .section .sbar i{display:block; height:100%; background:var(--sek, var(--accent)); width:0; transition:width .4s}
-  .section .scap{font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:700}
   /* ---- Stufen-Reiter A1 bis C1 (13.11.2026) ----
      Nach dem Entwurf reiter_mock.png: fuenf gleich breite Kaesten, oben die
      Stufe gross, darunter der Stand, unten ein duenner Balken. Der gewaehlte
@@ -207,8 +148,6 @@
   .reiterzu h2{color:var(--primary)}
   .reiterzu .txt{font-size:14px; color:var(--muted); font-weight:700; margin:4px 0 12px}
   .reiterzu .btn{width:100%; margin:0}
-  .reiterzu .regel{font-size:12px; color:var(--muted); font-weight:700; margin-top:8px}
-  .reiterzu .regel:empty{display:none}
   .node{
     display:flex; align-items:center; gap:14px; width:100%; text-align:left;
     border:0; background:transparent; color:var(--ink); font-family:inherit; padding:10px 2px; cursor:pointer;
@@ -250,8 +189,6 @@
      statt abzukuerzen: "Langue administrative" neben "A faire maintenant"
      bei 360 px stand sonst als "Langue admini..." da. Bei normaler Schrift
      kommt das nur dort vor. */
-  .node .label.mitstufe .luecke{font-size:0; word-spacing:8px}
-  .node .label.mitstufe .stufe{margin-left:0; max-width:100%; text-align:center}
   .node .tipp{font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .node .mini{height:5px; background:var(--primary-soft); border-radius:99px; margin-top:6px; overflow:hidden; width:120px; max-width:100%}
   .node .mini i{display:block; height:100%; background:var(--accent); width:0}
