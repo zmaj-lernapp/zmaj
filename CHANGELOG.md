@@ -23,6 +23,9 @@ are in the Play Store listing. Format:
   most every ten minutes (before: once a day). Two devices used at the same moment
   no longer overwrite each other: a device only writes if nobody else has written
   since it last looked, otherwise it merges first.
+- If a device loses its saved progress but is still signed in, it now loads the
+  backup and merges instead of overwriting it with an empty state. Signing out or
+  deleting the account still clears the device.
 
 ### After 1.5 (goes out with 1.6)
 

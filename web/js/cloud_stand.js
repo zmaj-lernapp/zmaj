@@ -269,6 +269,34 @@ function cloudFingerabdruck(stand){
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
 }
+/* Der Lernstand dieses Geraets ist weg, die Anmeldung aber noch da
+   (Durchsicht 24.12.2026): zmaj_stand fehlt oder ist abgeschnitten, zmaj_cloud
+   nicht. Der Merker sagt dann "was in der Cloud steht, ist von mir", niemand
+   liest es, und der leere Stand kam darueber - aus 1.064 Woertern wurden 0,
+   ohne Meldung, auch in 2.0. Darum gilt das Geraet dann als eben erst
+   angemeldet: Alles, was der Merker ueber den Stand in der Cloud weiss, faellt
+   weg, und der naechste Abgleich liest zuerst und fuehrt zusammen, wie auf
+   einem neuen Handy. offen gehoert dazu (ein eigenes Schreiben ohne Antwort
+   gilt sonst weiter als eigenes), ebenso gelesen und die Zeiten (sonst saehe
+   heute niemand mehr nach). Gemerkt wird es sofort: Ohne Netz lernt man sonst
+   weiter, der Stand ist nicht mehr leer, und beim naechsten Start faellt es
+   nicht mehr auf.
+   Leer, aber lesbar zaehlt nur, wenn zuletzt etwas anderes gesichert wurde
+   (m.fp) - so sieht es aus, wenn 2.0 den leeren Stand schon gespeichert hat.
+   Ein neues Konto ohne Lernen passt zu m.fp und schreibt nicht oefter.
+   Mit Absicht leer wird ein Stand nur beim Abmelden und beim Loeschen des
+   Kontos (standLeeren), und dort ist der Merker vorher weg.
+   Gerufen von loadProgress(), roh ist, was im Geraetespeicher stand. */
+function cloudStandVerloren(roh){
+  const m = cloudMerker();
+  if(!m) return false;
+  const kaputt = !roh || !Array.isArray(roh.gewusst);
+  const leer = !known.size && !passed.size && !read.size && !days.size;
+  if(!kaputt && !(leer && m.fp !== cloudFingerabdruck(standAlsObjekt()))) return false;
+  ['rev', 'fp', 'fremd', 'offen', 'gelesen', 'tag', 'ende', 'zuletzt'].forEach(k => { delete m[k]; });
+  cloudMerkerSetzen(m);
+  return true;
+}
 /* Die Kennung eines Cloud-Stands. Bis zum 28.10.2026 stand hier
    geraetId() + Zeit - dann laege in der Cloud eine Geraete-ID, und das
    Datensicherheits-Formular muesste sie nennen. Fuer "jemand anderes hat
