@@ -291,6 +291,8 @@ function cloudFingerabdruck(stand){
    dem letzten Sichern etwas geaendert, wird darum einmal gelesen und
    zusammengefuehrt, bevor geschrieben wird. Das rev '?' passt zu keinem, das
    Geraet gilt aber nicht als neu - sonst zaehlte sein Serienschutz nicht.
+   Preis: Ein Stern, der noch unter 2.1 ohne Netz wegkam, ist dabei einmal
+   wieder da. Gelerntes geht vor.
    Mit Absicht leer wird ein Stand nur beim Abmelden und beim Loeschen des
    Kontos (standLeeren), und dort ist der Merker vorher weg.
    Gerufen von loadProgress(), roh ist, was im Geraetespeicher stand. */
@@ -973,6 +975,7 @@ async function cloudLoeschen(adapter = cloudAdapter(), optionen){
     try{ ganz = await adapter.loeschen(m, optionen || {}); }
     catch(e){ cloudFehlerGrund = cloudGrund(e); return false; }
     cloudAbmelden();
+    try{ localStorage.removeItem(LOKAL_ZIELE); }catch(e){}   // die Zahl aus der Kontokennung, siehe questSaat()
     return ganz === false ? 'konto bleibt' : true;
   }finally{ cloudLaeuft = false; }
 }

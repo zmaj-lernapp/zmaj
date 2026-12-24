@@ -547,13 +547,15 @@ function standZusammenfuehren(a, b, cloudVorher, erstesMal){
      Serie mit einem Schutz, und mit seiner neueren Zeit war er danach auf
      beiden weg. Darum bekommt jede Seite vor dem Vergleich so viele zurueck,
      wie Tage bei ihr nur gerettet und bei der anderen gelernt sind. Doppelt
-     geht das nicht: Danach steht der Tag ueberall auch bei den Lerntagen. */
+     geht das nicht: Danach steht der Tag ueberall auch bei den Lerntagen.
+     Die eine Millisekunde mehr: Hat ein Geraet mit 2.0 oder 2.1 inzwischen
+     zusammengefuehrt, steht dort dieselbe Zeit mit der kleineren Zahl. */
   const mitUmsonst = (x, y) => {
     const s = objekt(x.schutz);
     if(!s || typeof s.anzahl !== 'number') return x.schutz;
     const eigene = new Set(texte(x.tage)), andere = new Set(texte(y.tage));
     const n = [...new Set(texte(x.frost))].filter(t => !eigene.has(t) && andere.has(t)).length;
-    return n ? {...s, anzahl: Math.max(0, s.anzahl) + n} : x.schutz;
+    return n ? {...s, anzahl: Math.max(0, s.anzahl) + n, zeit: (typeof s.zeit === 'number' && isFinite(s.zeit) ? s.zeit : 0) + 1} : x.schutz;
   };
   const schutzA = mitUmsonst(a, b), schutzB = mitUmsonst(b, a);
   const vomKonto = erstesMal ? zeitWahl(schutzB, null, SCHUTZ_MAX, null) : null;

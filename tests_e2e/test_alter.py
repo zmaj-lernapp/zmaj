@@ -335,6 +335,18 @@ def test_haengt_weiter_hoechstens_zwei_nachfragen(seite, heute_stand):
     assert not _karte(seite) and seite.fehler == []
 
 
+def test_erst_fehler_dann_haengt(seite, heute_stand):
+    """Auch dann hoechstens zwei Nachfragen, und keine nur wegen des Netzes."""
+    _start(seite, heute_stand, {"ok": False})
+    _fertig(seite)
+    seite.js(HAENGT_DANN, "haengt")
+    for soll in (2, 3, 4, 4):
+        seite.page.wait_for_function("() => alterHaengt && !alterFrage", timeout=15000)
+        seite.js("() => window.dispatchEvent(new Event('online'))")
+        assert seite.js(FRAGEN) == soll
+        seite.js(HAENGT_DANN, "haengt")
+
+
 def test_die_spaetere_frage_gilt(seite, heute_stand):
     """Zwei Antworten: Die alte Frage meldet sich erst nach der neuen."""
     _start(seite, heute_stand, ERWACHSEN)

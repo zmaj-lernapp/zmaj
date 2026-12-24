@@ -491,7 +491,7 @@ function altenFortschrittUmschreiben(){
   /* Die Sterne haengen an denselben Kennungen (19.10.2026). Erst
      ausrechnen, dann verknuepfen - mit || liefe es nach einer
      Wort-Umschreibung gar nicht mehr. */
-  const sternNeu = sternUmschreiben(nachWort);
+  const sternNeu = [sternUmschreiben(nachWort), entferntUmschreiben()].includes(true);
   /* Der Fehler-Topf ebenso (22.10.2026). Bis dahin zog hier nur known um,
      und topfAufraeumen() warf "w:salz:so" beim naechsten Oeffnen von
      Wiederholen still weg - ein offener Fehler waere ohne Wiederholung

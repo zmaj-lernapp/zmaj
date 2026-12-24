@@ -160,7 +160,7 @@ function alterNachStart(){
    oder Google offen, und jede weitere Frage oeffnete ein zweites. */
 const alterNochmalFragen = zurueck => {
   if(!skripteDa || document.hidden) return;
-  if(alterGesperrt() || alterFehler){ alterPruefen(); return; }
+  if(alterGesperrt() || (alterFehler && !alterHaengt)){ alterPruefen(); return; }
   if(zurueck && alterHaengt && alterNachgefragt < 2){ alterNachgefragt++; alterPruefen(); }
 };
 document.addEventListener('visibilitychange', ()=> alterNochmalFragen(true));

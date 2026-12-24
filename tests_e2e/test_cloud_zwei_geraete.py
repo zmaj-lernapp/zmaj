@@ -16,13 +16,14 @@ Firebase beantwortet firebase_attrappe.py, kein Byte verlaesst den Rechner.
 """
 import datetime
 import itertools
+import subprocess
 
 import pytest
 from firebase_attrappe import Attrappe
 from test_cloud import MISCHEN, _staende
 from test_cloud_nachsehen import BEREIT, MERKER, VORN, WEG, _fertig, _im_dok, _uhr
 from test_cloud_stand_weg import _beschaedigen, _menge, _mit_viel, _oeffnen
-from test_cloud_verlassen import LERNEN, _anmelden, _mit_20, _update, cloud_20, zweites  # noqa: F401
+from test_cloud_verlassen import FASSUNG_20, LERNEN, WURZEL, _anmelden, _mit_20, _update, cloud_20, zweites  # noqa: F401
 
 LERNTAG = "() => { markToday(); known.add('probe:' + today()); saveProgress(); }"
 SCHUTZ = "() => ({n: schutz.anzahl, frost: frost.size, serie: streak()})"
@@ -31,6 +32,22 @@ MARKIERT = "(k) => [!!stern[k], !!topf[k]]"
 
 def _tag(n):
     return datetime.date.today() - datetime.timedelta(days=n)
+
+
+def _alte_regeln(seite):
+    """Diese Seite fuehrt mit der echten Regel aus stand.js von 2.0 zusammen und
+    kennt entfernt nicht: Dort liegt es unter den fremden Feldern. Gilt bis zum
+    naechsten Laden."""
+    try:
+        roh = subprocess.run(["git", "-C", WURZEL, "show", FASSUNG_20 + ":web/js/stand.js"],
+                             capture_output=True, check=True).stdout.decode("utf-8").replace("\r\n", "\n")
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip("2.0 ist nicht im Git-Verlauf")
+    ab = roh.index("function standZusammenfuehren(")
+    seite.js("""(roh) => { STAND_FELDER.delete('entfernt'); standZusammenfuehren = (0, eval)('(' + roh + ')');
+        const echt = standAlsObjekt, nimm = standUebernehmen;
+        standAlsObjekt = () => { const s = echt(); delete s.entfernt; return Object.assign(s, standFremd); };
+        standUebernehmen = d => { nimm(d); entfernt = {stern: {}, topf: {}}; }; }""", roh[ab:roh.index("\n}\n", ab) + 2])
 
 
 def _auf(seite):
@@ -90,6 +107,34 @@ def test_zweites_geraet_verbraucht_keinen_schutz(seite, zweites, heute_stand, cl
     assert tablet.fehler == [] and handy.fehler == []
 
 
+def test_schutz_gutschrift_haelt_gegen_die_alten_regeln(seite, zweites, heute_stand, cloud_html, cloud_20):  # noqa: F811
+    """Das Handy mit 2.0 hat gestern gelernt, aber nichts hochgeladen. Es fuehrt
+    als Erstes zusammen und schreibt den ausgegebenen Schutz wieder hoch."""
+    handy, tablet, attrappe = zweites, seite, Attrappe()
+    _mit_20(handy, cloud_20)
+    zeit = int(datetime.datetime.combine(_tag(5), datetime.time(9)).timestamp() * 1000)
+    stand = heute_stand(tage=[_tag(i).isoformat() for i in range(31, 1, -1)], gewusst=["probe:alt"],
+                        schutz={"anzahl": 2, "zeit": zeit})
+    _anmelden(handy, cloud_html, attrappe, stand, uhr=(_tag(2), 18))
+    _anmelden(tablet, cloud_html, attrappe, stand, uhr=(_tag(2), 19))
+    _alte_regeln(handy)
+    _uhr(handy, _tag(1), 18)
+    handy.js(LERNTAG)
+    _uhr(tablet, _tag(0), 9)
+    _auf(tablet)
+    assert tablet.js(SCHUTZ)["n"] == 1
+    _uhr(tablet, _tag(0), 9, 30)
+    tablet.js(LERNEN, "probe:tablet")
+    tablet.js(WEG)
+    _fertig(tablet)
+    for n in range(3):
+        for s in (handy, tablet):
+            _uhr(s, _tag(0), 11 + 2 * n)
+            s.js(LERNEN, "probe:%d" % n)
+            _wege(s, _tag(0), 12 + 2 * n)
+    assert [s.js(SCHUTZ) for s in (tablet, handy)] == [{"n": 2, "frost": 1, "serie": 31}] * 2
+
+
 def test_schutz_gutschrift_regeln(seite, heute_stand):
     seite.starten(stand=heute_stand())
     a, b, _ = _staende(seite)
@@ -105,17 +150,19 @@ def test_schutz_gutschrift_regeln(seite, heute_stand):
 
     gelernt = dict(basis, tage=["2026-10-01", g])
     gerettet = dict(basis, frost=[g], schutz={"anzahl": 1, "zeit": 99})
-    assert schutz(gelernt, gerettet) == {"anzahl": 2, "zeit": 99}
+    assert schutz(gelernt, gerettet) == {"anzahl": 2, "zeit": 100}
+    # 2.0 hat inzwischen zusammengefuehrt: gleiche Zeit, kleinere Zahl.
+    assert schutz(gerettet, dict(gelernt, frost=[g], schutz={"anzahl": 1, "zeit": 99})) == {"anzahl": 2, "zeit": 100}
     # Zwei gerettet, einen davon gelernt: einer zurueck.
-    assert schutz(gelernt, dict(basis, frost=[v, g], schutz={"anzahl": 0, "zeit": 99})) == {"anzahl": 1, "zeit": 99}
+    assert schutz(gelernt, dict(basis, frost=[v, g], schutz={"anzahl": 0, "zeit": 99})) == {"anzahl": 1, "zeit": 100}
     # Wirklich ausgelassen: weg bleibt weg.
     assert schutz(basis, gerettet) == {"anzahl": 1, "zeit": 99}
     assert schutz(dict(basis, frost=[g]), gerettet) == {"anzahl": 1, "zeit": 99}
-    # Danach richtig ausgegeben: der gleiche Zeitpunkt, die kleinere Zahl.
+    # Danach auf dem zusammengefuehrten Stand richtig ausgegeben: weg bleibt weg.
     m = seite.js(MISCHEN, [gelernt, gerettet])
-    assert schutz(m, dict(gerettet, frost=[g, "2026-10-07"], schutz={"anzahl": 0, "zeit": 99})) == {"anzahl": 1, "zeit": 99}
+    assert schutz(m, dict(m, frost=[g, "2026-10-07"], schutz={"anzahl": 1, "zeit": 500})) == {"anzahl": 1, "zeit": 500}
     # Nie mehr als der Hoechstwert, und kaputte Angaben gelten nicht.
-    assert schutz(gelernt, dict(gerettet, schutz={"anzahl": 2, "zeit": 99})) == {"anzahl": 2, "zeit": 99}
+    assert schutz(gelernt, dict(gerettet, schutz={"anzahl": 2, "zeit": 99})) == {"anzahl": 2, "zeit": 100}
     assert schutz(gelernt, dict(gerettet, schutz={"anzahl": "x"})) == {"anzahl": 2, "zeit": 10}
     assert seite.fehler == []
 
@@ -170,12 +217,7 @@ def test_weggenommen_neben_20(seite, zweites, heute_stand, cloud_html, cloud_20)
     a, b, attrappe = zweites, seite, Attrappe()
     _mit_20(b, cloud_20)
     k = _markiert_auf_beiden(a, b, heute_stand, cloud_html, attrappe)
-    # stand.js von 2.0 kennt das Feld nicht: dann liegt es in standFremd.
-    b.js("""() => { STAND_FELDER.delete('entfernt'); const echt = standAlsObjekt, misch = standZusammenfuehren;
-        standAlsObjekt = () => { const s = echt(); delete s.entfernt; if(standFremd.entfernt) s.entfernt = standFremd.entfernt; return s; };
-        standZusammenfuehren = (x, y, c, e) => { const ohne = o => { o = Object.assign({}, o); delete o.entfernt; return o; };
-            const m = misch(ohne(x), ohne(y), c, e); delete m.entfernt;
-            const f = (y && y.entfernt) || (x && x.entfernt); if(f) m.entfernt = f; return m; }; }""")
+    _alte_regeln(b)
     _uhr(a, _tag(2), 9)
     assert a.js(WEGNEHMEN, k) == [False, False]
     a.js(WEG)
@@ -224,8 +266,13 @@ def test_entfernt_regeln(seite, heute_stand):
     # Staende von vor 2.2 und Unsinn: leer, nie ein Fehler.
     for roh in (None, 5, "x", [], {"stern": 3}, {"stern": {"w:x": "y", "zz": 5, "w:z": -1}, "topf": []}):
         assert seite.js("(r) => entferntPruefen(r)", roh) == {"stern": {}, "topf": {}}
-    # Zukunft gibt es nicht, und je Liste bleiben die neuesten.
-    assert seite.js("() => { const j = Date.now(), e = entferntPruefen({stern: {'w:x': j * 2}}); return e.stern['w:x'] - j < 5000; }")
+    # Eine etwas vorgehende Uhr wird gekuerzt, eine falsche gilt nicht, und je Liste bleiben die neuesten.
+    assert seite.js("""() => { const j = Date.now(), e = entferntPruefen({stern: {'w:x': j + 6e5, 'w:y': j + 4e8}}).stern;
+        return e['w:x'] <= Date.now() && !('w:y' in e); }""")
+    # Umbenanntes zieht mit.
+    assert seite.js("""() => { const alt = Object.keys(UMBENANNT).find(k => !wortNachId(k) && wortNachId(UMBENANNT[k])), neu = 'w:' + UMBENANNT[alt];
+        entfernt = {stern: {['w:' + alt]: 5, [neu]: 3}, topf: {'w:gibtsnicht': 4}}; altenFortschrittUmschreiben();
+        return [entfernt.stern[neu], Object.keys(entfernt.stern).length, entfernt.topf]; }""") == [5, 1, {"w:gibtsnicht": 4}]
     assert seite.js("""() => { const s = {}; for(let i = 1; i <= 400; i++) s['w:' + i] = i;
         const l = Object.keys(entferntPruefen({stern: s}).stern); return [l.length, l[0], l[l.length - 1]]; }""") == [300, "w:400", "w:101"]
     # Einmal durch den Geraetespeicher und die Sicherungsdatei.
@@ -265,6 +312,9 @@ def test_beide_ziehen_dieselben_tagesaufgaben(seite, zweites, heute_stand, cloud
     _fertig(b)
     assert b.js("() => [muenzenGes, questsHeute().every(questFertig)]") == [30, True]
     assert "zmaj_ziele" not in str(_im_dok(attrappe)) and a.fehler == [] and b.fehler == []
+    # Mit dem Konto geht auch die Zahl daraus.
+    assert b.js("""async () => [!!localStorage.getItem('zmaj_ziele'), await cloudLoeschen({loeschen: async () => true}),
+        localStorage.getItem('zmaj_ziele')]""") == [True, True, None]
 
 
 def test_ohne_konto_zieht_weiter_das_geraet(seite, heute_stand):
@@ -302,6 +352,7 @@ def test_update_liest_hoechstens_einmal_nach(seite, heute_stand, cloud_html, gea
     das eigene Neue samt Serienschutz bleibt."""
     attrappe = Attrappe()
     _mit_viel(seite, cloud_html, attrappe, heute_stand)
+    vorher = len(attrappe.masken)
     # So sah es 2.1 aus: kein v22, und der Fingerabdruck ohne das neue Feld.
     seite.js("""(neu) => { if(neu){ known.add('probe:neu'); schutz = {anzahl: 0, zeit: Date.now()}; saveProgress(); }
         const s = standAlsObjekt(); delete s.entfernt; const m = cloudMerker();
@@ -312,10 +363,11 @@ def test_update_liest_hoechstens_einmal_nach(seite, heute_stand, cloud_html, gea
     seite.page.wait_for_function("() => cloudNachgesehen > 0 && !cloudLaeuft")
     m = seite.js(MERKER)
     assert m["v22"] == 1 and m["rev"] == attrappe.dok["rev"]["stringValue"]
-    ganz = [x for x in attrappe.masken if x is None]
+    # Eine Leseanfrage ohne Maske holt den ganzen Stand.
+    assert [x for x in attrappe.masken[vorher:] if x is None] == ([None] if geaendert else [])
     if geaendert:
         assert seite.js("() => [known.has('probe:neu'), schutz.anzahl]") == [True, 0]
     masken = len(attrappe.masken)
     _oeffnen(seite)
-    assert None not in attrappe.masken[masken:], ganz
+    assert None not in attrappe.masken[masken:]
     assert seite.fehler == []

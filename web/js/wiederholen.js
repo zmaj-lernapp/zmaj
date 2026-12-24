@@ -446,7 +446,9 @@ function sternPruefen(roh){
    gewinnt. Gelerntes haengt nicht daran, nur diese beiden Listen.
    Gemerkt wird nur, was der Lernende selbst wegnimmt - nicht, was
    topfAufraeumen() oder die Obergrenzen wegwerfen. Je Liste die neuesten
-   ENTFERNT_MAX; faellt etwas heraus, gilt dort wieder das alte Verhalten. */
+   ENTFERNT_MAX; faellt etwas heraus, gilt dort wieder das alte Verhalten.
+   Ein Zeitpunkt weit in der Zukunft kommt von einer falschen Uhr und gilt
+   nicht: Auf jetzt gekuerzt, naehme er auch weg, was eben markiert wurde. */
 function entferntMerken(art, k, z){
   entfernt[art][k] = Math.max(Date.now(), z || 0);   // nie vor dem Markieren, auch bei zurueckgestellter Uhr
   entfernt = entferntPruefen(entfernt);
@@ -456,10 +458,26 @@ function entferntPruefen(roh){
   const jetzt = Date.now();
   roh = objekt(roh);
   const liste = x => Object.fromEntries(Object.entries(objekt(x))
-    .filter(([k, z]) => k.length <= 200 && STERN_ART.test(k) && typeof z === 'number' && isFinite(z) && z > 0)
+    .filter(([k, z]) => k.length <= 200 && STERN_ART.test(k) && typeof z === 'number' && isFinite(z) && z > 0 && z < jetzt + 864e5)
     .map(([k, z]) => [k, Math.min(z, jetzt)])
     .sort((p, q) => (q[1] - p[1]) || (p[0] < q[0] ? -1 : 1)).slice(0, ENTFERNT_MAX));
   return {stern: liste(roh.stern), topf: liste(roh.topf)};
+}
+/* Umbenanntes auch hier unter dem neuen Schluessel, sonst kaeme der Stern vom
+   anderen Geraet zurueck. Nur die festen Listen, kein Raten ueber das Wort. */
+function entferntUmschreiben(){
+  if(!CATEGORIES.length) return false;
+  let geaendert = false;
+  ['stern', 'topf'].forEach(art => Object.keys(entfernt[art]).forEach(k => {
+    const id = k.slice(2);
+    const ziel = k.slice(0, 2) === 'w:' ? (!wortNachId(id) && UMBENANNT[id] && wortNachId(UMBENANNT[id]) ? 'w:' + UMBENANNT[id] : '')
+                                        : (satzUmbenannt(k) ? SAETZE_UMBENANNT[k] : '');
+    if(!ziel) return;
+    entfernt[art][ziel] = Math.max(entfernt[art][k], entfernt[art][ziel] || 0);
+    delete entfernt[art][k];
+    geaendert = true;
+  }));
+  return geaendert;
 }
 /* Beide Seiten, je Schluessel der spaetere Zeitpunkt. */
 function entferntVereint(x, y){
