@@ -46,6 +46,14 @@ from test_flamme import (ERSTE_LEKTION, FERTIG, LAGE, SCHRIFT, SPAETER, TOPF_END
 FARBE = {"": "rgb(255, 90, 10)", "blau": "rgb(30, 123, 255)", "lila": "rgb(148, 64, 255)"}
 OBEN = ".seriezahl .flammenbox"
 STAT = "#lBody .stat .flammenbox"
+# Warten, bis der Kasten zehn Bilder lang stillsteht (hoechstens fuenf
+# Sekunden): Der Einstieg des Blatts und der Schriftwechsel gleiten kurz, und
+# auf einem vollen Rechner lag eine Messung mitten darin (24.12.2026).
+STEHT_STILL = """async (wo) => { const y = () => document.querySelector(wo).getBoundingClientRect().top;
+  const ende = performance.now() + 5000; let l = y(), still = 0;
+  while(still < 10 && performance.now() < ende){ await new Promise(r => requestAnimationFrame(r));
+    const v = y(); still = v === l ? still + 1 : 0; l = v; }
+  return still >= 10; }"""
 
 # Die Funken in einem Kasten: wie sie gesetzt sind, was laeuft, welche
 # Eigenschaften die Keyframes bewegen, und die Deckkraft bei 25 % des Flugs
@@ -505,6 +513,7 @@ def test_flugbahn_in_der_statistik(browser, basis):
                 seite.js(SCHRIFT, faktor / groesse)
                 groesse = faktor
             assert seite.js(ANZAHL, STAT) == 4
+            assert seite.js(STEHT_STILL, STAT), faktor
             mit = seite.js(lage)
             seite.js("() => document.querySelectorAll('#lBody .stat .fk').forEach(x => x.style.display = 'none')")
             assert seite.js(lage) == mit, faktor
