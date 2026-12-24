@@ -281,7 +281,7 @@ function funkelnUmzug(){
     if(localStorage.getItem('zmaj_funkeln_umzug')) return false;
     localStorage.setItem('zmaj_funkeln_umzug', '1');
   }catch(e){ return false; }
-  if(!(vollversionGemerkt() || dauerVoll)) return false;
+  if(!(vollversionGemerkt() || dauerVoll || kontoAboLaeuft())) return false;
   if(getragenRoh().indexOf('funkeln') >= 0) return false;
   setzeGetragen(getragenRoh().concat(['funkeln']));
   return true;

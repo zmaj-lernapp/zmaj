@@ -13,7 +13,7 @@ function vollversionMerken(an){
      zmaj_voll durchschlagen, waere beim Ausschalten nicht mehr bekannt,
      was Google eigentlich gesagt hat. */
   try{ localStorage.setItem(VOLL_SCHLUESSEL, an ? '1' : '0'); }catch(e){}
-  premium = !!an || dauerVoll;
+  premium = !!an || dauerVoll || kontoAboLaeuft();   // Abo vom anderen Geraet, abo_konto.js
 }
 /* Einmalige Uebernahme aus dem alten Lernstand, damit niemand verliert, was
    er schon hatte. Das laeuft NUR beim normalen Laden - sicherungEinlesen()
@@ -24,7 +24,7 @@ function vollversionLaden(alterStand){
   let v = null;
   try{ v = localStorage.getItem(VOLL_SCHLUESSEL); }catch(e){}
   if(v === null){ vollversionMerken(!!(alterStand && alterStand.premium)); return; }
-  premium = (v === '1') || dauerVoll;
+  premium = (v === '1') || dauerVoll || kontoAboLaeuft();
 }
 
 /* ---- Die dauerhafte Vollversion ----
@@ -239,7 +239,7 @@ function dauerVollSetzen(an){
   try{ localStorage.setItem(DAUER_SCHLUESSEL, an ? '1' : '0'); }catch(e){}
   let v = null;
   try{ v = localStorage.getItem(VOLL_SCHLUESSEL); }catch(e){}
-  premium = (v === '1') || dauerVoll;
+  premium = (v === '1') || dauerVoll || kontoAboLaeuft();
 }
 /* Zeigt, womit sich dieses Geraet bei AdMob als Testgeraet eintragen
    laesst. Zwei Werte, zwei Zwecke: die Werbe-ID will die AdMob-Konsole,

@@ -949,12 +949,16 @@ async function cloudAnmelden(art, adapter = cloudAdapter(), daten){
     adapter.bestaetigungSchicken(konto.idToken).catch(()=>{});
   }
   await cloudAbgleich('anmelden', adapter);
+  aboKontoNachsehen(true);               // hat dieses Konto schon ein Abo? (abo_konto.js)
   anmAufruf('restoreSichern', {uid: konto.uid}, 20000);
   return true;
 }
 /* Abmelden ist nur Vergessen auf diesem Geraet - ohne Netz. Die Oberflaeche
    (cloudAbmeldenGanz) schreibt vorher ein letztes Mal. */
-function cloudAbmelden(){ try{ localStorage.removeItem(CLOUD_MERKER); }catch(e){} }
+function cloudAbmelden(){
+  try{ localStorage.removeItem(CLOUD_MERKER); }catch(e){}
+  aboKontoVergessen();                   // das Abo gehoert zum Konto (abo_konto.js)
+}
 /* Konto und Sicherung in der Cloud loeschen. Google Play verlangt das fuer
    jede App, in der man ein Konto anlegen kann. Gibt zurueck: true (beides
    weg), 'konto bleibt' (die Sicherung ist weg, das Konto nicht - siehe
@@ -972,7 +976,8 @@ async function cloudLoeschen(adapter = cloudAdapter(), optionen){
   cloudLaeuft = true;
   try{
     let ganz;
-    try{ ganz = await adapter.loeschen(m, optionen || {}); }
+    const mit = ABO_DIENST_AN ? Object.assign({vorher: aboKontoLoeschen}, optionen) : optionen || {};
+    try{ ganz = await adapter.loeschen(m, mit); }
     catch(e){ cloudFehlerGrund = cloudGrund(e); return false; }
     cloudAbmelden();
     try{ localStorage.removeItem(LOKAL_ZIELE); }catch(e){}   // die Zahl aus der Kontokennung, siehe questSaat()

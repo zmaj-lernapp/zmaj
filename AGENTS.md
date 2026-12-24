@@ -68,7 +68,9 @@ A change is done when `pytest`, `ruff check .` and `reuse lint` pass and
    In the source it stays `false`, and then the app behaves exactly as before.
    It talks only to Firebase Auth and Cloud Firestore, for signing in and the
    backup, and never with keys, client IDs or project IDs from this
-   repository.
+   repository. If `cloud_zugang.json` also has `abo_dienst`, the app asks our
+   own small service whether this account has a subscription from the other
+   store (`web/js/abo_konto.js`). Without that address it never does.
 7. **Patch scripts are all-or-nothing.** The `*_richten.py` pattern: dry run by
    default, `--schreiben` to write, abort without changes if an anchor is not
    found exactly once. New ones build on `richten.py`, which implements this

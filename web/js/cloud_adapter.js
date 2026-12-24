@@ -369,6 +369,8 @@ function cloudFirestore(projekt, schluessel){
       }catch(e){ if(istKonflikt(e)) e.konflikt = true; throw e; }
       return true;
     },
+    /* Der Ausweis fuer den Pruefdienst (2.2, abo_konto.js). */
+    ausweis: m => idToken(m),
     /* 19.10.2026: Zuerst die Sicherung - scheitert das, wirft es, und es
        ist nichts passiert. Danach das Konto. Firebase loescht es nur nach
        einer frischen Anmeldung (CREDENTIAL_TOO_OLD_LOGIN_AGAIN); der Ausweis
@@ -405,6 +407,9 @@ function cloudFirestore(projekt, schluessel){
       }else{
         id = await idToken(m);
       }
+      /* Der Eintrag beim Pruefdienst, solange der Ausweis noch gilt (2.2,
+         aboKontoLoeschen). Wirft er, ist noch nichts geloescht. */
+      if(optionen && optionen.vorher) await optionen.vorher(id);
       await senden(dokument(m.uid), {method: 'DELETE', headers: {Authorization: 'Bearer ' + id}}, true);
       ausweis = null;
       return await kontoWeg(id) === true;

@@ -920,7 +920,7 @@ async function zurueckTaste(){
    nicht starten (kein halber Zustand, nichts speichern), sondern den
    Fehler zeigen und laut werfen. t() nur in try, ohne $ und vorspannWeg():
    die koennen gerade die sein, die fehlen. 20.11.2026 */
-const TEILE_ERWARTET = 36;
+const TEILE_ERWARTET = 37;
 function teileFehlen(){
   const fehler = 'App-Teile: ' + teileDa + ' von ' + TEILE_ERWARTET;
   try{

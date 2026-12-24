@@ -97,6 +97,7 @@ SCHNITTE_JS = [
     ("cloud_stand", "/* =================== CLOUD-SICHERUNG UND ANMELDUNG ==================="),
     ("cloud_adapter", "/* ---- Die Huelle: Plugin ZmajAnmeldung ----"),
     ("cloud_seiten", "/* ---- Das Tor: ohne Anmeldung geht es nach der 1. Lektion nicht weiter ----"),
+    ("abo_konto", "/* =================== ABO AUF BEIDEN GERAETEN (2.2, 24.12.2026) ==================="),
     ("feedback", "/* ===== Zmaj bewerten und empfehlen (Einstellungen, Ueber die App) ====="),
     ("startseite", "/* =================== STARTSEITE =================== */"),
     ("karte", "/* =================== KARTE (Design 1.6, Stufe 1) =================== */"),

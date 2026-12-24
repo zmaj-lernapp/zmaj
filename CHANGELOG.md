@@ -8,6 +8,9 @@ are in the Play Store listing. Format:
 
 ### For 2.2 (not released yet)
 
+- Prepared, switched off: a subscription bought in one store also counts on devices
+  with the other store, through the Zmaj account. Without `abo_dienst` in the private
+  build settings the app behaves as before.
 - Accessibility: every window has a role and a spoken name, takes the focus, keeps
   the Tab key inside, closes with Escape where the back key closes it, and gives the
   focus back. Every view has one main heading. The heart button keeps its focus.
