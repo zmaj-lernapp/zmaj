@@ -156,8 +156,9 @@ ALLE_KNOEPFE = """async () => {
 def test_jede_bosnische_antwort_laesst_sich_nochmal_hoeren(seite, heute_stand):
     """Ajdin 22.12.2026: nach der Antwort ueberall nochmal hoeren. In der App
     hat jede der 172 bosnischen Antworten genau einen Knopf, er spielt
-    dasselbe wie das Vorlesen, und vor der Antwort gibt es keinen. Die drei
-    deutschen Antworten zum Geschlecht haben keinen."""
+    dasselbe wie das Vorlesen, und vor der Antwort gibt es keinen. Bei den drei
+    deutschen Antworten zum Geschlecht spielt er seit dem 24.12.2026 das Wort
+    aus der Frage."""
     seite.starten(stand=heute_stand())
     seite.js(VORBEREITEN, [[k, d] for k, d in _emir().items()])
     alle = seite.js(ALLE_KNOEPFE)
@@ -166,5 +167,5 @@ def test_jede_bosnische_antwort_laesst_sich_nochmal_hoeren(seite, heute_stand):
     assert len(bosnisch) == 172
     schlecht = [u for u in bosnisch if u["nach"] != 1 or not u["inLoesung"] or u["gespielt"] != u["gesagt"] or not u["gespielt"]]
     assert schlecht == [], (len(schlecht), schlecht[:5])
-    assert [u for u in alle if not u["bs"] and u["nach"]] == []
+    assert [(u["nach"], u["gespielt"], u["gesagt"]) for u in alle if not u["bs"]] == [(1, [w], []) for w in ("kuća", "grad", "selo")]
     assert seite.fehler == []

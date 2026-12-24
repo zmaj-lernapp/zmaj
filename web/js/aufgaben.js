@@ -1344,6 +1344,12 @@ function aufgabeZeichnen(task, body, done, opts={}){
          daneben steht. */
       const nochmal = satzTon || (bsRichtig && String(g.frage || '').indexOf('___') < 0 ? gTon : null);
       if(nochmal && audioDatei(nochmal)){ if(!gl) loesung(g.richtig, ''); nochmalHoeren(nochmal); }
+      /* "Welches Geschlecht hat ...?" (24.12.2026): Die Antwort ist kein
+         Bosnisch, zu hoeren ist darum das Wort aus der Frage. */
+      if(!bsRichtig && !gl){
+        const wort = (String(g.frage || '').match(/[\u201e\u201c\u201d"\u00ab\u00bb\u2018\u2019]\s*([^\u201e\u201c\u201d"\u00ab\u00bb\u2018\u2019]+?)\s*[\u201e\u201c\u201d"\u00ab\u00bb\u2018\u2019]/) || [])[1];
+        if(wort && audioDatei(wort)){ loesung(wort, g.richtig); nochmalHoeren(wort); }
+      }
       if(!ok && g.tipp) $$('xTipp').textContent=g.tipp;
       const gesagt = satzTon || gTon;   // derselbe Text wie in aufgabeText(), dort vorgeladen
       if(bsRichtig && vorlesbar(gesagt)) spaeterSprechen(gesagt, nachAntwort(ok), ok);
