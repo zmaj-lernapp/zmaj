@@ -179,8 +179,7 @@ CodeQL and OpenSSF Scorecard. All actions are pinned to commit SHAs.
 eight languages without script errors or requests to other servers, finish a
 lesson and a level test, read a story, switch language and keep progress,
 survive malicious backup files, and pass axe-core's accessibility checks
-(0 serious or critical findings once
-[`barrierefreiheit_richten.py`](barrierefreiheit_richten.py) is applied).
+(0 serious or critical findings).
 Two security reviews are documented in [SECURITY.md](SECURITY.md).
 
 ## Working with AI agents

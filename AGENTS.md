@@ -24,7 +24,7 @@ separate, private repository; nothing here needs Android tooling.
 | `ton_nur_emir.json` | numbers of recordings that exist only in the private Android shell (voice Emir), with no file in `web/audio` | only together with the shell's `audio_emir/` |
 | `web/inhalt/` | app content as JSON | **no** – `python3 inhalt_bauen.py` (gitignored) |
 | `data/` | open dataset | **no** – `python3 daten_exportieren.py` |
-| `*_richten.py` | one-off patch scripts for `web/index.html` | run only when asked |
+| `*_richten.py` | one-off patch scripts for `web/index.html` | none left, all applied and in the git history; `richten.py` is the shared frame |
 
 ## Commands
 
@@ -74,7 +74,8 @@ A change is done when `pytest`, `ruff check .` and `reuse lint` pass and
 7. **Patch scripts are all-or-nothing.** The `*_richten.py` pattern: dry run by
    default, `--schreiben` to write, abort without changes if an anchor is not
    found exactly once. New ones build on `richten.py`, which implements this
-   once, and get an entry in `tests/test_richten.py`.
+   once, and get a test in `tests/test_richten.py`. Once applied, the script is
+   deleted; only the test for its result stays.
 8. **No secrets.** `tts_zugang.json`, `mail_zugang.json`, keystores and anything
    with learner data are gitignored. Never create, print or commit them.
 

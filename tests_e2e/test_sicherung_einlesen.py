@@ -1,17 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Eine Sicherungsdatei darf die App nicht lahmlegen - import_richten.py
-im echten Browser.
+"""Eine Sicherungsdatei darf die App nicht lahmlegen - im echten Browser.
 
-Die vier boesen Dateien stehen im Kopf von import_richten.py. Gefaehrlich
-ist vor allem die erste: ohne die Haertung warf danach jeder Start, bevor
+Eingebaut am 05.10.2026 (nurTexte, anzahlBis in web/js). Gefaehrlich
+ist vor allem die erste der boesen Dateien: ohne die Haertung warf danach jeder Start, bevor
 der Einstellungsknopf erschien, und an "Sicherung einlesen" kam man nie
 wieder heran. Deshalb wird hier nach dem Einlesen NEU GELADEN und erst dann
 geprueft - der Fehler zeigte sich ja erst beim naechsten Start.
 
-Geprueft wird die Kopie gehaertet/ (siehe conftest.py), solange
-import_richten.py noch nicht in web/index.html geschrieben ist. Gegenprobe
-am 04.10.2026: gegen die ungehaertete Kopie app/ schlagen alle vier Faelle
-fehl - die Tests sehen den Fehler also wirklich.
+Gegenprobe am 04.10.2026: gegen die App ohne die Haertung schlugen alle vier
+Faelle fehl - die Tests sehen den Fehler also wirklich.
 """
 import json
 
@@ -50,7 +47,7 @@ NACH_START = """async () => {
 
 @pytest.mark.parametrize("name", sorted(BOESE))
 def test_boese_sicherung_legt_app_nicht_lahm(seite, heute_stand, name):
-    seite.starten(app="gehaertet", stand=heute_stand())
+    seite.starten(stand=heute_stand())
     wort = seite.js("() => CATEGORIES[0].words[0].id")
     seite.js(EINLESEN, json.dumps(BOESE[name]).replace("WORT", json.dumps(wort)[1:-1]))
     seite.neu_laden()
@@ -68,7 +65,7 @@ def test_echte_sicherung_bleibt_vollstaendig(seite, heute_stand, vollversion):
     seite.starten(app="app", stand=heute_stand())
     ohne = seite.js(EINLESEN, text)
 
-    seite.starten(app="gehaertet", stand=heute_stand())
+    seite.starten(stand=heute_stand())
     mit = seite.js(EINLESEN, text)
     assert ohne["woerter"] > 1000
     assert mit["woerter"] == ohne["woerter"]

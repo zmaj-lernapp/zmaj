@@ -5,6 +5,10 @@ Patch-Skript `barrierefreiheit_richten.py`. `web/index.html` ist NICHT
 geändert: Die App steckt bis zum 07.10.2026 im geschlossenen Test, jede
 Einreichung setzt Googles Prüfuhr zurück.
 
+Nachtrag 24.12.2026: Das Skript lief am 05.10.2026 für Build 91 und ist seit
+2.2 entfernt (Git-Historie). Der Bericht unten beschreibt den Stand davor;
+der Test ohne Browser heißt heute `tests/test_barrierefreiheit_statisch.py`.
+
 ACHTUNG: axe findet nach eigener Angabe etwa ein Drittel bis die Hälfte der
 Probleme. Was hier „0 Verstöße“ heißt, heißt nicht „barrierefrei“. Ein
 Durchgang mit TalkBack auf dem Telefon gehört vor die Veröffentlichung.

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""axe-core über die Hauptansichten: nach barrierefreiheit_richten.py kein
-ernster und kein kritischer Verstoß mehr.
+"""axe-core über die Hauptansichten: kein ernster und kein
+kritischer Verstoß.
 
 Läuft NICHT mit dem normalen  python3 -m pytest  (testpaths = tests), weil
 es einen Browser braucht und etwa eine Minute dauert:
@@ -9,9 +9,8 @@ es einen Browser braucht und etwa eine Minute dauert:
     python3 -m pytest tests_e2e -q
     ZMAJ_CHROMIUM=/pfad/zu/chrome python3 -m pytest tests_e2e -q   # eigener Chromium
 
-Die Demo wird in ein Zeitverzeichnis gebaut, dort - falls index.html noch
-nicht gerichtet ist - mit barrierefreiheit_richten.py gerichtet und über
-einen lokalen Server geladen. An web/ ändert sich nichts.
+Die Demo wird in ein Zeitverzeichnis gebaut und über einen lokalen Server
+geladen. An web/ ändert sich nichts.
 
 axe liegt in tests_e2e/vendor/ (MPL-2.0, siehe REUSE.toml) und wird nur hier
 in die Seite gespritzt. In web/ hat es nichts zu suchen: die App lädt
@@ -83,19 +82,9 @@ ANSICHTEN = [
 
 @pytest.fixture(scope="module")
 def seite_basis(tmp_path_factory):
-    import barrierefreiheit_richten
     import demo_bauen
     ziel = str(tmp_path_factory.mktemp("demo") / "site")
     demo_bauen.main(["--ziel", ziel])
-    pfad = os.path.join(ziel, "index.html")
-    html = io.open(pfad, encoding="utf-8", newline="").read()
-    # In der ganzen App suchen (app_quelle): seit 1.5 kann der Stil in css/ stehen.
-    import app_quelle
-    if barrierefreiheit_richten.KENNUNG not in app_quelle.lesen(ziel):
-        neu, fehler = barrierefreiheit_richten.anwenden(html)
-        assert not fehler, fehler
-        io.open(pfad, "w", encoding="utf-8", newline="").write(neu)
-
     class Leise(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass

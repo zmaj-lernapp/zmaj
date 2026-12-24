@@ -38,7 +38,7 @@ def test_ohne_huelle_der_gewohnte_pfad(tmp_path):
 
 
 def test_alle_bauskripte_nutzen_huelle(wurzel):
-    for name in ("app_bauen.py", "admob_scharf.py", "projekt_sichern.py"):
+    for name in ("app_bauen.py", "projekt_sichern.py"):
         text = open(os.path.join(wurzel, name), encoding="utf-8").read()
         assert "huelle.ordner()" in text, name
 

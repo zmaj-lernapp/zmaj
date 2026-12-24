@@ -36,7 +36,7 @@ sys.path.insert(0, WURZEL)
 
 # Fertig gestartet ist die App, wenn nachAnmeldung() durch ist: erst dort
 # erscheint der Einstellungsknopf. Genau daran scheiterte der kaputte Import
-# vom 04.10.2026 (siehe import_richten.py) - deshalb ist das die Bedingung.
+# vom 04.10.2026 (siehe test_sicherung_einlesen.py) - deshalb ist das die Bedingung.
 BEREIT = ("typeof CATEGORIES !== 'undefined' && CATEGORIES && CATEGORIES.length > 0"
           " && document.getElementById('btnSettings').style.display === 'inline-block'")
 
@@ -175,29 +175,17 @@ def _heute_stand(**mehr):
 
 @pytest.fixture(scope="session")
 def wurzelordner(tmp_path_factory):
-    """Zwei Kopien der Demo nebeneinander: app/ wie ausgeliefert, gehaertet/
-    mit import_richten.py angewandt. So prueft der Import-Test das Skript,
-    bevor es web/index.html wirklich anfasst."""
+    """Die Demo, wie sie ausgeliefert wird, in app/. Bis 2.2 lag eine zweite
+    Kopie gehaertet/ daneben, mit import_richten.py gerichtet; das steckt seit
+    dem 05.10.2026 in web/ selbst."""
     import demo_bauen
-    import import_richten
+    import ohne_kommentare
 
     ordner = tmp_path_factory.mktemp("zmaj_e2e")
     app = os.path.join(str(ordner), "app")
     assert demo_bauen.main(["--ziel", app]) == 0
-    gehaertet = os.path.join(str(ordner), "gehaertet")
-    shutil.copytree(app, gehaertet)
-    pfad = os.path.join(gehaertet, "index.html")
-    html = io.open(pfad, encoding="utf-8", newline="").read()
-    # Gesucht wird in der ganzen App (app_quelle): seit 1.5 kann der Code in
-    # gehaertet/js stehen, und sonst fiele die ganze Suite an dieser Stelle aus.
-    import app_quelle
-    if "const nurTexte = x =>" not in app_quelle.lesen(gehaertet):   # sonst schon in web/ geschrieben
-        html, fehler = import_richten.anwenden(html)
-        assert not fehler, fehler
-        io.open(pfad, "w", encoding="utf-8", newline="").write(html)
     # Geprueft wird, was ins Paket geht: ohne Kommentare, wie app_bauen.py es
-    # baut (24.12.2026). Nach import_richten, das seine Stellen im vollen Text sucht.
-    import ohne_kommentare
+    # baut (24.12.2026).
     ohne_kommentare.ordner_ohne(app)
     return str(ordner)
 

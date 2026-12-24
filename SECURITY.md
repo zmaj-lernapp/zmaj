@@ -25,7 +25,7 @@ about:
 - a compromised third-party file in `web/` (`lottie.min.js`, fonts).
 
 The one untrusted input is a backup file. This is how the import is guarded
-from the first build after the closed test (`import_richten.py`):
+since build 91 (05.10.2026):
 
 ```mermaid
 sequenceDiagram
@@ -53,7 +53,7 @@ sequenceDiagram
 
 Before that fix, a hand-written backup with `"gewusst":[1]` locked the app at
 every start. It was found in our own review on 04.10.2026 and is reproduced
-and verified in a browser; see the docstring of `import_richten.py`.
+and verified in a browser; see `tests_e2e/test_sicherung_einlesen.py`.
 
 ## Known limitations
 
@@ -82,8 +82,8 @@ notes unless you prefer otherwise.
 
 | Date | Scope | Result |
 |---|---|---|
-| 04.10.2026 | backup import | 3 confirmed (lock-out at every start, unlimited hearts, review tab crash); fixed in `import_richten.py` |
-| 04.10.2026 | URL parameters, stored settings, HTML sinks, mailto, load paths | nothing exploitable; 2 hardenings in `sicherheit2_richten.py` |
+| 04.10.2026 | backup import | 3 confirmed (lock-out at every start, unlimited hearts, review tab crash); fixed in build 91 |
+| 04.10.2026 | URL parameters, stored settings, HTML sinks, mailto, load paths | nothing exploitable; 2 hardenings in build 91 |
 
 Both fixes are verified in a browser by `tests_e2e/` and ship with the first
 build after the closed test on Google Play (07.10.2026).

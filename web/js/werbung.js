@@ -232,7 +232,7 @@ function werbungGezaehlt(belohnt){
 /* Punkt 4 aus WERBUNG_PRUEFUNG.md: unsere eigenen Geraete bekommen auch
    nach dem Tausch auf die echten Kennungen weiter TESTanzeigen. Ohne das
    waere jeder eigene Klick beim Nachtesten ungueltiger Traffic auf dem
-   eigenen Konto - genau die Gefahr, vor der admob_scharf.py warnt. Der
+   eigenen Konto - genau die Gefahr bei echten Kennungen. Der
    versteckte Dauer-Schalter reicht dafuer nicht: er haengt an
    localStorage und ist nach einer Neuinstallation weg.
 
@@ -272,8 +272,8 @@ const ADMOB_TESTGERAETE = [
        - Ajdins S21 aus der PLAY-Fassung (anderer Signaturschluessel,
          andere Kennung - der Wert oben schuetzt nur die Debug-Fassung)
        - ein weiteres Testhandy, ebenfalls aus der Play-Fassung
-     Beide gehoeren hier hinein, BEVOR admob_scharf.py laeuft - oder beide
-     Geraete stehen mit ihrer Werbe-ID in der AdMob-Konsole, das deckt
+     Beide gehoeren hier hinein (seit dem 05.10.2026 laufen die echten
+     Kennungen) - oder beide Geraete stehen mit ihrer Werbe-ID in der AdMob-Konsole, das deckt
      jede Fassung ab. */
 ];
 const ADMOB_TESTGERAETE_JETZT = IST_IOS ? [] : ADMOB_TESTGERAETE;

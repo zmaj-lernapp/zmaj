@@ -58,32 +58,19 @@ nicht** — der Interpreter steht unter
 | `logo_sichern.py` | holt das SmartDragon-Zeichen aus der App als eigene Datei |
 | `projekt_sichern.py` | packt den ganzen Stand in zwei Zip-Dateien |
 
-### Liegen bereit für den Build **nach** dem Test
+### Patch-Skripte
 
-**Angewendet am 05.10.2026 für Build 91** (versionCode 91), in der
-Reihenfolge der Tabelle, `admob_scharf.py` zuletzt. Das Paket wird erst
-nach dem geschlossenen Test eingereicht — jede Einreichung vorher setzt
-Googles Prüfuhr zurück. Die Skripte bleiben vorerst liegen, weil die Tests
-auch den angewendeten Stand prüfen.
+Alle sind angewendet und entfernt; sie stehen in der Git-Historie. Die
+letzten (Import, Sicherheit, Barrierefreiheit, Werbung, echte
+AdMob-Kennungen) liefen am 05.10.2026 für Build 91 und wurden mit 2.2
+entfernt. `tests/test_richten.py` prüft weiter, dass ihre Änderungen in der
+App stehen.
 
-| Skript | Was es tut | Stand 04.10.2026 |
-|---|---|---|
-| `import_richten.py` | eine von Hand geschriebene Sicherung kann die App nicht mehr lahmlegen | Probelauf sauber, getestet |
-| `sicherheit2_richten.py` | zwei kleine Härtungen (Konten-Links ohne Konten, Fest-Probe) | Probelauf sauber, getestet |
-| `barrierefreiheit_richten.py` | Bildschirmleser und Kontrast: 0 kritische und 0 ernste axe-Befunde statt 20 und 102 | Probelauf sauber, getestet |
-| `werbung_richten.py` | letzter Rest der Werbeprüfung: auch das belohnte Video wird vor dem Zeigen noch einmal geprüft (App noch vorne?) | Probelauf sauber, getestet. Am 04.10.2026 auf 2 Änderungen gekürzt, alles andere war von Hand drin oder bewusst anders gelöst (Liste im Skript) |
-| `werbung_texte.py` | Datenschutzerklärung in acht Sprachen: Zwecke der Werbung und Ausnahme beim Satz „keine Analyse-Dienste“ | Probelauf sauber, getestet. Die Messwerte standen schon von Hand in allen acht Sprachen und sind herausgenommen. Danach auch `seite_bauen.py` |
-| `admob_scharf.py` | tauscht die Testkennungen gegen die echten | zuletzt, nach den Werbe-Skripten |
-
-Alle folgen demselben Muster: **erst Probelauf, dann `--schreiben`.**
-Ohne den Schalter passiert nichts. Kommt ein gesuchter Textabschnitt nicht
-genau einmal vor, brechen sie ab und ändern gar nichts — ein halb geändertes
-Programm gibt es damit nicht. Danach `inhalt_bauen.py`, `seite_bauen.py`,
-`app_bauen.py`.
-
-Die früheren Patch-Skripte (Dialoge, Vorspann, Herz, Vorleser, Zurück,
-Sicherungsmeldung und andere) sind angewendet und wurden am 04.10.2026
-entfernt; sie stehen in der Git-Historie.
+Ein neues Skript baut auf `richten.py` auf: **erst Probelauf, dann
+`--schreiben`.** Ohne den Schalter passiert nichts. Kommt ein gesuchter
+Textabschnitt nicht genau einmal vor, bricht es ab und ändert gar nichts —
+ein halb geändertes Programm gibt es damit nicht. Danach `inhalt_bauen.py`,
+`seite_bauen.py`, `app_bauen.py`.
 
 ---
 
@@ -919,8 +906,8 @@ die Stelle prüfen, an der Werbung säße, ohne Werbung zu laden.
 
 ### Vor der Veröffentlichung: drei Kennungen tauschen
 
-Die echten Kennungen aus dem AdMob-Konto sind eingetragen, gesetzt von
-`admob_scharf.py`. Testanzeigen in einer veröffentlichten App wären ein
+Die echten Kennungen aus dem AdMob-Konto sind seit dem 05.10.2026
+eingetragen. Testanzeigen in einer veröffentlichten App wären ein
 Regelverstoß; seitdem stehen an diesen drei Stellen die scharfen Werte:
 
 | Was | Wo | Steht dort jetzt |
@@ -932,11 +919,8 @@ Regelverstoß; seitdem stehen an diesen drei Stellen die scharfen Werte:
 Die App-ID muss dort stehen, auch wenn man sie nicht benutzt: Ohne den
 Eintrag stürzt die App beim Start ab, sobald das Werbe-SDK dabei ist.
 
-Die echten Kennungen (seit dem 20.09.2026) stehen in `admob_scharf.py`.
-Eingetragen werden sie nicht von Hand, sondern mit diesem Skript – es
-tauscht alle drei, legt `ADMOB_TEST` um und prüft danach nach, dass keine
-Testkennung übrig geblieben ist. Wann das dran ist und was vorher laufen
-muss, steht oben unter „Liegen bereit für den Build nach dem Test“.
+Das Skript dafür (`admob_scharf.py`) hat seine Arbeit getan und steht in
+der Git-Historie.
 
 ### Die Einwilligung holt Google
 
@@ -1611,8 +1595,6 @@ Datei am PC weiter.
 
 ### Vor dem ersten Produktions-Build (nach dem 07.10.2026)
 
-- Die Patch-Skripte in der Reihenfolge aus „Liegen bereit für den Build
-  nach dem Test“, zuletzt `admob_scharf.py`.
 - Die eigenen Geräte vorher in AdMob unter *Einstellungen → Testgeräte*
   eintragen (per Werbe-ID), sonst zählen eigene Klicks als ungültig.
 - Zielgruppe in der Play Console bei **16+** lassen: Die Werbung läuft ohne
