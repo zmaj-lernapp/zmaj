@@ -32,8 +32,9 @@ from test_cloud_nachsehen import (ANMELDEN, BEREIT, LERNEN_UND_ENDE, MERKER, OHN
                                   _a_schreibt, _fertig, _im_dok, _starten, _uhr)
 
 DOK = dok_pfad()
-# Der letzte Stand der beiden Cloud-Dateien vor 2.1: so liegt 2.0 im Store
-# (cloud_adapter.js ist seitdem bis zum 23.12.2026 unveraendert).
+# Der letzte Stand der Cloud-Dateien vor 2.1: so liegt 2.0 im Store
+# (cloud_adapter.js und vollversion.js sind seitdem bis zum 23.12.2026
+# unveraendert).
 FASSUNG_20 = "af69586"
 LERNEN = "(w) => { known.add(w); saveProgress(); }"
 ABGLEICH = "async (anlass) => await cloudAbgleich(anlass)"
@@ -56,10 +57,11 @@ def zweites(browser, basis):
 
 @pytest.fixture(scope="session")
 def cloud_20():
-    """cloud_stand.js und cloud_adapter.js von 2.0 aus dem Git-Verlauf. Fehlt
-    er (flacher Klon im CI), wird uebersprungen."""
+    """cloud_stand.js, cloud_adapter.js und vollversion.js (ruft beim Laden in
+    cloud_stand.js hinein) von 2.0 aus dem Git-Verlauf. Fehlt er (flacher Klon
+    im CI), wird uebersprungen."""
     teile = {}
-    for name in ("cloud_stand.js", "cloud_adapter.js"):
+    for name in ("cloud_stand.js", "cloud_adapter.js", "vollversion.js"):
         try:
             roh = subprocess.run(["git", "-C", WURZEL, "show", "%s:web/js/%s" % (FASSUNG_20, name)],
                                  capture_output=True, check=True).stdout

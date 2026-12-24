@@ -162,7 +162,11 @@ function cloudFirestore(projekt, schluessel){
      ob Firestore die Feldmaske wirklich ablehnt (400).
      23.12.2026: Dazu art, Googles Fehlername (error.status, etwa
      FAILED_PRECONDITION) - speichern() erkennt daran, dass ein anderes
-     Geraet dazwischen geschrieben hat. */
+     Geraet dazwischen geschrieben hat.
+     24.12.2026: Die 20 Sekunden enden mit den Kopfzeilen der Antwort, der
+     Inhalt hat danach eine eigene Minute (grosser Stand, langsames Netz).
+     Ohne die Frist lief bis zum Neustart kein Abgleich mehr, wenn er
+     ausblieb. Wer nur das Ja braucht (PATCH, DELETE), wartet nicht darauf. */
   async function senden(url, optionen, fehltOk){
     const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), 20000);
     try{
@@ -180,7 +184,14 @@ function cloudFirestore(projekt, schluessel){
         }catch(e){}
         throw f;
       }
-      return r;
+      return {async json(){
+        const frist = setTimeout(() => ab.abort(), 60000);
+        try{ return await r.json(); }
+        catch(e){
+          if(e instanceof SyntaxError) throw e;
+          const f = new Error('cloud netz'); f.netz = true; throw f;
+        }finally{ clearTimeout(frist); }
+      }};
     }finally{ clearTimeout(uhr); }
   }
   async function idToken(m){

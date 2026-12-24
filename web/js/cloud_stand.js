@@ -228,6 +228,7 @@ function pwFehlerCloud(fehlt){
   return kontoFehlerText(fehlt);       // Zahl, Sonderzeichen: dieselben Saetze wie beim Server
 }
 let cloudLaeuft = false;   // immer nur ein Abgleich zur Zeit
+let cloudNachher = false;  // Rueckkehr, waehrend noch einer lief - siehe cloudAbgleich()
 let cloudFirestoreAdapter = null;
 let cloudFehlerGrund = '';   // der letzte Grund, fuer die Meldung in der Oberflaeche
 const cloudEingerichtet = () => /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(CLOUD_PROJEKT)
@@ -268,6 +269,34 @@ function cloudFingerabdruck(stand){
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+/* Der Lernstand dieses Geraets ist weg, die Anmeldung aber noch da
+   (Durchsicht 24.12.2026): zmaj_stand fehlt oder ist abgeschnitten, zmaj_cloud
+   nicht. Der Merker sagt dann "was in der Cloud steht, ist von mir", niemand
+   liest es, und der leere Stand kam darueber - aus 1.064 Woertern wurden 0,
+   ohne Meldung, auch in 2.0. Darum gilt das Geraet dann als eben erst
+   angemeldet: Alles, was der Merker ueber den Stand in der Cloud weiss, faellt
+   weg, und der naechste Abgleich liest zuerst und fuehrt zusammen, wie auf
+   einem neuen Handy. offen gehoert dazu (ein eigenes Schreiben ohne Antwort
+   gilt sonst weiter als eigenes), ebenso gelesen und die Zeiten (sonst saehe
+   heute niemand mehr nach). Gemerkt wird es sofort: Ohne Netz lernt man sonst
+   weiter, der Stand ist nicht mehr leer, und beim naechsten Start faellt es
+   nicht mehr auf.
+   Leer, aber lesbar zaehlt nur, wenn zuletzt etwas anderes gesichert wurde
+   (m.fp) - so sieht es aus, wenn 2.0 den leeren Stand schon gespeichert hat.
+   Ein neues Konto ohne Lernen passt zu m.fp und schreibt nicht oefter.
+   Mit Absicht leer wird ein Stand nur beim Abmelden und beim Loeschen des
+   Kontos (standLeeren), und dort ist der Merker vorher weg.
+   Gerufen von loadProgress(), roh ist, was im Geraetespeicher stand. */
+function cloudStandVerloren(roh){
+  const m = cloudMerker();
+  if(!m) return false;
+  const kaputt = !roh || !Array.isArray(roh.gewusst);
+  const leer = !known.size && !passed.size && !read.size && !days.size;
+  if(!kaputt && !(leer && m.fp !== cloudFingerabdruck(standAlsObjekt()))) return false;
+  ['rev', 'fp', 'fremd', 'offen', 'gelesen', 'tag', 'ende', 'zuletzt'].forEach(k => { delete m[k]; });
+  cloudMerkerSetzen(m);
+  return true;
 }
 /* Die Kennung eines Cloud-Stands. Bis zum 28.10.2026 stand hier
    geraetId() + Zeit - dann laege in der Cloud eine Geraete-ID, und das
@@ -661,6 +690,12 @@ function cloudHatAlles(s, cloudVorher){
    beim Nachsehen schaltet es nicht mehr ab (cloudMaskeAus). */
 async function cloudAbgleich(anlass, adapter = cloudAdapter()){
   const m = cloudMerker();
+  /* Zurueck in der App, waehrend das Sichern vom Verlassen noch haengt
+     (24.12.2026): Handys halten die App im Hintergrund an, die Anfrage
+     scheitert dann erst nach der Rueckkehr. Merken und danach einmal
+     nachholen (finally) - sonst kaeme in dieser Sitzung weder das eigene
+     Neue hoch noch das vom anderen Geraet herunter. */
+  if(cloudLaeuft && anlass === 'vorn') cloudNachher = true;
   if(!adapter || !m || cloudLaeuft || !standGeladen || MIT_SERVER) return 'nichts';
   if((alterGesperrt() || alterOffen) && anlass !== 'abmelden') return 'nichts';   // alter.js
   const heute = today(), erstes = anlass === 'anmelden', zuletzt = anlass === 'abmelden';
@@ -834,7 +869,12 @@ async function cloudAbgleich(anlass, adapter = cloudAdapter()){
        gesperrt, Passwort anderswo geaendert) - nicht bei Netzfehlern. */
     if(e && e.abgemeldet) cloudVonAussenAbgemeldet(m.uid);
     return 'fehler';
-  }finally{ cloudLaeuft = false; }
+  }finally{
+    cloudLaeuft = false;
+    // Einmal je Rueckkehr, mit allen Bedingungen und der Drossel von 'vorn'.
+    if(cloudNachher && !document.hidden) setTimeout(() => cloudAbgleich('vorn', adapter), 0);
+    cloudNachher = false;
+  }
 }
 /* Gleich nach dem Lernen (17.11.2026, siehe cloudAbgleich): nach dem
    Ergebnis einer Lektion, einer Runde, eines Tests, einer Geschichte und

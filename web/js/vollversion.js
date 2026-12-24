@@ -394,7 +394,13 @@ function hautAlleVerdrahten(){
   });
 }
 async function loadProgress(){
-  if(!MIT_SERVER){ const roh = lokalLesen(); standUebernehmen(roh); vollversionLaden(roh); standGeladen = true; return; }
+  if(!MIT_SERVER){
+    const roh = lokalLesen();
+    standUebernehmen(roh); vollversionLaden(roh);
+    cloudStandVerloren(roh);      // bevor irgendetwas gespeichert oder abgeglichen wird
+    standGeladen = true;
+    return;
+  }
   try{
     const r = await fetch(apiF()); const d = await r.json();
     if(!r.ok) throw new Error(d.fehler||'Profil unbekannt');
