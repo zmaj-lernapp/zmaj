@@ -27,6 +27,7 @@ const PLATTFORM = (window.ZMAJ_PLATTFORM === 'android' || window.ZMAJ_PLATTFORM 
 const IST_IOS = PLATTFORM === 'ios';
 const LEKTION_WOERTER = 10;     // Wortaufgaben pro Lektion
 const LEKTION_NEU_MAX = 5;       // davon höchstens so viele neue Wörter (wenn es schon bekannte gibt)
+const LEKTION_NEU_MIN = 2;       // so viele neue bleiben, wenn viele Wörter fällig sind (seit 24.12.2026, siehe neuHoechstens)
 const LEKTION_LUECKEN = 2;       // Lückentexte pro Lektion
 const LEKTION_KACHELN = 2;       // Sätze aus Kacheln pro Lektion (wenn ihre Wörter schon dran waren), seit 13.10.2026
 /* Ohne Gleiten legen die Kacheln, wer am Handy "Bewegung reduzieren"

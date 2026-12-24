@@ -93,7 +93,8 @@ def test_roter_zaehler_am_reiter(index_html, sprachcodes):
 
 def test_regeln_wie_entschieden(index_html):
     assert "const KARTEI_ABSTAENDE = [1, 3, 7, 14, 30, 90, 180];" in index_html
-    assert "const KARTEI_TAG_MAX = 30, KARTEI_IN_LEKTION = 3;" in index_html
+    assert "const KARTEI_TAG_MAX = 30, KARTEI_IN_LEKTION = 5;" in index_html
+    assert "const LEKTION_NEU_MIN = 2;" in index_html and "const KARTEI_VIELE = 20;" in index_html
     # richtig eine Stufe weiter, falsch zwei zurueck, nie unter die erste
     assert ("const s = ok ? Math.min(e[0] + 1, KARTEI_LETZTE) : Math.max(e[0] - 2, 0);") in index_html
 
@@ -106,13 +107,13 @@ def test_nachbesserung_nach_der_pruefung(index_html):
     html = index_html.replace("\r\n", "\n")
     assert "const KARTEI_UMZUG_STUFE = 3, KARTEI_UMZUG_TAGE = 28, KARTEI_UMZUG_MIN = 3, KARTEI_UMZUG_MAX = 10;" in html
     assert "const KARTEI_TAG_BEGINN = 4;" in html
-    heute = html.split("function karteiHeute(){")[1].split("\n}\n")[0]
+    heute = html.split("function karteiFaellig(){")[1].split("\n}\n")[0]
     assert "(heute - kartei.w[id][1] + 1) / KARTEI_ABSTAENDE[kartei.w[id][0]]" in heute
     tag = html.split("function karteiTag(){")[1].split("\n}\n")[0]
     assert "if(d.getHours() < KARTEI_TAG_BEGINN) d.setDate(d.getDate() - 1);" in tag
     lektion = html.split("function buildLesson(){")[1].split("\n}\n")[0]
-    assert "const pickF = artenReihum(types.filter(x => x !== 'speak'));" in lektion
-    assert "faellig.forEach(f => tasks.push(Object.assign({typ:pickF(f.w)," in lektion
+    # seit 2.2 (24.12.2026) baut faelligAufgaben() die Aufgaben, moeglichst im Satz
+    assert "belegt, artenReihum(types.filter(x => x !== 'speak')));" in lektion
     # Der Hinweis ohne Leben nur einmal: seit 2.0 (18.12.2026) steht er im
     # eigenen lebenBox, die drei Kacheln bauen nur kachelZeigen() und
     # zeigen ihn nicht selbst.

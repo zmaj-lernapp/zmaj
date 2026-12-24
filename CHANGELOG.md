@@ -8,6 +8,14 @@ are in the Play Store listing. Format:
 
 ### For 2.2 (not released yet)
 
+- Spaced review in sentences: a due word is asked inside a sentence where one fits, as
+  a gap or with tiles, and each time in a different sentence than last time. Without a
+  fitting sentence it is asked alone, as before. About 4,300 example sentences from B1
+  and B2 are used for this once the learner has met them (`beispielsaetze.py`).
+- Five instead of three word slots per lesson for due words. If more than 20 are
+  waiting, a lesson brings two new words instead of five.
+- Gaps can ask for an inflected form (*rade* for *raditi*): four answers to choose
+  from, and the answer counts for the base word.
 - Prepared, switched off: a subscription bought in one store also counts on devices
   with the other store, through the Zmaj account. Without `abo_dienst` in the private
   build settings the app behaves as before.

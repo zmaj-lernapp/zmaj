@@ -888,7 +888,7 @@ def kommentare_entfernen(www=None):
 
 INHALT_QUELLEN = ["sprachen.py", "vokabeln.py", "geschichten.py",
                   "grammatik.py", "uebersetzungen.py", "zahnarzt.py",
-                  "inhalt.py", "varianten.py", "ton_bedeutung.py", "ton_bedeutung.json"]
+                  "inhalt.py", "varianten.py", "beispielsaetze.py", "ton_bedeutung.py", "ton_bedeutung.json"]
 TON_VERALTET = "Ton je Bedeutung (ton_bedeutung.json)"
 
 

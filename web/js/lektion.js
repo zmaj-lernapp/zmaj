@@ -93,11 +93,19 @@ function lueckeGesehen(s, g){
     return false;
   });
 }
-function lueckenFuerLektion(ids){
+/* belegt (24.12.2026): die fertigen Saetze, die in dieser Lektion schon ein
+   faelliges Wort abfragen (faelligAufgaben) - derselbe Satz kommt nicht noch
+   einmal, auch nicht als Luecke. */
+function lueckenFuerLektion(ids, belegt){
   if(imZa()) return [];     // Beim Zahnarzt: keine Luecken, und keine aus dem Lernpfad
   const g = gesehenFormen(ids), schon = new Set(), out = [];
-  const nimm = liste => shuffle(liste.filter(s => lueckeGesehen(s, g))).forEach(s => {
+  /* Mit wort oder grund (24.12.2026, gebeugte Luecke) stehen alle Grundformen
+     am Satz, dann muessen auch alle dran gewesen sein (satzPasst). */
+  let passt = null;
+  const geht = s => s.wort || s.grund ? (passt || (passt = satzPasst(ids)))({typ:'gap', s}) : lueckeGesehen(s, g);
+  const nimm = liste => shuffle(liste.filter(geht)).forEach(s => {
     const k = s.text + '|' + s.answer;   // derselbe Satz steht in manchen Leveln doppelt
+    if(belegt && lueckeFertig(s).some(x => belegt.has(x))) return;
     if(out.length < LEKTION_LUECKEN && !schon.has(k)){ schon.add(k); out.push(s); }
   });
   nimm(curSentences());
@@ -380,24 +388,35 @@ function buildLesson(){
   // (26.10.2026, tests_e2e/test_reihenfolge.py: test_wiederholung_bleibt_gemischt).
   // Seit 17.12.2026 zuerst, was am laengsten nicht dran war (zuletztDran).
   const knownW = shuffle(c.words.filter(w=>known.has(w.id))).sort((a, b) => zuletztDran(a) - zuletztDran(b));
-  let nNew = Math.min(LEKTION_NEU_MAX, unknown.length);
-  let nRev = Math.min(LEKTION_WOERTER - nNew, knownW.length);
-  if(nRev < LEKTION_WOERTER - nNew) nNew = Math.min(unknown.length, Math.max(nNew, Math.min(8, LEKTION_WOERTER - nRev)));
   /* Faellige Woerter aus der Lernkartei (Ajdin am 28.10.2026): bis zu
      KARTEI_IN_LEKTION der Wortplaetze, aus jedem Level, in der Reihenfolge
-     von karteiHeute(). Sie nehmen nur Plaetze bekannter
-     Woerter dieses Levels ein - nNew steht oben schon fest, neue Woerter
-     bleiben gleich viele. Aus einem anderen Level mit dem Hinweis
-     "Wiederholung: <Level>" und dessen Woertern als Auswahl, wie die
-     Rueckblick-Fragen im Level-Test; aus diesem Level wie jedes andere
-     bekannte Wort. Ein Wort kommt nie zweimal. */
-  const faellig = (imZa() ? [] : karteiHeute()).map(wortNachId).filter(Boolean)
-    .slice(0, Math.min(KARTEI_IN_LEKTION, LEKTION_WOERTER - nNew));
-  const faelligIds = new Set(faellig.map(f => f.w.id));
-  const bekannt = knownW.filter(w => !faelligIds.has(w.id));
-  nRev = Math.min(LEKTION_WOERTER - nNew - faellig.length, bekannt.length);
-  const newW = unknown.slice(0,nNew), revW = bekannt.slice(0,nRev);
+     von karteiHeute(). Aus einem anderen Level mit dem Hinweis
+     "Wiederholung: <Level>", aus diesem Level wie jedes andere bekannte
+     Wort. Ein Wort kommt nie zweimal.
+     Seit 24.12.2026 (2.2, Ajdin: "ja umbauen") fuenf statt drei Plaetze, und
+     sind viele Woerter faellig, kommen weniger neue dazu (neuHoechstens),
+     aber nie weniger als LEKTION_NEU_MIN, solange so viele offen sind.
+     Fehlen dann noch Woerter bis zehn, weil das Level erst anfaengt, fuellen
+     neue auf wie bisher. Ohne faellige Woerter ist alles wie vorher. */
+  const wartet = imZa() ? [] : karteiFaellig();
+  let nNew = Math.min(neuHoechstens(wartet.length), unknown.length);
   const types = ['mc','mcrev','type']; if(canListen) types.push('listen'); if(canSpeak) types.push('speak');
+  /* Faellige Woerter moeglichst in einem Satz (faelligAufgaben, 24.12.2026),
+     sonst einzeln und dann ohne Sprechen, wie in karteiRunde() und
+     sternRunde(): Sprechen laesst sich ueberspringen, dann zaehlt die Antwort
+     nicht, und das Wort belegte einen der KARTEI_IN_LEKTION Plaetze umsonst
+     (29.10.2026, Pruefung). Sie stehen vor allem anderen fest: was hier schon
+     dran ist (belegt), kommt in dieser Lektion nicht noch einmal. */
+  const belegt = new Set();
+  const faellig = !wartet.length ? [] : faelligAufgaben(karteiHeute(wartet).map(wortNachId).filter(Boolean),
+    Math.min(KARTEI_IN_LEKTION, LEKTION_WOERTER - nNew), new Set([...known, ...unknown.slice(0, nNew).map(w => w.id)]),
+    belegt, artenReihum(types.filter(x => x !== 'speak')));
+  const faelligIds = new Set(faellig.map(a => a.w.id));
+  const bekannt = knownW.filter(w => !faelligIds.has(w.id) && !belegt.has(kachelNorm(w.bs)));
+  const platz = LEKTION_WOERTER - faellig.length;
+  const nRev = Math.min(platz - nNew, bekannt.length);
+  if(nRev < platz - nNew) nNew = Math.min(unknown.length, Math.max(nNew, Math.min(8, platz - nRev)));
+  const newW = unknown.slice(0,nNew), revW = bekannt.slice(0,nRev);
   const pick = artenReihum(types);
   const tasks = [];
   /* Bekannte Woerter aus frueheren Lektionen dieses Levels tragen die Marke
@@ -412,19 +431,14 @@ function buildLesson(){
     return k ? {rep:k.label} : {};
   };
   [...newW, ...revW].forEach(w=> tasks.push(Object.assign({typ:pick(w), w, neu:!known.has(w.id)}, known.has(w.id) ? wdh : {})));
-  /* Faellige Woerter ohne Sprechen, wie in karteiRunde() und sternRunde():
-     Sprechen laesst sich ueberspringen, dann zaehlt die Antwort nicht, und
-     das Wort belegte einen der KARTEI_IN_LEKTION Plaetze umsonst
-     (29.10.2026, Pruefung). */
-  const pickF = artenReihum(types.filter(x => x !== 'speak'));
-  faellig.forEach(f => tasks.push(Object.assign({typ:pickF(f.w), w:f.w, neu:false, faellig:true},
-    f.c.id === c.id ? wdh : {pool:f.c.words, rep:f.c.label})));
+  // Aus diesem Level mit wdh wie jedes andere bekannte Wort
+  faellig.forEach(({pool, rep, ...a}) => tasks.push(Object.assign(a, {neu:false, faellig:true}, pool === c.words ? wdh : {pool, rep})));
   const gesehenIds = new Set([...known, ...newW.map(w=>w.id)]);
-  const luecken = lueckenFuerLektion(gesehenIds);
+  const luecken = lueckenFuerLektion(gesehenIds, belegt);
   luecken.forEach(s=> tasks.push(Object.assign({typ:'gap', s}, ausLevel(s))));
   // Ohne w: showLessonTask() traegt task.w als gewusst ein, ein Satz ist kein Wort.
   // Die Luecken zuerst: ihre Saetze kommen nicht noch einmal als Kacheln.
-  kachelnFuerLektion(gesehenIds, new Set(luecken.flatMap(lueckeFertig))).forEach(s=> tasks.push(Object.assign({typ:'kacheln', s}, ausLevel(s))));
+  kachelnFuerLektion(gesehenIds, new Set([...belegt, ...luecken.flatMap(lueckeFertig)])).forEach(s=> tasks.push(Object.assign({typ:'kacheln', s}, ausLevel(s))));
   shuffle(((GRAMMAR[c.id]||{}).uebungen||[]).slice()).slice(0, LEKTION_GRAMMATIK).forEach(g=> tasks.push({typ:'gram', g}));
   shuffle(tasks);
   const intros = newW.map(w=>({typ:'intro', w}));
@@ -472,10 +486,12 @@ function showLessonTask(){
     else if(res.skipped){
       Lx.results[Lx.i]='skip'; Lx.skipped++; if(res.nachFehler) Lx.skipNachFehler = (Lx.skipNachFehler || 0) + 1;
       if(ersatzNoetig(task)) Lx.queue.push(ersatzAufgabe(task));   // siehe ersatzAufgabe (12.12.2026)
+      satzMerken(task, res);        // uebersprungen: beim naechsten Mal einzeln (24.12.2026)
     }
     else {
       Lx.results[Lx.i]=res.ok; zmajReact(res.ok); uhrTakt(true); zaehle('auf');
       topfMerken(task, res.ok);
+      satzMerken(task, res);
       if(Lx.quelle === 'stern') sternGeuebt(task);
       if(res.ok){
         Lx.right++; zaehle('ric');
@@ -487,7 +503,7 @@ function showLessonTask(){
         karteiAntwort(task, true);    // nach known.add: ein neues Wort bekommt hier seine erste Stufe
       }
       else {
-        karteiAntwort(task, false);   // vor loseLife(), das speichert
+        if(wortSchuld(task, res)) karteiAntwort(task, false);   // vor loseLife(), das speichert
         loseLife();
         if(!task.retry) Lx.queue.push({...task, retry:true});
         if(livesNow()===0){ Lx.i++; weiterBeiTipp('lBody', lessonOutOfLives); return; }

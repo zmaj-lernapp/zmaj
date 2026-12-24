@@ -90,7 +90,9 @@ Plain JavaScript, no framework. Main parts, in file order:
   review pot (`topf`).
 - **Spaced review** (`kartei`, since v110): every known word has a Leitner
   level with an interval of 1, 3, 7, 14, 30, 90 or 180 days. Due words take up
-  to 3 word slots in each lesson and have their own round in the Review tab,
+  to 5 word slots in each lesson, inside a sentence where one fits
+  (`faelligSaetze`, `faelligAufgaben`; example sentences are matched to their
+  word at build time in `beispielsaetze.py`), and have their own round in the Review tab,
   at most 30 a day, the most overdue relative to the interval first
   (`karteiHeute`). The review day starts at 4 a.m.
 - **Level test** (`buildTest`): 10 questions, 3 of them review from `baut_auf`;

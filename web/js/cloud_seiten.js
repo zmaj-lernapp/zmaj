@@ -336,6 +336,7 @@ function standLeeren(){
   standErsetzen(() => ({}));
   setzeGetragen([]);
   try{ localStorage.removeItem(SEIT_SCHLUESSEL); }catch(e){}
+  satzMerkLeeren();
   syncLives();
   saveProgress();
   renderLives();

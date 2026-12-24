@@ -1139,6 +1139,22 @@ function aufgabeZeichnen(task, body, done, opts={}){
        meldete ein Screenreader nur "Eingabefeld". Bosnisch sind nur die
        Satzteile davor und danach: laege das Feld selbst in lang="bs", hoerte
        man seinen Namen mit bosnischer Stimme. */
+    /* Gebeugte Loesung (24.12.2026): vier Antworten zum Antippen statt eines
+       Eingabefelds, siehe lueckeMitWahl(). Danach wie beim Tippen. */
+    if(lueckeMitWahl(task.s)){
+      body.innerHTML = kick(t('task.luecke'))+'<div class="sentence" lang="bs">'+esc(s.text)+'</div>'+
+        '<div class="translation">'+inZitat(esc(s.de))+'</div><div class="options" id="xOpts"></div><div class="feedback" id="xFb"></div>';
+      const ganz = s.text.replace('___', s.answer);
+      renderChoice($$('xOpts'), shuffle([s.answer, ...lueckeAblenker(task.s)]).map(k => ({k})), s.answer, o => o.k, ok => {
+        fb(ok, s.answer);
+        loesung(ganz, s.de);
+        nochmalHoeren(ganz);
+        const gesagt = lueckeText(s);
+        if(gesagt) spaeterSprechen(gesagt, nachAntwort(ok), ok);
+        done({ok});
+      }, 'bs');
+      return;
+    }
     const [vorLuecke, ...nachLuecke] = esc(s.text).split('___');
     const bsTeil = x => x ? '<span lang="bs">'+x+'</span>' : '';
     const lueckeHtml = '<input class="blank-input" id="xIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+esc(t('task.tippe_luecke'))+'">';
@@ -1157,7 +1173,7 @@ function aufgabeZeichnen(task, body, done, opts={}){
          Wort in derselben Form - bei "Voda je u ___." auch boci, bei
          "Pijem ___." auch kafu. Bis dahin galt hier nicht einmal das "auch"
          des Wortes, nur flaši. */
-      const antworten = [s.answer, ...(s.auch || []), ...(s.auch_var || [])].join(' / ');
+      const antworten = [s.answer, ...(s.auch || []), ...(s.auch_var || []), ...(s.eintrag ? annehmbar(w) : [])].join(' / ');   // Beispielsatz: wie beim Wort (24.12.2026)
       const r=matches(inp.value, antworten);
       if(r==='leer'){ $$('xFb').textContent=t('task.tippe_luecke'); $$('xFb').className='feedback no'; ansagen(esc(t('task.tippe_luecke'))); return; }
       if(vertippt(r, antworten)) return;   // wie in der Schreibaufgabe, dazu die andere Endung (27.10.2026)
@@ -1316,7 +1332,8 @@ function aufgabeZeichnen(task, body, done, opts={}){
       sound(ok?'ok':'no');
       // Erst jetzt vorlesen - vorher waere die Loesung verraten.
       if(hoerbar(s.bs)) spaeterSprechen(s.bs, nachAntwort(ok), ok);
-      done({ok});
+      // gelegt: daran sieht wortSchuld(), ob das faellige Wort der Fehler war (24.12.2026)
+      done({ok, gelegt: gelegt().map(b => kachelNorm(b.textContent))});
     };
     pruef.addEventListener('click', check);
     const skipK = $$('xSkip');

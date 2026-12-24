@@ -38,6 +38,7 @@ import sprachen        # noqa: E402  (Texte der Oberfläche in allen Sprachen)
 import uebersetzungen  # noqa: E402  (Lerninhalte in allen Sprachen)
 import zahnarzt        # noqa: E402  (der versteckte Teil, zählt nirgends mit)
 import varianten       # noqa: E402  (andere Wörter, die beim Tippen auch gelten)
+import beispielsaetze  # noqa: E402  (Beispielsätze als Lücke für ihr Wort)
 import ton_bedeutung   # noqa: E402  (eigener Ton je Bedeutung, liest ton_bedeutung.json)
 
 
@@ -48,13 +49,13 @@ def lade_daten(sprache=None):
     sprache: Kürzel aus sprachen.py ("de", "en", "tr", …). Die Lerninhalte
     werden damit übersetzt, soweit uebersetzungen.py etwas dazu weiß.
     Der bosnische Teil bleibt natürlich immer bosnisch."""
-    for modul in (vokabeln, grammatik, geschichten, sprachen, uebersetzungen, zahnarzt, varianten):
+    for modul in (vokabeln, grammatik, geschichten, sprachen, uebersetzungen, zahnarzt, varianten, beispielsaetze):
         importlib.reload(modul)
     code = sprache if sprachen.ist_sprache(sprache) else sprachen.GRUNDSPRACHE
     daten = {
         "sektionen": getattr(vokabeln, "SEKTIONEN", []),
         "kategorien": vokabeln.KATEGORIEN,
-        "saetze": vokabeln.SAETZE,
+        "saetze": saetze_fuer_app(vokabeln.SAETZE),
         "satzbau": satzbau_fuer_app(getattr(vokabeln, "SATZBAU", [])),
         "grammatik": getattr(grammatik, "GRAMMATIK", {}),
         "geschichten": getattr(geschichten, "GESCHICHTEN", []),
@@ -79,6 +80,9 @@ def lade_daten(sprache=None):
     # Varianten (12.11.2026): "auch_var" an Wörtern und Lückensätzen, beim
     # Satzbau mehr "ohne" - siehe varianten.py. Bosnisch, in jeder Sprache gleich.
     daten = varianten.varianten_anwenden(daten, satz_kacheln)
+    # Beispielsätze (24.12.2026): "luecke" an Einträgen, die ein Satz zu ihrem
+    # Wort sind - daran fragt die Wiederholung das Wort im Satz ab.
+    daten = beispielsaetze.anwenden(daten)
     # Eigener Ton je Bedeutung (21.11.2026): "ton" an den Stellen, an denen
     # ein gleich geschriebenes Wort anders klingt ("sam" = bin / allein),
     # siehe ton_bedeutung.py. Hängt an Wort-ID und Geschichte, nicht an der
@@ -130,6 +134,35 @@ def satz_kacheln(satz):
         if wort:
             teile.append(wort)
     return teile
+
+
+# Felder an Sätzen, die nur für die Prüfung und für uns sind (24.12.2026)
+SATZ_ARBEITSFELDER = {"formen", "zielwoerter", "eignung", "luecke_ist_grundform", "quelle", "sicher", "notiz"}
+
+
+def saetze_fuer_app(liste):
+    """Die Lückensätze. Steht das gesuchte Wort gebeugt in der Lücke (seit
+    24.12.2026), braucht der Satz "formen" wie im Satzbau:
+
+      {"kat": "arbeit", "text": "Moji roditelji ___ u fabrici.", "answer": "rade",
+       "de": "Meine Eltern arbeiten in einer Fabrik.",
+       "formen": {"rade": "raditi", "fabrici": "fabrika"}}
+
+    Daraus wird "wort" ("raditi": dafür zählt die Antwort, und die App zeigt
+    die Lücke mit Auswahl statt zum Tippen) und "grund" (alle Grundformen, die
+    der Lernende schon gehabt haben muss, wie im Satzbau). "wort" darf auch
+    selbst dastehen. Sätze ohne beides bleiben, wie sie sind."""
+    raus = []
+    for s in liste:
+        neu = {k: v for k, v in s.items() if k not in SATZ_ARBEITSFELDER}
+        formen = {a.lower(): g.lower() for a, g in (s.get("formen") or {}).items()}
+        if formen:
+            neu["grund"] = sorted(set(formen.values()))
+            gefragt = satz_kacheln(str(s.get("answer", "")).split(" / ")[0])
+            if "wort" not in neu and any(x in formen for x in gefragt):
+                neu["wort"] = " ".join(formen.get(x, x) for x in gefragt)
+        raus.append(neu)
+    return raus
 
 
 def satzbau_fuer_app(liste):
@@ -420,6 +453,20 @@ def eigene_aufnahmen():
 # ---------------------------------------------------------------------------
 # Inhalt prüfen – gibt Hinweise zurück, bricht aber nicht ab
 # ---------------------------------------------------------------------------
+def _wort_bis_level(daten, wort, kat):
+    """Steht wort (eine Schreibweise genügt) in kat oder einem Level davor?"""
+    def norm(x):        # „iseliti“ findet auch „iseliti se“, wie faelligSaetze() in der App
+        teile = satz_kacheln(x)
+        return " ".join(teile[:-1] if len(teile) > 1 and teile[-1] == "se" else teile)
+    ziel = norm(wort)
+    for k in daten["kategorien"]:
+        if any(norm(x) == ziel for w in k["words"] for x in w.get("bs", "").split(" / ")):
+            return True
+        if k["id"] == kat:
+            return False
+    return False
+
+
 def pruefe_vokabeln(daten):
     probleme = []
     ids = set()
@@ -478,6 +525,10 @@ def pruefe_vokabeln(daten):
             probleme.append(f"Satz ohne Lücke '___': {satz.get('text')}")
         if satz.get("kat") not in ids:
             probleme.append(f"Satz mit unbekannter Kategorie '{satz.get('kat')}': {satz.get('text')}")
+        # Gebeugte Lücke (24.12.2026): Findet die App das Grundwort nicht,
+        # zählt die Antwort für nichts und der Satz kommt nie dran.
+        elif satz.get("wort") and not _wort_bis_level(daten, satz["wort"], satz["kat"]):
+            probleme.append(f"Satz '{satz.get('text')}': Grundwort '{satz['wort']}' gibt es bis zu seinem Level nicht")
 
     # Sätze zum Bauen aus Kacheln (13.10.2026). Was hier durchrutscht, sieht
     # der Lernende als Aufgabe, die er nicht lösen kann: eine Variante mit

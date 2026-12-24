@@ -11,8 +11,9 @@ Verfahren A "feste Abstaende"). Geprueft wird im echten Browser:
   - ein neu gelerntes Wort ist morgen faellig;
   - der Umzug: gewusste Woerter ohne Termin bekommen einen, verteilt auf die
     naechsten Wochen, die aeltesten Level zuerst, nie am ersten Tag;
-  - die Lektion: bis zu 3 der 10 Wortplaetze mit "Wiederholung: <Level>",
-    gleich viele neue Woerter wie ohne;
+  - die Lektion: bis zu 5 der 10 Wortplaetze (seit 2.2, bis dahin 3)
+    mit "Wiederholung: <Level>", gleich viele neue Woerter wie ohne, solange
+    nicht viele warten (Saetze und Rueckstand prueft test_kartei_saetze.py);
   - "Heute faellig" im Reiter Wiederholen, seit dem 20.11.2026 ganz oben
     (O10, bis dahin der dritte Kasten), seit 2.0 (18.12.2026, "Meine
     Woerter" Fassung B) die erste von drei Kacheln nebeneinander, gebaut
@@ -164,7 +165,7 @@ def test_stufen_richtig_falsch_hoechstens_einmal_am_tag(seite, heute_stand):
     assert z["zaehler"] == [h, 4]
     assert z["fremd"] is False and z["alle"] == 1
     assert seite.js("() => KARTEI_ABSTAENDE") == ABSTAENDE
-    assert seite.js("() => [KARTEI_TAG_MAX, KARTEI_IN_LEKTION]") == [30, 3]
+    assert seite.js("() => [KARTEI_TAG_MAX, KARTEI_IN_LEKTION]") == [30, 5]
     assert seite.fehler == []
 
 
@@ -323,17 +324,17 @@ LEKTION = """() => { openLevel(1); startLesson();
           ids: ws.map(a => a.w.id), heute: karteiHeute()}; }"""
 
 
-def test_lektion_bis_zu_drei_faellige_mit_hinweis(seite, heute_stand):
+def test_lektion_bis_zu_fuenf_faellige_mit_hinweis(seite, heute_stand):
     lv = _lektion_stand(seite, heute_stand, mit_kartei=False)
     ohne = seite.js(LEKTION)
     lv = _lektion_stand(seite, heute_stand)
     mit = seite.js(LEKTION)
     assert len(mit["heute"]) == 5
     assert ohne["faellig"] == []
-    assert len(mit["faellig"]) == 3
-    # die am laengsten faelligen zuerst (h-4, h-3, h-2); in der Lektion gemischt
-    assert mit["heute"][:3] == list(reversed(lv[1][2:5]))
-    assert {f["id"] for f in mit["faellig"]} == set(lv[1][2:5])
+    assert len(mit["faellig"]) == 5
+    # die am laengsten faelligen zuerst; in der Lektion gemischt
+    assert mit["heute"] == list(reversed(lv[1][:5]))
+    assert {f["id"] for f in mit["faellig"]} == set(lv[1][:5])
     assert all(f["rep"] == lv[3] and f["pool"] for f in mit["faellig"])
     assert mit["neu"] == ohne["neu"] == 5, "neue Woerter bleiben gleich viele"
     assert mit["woerter"] == ohne["woerter"] == 10
@@ -368,7 +369,7 @@ def test_lektion_faellige_ohne_sprechen(seite, heute_stand):
         for(let i = 0; i < 40; i++){ openLevel(1); startLesson();
           Lx.queue.filter(a => a.w && a.typ !== 'intro').forEach(a => (a.faellig ? f : rest).push(a.typ)); }
         return {f, rest}; }""")
-    assert len(z["f"]) == 120 and "speak" not in z["f"], z["f"]
+    assert len(z["f"]) == 200 and "speak" not in z["f"], z["f"]
     assert "speak" in z["rest"]
     assert seite.fehler == []
 
@@ -488,6 +489,8 @@ def test_kachel_leer_und_ohne_leben(seite, heute_stand):
 def test_runde_zaehlt_wie_eine_lektion(seite, heute_stand):
     ids = _faellig_stand(seite, heute_stand, 12)
     h = _heute()
+    # Nur einzelne Woerter: Saetze in der Runde prueft test_kartei_saetze.py
+    seite.js("() => { SENTENCES.length = 0; SATZBAU.length = 0; }")
     seite.js("() => { homeMode = 'topf'; showHome(); }")
     seite.page.click("#karteiLos")
     lage = seite.js("""() => ({quelle: Lx.quelle, topf: Lx.topf, n: Lx.queue.length, tag: document.getElementById('tag').textContent,

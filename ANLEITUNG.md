@@ -341,6 +341,7 @@ Gerät selbst kommt daran.
 | Schlüssel | Was drinsteht |
 |---|---|
 | `zmaj_stand` | der ganze Lernstand – Wörter, Levels, Geschichten, Lerntage, Leben, Serienschutz, Tagesaufgaben, Münzen, Besitz, `premium` |
+| `zmaj_satz_zuletzt` | in welchem Satz ein fälliges Wort zuletzt dran war (nur auf dem Gerät, höchstens 1.500 kurze Zahlen) |
 | `zmaj_id` | eine zufällige Gerätekennung. Sie entscheidet, welche drei Tagesaufgaben gezogen werden |
 | `zmaj_sprache` | die gewählte Oberflächensprache |
 | `zmaj_sound`, `zmaj_haptik`, `zmaj_anim` | Töne, Vibration, Animationen |
@@ -835,12 +836,26 @@ Stufe mit festem Abstand bis zum nächsten Termin:
 - Der Kartei-Tag beginnt um 4 Uhr (`KARTEI_TAG_BEGINN`), nicht um
   Mitternacht: wer um 23:55 lernt, hat das Wort nicht schon um 00:05
   wieder. Serie und Tagesaufgaben zählen weiter ab Mitternacht.
-- Fällige Wörter nehmen in jeder Lektion bis zu 3 der 10 Wortplätze ein
+- Fällige Wörter nehmen in jeder Lektion bis zu 5 der 10 Wortplätze ein
   (`KARTEI_IN_LEKTION`), mit dem Hinweis „Wiederholung: <Level>“, nie als
   Sprechaufgabe – die ließe sich überspringen. Im Reiter Wiederholen steht
   unter „Wiederholen“ und „Markiert“ der Kasten „Heute fällig“ mit eigener
   Runde. Ohne Leben zeigt er den Hinweis dazu nur, wenn ihn kein Kasten
   darüber schon zeigt. Weitermachen bleibt beim Fehler-Topf.
+- Warten mehr als 20 fällige Wörter (`KARTEI_VIELE`), bringt eine Lektion
+  nur 2 statt 5 neue (`LEKTION_NEU_MIN`), solange so viele offen sind.
+- Ein fälliges Wort kommt möglichst in einem Satz (seit 2.2), als Lücke
+  oder aus Kacheln, und jedes Mal in einem anderen als zuletzt. Gibt es nur
+  einen Satz, wechselt er sich mit dem einzelnen Wort ab; gibt es keinen,
+  kommt das Wort einzeln. Im Satz steht nur, was schon dran war. Die Sätze
+  kommen aus `SAETZE`, `SATZBAU` und den Beispielsätzen der Level ab B1
+  (`beispielsaetze.py` findet beim Bauen das Wort im Satz; der Lernende muss
+  den Satz schon gehabt haben). Neue Sätze zählen von selbst mit.
+- Eine Satzantwort zählt für das gefragte Wort, nie für die anderen. Bei
+  Kacheln fällt es nur zurück, wenn seine eigene Kachel fehlte.
+- Steht in der Lücke eine gebeugte Form, braucht der Satz in `SAETZE` das
+  Feld `formen`, zum Beispiel `"formen": {"rade": "raditi"}`. Die App zeigt
+  dann vier Antworten zur Auswahl, und die Antwort zählt für „raditi“.
 
 Im Lernstand steht das im Feld `kartei`:
 

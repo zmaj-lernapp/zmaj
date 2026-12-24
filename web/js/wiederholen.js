@@ -27,6 +27,9 @@
 const TOPF_RUNDE = 10, TOPF_RAUS = 2, TOPF_MAX = 300;
 function topfSchluessel(task){
   if(!task) return '';
+  /* Luecke aus einem Beispielsatz (24.12.2026): Den Satz gibt es nur als
+     Eintrag im Wortschatz, gemerkt wird das gefragte Wort. */
+  if(task.s && task.s.eintrag) return task.w ? 'w:' + task.w.id : '';
   if(task.typ === 'gap' && task.s) return 's:' + task.s.kat + '|' + task.s.text;
   if(task.typ === 'kacheln' && task.s) return 'k:' + task.s.kat + '|' + task.s.bs;
   if(task.typ === 'gram' && task.g && task.g._lv) return 'g:' + task.g._lv + '|' + task.g._nr;
@@ -51,14 +54,14 @@ const istZaStern = k => typeof k === 'string' && k.startsWith('w:') && istZa(k.s
 function topfMerken(task, ok){
   const k = topfSchluessel(task);
   if(!k) return;
-  const e = topf[k];
+  const e = topf[k], typ = task.s && task.s.eintrag ? 'mc' : task.typ;   // siehe topfSchluessel: dort steht das Wort
   if(ok){
     if(!e || task.retry) return;
     e.n = (e.n || 0) + 1;
     if(e.n >= TOPF_RAUS){ delete topf[k]; entferntMerken('topf', k, e.z); }
     return;
   }
-  topf[k] = {typ: task.typ, n: 0, z: Date.now()};
+  topf[k] = {typ, n: 0, z: Date.now()};
   delete entfernt.topf[k];
   /* Deckel, damit der Lernstand nicht ohne Ende waechst. Es fallen die
      aeltesten Fehler weg. */
@@ -671,9 +674,10 @@ function sternLeerMelden(){
        Kasten "Heute faellig" mit eigener Runde (karteiKasten, karteiRunde).
        Leben, Serie, Muenzen und Tagesaufgaben wie in den anderen Runden:
        falsch kostet ein Leben, und das Wort kommt in den Fehler-Topf.
-       Weitermachen bleibt, wie es ist. Erst einmal nur Woerter - Saetze und
-       Grammatik bleiben, wie sie sind. */
-const KARTEI_TAG_MAX = 30, KARTEI_IN_LEKTION = 3;
+       Weitermachen bleibt, wie es ist. In der Kartei stehen nur Woerter; seit
+       2.2 fragt die App sie moeglichst in einem Satz ab ("Faellige Woerter
+       im Satz", weiter unten). */
+const KARTEI_TAG_MAX = 30, KARTEI_IN_LEKTION = 5;
 const KARTEI_LETZTE = KARTEI_ABSTAENDE.length - 1;
 /* Der Umzug (karteiNachtragen): Stufe 3 - die Woerter sind schon eine Weile
    gewusst, und bis zum ersten Termin vergehen ohnehin Tage bis Wochen; eine
@@ -754,7 +758,8 @@ function karteiMischen(a, b){
   return {tag: z.tag, n: z.n, w};
 }
 /* Nach jeder beantworteten Wortaufgabe (Lektion, Runden, Level-Test), mit
-   dem Ergebnis. Saetze und Grammatik haben kein task.w und zaehlen nicht. */
+   dem Ergebnis. Freie Saetze und Grammatik haben kein task.w und zaehlen
+   nicht. Ein Satz fuer ein faelliges Wort traegt es als task.w (24.12.2026). */
 function karteiAntwort(task, ok){
   const w = task && task.w;
   if(!w || typeof w.id !== 'string' || !known.has(w.id) || !wortNachId(w.id)) return;
@@ -833,11 +838,10 @@ function karteiNachtragen(){
    einem Tag kam in der Simulation im Mittel fast eine Woche zu spaet, jedes
    fuenfte bekam sie in zwei Monaten gar nicht. Einen Tag zu spaet wiegt
    nach einem Tag Abstand schwer, nach 90 Tagen kaum. Bleibt ein Berg,
-   warten die Woerter mit langem Abstand entsprechend laenger. */
-function karteiHeute(){
+   warten die Woerter mit langem Abstand entsprechend laenger.
+   Ohne die Tagesgrenze: daran misst neuHoechstens() den Rueckstand (24.12.2026). */
+function karteiFaellig(){
   const heute = karteiTag();
-  const platz = KARTEI_TAG_MAX - (kartei.tag === heute ? kartei.n : 0);
-  if(platz <= 0) return [];
   const rang = new Map();
   CATEGORIES.forEach((c, i) => c.words.forEach((w, j) => { if(!rang.has(w.id)) rang.set(w.id, i * 100000 + j); }));
   const spaet = id => (heute - kartei.w[id][1] + 1) / KARTEI_ABSTAENDE[kartei.w[id][0]];
@@ -845,17 +849,285 @@ function karteiHeute(){
     .filter(id => kartei.w[id][1] <= heute && rang.has(id) && known.has(id))
     .map(id => [id, spaet(id)])
     .sort((x, y) => (y[1] - x[1]) || (rang.get(x[0]) - rang.get(y[0])))
-    .slice(0, platz).map(x => x[0]);
+    .map(x => x[0]);
+}
+/* Die von heute: so viele davon, wie die Tagesgrenze noch zulaesst. alle:
+   schon gerechnet (karteiFaellig), sonst rechnet es selbst. */
+function karteiHeute(alle){
+  const platz = KARTEI_TAG_MAX - (kartei.tag === karteiTag() ? kartei.n : 0);
+  return platz > 0 ? (alle || karteiFaellig()).slice(0, platz) : [];
+}
+/* Wie viele neue Woerter eine Lektion hoechstens bringt (24.12.2026). Warten
+   mehr als KARTEI_VIELE faellige, sind es nur noch LEKTION_NEU_MIN: 20 sind
+   vier Lektionen mit je fuenf Plaetzen, so viel holt man in ein paar Tagen
+   auf. Nachgerechnet mit dem echten Code ueber 120 Tage (neu angefangen, 1,
+   2 und 4 Lektionen am Tag, 85 % richtig): Vorher warteten am Ende 584, 1165
+   und 2380 Woerter, die Haelfte der neuen kam in den ersten 14 Tagen kein
+   einziges Mal wieder. Jetzt sind es 228, 464 und 930, und jedes kommt
+   wieder, im Schnitt zweimal. Der Preis: nur noch halb so viele neue Woerter
+   am Tag. Drei statt zwei neue waeren schneller, aber dann kommen zwei von
+   drei neuen Woertern hoechstens einmal wieder. Ob die Grenze bei 10, 20
+   oder 40 liegt, aendert daran fast nichts. */
+const KARTEI_VIELE = 20;
+function neuHoechstens(wartend){ return wartend > KARTEI_VIELE ? LEKTION_NEU_MIN : LEKTION_NEU_MAX; }
+
+/* ---- Faellige Woerter im Satz (24.12.2026, 2.2) ----
+   Eine Testerin hatte Woerter dreimal richtig und vergass sie schnell
+   wieder: sie kamen fast immer einzeln. Jetzt fragt die Lektion und die
+   Runde "Heute faellig" ein faelliges Wort in einem Satz ab, als Luecke oder
+   aus Kacheln, und jedes Mal in einem anderen Satz als zuletzt. Ohne
+   passenden Satz bleibt es beim einzelnen Wort.
+     - Welcher Satz zu welchem Wort gehoert (faelligSaetze), ergibt sich aus
+       dem Inhalt, neue Saetze zaehlen von selbst mit: bei der Luecke das
+       gefragte Wort (oder sein Grundwort wort, wenn es gebeugt ist), bei
+       Kacheln jedes Wort des Satzes und jede Grundform aus grund ("kahvu"
+       zu "kahva"). Verglichen wird mit Haekchen, sonst waere "sto" auch
+       "što". Tragen mehrere Eintraege dasselbe Wort ("hundert:sto",
+       "tisch:sto"), zaehlt nur der aus dem Level des Satzes, und gibt es
+       dort keinen oder mehrere, keiner: lieber einzeln als die falsche
+       Bedeutung gutschreiben.
+     - Dazu die Beispielsaetze, die in B1 und B2 als eigene Eintraege hinter
+       ihrem Wort stehen (w.luecke, vorab gerechnet in beispielsaetze.py).
+       Sie kommen nur als Luecke, nie als Kacheln: zu ihnen gibt es keine
+       Liste der anderen richtigen Reihenfolgen (auch), und "Svako jutro babo
+       čita novine." kostete sonst ein Leben. Erst, wenn der Lernende den
+       Satz selbst schon hatte. Der Satz hat eine eigene Karte in der Kartei:
+       Eine Antwort zaehlt immer nur fuer eine Karte, hier fuer das gefragte
+       Wort. Die Karte des Satzes bleibt faellig und kommt nicht in derselben
+       Lektion oder Runde (belegt), sondern in der naechsten.
+     - Im Satz steht nur, was schon dran war (satzPasst): gewusst, in dieser
+       Lektion neu vorgestellt oder aus einem Level, das hinter dem Lernenden
+       liegt (freiBis), wie bei kachelnFuerLektion().
+     - Fuer die Kartei zaehlt die Luecke wie das einzelne Wort. Kacheln
+       heben das Wort, wenn der Satz stimmt. Stimmt er nicht, faellt es nur
+       zurueck, wenn seine eigene Kachel fehlte (wortSchuld). Lag sie da, war
+       die Reihenfolge oder ein anderes Wort der Fehler, ebenso, wenn das
+       Wort gebeugt im Satz steht und die App seine Kachel nicht kennt: der
+       Eintrag bleibt, wie er ist, das Wort bleibt faellig und kommt beim
+       naechsten Mal einzeln. Genauso nach dem Ueberspringen.
+     - Der Fehler-Topf und der Stern merken sich wie immer den Satz, beim
+       Beispielsatz das Wort.
+     - Gemerkt wird je Wort nur eine kurze Zahl aus dem letzten Satz, nur auf
+       diesem Geraet (SATZ_MERK), nicht im Lernstand. Fehlt sie, kommt
+       schlimmstenfalls einmal derselbe Satz. */
+const SATZ_MERK = 'zmaj_satz_zuletzt', SATZ_MERK_MAX = 1500;
+let _faelligSaetze = null;
+/* Einmal je Inhalt gerechnet: je (Kennung -> Saetze), zuSatz (Lueckensatz ->
+   Kennung) und formen, die Loesungen aller Luecken mit ihrem Wort, aus denen
+   lueckeAblenker() die falschen Antworten nimmt. */
+function faelligSaetze(){
+  let n = 0;
+  for(const c of CATEGORIES) n += c.words.length;
+  n += SENTENCES.length + SATZBAU.length;
+  const alt = _faelligSaetze;
+  if(alt && alt.kat === CATEGORIES && alt.l === SENTENCES && alt.k === SATZBAU && alt.n === n) return alt;
+  const formen = new Map(), mitSe = new Map();     // Schreibweise -> Kennung -> Level, in denen sie steht
+  const merke = (m, f, w, c) => {
+    if(!m.has(f)) m.set(f, new Map());
+    if(!m.get(f).has(w.id)) m.get(f).set(w.id, new Set());
+    m.get(f).get(w.id).add(c.id);
+  };
+  CATEGORIES.forEach(c => c.words.forEach(w => String(w.bs).split(' / ').forEach(x => {
+    const f = kachelNorm(x);
+    if(f) merke(formen, f, w, c);
+    if(/ se$/.test(f)) merke(mitSe, f.slice(0, -3), w, c);
+  })));
+  const wortZu = (m, form, kat) => {
+    const je = m.get(form);
+    if(!je) return null;
+    const ids = je.size === 1 ? [...je.keys()] : [...je.keys()].filter(id => je.get(id).has(kat));
+    return ids.length === 1 ? ids[0] : null;
+  };
+  const je = new Map(), zuSatz = new Map(), loesungen = [];
+  const dazu = (id, typ, s, teil) => {
+    if(!id) return;
+    if(!je.has(id)) je.set(id, []);
+    const l = je.get(id);
+    if(!l.some(k => k.s === s)) l.push({typ, s, teil});
+  };
+  SENTENCES.forEach(s => {
+    if(!s.wort){ String(s.answer).split(' / ').forEach(f => dazu(wortZu(formen, kachelNorm(f), s.kat), 'gap', s, null)); return; }
+    /* "iseliti" steht im Wortschatz als "iseliti se", in der Luecke nur das Verb */
+    const f = kachelNorm(s.wort), id = formen.has(f) ? wortZu(formen, f, s.kat) : wortZu(mitSe, f, s.kat);
+    if(!id) return;
+    dazu(id, 'gap', s, null);
+    zuSatz.set(s, id);
+    loesungen.push({form: s.answer, id});
+  });
+  SATZBAU.forEach(s => {
+    const teile = kachelNorm(s.bs).split(' ');
+    for(let i = 0; i < teile.length; i++) for(let j = i + 1; j <= teile.length; j++){
+      const f = teile.slice(i, j).join(' ');
+      dazu(wortZu(formen, f, s.kat), 'kacheln', s, f);
+    }
+    (s.grund || []).forEach(f => dazu(wortZu(formen, kachelNorm(f), s.kat), 'kacheln', s, null));
+  });
+  CATEGORIES.forEach(c => c.words.forEach((x, i) => {
+    const w = x.luecke && c.words[i - x.luecke[0]];
+    if(!w) return;
+    const [, ab, lang] = x.luecke, answer = x.bs.slice(ab, ab + lang);
+    const s = {kat: c.id, text: x.bs.slice(0, ab) + '___' + x.bs.slice(ab + lang), answer, de: x.de, eintrag: x.id};
+    // Gebeugt: Auswahl. In der Grundform tippt man, dann gilt auch annehmbar(w).
+    if(!String(w.bs).split(' / ').some(f => kachelNorm(f) === kachelNorm(answer))) s.wort = w.bs;
+    dazu(w.id, 'gap', s, null);
+    zuSatz.set(s, w.id);
+    loesungen.push({form: answer, id: w.id});
+  }));
+  _faelligSaetze = {kat: CATEGORIES, l: SENTENCES, k: SATZBAU, n, je, zuSatz, loesungen};
+  return _faelligSaetze;
+}
+/* Die fertigen Saetze einer Aufgabe, zum Vergleichen: der erste ist der Satz selbst. */
+const satzFassungen = k => k.typ === 'gap' ? lueckeFertig(k.s) : [k.s.bs, ...(k.s.auch || [])].map(kachelNorm);
+/* Ob in einem Satz nur steht, was der Lernende schon hatte. ids: gewusst und
+   in dieser Lektion neu. Ein Beispielsatz: wenn er selbst gewusst ist.
+   Sonst strenger als bei den freien Saetzen, weil diese hier aus jedem Level
+   kommen koennen: jedes Wort muss dran gewesen sein, auch in der Luecke,
+   nicht nur ihre Loesung. Ein Wort, das in keinem Level steht, ist eine
+   gebeugte Form. Mit grund stehen die Grundformen dabei und werden
+   mitgeprueft; ohne grund (die alten Luecken) gilt sie nur, wenn der Level
+   des Satzes schon hinter dem Lernenden liegt. */
+function satzPasst(ids){
+  const gesehen = new Set(gesehenFormen(ids).formen.flatMap(f => f.trim().split(' ')));
+  const erstes = kachelErsterLevel(), grenze = freiBis();
+  const wo = new Map(CATEGORIES.map((c, i) => [c.id, i]));
+  const teileVon = x => lueckeTeile(x).trim().split(' ').filter(Boolean);
+  return k => {
+    const s = k.s;
+    if(s.eintrag) return known.has(s.eintrag);
+    const i = wo.get(s.kat);
+    if(i === undefined || i > grenze) return false;
+    const frei = k.typ === 'kacheln' || !!s.grund || i < grenze;
+    const da = x => gesehen.has(x) || (erstes.has(x) ? erstes.get(x) < grenze : frei);
+    const satz = k.typ === 'gap' ? String(s.text).replace('___', s.wort ? ' ' : String(s.answer).split(' / ')[0]) : s.bs;
+    return teileVon(satz).every(da) && (s.grund || []).concat(s.wort || []).flatMap(teileVon).every(da);
+  };
+}
+/* ---- Luecken mit Auswahl (24.12.2026) ----
+   Etwa vier von zehn neuen Luecken und gut die Haelfte der Beispielsaetze
+   fragen eine gebeugte Form ("rade" zu "raditi"). Die hat der Lernende so nie
+   gesehen, also tippt er sie nicht, er waehlt sie aus vier Woertern. Zum
+   Tippen bleiben die Luecken in der Grundform, wie bisher, nur bei
+   Beispielsaetzen kommen lange Loesungen auch als Auswahl (typable). */
+function lueckeMitWahl(s){ return !!s.wort || (!!s.eintrag && String(s.answer).length > 14); }
+/* Drei falsche Antworten zu einer Luecke mit Auswahl: Loesungen anderer
+   Luecken, also ebenfalls gebeugte Woerter. Nie eine zweite richtige Antwort:
+     - kein Wort mit derselben Bedeutung, kein Aspektpartner und keine andere
+       Schreibweise (geschwister), auch nicht, wenn die Bedeutungen sich nur
+       in einem Teil treffen oder die Bedeutung des anderen Worts in der
+       Uebersetzung des Satzes steht;
+     - keine andere Form desselben Worts und nichts mit demselben Anfang
+       ("radi" neben "rade", "kupuje" neben "kupi");
+     - nichts, was schon im Satz steht.
+   Zuerst dieselbe Wortart und Endung, schon gewusst und aus einem anderen
+   Level: in einem Level stehen oft Woerter, die fast dasselbe heissen
+   ("skontao" und "uvidio"). */
+function lueckeAblenker(s){
+  const alle = faelligSaetze(), f = wortNachId(alle.zuSatz.get(s));
+  const teileDe = x => String(x || '').replace(/\([^)]*\)/g, ' ').split(/[/,;]/).map(_bedeutung).filter(Boolean);
+  const anfang = x => strip(x).slice(0, 4), klein = x => String(x).toLowerCase();
+  const w = f && f.w, antwort = klein(s.answer), gleich = new Set(w ? geschwister(w).map(x => x.bs) : []);
+  const im = new Set(kachelNorm(String(s.text).replace('___', s.answer)).split(' '));
+  const deW = new Set(w ? teileDe(w.de) : []), deSatz = ' ' + _bedeutung(s.de).replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ';
+  const anfaenge = new Set([antwort, ...(w ? [w.bs, ...(w.auch || [])].flatMap(x => klein(x).split(' / ')) : [])].map(anfang));
+  const raus = (form, x) => (w && x.id === w.id) || gleich.has(x.bs) || klein(form).split(' ').some(t => im.has(t)) ||
+    klein(form).split(' ').some(t => anfaenge.has(anfang(t))) || klein(x.bs).split(' / ').some(t => anfaenge.has(anfang(t))) ||
+    teileDe(x.de).some(d => deW.has(d) || deSatz.includes(' ' + d + ' '));
+  const verb = x => /(ti|ći)( se)?$/.test(String(x).split(' / ')[0]);
+  const rang = k => (verb(k.x.bs) === verb(w ? w.bs : s.answer) ? 0 : 3) + (klein(k.form).slice(-1) === antwort.slice(-1) ? 0 : 2) +
+    (k.form.split(' ').length === antwort.split(' ').length ? 0 : 2) + (k.c === s.kat ? 4 : 0) + (known.has(k.x.id) ? 0 : 2);
+  const gross = /^\p{Lu}/u.test(s.answer);
+  const zeigen = form => (gross ? form.charAt(0).toUpperCase() : form.charAt(0).toLowerCase()) + form.slice(1);
+  const out = [], schon = new Set([antwort]), bedeutungen = new Set();
+  const nimm = liste => liste.forEach(k => {
+    const b = _bedeutung(k.x.de);
+    if(out.length >= 3 || (!gross && /^\p{Lu}/u.test(k.x.bs)) || schon.has(klein(k.form)) || bedeutungen.has(b) || raus(k.form, k.x)) return;
+    schon.add(klein(k.form)); bedeutungen.add(b); out.push(zeigen(k.form));
+  });
+  nimm(shuffle(alle.loesungen.map(l => { const g = wortNachId(l.id); return {form: l.form, x: g.w, c: g.c.id}; }))
+    .map(k => [k, rang(k)]).sort((a, b) => a[1] - b[1]).map(a => a[0]));
+  if(out.length < 3) nimm(shuffle(CATEGORIES.flatMap(c => c.words)).filter(x => istWort(grundBedeutung(x)))
+    .map(x => ({form: String(x.bs).split(' / ')[0], x})));
+  return out;
+}
+/* Der Zettel "zuletzt in diesem Satz": je Wort eine kurze Zahl, dahinter "!",
+   wenn das Wort als naechstes einzeln kommen soll, oder ".", wenn es seitdem
+   einzeln dran war - dann darf auch sein einziger Satz wiederkommen. */
+const satzZahl = x => 's' + saatAus(x).toString(36);
+let _satzMerk = null;
+function satzMerk(){
+  if(!_satzMerk){
+    let m = null;
+    try{ m = JSON.parse(localStorage.getItem(SATZ_MERK) || 'null'); }catch(e){}
+    _satzMerk = new Map(m && typeof m === 'object' && !Array.isArray(m) ? Object.entries(m).filter(e => typeof e[1] === 'string') : []);
+  }
+  return _satzMerk;
+}
+function satzMerkLeeren(){
+  _satzMerk = null;
+  try{ localStorage.removeItem(SATZ_MERK); }catch(e){}
+}
+/* Nach jeder Aufgabe mit einem Wort, auch der uebersprungenen. */
+function satzMerken(task, res){
+  if(!task.w || task.retry || istZa(task.w.id)) return;
+  const m = satzMerk(), wer = satzZahl(task.w.id), alt = m.get(wer);
+  let neu;
+  if(task.s) neu = satzZahl(satzFassungen(task)[0]) + (res.skipped || (!res.ok && !wortSchuld(task, res)) ? '!' : '');
+  else if(alt && !res.skipped) neu = alt.replace(/[!.]$/, '') + '.';
+  if(!neu || neu === alt) return;
+  m.delete(wer); m.set(wer, neu);     // hinten anstellen: vorn faellt weg, was am laengsten her ist
+  while(m.size > SATZ_MERK_MAX) m.delete(m.keys().next().value);
+  try{ localStorage.setItem(SATZ_MERK, JSON.stringify(Object.fromEntries(m))); }catch(e){}
+}
+/* War bei einer falschen Antwort das gefragte Wort der Fehler? Nur bei
+   Kacheln fraglich: nein, solange seine Kachel dalag oder nicht bekannt ist. */
+function wortSchuld(task, res){
+  if(task.typ !== 'kacheln') return true;
+  return !!task.teil && Array.isArray(res.gelegt) && task.teil.split(' ').some(x => !res.gelegt.includes(x));
+}
+/* Die ersten hoechstens n Aufgaben zu den faelligen Woertern ({w, c}).
+   belegt: fertige Saetze, die schon vorkommen; die neuen kommen dazu. Ist ein
+   faelliger Eintrag selbst so ein Satz, wartet er bis zur naechsten Lektion
+   oder Runde und das naechste Wort rueckt nach.
+   pick: die Aufgabenart, wenn das Wort einzeln kommt. */
+function faelligAufgaben(faellig, n, ids, belegt, pick){
+  const out = [];
+  if(!faellig.length || n <= 0) return out;
+  const je = faelligSaetze().je, m = satzMerk();
+  let passt = null;
+  for(const f of faellig){
+    if(out.length >= n) break;
+    const w = f.w, selbst = kachelNorm(w.bs);
+    if(belegt.has(selbst)) continue;
+    const a = {typ: '', w, pool: f.c.words, rep: f.c.label};
+    out.push(a);
+    const zuletzt = m.get(satzZahl(w.id)) || '';
+    const alle = zuletzt.endsWith('!') ? [] : (je.get(w.id) || []);
+    if(alle.length && !passt) passt = satzPasst(ids);
+    const frei = alle.filter(k => passt(k) && !satzFassungen(k).some(x => belegt.has(x)));
+    const andere = frei.filter(k => satzZahl(satzFassungen(k)[0]) !== zuletzt.replace('.', ''));
+    const k = shuffle(andere.length ? andere : (zuletzt.endsWith('.') ? frei : []))[0];
+    if(!k){
+      a.typ = pick(w);
+      if(selbst.includes(' ')) belegt.add(selbst);
+      continue;
+    }
+    satzFassungen(k).forEach(x => belegt.add(x));
+    a.typ = k.typ; a.s = k.s;
+    if(k.teil) a.teil = k.teil;
+    /* Ist das faellige Wort die Zahl, die im Satz wechselt, bleibt sie stehen
+       (task.v = null, siehe zahlZiehen) - sonst stuende es gar nicht darin. */
+    const z = k.s.zahl;
+    if(z && (k.typ === 'gap' ? lueckeTeile(k.s.answer) : lueckeTeile(k.teil)).includes(lueckeTeile(z.wort))) a.v = null;
+  }
+  return out;
 }
 /* Die Runde "Heute faellig": bis zu TOPF_RUNDE der Woerter von heute, mit
-   dem Hinweis auf ihr Level (topfAufgabe), gemischt. Die Aufgabenart reihum
-   wie in der Markiert-Runde (sternRunde), ohne Sprechen. */
+   dem Hinweis auf ihr Level, gemischt. Im Satz, wo es geht (faelligAufgaben,
+   seit 24.12.2026), sonst die Aufgabenart reihum wie in der Markiert-Runde
+   (sternRunde), ohne Sprechen. */
 function karteiRunde(){
-  const runde = rundeAus(karteiHeute().map(id => topfAufgabe('w:' + id, {typ: 'mc'})).filter(Boolean));
   const types = ['mc', 'mcrev', 'type']; if(canListen) types.push('listen');
-  const pick = artenReihum(types);
-  runde.forEach(a => { a.typ = pick(a.w); });
-  return runde;
+  return shuffle(faelligAufgaben(karteiHeute().map(wortNachId).filter(Boolean), TOPF_RUNDE, known, new Set(), artenReihum(types)));
 }
 function startKartei(){ rundeStarten('kartei'); }
 /* "Heute faellig: n" im Reiter Wiederholen (Ajdin am 28.10.2026). Bis
@@ -880,7 +1152,7 @@ function karteiKasten(){
    hoert die Zahl im Namen des Reiters, "Wiederholen, 12 Woerter heute
    faellig". Ohne Zahl bekommt der Reiter seinen Namen wieder aus dem Text.
    renderHero() ruft das bei jedem showHome() auf - also nach jeder Runde,
-   jeder Lektion (bis zu 3 faellige Woerter darin), nach dem Tageswechsel
+   jeder Lektion (mit faelligen Woertern darin), nach dem Tageswechsel
    um Mitternacht (tagPruefen) und nach einem Sprachwechsel. */
 let faelligTag = -1;   // der Kartei-Tag, fuer den der Zaehler zuletzt gezaehlt hat
 function faelligZaehler(){
