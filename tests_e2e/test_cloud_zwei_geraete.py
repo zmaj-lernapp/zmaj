@@ -187,7 +187,7 @@ WEGNEHMEN = """(k) => { const b = document.getElementById('lStern'); b.hidden = 
     topfMerken({typ: 'mc', w: CATEGORIES[0].words[0]}, true); saveProgress(); return [!!stern[k], !!topf[k]]; }"""
 
 
-def test_weggenommen_bleibt_weg(seite, zweites, heute_stand, cloud_html):
+def test_weggenommen_bleibt_weg(seite, zweites, heute_stand, cloud_html):  # noqa: F811
     a, b, attrappe = zweites, seite, Attrappe()
     k = _markiert_auf_beiden(a, b, heute_stand, cloud_html, attrappe)
     _uhr(a, _tag(2), 9)
@@ -286,7 +286,7 @@ def test_entfernt_regeln(seite, heute_stand):
 ZIELE = "() => questsHeute().map(q => [q.id, q.ziel])"
 
 
-def test_beide_ziehen_dieselben_tagesaufgaben(seite, zweites, heute_stand, cloud_html):
+def test_beide_ziehen_dieselben_tagesaufgaben(seite, zweites, heute_stand, cloud_html):  # noqa: F811
     a, b, attrappe = zweites, seite, Attrappe()
     tage = {s: [] for s in "ab"}
     for name, s in (("a", a), ("b", b)):
