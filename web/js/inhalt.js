@@ -190,6 +190,7 @@ let titelTakt = null, titelStand = null;
 function titelBald(){ if(titelTakt === null) titelTakt = setTimeout(titelNeu, 0); }
 function titelNeu(){
   titelTakt = null;
+  if(!skripteDa) return;      // beim Laden der Skripte; showView() ruft wieder
   const h = $('ansichtTitel'), ansicht = VIEWS.find(sichtbar);
   if(!h || !ansicht) return;
   const text = ansicht === 'pfad'
@@ -285,6 +286,9 @@ const FENSTER = '.nachfrage, .einwilligung, .werbung, .kblatt-huelle';
 const fensterVorher = new WeakMap();      // Fenster -> wo der Fokus davor war
 let fensterNr = 0;
 function fensterOben(){
+  /* Die Sperrkarten liegen immer zuoberst (z-index), egal was danach kam */
+  const sperre = document.querySelector('.alterssperre') || document.querySelector('.updsperre');
+  if(sperre) return sperre;
   const alle = document.querySelectorAll(FENSTER);
   return alle.length ? alle[alle.length - 1] : null;
 }
@@ -302,11 +306,11 @@ function fensterDa(f, vorher){
   r.setAttribute('aria-modal', 'true');
   r.tabIndex = -1;
   if(!r.hasAttribute('aria-label') && !r.hasAttribute('aria-labelledby')){
-    const titel = r.querySelector('h3, .wegwort, .kbl-kopf, .werbemarke');
-    if(titel){
-      if(!titel.id) titel.id = 'fensterTitel' + (++fensterNr);
-      r.setAttribute('aria-labelledby', titel.id);
-    }
+    /* Die Wegmarke hat keine Ueberschrift, sondern Zahl und Wort: beides */
+    const h3 = r.querySelector('h3');
+    const titel = h3 ? [h3] : [...r.querySelectorAll('.wegzahl, .wegwort, .kbl-kopf, .werbemarke')];
+    titel.forEach(x => { if(!x.id) x.id = 'fensterTitel' + (++fensterNr); });
+    if(titel.length) r.setAttribute('aria-labelledby', titel.map(x => x.id).join(' '));
   }
   const text = r.querySelector('h3 + .txt');
   if(text && !r.hasAttribute('aria-describedby') && text.textContent.length < 400){

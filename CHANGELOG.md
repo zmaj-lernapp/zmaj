@@ -6,6 +6,21 @@ are in the Play Store listing. Format:
 
 ## [Unreleased]
 
+### For 2.2 (not released yet)
+
+- Accessibility: every window has a role and a spoken name, takes the focus, keeps
+  the Tab key inside, closes with Escape where the back key closes it, and gives the
+  focus back. Every view has one main heading. The heart button keeps its focus.
+- A short message appears if the device cannot save progress because its storage is
+  full.
+- Large system font: tab names are no longer cut off and nothing sticks out of the
+  screen at 200 %.
+- Danish uses one word for the streak protection everywhere.
+- In the installed app the content is read directly, without first asking for a
+  local server.
+- Source comments are removed from the packaged copy (about 720 KB); line numbers
+  stay the same.
+
 ### For 2.1 (not released yet)
 
 - 1,309 new B2 words, each with an example sentence, in 111 new levels: clothes and

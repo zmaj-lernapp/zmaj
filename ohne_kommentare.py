@@ -24,11 +24,11 @@ import os
 import re
 import subprocess
 
-LIZENZ = re.compile(r"@license|@preserve|SPDX-|copyright|^/\*!", re.I)
+LIZENZ = re.compile(r"@license|@preserve|SPDX-|copyright|\bOFL\b|Open Font License|^/\*!", re.I)
 
 _NODE = r"""
 const acorn = require('internal/deps/acorn/acorn/dist/acorn');
-const LIZENZ = /@license|@preserve|SPDX-|copyright|^\/\*!/i;
+const LIZENZ = /@license|@preserve|SPDX-|copyright|\bOFL\b|Open Font License|^\/\*!/i;
 const lesen = (s, onComment) => acorn.parse(s, {ecmaVersion: 'latest', sourceType: 'script', onComment});
 const kern = b => JSON.stringify(b, (k, v) => k === 'start' || k === 'end' ? undefined
   : (typeof v === 'bigint' ? v + 'n' : (v instanceof RegExp ? String(v) : v)));

@@ -40,19 +40,27 @@ function showHome(){
    nicht, also wird die Schrift so weit kleiner, dass das laengste passt -
    in allen dreien gleich. Bei normaler Schrift aendert sich nichts. */
 function reiterEng(){
+  if(!skripteDa) return;      // die Schrift kann vor den letzten Skripten da sein
   const namen = [...document.querySelectorAll('#pfad > .mode button [data-t]')];
   namen.forEach(n => { n.style.fontSize = ''; });
   if(!sichtbar('pfad')) return;
   let faktor = 1;
   namen.forEach(n => {
+    /* Zwei Messungen, jede fuer sich verglichen: auf Tablets ist die Seite
+       vergroessert (GROSS), und nur die Rechtecke zaehlen das mit. */
     if(!n.clientWidth) return;
     const g = document.createRange(); g.selectNodeContents(n);
-    faktor = Math.min(faktor, n.clientWidth / Math.max(g.getBoundingClientRect().width, n.scrollWidth, 1));
+    const platz = n.getBoundingClientRect().width, text = g.getBoundingClientRect().width;
+    if(text > platz + .1) faktor = Math.min(faktor, platz / text);
+    if(n.scrollWidth > n.clientWidth) faktor = Math.min(faktor, n.clientWidth / n.scrollWidth);
   });
   if(faktor < 1) namen.forEach(n => { n.style.fontSize = Math.floor(11 * faktor * .98 * 10) / 10 + 'px'; });
 }
 window.addEventListener('resize', reiterEng);
-if(document.fonts) document.fonts.ready.then(reiterEng);
+if(document.fonts){
+  document.fonts.ready.then(reiterEng);
+  if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', reiterEng);
+}
 /* Der Laden ist keine Lernsache, deshalb steht er oben bei Profil und
    Einstellungen und nicht in der Reiterleiste. */
 function showLaden(){
