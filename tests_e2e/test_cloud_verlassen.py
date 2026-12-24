@@ -27,7 +27,7 @@ import subprocess
 
 import pytest
 from conftest import WURZEL, Seite
-from firebase_attrappe import FIREBASE, UID, Attrappe, dok_pfad, wege
+from firebase_attrappe import UID, Attrappe, dok_pfad, wege
 from test_cloud_nachsehen import (ANMELDEN, BEREIT, LERNEN_UND_ENDE, MERKER, OHNE_DROSSEL, STILL, TOKEN, VORN, WEG,
                                   _a_schreibt, _fertig, _im_dok, _starten, _uhr)
 

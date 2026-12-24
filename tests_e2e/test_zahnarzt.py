@@ -16,7 +16,6 @@ Geprueft wird:
     bleiben, wie sie waren;
   - der Lernstand uebersteht Neuladen und Neuinstallation (ueber das Konto).
 """
-import json
 import os
 import shutil
 
