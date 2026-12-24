@@ -25,6 +25,9 @@ const ALTER_LOESCHEN = 'https://zmaj-lernapp.github.io/konto-loeschen.html';
 /* '' = keine Regel, 'jugend' oder 'gesperrt'. */
 let alterGruppe = '';
 let alterFehler = false;           // die letzte Abfrage brachte keine Antwort
+let alterHaengt = false;           // die letzte Abfrage hat nach der Frist noch nichts gesagt
+let alterNachgefragt = 0;          // so oft deswegen neu gefragt, siehe alterNochmalFragen()
+let alterNr = 0, alterGilt = 0;    // laufende Nummer der Abfragen, und welche zuletzt galt
 let alterOffen = false;            // die erste Abfrage laeuft noch, siehe cloudAbgleich()
 let alterKarteDarf = false;        // erst nach dem Laden, vorher fehlen die Texte
 let alterFrage = null;             // laufende Abfrage
@@ -51,21 +54,27 @@ function alterEinordnen(r){
 }
 
 /* Fragen und anwenden. Wirft nie. Eine Antwort nach der Frist gilt trotzdem.
-   Haengt das Plugin, darf nach der Frist neu gefragt werden. */
+   Haengt das Plugin, darf nach der Frist neu gefragt werden. Kommen dann
+   zwei Antworten, gilt die zur spaeteren Frage (24.12.2026). */
 function alterPruefen(){
   if(alterFrage) return alterFrage;
   const P = alterPlugin();
   if(!P) return Promise.resolve();
+  const nr = ++alterNr;
+  alterHaengt = false;
   const frage = (async ()=>{
     let neu = null;
     try{ neu = alterEinordnen(await P.abfragen({grenzen: [ALTER_MIN, ALTER_ERWACHSEN]})); }catch(e){}
-    alterFehler = neu === null;
-    if(neu !== null) alterSetzen(neu);
+    if(nr === alterNr) alterHaengt = false;
+    if(neu === null){ if(nr === alterNr) alterFehler = true; return; }
+    if(nr < alterGilt) return;
+    alterGilt = nr; alterFehler = alterHaengt = false;
+    alterSetzen(neu);
   })();
   const frei = ()=>{ if(alterFrage === frage) alterFrage = null; };
   alterFrage = frage;
   frage.then(frei, frei);
-  setTimeout(frei, ALTER_WARTEN_MS);
+  setTimeout(()=>{ if(alterFrage === frage){ alterHaengt = true; frei(); } }, ALTER_WARTEN_MS);
   return frage;
 }
 /* Fuer admobStart() und den ersten Cloud-Abgleich: loest auf, sobald die
@@ -144,12 +153,18 @@ function alterNachStart(){
   alterKarteZeigen();
 }
 /* Gesperrt und zurueck in der App: vielleicht wurde das Alter inzwischen im
-   Konto berichtigt. Nach einem Fehler ebenso, und sobald wieder Netz da ist. */
-const alterNochmalFragen = ()=>{
-  if(skripteDa && !document.hidden && (alterGesperrt() || alterFehler)) alterPruefen();
+   Konto berichtigt. Nach einem Fehler ebenso, und sobald wieder Netz da ist.
+   Hat die Abfrage gar nicht geantwortet (24.12.2026), wurde bis 2.1 erst beim
+   naechsten Start wieder gefragt. Jetzt auch, aber nur nach einer Rueckkehr in
+   die App und hoechstens zweimal: Vielleicht steht noch ein Fenster von Apple
+   oder Google offen, und jede weitere Frage oeffnete ein zweites. */
+const alterNochmalFragen = zurueck => {
+  if(!skripteDa || document.hidden) return;
+  if(alterGesperrt() || alterFehler){ alterPruefen(); return; }
+  if(zurueck && alterHaengt && alterNachgefragt < 2){ alterNachgefragt++; alterPruefen(); }
 };
-document.addEventListener('visibilitychange', alterNochmalFragen);
-window.addEventListener('online', alterNochmalFragen);
+document.addEventListener('visibilitychange', ()=> alterNochmalFragen(true));
+window.addEventListener('online', ()=> alterNochmalFragen(false));
 /* Mit einer Tastatur kommt man nicht an der Karte vorbei: Tasten erreichen
    die App dahinter nicht, und der Fokus bleibt auf ihren Knoepfen. */
 window.addEventListener('keydown', e => {

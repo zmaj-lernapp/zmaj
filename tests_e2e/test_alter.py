@@ -299,3 +299,53 @@ def test_karte_passt_auf_kleine_handys(seite, heute_stand, sprache):
         return [b.scrollWidth <= b.clientWidth, r.bottom <= innerHeight, r.width > 0, b.innerText]; }""")
     assert m[:3] == [True, True, True] and "alter." not in m[3] and "{" not in m[3], m
     assert seite.page.inner_text("#alterLoeschen") and seite.page.inner_text("#alterAbo")
+
+
+HAENGT_DANN = """(a) => { window.probe.antwort = a;
+    Object.defineProperty(document, 'hidden', {configurable: true, get: () => true});
+    document.dispatchEvent(new Event('visibilitychange'));
+    delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }"""
+FRAGEN = "() => window.probe.aufrufe.filter(x => x[0] === 'abfragen').length"
+
+
+def test_haengt_beim_start_und_wird_nach_der_rueckkehr_gefragt(seite, heute_stand):
+    """Pruefung 2.1, Fund 2 (24.12.2026): Ohne jede Antwort fragte die App bis
+    zum naechsten Start nicht wieder. Netz allein reicht nicht, es braucht eine
+    Rueckkehr."""
+    _start(seite, heute_stand, "haengt")
+    _fertig(seite)
+    seite.page.wait_for_function("() => alterHaengt && !alterFrage", timeout=15000)
+    assert seite.js(FRAGEN) == 1
+    seite.js("() => window.dispatchEvent(new Event('online'))")
+    assert seite.js(FRAGEN) == 1
+    seite.js(HAENGT_DANN, KIND)
+    seite.page.wait_for_selector(".alterssperre")
+    assert seite.js(FRAGEN) == 2 and seite.js("() => alterHaengt") is False
+    assert seite.fehler == []
+
+
+def test_haengt_weiter_hoechstens_zwei_nachfragen(seite, heute_stand):
+    _start(seite, heute_stand, "haengt")
+    _fertig(seite)
+    for soll in (2, 3, 3, 3):
+        seite.page.wait_for_function("() => alterHaengt && !alterFrage", timeout=15000)
+        seite.js(HAENGT_DANN, "haengt")
+        seite.js(HAENGT_DANN, "haengt")       # waehrend eine laeuft: keine zweite
+        assert seite.js(FRAGEN) == soll
+    assert not _karte(seite) and seite.fehler == []
+
+
+def test_die_spaetere_frage_gilt(seite, heute_stand):
+    """Zwei Antworten: Die alte Frage meldet sich erst nach der neuen."""
+    _start(seite, heute_stand, ERWACHSEN)
+    _fertig(seite)
+    assert seite.js("""async ([alt, neu]) => { const los = [];
+        window.Capacitor.Plugins.ZmajAlter.abfragen = () => new Promise(f => los.push(f));
+        const e = alterPruefen(); alterFrage = null; const z = alterPruefen();
+        los[1](neu); await z; los[0](alt); await e; return alterGruppe; }""", [KIND, JUGEND]) == "jugend"
+    # Kam auf die neue nichts Brauchbares, gilt die alte.
+    assert seite.js("""async ([alt]) => { const los = [];
+        window.Capacitor.Plugins.ZmajAlter.abfragen = () => new Promise(f => los.push(f));
+        const e = alterPruefen(); alterFrage = null; const z = alterPruefen();
+        los[1]({ok: false}); await z; const f = alterFehler; los[0](alt); await e; return [f, alterFehler, alterGruppe]; }""",
+                    [KIND]) == [True, False, "gesperrt"]
