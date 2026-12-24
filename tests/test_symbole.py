@@ -283,7 +283,7 @@ def test_konfetti_und_play_aus_dem_code(wurzel, index_html):
     # das geschuetzte Leerzeichen vor einem Bild allein nicht)
     assert ".amwort{white-space:nowrap}" in index_html
     assert ": mitSymbol('play', esc(t('level.lektion'))); }" in code
-    assert "k.innerHTML = mitSymbol('play', esc(t('btn.weitermachen') + ' · ' + name));" in code
+    assert "k.innerHTML = mitSymbol('play', '<span class=\"wk-t\"><span class=\"wk-o\">' + esc(t('btn.weitermachen'))" in code
     assert "knopfVor.innerHTML = mitSymbol('play', esc(t('gesch.weiterlesen')));" in code
     assert code.count("mitSymbol('play'") == 3
     for k in KONFETTI_TEXTE:

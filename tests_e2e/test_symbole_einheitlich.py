@@ -351,7 +351,7 @@ def test_konfetti_und_play_gemalt(browser, basis, sprache):
         seite.js("() => { homeMode = 'words'; showHome(); }")
         k = _geladen(seite, "#weiterKnopf")
         name = " ".join(seite.js("() => CATEGORIES[firstOpen()].label").split())
-        assert k == {"bilder": [_bild("play")], "inZeile": True, "text": t("btn.weitermachen") + " · " + name}, k
+        assert k == {"bilder": [_bild("play")], "inZeile": True, "text": t("btn.weitermachen") + " " + name}, k  # zwei Zeilen (24.12.2026)
 
         # Level: Lektion starten
         seite.js("() => openLevel(0)")

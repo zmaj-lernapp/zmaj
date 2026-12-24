@@ -683,9 +683,16 @@ function renderHero(){
       if(c){ name = c.label; hin = () => openLevel(i); }
     }
     if(hin){
-      k.innerHTML = mitSymbol('play', esc(t('btn.weitermachen') + ' · ' + name));
+      /* Zwei Zeilen (Ajdin 24.12.2026, Variante A): oben klein "Weitermachen",
+         darunter gross der Name. In einer Zeile waren auf 360 Punkten 331 von
+         409 Levelnamen abgeschnitten. Der Punkt bleibt im Text und ist nur
+         ausgeblendet. Passt der Name trotzdem nicht, wird er kleiner. */
+      k.innerHTML = mitSymbol('play', '<span class="wk-t"><span class="wk-o">' + esc(t('btn.weitermachen'))
+        + '</span><span class="wk-p"> · </span><span class="wk-u">' + esc(name) + '</span></span>');
+      const u = k.querySelector('.wk-u');
       k.onclick = hin;
       k.style.display = '';
+      if(u.scrollWidth > u.clientWidth + 1) u.classList.add('klein');
     } else {
       k.style.display = 'none';   // nichts offen, nichts weiterzumachen
     }
