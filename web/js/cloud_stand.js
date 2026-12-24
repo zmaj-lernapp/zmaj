@@ -228,6 +228,7 @@ function pwFehlerCloud(fehlt){
   return kontoFehlerText(fehlt);       // Zahl, Sonderzeichen: dieselben Saetze wie beim Server
 }
 let cloudLaeuft = false;   // immer nur ein Abgleich zur Zeit
+let cloudNachher = false;  // Rueckkehr, waehrend noch einer lief - siehe cloudAbgleich()
 let cloudFirestoreAdapter = null;
 let cloudFehlerGrund = '';   // der letzte Grund, fuer die Meldung in der Oberflaeche
 const cloudEingerichtet = () => /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(CLOUD_PROJEKT)
@@ -689,6 +690,12 @@ function cloudHatAlles(s, cloudVorher){
    beim Nachsehen schaltet es nicht mehr ab (cloudMaskeAus). */
 async function cloudAbgleich(anlass, adapter = cloudAdapter()){
   const m = cloudMerker();
+  /* Zurueck in der App, waehrend das Sichern vom Verlassen noch haengt
+     (24.12.2026): Handys halten die App im Hintergrund an, die Anfrage
+     scheitert dann erst nach der Rueckkehr. Merken und danach einmal
+     nachholen (finally) - sonst kaeme in dieser Sitzung weder das eigene
+     Neue hoch noch das vom anderen Geraet herunter. */
+  if(cloudLaeuft && anlass === 'vorn') cloudNachher = true;
   if(!adapter || !m || cloudLaeuft || !standGeladen || MIT_SERVER) return 'nichts';
   if((alterGesperrt() || alterOffen) && anlass !== 'abmelden') return 'nichts';   // alter.js
   const heute = today(), erstes = anlass === 'anmelden', zuletzt = anlass === 'abmelden';
@@ -862,7 +869,12 @@ async function cloudAbgleich(anlass, adapter = cloudAdapter()){
        gesperrt, Passwort anderswo geaendert) - nicht bei Netzfehlern. */
     if(e && e.abgemeldet) cloudVonAussenAbgemeldet(m.uid);
     return 'fehler';
-  }finally{ cloudLaeuft = false; }
+  }finally{
+    cloudLaeuft = false;
+    // Einmal je Rueckkehr, mit allen Bedingungen und der Drossel von 'vorn'.
+    if(cloudNachher && !document.hidden) setTimeout(() => cloudAbgleich('vorn', adapter), 0);
+    cloudNachher = false;
+  }
 }
 /* Gleich nach dem Lernen (17.11.2026, siehe cloudAbgleich): nach dem
    Ergebnis einer Lektion, einer Runde, eines Tests, einer Geschichte und

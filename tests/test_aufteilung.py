@@ -532,7 +532,9 @@ def test_fruehe_abo_meldung_wartet_auf_init():
     assert "  await loadProgress(); aboFruehNachholen(); syncLives(); pruefeSchutz();" in ganz
     lade = ganz[ganz.index("\nasync function loadProgress(){"):]
     lade = lade[:lade.index("\n}\n")]
-    assert "vollversionLaden(roh); standGeladen = true;" in lade
+    # Dazwischen seit 24.12.2026 cloudStandVerloren(): erst danach darf
+    # irgendetwas speichern oder abgleichen (standGeladen).
+    assert re.search(r"vollversionLaden\(roh\);\s*cloudStandVerloren\(roh\);[^\n]*\n\s*standGeladen = true;", lade)
     assert "queueMicrotask" not in ganz
     ende = ganz[:ganz.rindex("</script>")].rstrip("\n").splitlines()
     assert ende[-3].startswith("if(teileDa !== TEILE_ERWARTET)")
