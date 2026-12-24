@@ -387,7 +387,9 @@
   body.karta #pfad .festgruss .fchip b{font:800 16px/1.1 var(--k-titel)}
   body.karta #pfad .festgruss .fchip.geschafft{background:hsl(48 95% 55% / .9); color:hsl(35 60% 22%)}
   body.karta #pfad .festgruss .fchip.geschafft b{color:hsl(35 60% 22%)}
-  body.karta[data-fest="weihnachten"] #pfad .festgruss{background:linear-gradient(90deg, hsl(355 62% 40%), hsl(355 55% 50%))}
+  /* Das Winterbild im Band (24.12.2026, Ajdin zum Entwurf: "Passt so"). Links
+     bleibt es rot, dort steht die Schrift. */
+  body.karta[data-fest="weihnachten"] #pfad .festgruss{background:linear-gradient(90deg, hsl(355 58% 38%) 38%, transparent 92%), url(../karten/fest_weihnachten.webp) 50% 70% / 150% auto}
   body.karta[data-fest="ostern"] #pfad .festgruss{background:linear-gradient(90deg, hsl(150 42% 34%), hsl(120 38% 44%))}
   body.karta[data-fest="bajram"] #pfad .festgruss{background:linear-gradient(90deg, hsl(262 38% 34%), hsl(30 70% 48%))}
   body.karta[data-fest="halloween"] #pfad .festgruss{background:linear-gradient(90deg, hsl(268 40% 20%), hsl(25 85% 42%))}
@@ -1891,3 +1893,12 @@
   /* Lesen (Foto 13, v16j): derselbe Bogen wie in der Lektion, mit derselben Spalte */
   #rQ{--l-spalte:540px; --l-rand:max(16px, calc((100vw - var(--l-spalte)) / 2))}
   #rQ:has(> .antwortfeld){padding-bottom:170px}
+  /* Fest-Teile (24.12.2026, festFeld in js/karte.js): feste Plaetze aus
+     karten/fest/<fest>.json, unter Stationen und Schildern, nie antippbar */
+  .ffeld{position:absolute; inset:0; pointer-events:none}
+  .ffeld.bild{bottom:auto; aspect-ratio:16 / 7}
+  .fteil{position:absolute; height:auto; transform:translate(-50%, -100%); filter:drop-shadow(0 2px 1.5px hsl(120 30% 10% / .35))}
+  .fteil.schwebt{filter:none}
+  .fteil.aus{visibility:hidden}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .fteil{filter:brightness(.8)} }
+  :root[data-theme="dark"] .fteil{filter:brightness(.8)}
