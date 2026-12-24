@@ -24,9 +24,12 @@ async function ladeAudio(){
 
    Auf dem Handy gibt es keinen Server. Dort liegt der Inhalt als fertige
    Datei daneben, erzeugt von inhalt_bauen.py. Deshalb: erst den Server
-   fragen, und wenn der nicht antwortet, die Datei nehmen. */
+   fragen, und wenn der nicht antwortet, die Datei nehmen.
+   In der Huelle (PLATTFORM ist nicht 'web') seit dem 24.12.2026 gleich die
+   Datei: dort kann kein Server antworten, der Umweg kostete bei jedem Start
+   und jedem Sprachwechsel nur Zeit (Durchsicht, Fund 14). */
 async function holeInhalt(){
-  try{
+  if(PLATTFORM === 'web') try{
     const r = await fetch('/api/daten?sprache='+encodeURIComponent(SPRACHE));
     /* Erst auswerten, DANN merken. Auf dem Handy gibt es keinen Server,
        aber Capacitor beantwortet jeden Pfad ohne Punkt im letzten Segment
@@ -173,9 +176,6 @@ function showView(id){
   sektionsFarbe();
   window.scrollTo({top:0});
 }
-
-/* Nachfrage mit Ja und Nein, liefert true für Ja.
-   Warum nicht confirm(): Die Systemabfrage einer WebView trägt oben den
 /* Hauptueberschrift und Fokus beim Ansichtswechsel (24.12.2026, Durchsicht
    Fund 11). Ausser der Anmeldung hatte keine Ansicht eine h1, und nach einem
    Wechsel verschwand der Knopf mit dem Fokus: ein Bildschirmleser fing ganz
@@ -205,6 +205,9 @@ function titelNeu(){
     try{ h.focus({preventScroll:true}); }catch(e){}
 }
 new MutationObserver(titelBald).observe($('tag'), {childList: true, characterData: true, subtree: true});
+
+/* Nachfrage mit Ja und Nein, liefert true für Ja.
+   Warum nicht confirm(): Die Systemabfrage einer WebView trägt oben den
    Hostnamen und sieht nach Browser aus, nicht nach App. Außerdem hält
    confirm() den ganzen Bildschirm an.
    Solange eine Nachfrage offen ist, verneint frageSchliessen() sie – das

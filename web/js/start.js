@@ -232,8 +232,9 @@ async function starten(){
      nachAnmeldung() zeichnet den Lernpfad. Siehe SANDBOX. 08.11.2026 */
   await sandboxPruefen();
   try{
-    await ladeAudio();
-    await ladeDaten();
+    /* Beides zugleich (24.12.2026): keins braucht das andere. ladeAudio()
+       wirft nie, ein Fehler kommt also immer vom Inhalt. */
+    await Promise.all([ladeAudio(), ladeDaten()]);
   }catch(e){
     const err=$('err'); err.style.display='block';
     err.innerHTML = location.protocol==='file:' ? t('err.datei') : t('err.server',{fehler:esc(e.message)});
