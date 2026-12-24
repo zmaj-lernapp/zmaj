@@ -74,7 +74,6 @@ function showLaden(){
      ins Profil, sondern auf die Startseite. */
   const schonDa = sichtbar('shopView');
   showView('shopView'); $('kopfLeiste').style.display='';
-  ladenOffen = false;
   if(!schonDa) setzeZurueck(t('btn.zurueck'), showHome);
   $('tag').textContent = t('laden.titel');
   if(ladenZiel) ladenReiter = 'vorrat';

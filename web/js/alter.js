@@ -34,7 +34,6 @@ let alterFrage = null;             // laufende Abfrage
 let alterErste = null;             // die Abfrage vom Start, mit Frist
 
 const alterGesperrt = () => alterGruppe === 'gesperrt';
-const alterJugend = () => alterGruppe === 'jugend';
 const alterPlugin = () => (window.Capacitor && window.Capacitor.Plugins
                            && window.Capacitor.Plugins.ZmajAlter) || null;
 

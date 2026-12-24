@@ -4,7 +4,7 @@
    es immer aus der Datei zurück. Und die Abos sind die einzige Einnahme. */
 /* Welcher Reiter offen ist. Gekauft wird auch ausserhalb des Ladens - vom
    Bildschirm ohne Leben aus -, deshalb steht der Wert hier draussen. */
-let ladenReiter = 'vorrat', ladenOffen = false;
+let ladenReiter = 'vorrat';
 /* Wohin der Laden beim Oeffnen springt: "schutz" aus dem Flammenblatt,
    "herz" aus dem Herzblatt (Ajdin 13.12.2026: "Wenn man Schutz im Laden
    drueckt dann soll man auch dahin geleitet werden"). Siehe ladenHinZiel(). */
@@ -248,7 +248,7 @@ function ladenFokusAuf(id){
   if(!ziel && knoepfe[0]){
     let e = knoepfe[0].closest('.ware');
     if(e.parentElement !== box) e = e.parentElement;          // Kachel im Raster
-    while(e && !e.matches('.ladenteil, .ladengruppe')) e = e.previousElementSibling;
+    while(e && !e.matches('.ladenteil')) e = e.previousElementSibling;
     ziel = e;
   }
   if(!ziel) ziel = $('ladenTitel');

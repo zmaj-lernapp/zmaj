@@ -23,14 +23,6 @@ function karteSektionen(stufe){
   const hier = reiterSektionen(stufe);
   return zaDa ? hier.concat([ZA.sektion]) : hier;
 }
-/* Die gezeigte Sektion: dieselbe Wahl wie sektionsFarbe() - die
-   aufgeklappte, sonst die von Weitermachen, sonst die erste des Reiters. */
-function karteSektion(stufe, liste){
-  if(offeneSektion && liste.some(s => s.id === offeneSektion)) return offeneSektion;
-  const lauf = laufendeSektion(stufe);
-  if(lauf && liste.some(s => s.id === lauf)) return lauf;
-  return liste.length ? liste[0].id : '';
-}
 function karteLevel(s){
   if(ZA && s === ZA.sektion) return zaLevel().map((c, k) => ({c, i: CATEGORIES.length + k}));
   return CATEGORIES.map((c, i) => ({c, i})).filter(x => x.c.sektion === s.id);
@@ -746,7 +738,6 @@ function sektionZuText(sx){
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 /* Das Band oben sagt, wo man auf der Karte gerade ist */
-let bandSektion = '';
 function weltSichtbar(){
   const st = [...document.querySelectorAll('#karteFeld .kstueck')];
   if(!st.length) return null;
@@ -769,7 +760,6 @@ function weltBandZeichnen(){
   if(band.dataset.html !== html){ band.innerHTML = html; band.dataset.html = html; }
   band.dataset.sid = x.s.id; band.dataset.stufe = x.st;
   band.setAttribute('aria-label', x.st + ', ' + name + ', ' + t('pfad.sektion_stand', {done: fertig, n: x.levels.length}));
-  bandSektion = x.s.id;
 }
 /* Andere Breite (Handy gedreht, geteilter Bildschirm, Tablet mit oder ohne
    Lupe) oder die Schrift kam spaeter: Schilder und Zmaj neu ausrichten.
