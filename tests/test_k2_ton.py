@@ -48,6 +48,38 @@ NACH_2811 = {d + ".mp3": d + "_" + t + ".mp3" for d, t in (
     ("w0078", "A"), ("w0315", "A"), ("w0648", "A"), ("w1261", "A"), ("w1812", "A"),
     ("w1851", "A"), ("w5324", "A"), ("w5366", "A"), ("w6019", "A"), ("w6165", "A"),
     ("w7647", "A"), ("w8006", "A"), ("w9245", "A"), ("w9548", "A"), ("w9919", "C"))}
+# Nach der Whisper-Pruefung neu gesprochen, seit 2.0 in beiden Huellen (100b30b, 7de6dac)
+WHISPER = os.path.join(STIMME, "whisper_funde_2026-12-04", "alle")
+NACH_0412 = {
+    "w0172.mp3": "0172_dnevna_soba_A.mp3",
+    "w10069.mp3": "10069_pomoci_A.mp3",
+    "w10087.mp3": "10087_pomoci_A.mp3",
+    "w1256.mp3": "1256_rex_A.mp3",
+    "w1273.mp3": "1273_tu_A.mp3",
+    "w1509.mp3": "1509_borovnica_A.mp3",
+    "w1599.mp3": "1599_kadaif_A.mp3",
+    "w1647.mp3": "1647_zec_A.mp3",
+    "w1651.mp3": "1651_ris_A.mp3",
+    "w1658.mp3": "1658_mrav_A.mp3",
+    "w1741.mp3": "1741_wc_A.mp3",
+    "w3349.mp3": "3349_doktor_me_posl_F.mp3",
+    "w4392.mp3": "4392_niz_D.mp3",
+    "w4456.mp3": "4456_mladost_A.mp3",
+    "w5160.mp3": "5160_pred_C.mp3",
+    "w5234.mp3": "5234_zubna_proteza_A.mp3",
+    "w5310.mp3": "5310_krvare_mi_desn_C.mp3",
+    "w5410.mp3": "5410_um_A.mp3",
+    "w5910.mp3": "5910_okupiti_B.mp3",
+    "w7032.mp3": "7032_cesalj_A.mp3",
+    "w7471.mp3": "7471_bod_A.mp3",
+    "w8119.mp3": "8119_vulkan_je_prek_A.mp3",
+    "w8921.mp3": "8921_ishrana_A.mp3",
+    "w9076.mp3": "9076_komsijine_A.mp3",
+    "w9389.mp3": "9389_savile_A.mp3",
+    "w9614.mp3": "9614_tegli_A.mp3",
+    "w9930.mp3": "9930_sehur_A.mp3",
+    "w9968.mp3": "9968_prehlađen_sam__A.mp3",
+}
 PARODONTITIS = ("w10169.mp3", "parodontitis_A.mp3")
 
 
@@ -177,7 +209,7 @@ def test_nur_in_der_huelle(wurzel):
 def test_ajdins_fassungen_in_der_huelle():
     """Jede Datei in beiden Huellen ist Byte fuer Byte die gewaehlte aus Stimme_Emir_neu."""
     huellen = _huellen()
-    if not huellen or not all(os.path.isdir(p) for p in (K2_ALT, K2_NEU, BEDEUTUNG, ERSATZ, APP_WOERTER)):
+    if not huellen or not all(os.path.isdir(p) for p in (K2_ALT, K2_NEU, BEDEUTUNG, ERSATZ, APP_WOERTER, WHISPER)):
         pytest.skip("Huelle oder Einbau-Ordner nicht da")
     import ton_bauen
     import ton_bedeutung
@@ -195,6 +227,8 @@ def test_ajdins_fassungen_in_der_huelle():
     assert len(quelle) == 187 + 1 + 34 + 11
     for d in quelle.keys() & NACH_2811.keys():  # w9919 (češljati se)
         quelle[d] = os.path.join(APP_WOERTER, NACH_2811[d])
+    for d in quelle.keys() & NACH_0412.keys():
+        quelle[d] = os.path.join(WHISPER, NACH_0412[d])
     for d, ers in ERSATZ_WAHL.items():          # in gewaehlt eingesetzt, die alte liegt in _alt
         assert _md5(os.path.join(BEDEUTUNG, d)) == _md5(os.path.join(ERSATZ, ers)), d
     for h in huellen:
