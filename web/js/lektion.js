@@ -513,7 +513,7 @@ function showLessonTask(){
    Die App hatte dafuer bisher keine Stelle - gebraucht wird sie erst,
    seit eine Anzeige ohne Ersatz ausfallen kann. */
 let kurzUhr = 0;
-function kurzMeldung(text){
+function kurzMeldung(text, ms = 3200){
   let el = document.querySelector('.kurznote');
   if(!el){
     el = document.createElement('div');
@@ -527,7 +527,7 @@ function kurzMeldung(text){
   kurzUhr = setTimeout(()=>{
     el.classList.remove('an');
     setTimeout(()=>{ if(!el.classList.contains('an')) el.remove(); }, 400);
-  }, 3200);
+  }, ms);
 }
 
 /* Punkt 9 und 13 aus WERBUNG_PRUEFUNG.md: es gab keinen Riegel gegen den

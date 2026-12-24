@@ -120,7 +120,18 @@ function lokalLesen(){
 }
 function lokalSchreiben(d){
   try{ localStorage.setItem(LOKAL_STAND, JSON.stringify(d)); return true; }
-  catch(e){ return false; }   // Speicher voll oder gesperrt
+  catch(e){ speicherWarnen(); return false; }   // Speicher voll oder gesperrt
+}
+/* Bis zur 2.2 scheiterte das Speichern still: man lernte weiter, und nach dem
+   Neustart war der Fortschritt weg (Durchsicht 24.12.2026, Fund 3). Die
+   Meldung kommt hoechstens einmal je Start, und erst wenn man sie sieht:
+   unter dem Vorspann, unter einem Fenster oder beim Weglegen der App
+   (visibilitychange) waere sie verschenkt. Dann eben beim naechsten Mal. */
+let speicherGewarnt = false;
+function speicherWarnen(){
+  if(speicherGewarnt || !skripteDa || !vorspannFort || document.hidden || fensterOben()) return;
+  speicherGewarnt = true;
+  kurzMeldung(t('stand.nicht_gespeichert'), 7000);
 }
 let homeMode = 'words';
 /* backTarget ist der Weg eine Ebene zurück – oder null, wenn wir auf der
