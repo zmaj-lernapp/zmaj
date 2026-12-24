@@ -219,7 +219,7 @@ def test_erkennung_schreibt_nichts(index_html):
 def test_gefragt_wird_vor_dem_ersten_zeichnen(index_html):
     html = _html(index_html)
     rumpf = html.split("async function starten(){\n")[1].split("\n}\n")[0]
-    assert rumpf.index("await sandboxPruefen();") < rumpf.index("await ladeDaten();")
+    assert rumpf.index("await sandboxPruefen();") < rumpf.index("ladeDaten()]);")
     assert rumpf.index("await sandboxPruefen();") < rumpf.index("await nachAnmeldung(")
     # Nur dort gefragt: Definition und dieser eine Aufruf
     assert html.count("sandboxPruefen()") == 2

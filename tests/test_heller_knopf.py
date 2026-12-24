@@ -69,7 +69,13 @@ def test_farben_nach_dem_antworten_unveraendert(index_html):
 def test_fokus_der_knoepfe_nur_sichtbar_mit_tastatur(index_html):
     zeilen = _css(index_html)
     # Kein Knopf mit :focus (ohne -visible); Eingabefelder duerfen, dort steht der Cursor.
+    # Fenster und Hauptueberschrift sind keine Knoepfe: sie bekommen den Fokus
+    # nur aus dem Programm (24.12.2026), und ihre Regel nimmt den Rahmen weg.
+    ohne_knopf = '[role="dialog"]:focus, [role="alertdialog"]:focus, #ansichtTitel:focus{outline:none}'
+    assert ohne_knopf in zeilen
     for z in zeilen:
+        if z == ohne_knopf:
+            continue
         for teil in z.split("{")[0].split(","):
             if re.search(r":focus(?![-\w])", teil):
                 assert re.match(r"(input|textarea|select)\.|\.(blank|type)-input:", teil.strip()), z
