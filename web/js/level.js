@@ -21,7 +21,7 @@ function openLevel(i){
 /* updNachreichen(): Update-Leiste und Googles Update-Fenster warten, bis
    keine Lektion mehr laeuft. Jeder Weg hinein und hinaus fuehrt hier
    vorbei, showView() eingeschlossen - deshalb haengt es hier. 10.10.2026 */
-function nurHerz(an){ document.body.classList.toggle('nurHerz', !!an); if(an) renderLives(); else kopfEng(); updNachreichen(); }
+function nurHerz(an){ document.body.classList.toggle('nurHerz', !!an); if(an) renderLives(); else kopfEng(); updNachreichen(); titelBald(); }
 function showLevelHome(){
   stilleBitte();
   nurHerz(false);

@@ -327,6 +327,10 @@
   <!-- Hauptbereich, damit ein Bildschirmleser direkt zum Inhalt springen
        kann. Kopf und Fuss stehen bewusst draussen. axe, 04.10.2026. -->
   <main>
+  <!-- Die Hauptueberschrift der Ansicht, nur fuer Bildschirmleser. Den Text
+       setzt titelNeu() in js/inhalt.js. Die Anmeldeseite hat ihre eigene
+       (kontoTitel). 24.12.2026 -->
+  <h1 class="nurleser" id="ansichtTitel" tabindex="-1" hidden></h1>
 
   <!-- ===== Profilauswahl ===== -->
   <div id="profileView" style="display:none">

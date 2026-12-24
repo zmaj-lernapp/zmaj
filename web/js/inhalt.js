@@ -176,6 +176,35 @@ function showView(id){
 
 /* Nachfrage mit Ja und Nein, liefert true für Ja.
    Warum nicht confirm(): Die Systemabfrage einer WebView trägt oben den
+/* Hauptueberschrift und Fokus beim Ansichtswechsel (24.12.2026, Durchsicht
+   Fund 11). Ausser der Anmeldung hatte keine Ansicht eine h1, und nach einem
+   Wechsel verschwand der Knopf mit dem Fokus: ein Bildschirmleser fing ganz
+   oben an und sagte nicht, wo man ist.
+   Der Text ist der, der ohnehin unter dem Logo steht (#tag), auf der
+   Startseite der Name des Reiters. nurHerz() ruft hier bei jedem Wechsel an,
+   auch zu Lektion und Test. Erst im naechsten Takt: #tag, Reiter und Fokus
+   setzen die Ansichten nach showView().
+   Der Fokus wandert nur, wenn er mit der alten Ansicht verschwunden ist, und
+   nie beim Start. */
+let titelTakt = null, titelStand = null;
+function titelBald(){ if(titelTakt === null) titelTakt = setTimeout(titelNeu, 0); }
+function titelNeu(){
+  titelTakt = null;
+  const h = $('ansichtTitel'), ansicht = VIEWS.find(sichtbar);
+  if(!h || !ansicht) return;
+  const text = ansicht === 'pfad'
+    ? t(homeMode === 'stories' ? 'tab.geschichten' : (homeMode === 'topf' ? 'tab.wiederholen' : 'tab.lernpfad'))
+    : (ansicht === 'einstufungView' ? t('einst.kopf') : $('tag').textContent);
+  h.hidden = ansicht === 'profileView' || !text;
+  if(h.textContent !== text) h.textContent = text;
+  const stand = [ansicht, ansicht === 'pfad' ? homeMode : '', document.body.classList.contains('nurHerz')].join();
+  const gewechselt = titelStand !== null && titelStand !== stand;
+  titelStand = stand;
+  const jetzt = document.activeElement;
+  if(gewechselt && !h.hidden && !fensterOben() && (!jetzt || jetzt === document.body || !jetzt.getClientRects().length))
+    try{ h.focus({preventScroll:true}); }catch(e){}
+}
+new MutationObserver(titelBald).observe($('tag'), {childList: true, characterData: true, subtree: true});
    Hostnamen und sieht nach Browser aus, nicht nach App. Außerdem hält
    confirm() den ganzen Bildschirm an.
    Solange eine Nachfrage offen ist, verneint frageSchliessen() sie – das
