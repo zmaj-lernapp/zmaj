@@ -165,7 +165,7 @@
   /* ---- Weitermachen und Reiterleiste unten, fest ---- */
   body.kartaKarte #weiterKnopf{position:fixed; z-index:28; left:50%; transform:translateX(-50%);
     bottom:calc(var(--k-unten) + 20px + env(safe-area-inset-bottom, 0px));
-    width:min(calc(100% - 32px), 508px); height:56px; margin:0; padding:0 16px; border:0; border-radius:16px;
+    width:min(calc(100% - 32px), 508px); height:60px; margin:0; padding:0 16px; border:0; border-radius:16px;
     background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
     font:800 19px var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   body.kartaKarte #weiterKnopf img, body.karta:not(.kartaKarte) #weiterKnopf img{filter:brightness(0) invert(1)}
@@ -274,11 +274,20 @@
   .seriewoche i.hz{background:none; box-shadow:inset 0 0 0 2px hsl(30 70% 62%)}
   body.karta .obenreihe .zmaj{width:86px; height:86px; flex:0 0 86px; margin:-8px 0 -8px auto}
   body.karta #schutzMeldung{margin-top:-2px}
+  /* Zwei Zeilen, damit der Name des Levels passt (Ajdin 24.12.2026, Variante A) */
+  body.karta #weiterKnopf{display:flex; align-items:center; justify-content:flex-start; gap:12px; height:60px; padding:0 16px; text-align:left}
+  #weiterKnopf .sym{--sg:1.45em}
+  #weiterKnopf > img{flex:none; margin:0}
+  #weiterKnopf .wk-t{display:block; flex:1; min-width:0}
+  #weiterKnopf .wk-p{display:none}
+  #weiterKnopf .wk-o{display:block; font:800 13px/1.2 var(--font-ui); opacity:.9}
+  #weiterKnopf .wk-u{display:block; font:800 18px/1.25 var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #weiterKnopf .wk-u.klein{font-size:15.5px}
 
   /* ---- Weitermachen und Ziele in einer Zeile ---- */
   body.karta:not(.kartaKarte) .kzeile{display:flex; gap:8px; margin:0 0 12px; position:relative}
   body.karta:not(.kartaKarte) #weiterKnopf{position:relative; left:auto; bottom:auto; transform:none; flex:1; min-width:0; width:auto;
-    height:54px; margin:0; padding:0 14px; border:0; border-radius:16px; background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
+    height:60px; margin:0; padding:0 16px; border:0; border-radius:16px; background:var(--k-petrol); color:#fff; box-shadow:var(--k-schatten);
     font:800 18px var(--k-titel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   body.karta:not(.kartaKarte) .kheute-knopf:not([hidden]){display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
     position:relative; width:auto; min-width:104px; max-width:42%; flex:none; margin:0; padding:4px 6px; border:0; border-radius:16px;
@@ -422,6 +431,12 @@
   body[data-fest="halloween"].karta:not(.kartaKarte) .ksbild{filter:saturate(.4) brightness(.62)}
   body[data-fest="halloween"].karta:not(.kartaKarte) .ksbild.tag{display:none}
   body[data-fest="halloween"].karta:not(.kartaKarte) .ksbild.nacht{display:block}
+  /* Schrift auf den Startkarten: im hellen Design blieb sie dunkelgrau und war
+     auf den dunklen Halloween-Karten kaum zu lesen (24.12.2026) */
+  body[data-fest="halloween"].karta:not(.kartaKarte) #sektionKarten .node .tipp{color:hsl(40 12% 76%)}
+  body[data-fest="halloween"].karta:not(.kartaKarte) #sektionKarten .node:not(.locked) .state{color:hsl(46 95% 60%)}
+  body[data-fest="halloween"].karta:not(.kartaKarte) #sektionKarten .node.locked :is(.state, .label, .titel){color:hsl(40 12% 80%)}
+  body[data-fest="halloween"].karta:not(.kartaKarte) #sektionKarten .node .mini{background:hsl(230 18% 30%)}
   .festseite .nebel{position:absolute; left:-40%; width:180%; height:130px; border-radius:50%;
     background:radial-gradient(closest-side, hsl(265 25% 90% / .75), hsl(265 25% 90% / 0)); filter:blur(5px);
     animation:festNebel 28s ease-in-out infinite alternate}

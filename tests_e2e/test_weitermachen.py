@@ -200,3 +200,31 @@ def test_neuer_nutzer_und_ganz_am_ende(seite, heute_stand):
     seite.starten(stand=heute_stand(bestanden=ids))
     _knopf_zeigt(seite, len(ids) - 1)
     assert seite.fehler == []
+
+
+def test_name_passt_auf_den_knopf(seite, heute_stand):
+    """Ajdin 24.12.2026, Variante A: oben "Weitermachen", darunter der Name.
+    Vorher waren auf 360 Punkten 331 von 409 Namen abgeschnitten."""
+    seite.starten(stand=heute_stand())
+    zu_lang = seite.js("""async () => { await document.fonts.ready; const raus = [], u = document.querySelector('#weiterKnopf .wk-u');
+      for(const c of CATEGORIES){ u.classList.remove('klein'); u.textContent = c.label;
+        if(u.scrollWidth > u.clientWidth + 1) u.classList.add('klein');
+        if(u.scrollWidth > u.clientWidth + 1) raus.push(c.label); }
+      return raus; }""")
+    assert len(zu_lang) <= 3, zu_lang
+    assert seite.js("() => document.getElementById('weiterKnopf').getBoundingClientRect().height") == 60
+    assert seite.fehler == []
+
+
+def test_halloween_schrift_ist_lesbar(seite, heute_stand):
+    """Im hellen Design stand dunkelgraue Schrift auf den dunklen Karten."""
+    seite.starten(stand=heute_stand())
+    seite.js("() => { localStorage.setItem('zmaj_fest_probe', 'halloween'); localStorage.setItem('zmaj_design', 'light'); }")
+    seite.neu_laden()
+    schwach = seite.js("""() => { const z = s => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = s; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data; };
+      const L = c => { const v = [0, 1, 2].map(i => { const x = c[i] / 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      const raus = []; let n = 0; for(const k of [...document.querySelectorAll('#sektionKarten .node')].slice(0, 3)){ const g = L(z(getComputedStyle(k).backgroundColor));
+        for(const e of k.querySelectorAll('.tipp, .state, .label, .titel')){ if(!e.offsetHeight) continue; n++; const v = L(z(getComputedStyle(e).color)), q = (Math.max(v, g) + .05) / (Math.min(v, g) + .05);
+          if(q < 4.5) raus.push([e.className, q]); } }
+      return {fest: document.body.dataset.fest, n, raus}; }""")
+    assert schwach["fest"] == "halloween" and schwach["n"] > 5 and schwach["raus"] == [], schwach
