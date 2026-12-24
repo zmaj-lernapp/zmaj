@@ -8,6 +8,7 @@ was die Seite an die Plugins und ins Netz gibt. Geprueft wird:
     Erinnerungen abgesagt, Zurueck schliesst die App,
   - 13 bis 17: npa immer an, keine Frage nach Einwilligung oder Tracking,
   - 18+, kein Signal, Fehler, haengendes oder fehlendes Plugin: wie immer,
+    auch Lernen und Sichern gehen dabei weiter,
   - gemerkt wird nichts, nach einem Fehler wird neu gefragt,
   - das Alter geht an niemanden, auch nicht als Kennzeichen ans Werbe-SDK.
 """
@@ -217,6 +218,38 @@ def test_haengendes_plugin_haelt_nichts_auf(seite, heute_stand):
     _start(seite, heute_stand, "haengt")
     _fertig(seite)
     assert not _karte(seite) and "initialize" in _namen(seite)
+
+
+@pytest.mark.parametrize("plattform", ["ios", "android"])
+@pytest.mark.parametrize("antwort", ["haengt", "wirft", FEHLER])
+def test_ohne_antwort_lernen_und_sichern(seite, cloud_html, heute_stand, plattform, antwort):
+    """Die Abfrage scheitert oder antwortet nie (24.12.2026, am echten iPhone
+    laesst sie sich vor 2.1 nicht pruefen): Die App geht sofort auf, eine ganze
+    Lektion geht, waehrend noch gewartet wird, der Abgleich kommt spaetestens
+    nach der Frist, und beim Verlassen wird gesichert."""
+    from firebase_attrappe import Attrappe
+    from test_cloud_nachsehen import WEG, _im_dok
+    from test_cloud_verlassen import _anmelden
+    attrappe = Attrappe()
+    _anmelden(seite, cloud_html, attrappe, heute_stand())
+    seite.page.add_init_script(HANDY % (json.dumps(antwort), plattform))
+    vorher = len(attrappe.anfragen)
+    seite.neu_laden()
+    assert seite.js("() => [typeof alterPlugin(), alterOffen]") == ["object", antwort == "haengt"]
+    seite.js("() => { openLevel(0); startLesson(); }")
+    seite.durchspielen("lBody", "Lx")
+    assert seite.js("() => !!document.querySelector('#lBody .result-big')")
+    gelernt = seite.js("() => [...known].sort()")
+    assert gelernt and not _karte(seite)
+    seite.page.wait_for_function("() => cloudNachgesehen > 0 && !cloudLaeuft", timeout=15000)
+    assert len(attrappe.anfragen) > vorher
+    seite.js(WEG)
+    seite.page.wait_for_function("() => !cloudLaeuft")
+    seite.page.wait_for_timeout(300)
+    assert sorted(_im_dok(attrappe)["gewusst"]) == gelernt
+    assert seite.js("() => [alterGruppe, alterGesperrt(), known.size]") == ["", False, len(gelernt)]
+    _nichts_verraten(seite)
+    assert seite.fehler == []
 
 
 def test_nach_einem_fehler_wird_neu_gefragt(seite, heute_stand):
