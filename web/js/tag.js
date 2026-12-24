@@ -147,6 +147,16 @@ function lebenText(n){
   if(n === 0) return t('leben.keine', {zeit: fmtMin(nextLifeIn())});
   return t('leben.stand', {n:n, max:LEBEN_MAX, zeit:fmtMin(nextLifeIn())});
 }
+function livesTipp(){
+  /* Ein Blatt zeigt alles zu den Leben (Design 1.6). Seit dem 14.12.2026
+     ueberall, wo die Kopfleiste steht, nicht nur auf der Startseite: sie
+     ist jetzt auf jeder Seite dieselbe (Ajdin: "bei den Einstellungen
+     sind auch nicht alle oben da also Herzen Streak usw"). Vorher klappte
+     der Tipp ausserhalb der Startseite nur den Hinweis auf, und den
+     blendet der Stil nach der Anmeldung aus - es geschah sichtbar nichts. */
+  if(typeof herzAuf === 'function' && !document.body.classList.contains('vorAnmeldung')){ herzAuf(); return; }
+  livesInfoAn = !livesInfoAn; renderLives();
+}
 function renderLives(){
   /* Die Muenzen haengen an derselben Leiste wie die Herzen und werden hier
      mitgezeichnet - so stimmen sie nach jedem Kauf und jeder Tagesaufgabe,
@@ -176,18 +186,27 @@ function renderLives(){
   const zeigen = livesInfoAn || n === 0;
   document.body.classList.toggle('lebenLeer', n === 0);   // Pruefbericht 1.4, S17: siehe body.lebenLeer im Stil
   bar.className='livesbar'+(unlimited()?' premium':'')+(n===0?' zero':'');
-  bar.innerHTML = '<button type="button" class="herz" id="livesKnopf" aria-expanded="'+zeigen+'">'
-                + herzSymbol(t('stat.leben'))+' <b>'+(unlimited()?'∞':n)+'</b></button>'
-                + (zeigen ? '<span class="info">'+esc(lebenText(n))+'</span>' : '');
-  $('livesKnopf').addEventListener('click', ()=>{
-    /* Ein Blatt zeigt alles zu den Leben (Design 1.6). Seit dem 14.12.2026
-       ueberall, wo die Kopfleiste steht, nicht nur auf der Startseite: sie
-       ist jetzt auf jeder Seite dieselbe (Ajdin: "bei den Einstellungen
-       sind auch nicht alle oben da also Herzen Streak usw"). Vorher klappte
-       der Tipp ausserhalb der Startseite nur den Hinweis auf, und den
-       blendet der Stil nach der Anmeldung aus - es geschah sichtbar nichts. */
-    if(typeof herzAuf === 'function' && !document.body.classList.contains('vorAnmeldung')){ herzAuf(); return; }
-    livesInfoAn = !livesInfoAn; renderLives(); });
+  /* Der Knopf bleibt derselbe, nur sein Inhalt wechselt (24.12.2026). Vorher
+     baute jedes Zeichnen ihn neu, also mindestens alle 30 Sekunden: stand der
+     Fokus darauf, war er weg, und Tastatur und Bildschirmleser fingen oben
+     neu an (Durchsicht, Fund 10). Fehlt er, weil starten() die Leiste
+     voruebergehend fuer eine Meldung nimmt, entsteht er neu. */
+  let knopf = $('livesKnopf');
+  if(!knopf){
+    bar.innerHTML = '<button type="button" class="herz" id="livesKnopf"></button>';
+    knopf = $('livesKnopf');
+    knopf.addEventListener('click', livesTipp);
+  }
+  const inhalt = herzSymbol(t('stat.leben'))+' <b>'+(unlimited()?'∞':n)+'</b>';
+  if(knopf._inhalt !== inhalt){ knopf.innerHTML = inhalt; knopf._inhalt = inhalt; }
+  knopf.setAttribute('aria-expanded', zeigen);
+  let info = bar.querySelector('.info');
+  if(!zeigen){ if(info) info.remove(); }
+  else {
+    if(!info){ info = document.createElement('span'); info.className = 'info'; bar.appendChild(info); }
+    const text = lebenText(n);
+    if(info.textContent !== text) info.textContent = text;
+  }
   const b=$('btnLesson'); if(b){ b.disabled = n===0; b.innerHTML = n===0 ? mitSymbol('herz', esc(t('leben.warten'))) : mitSymbol('play', esc(t('level.lektion'))); }
   testKnopf(n);
   /* Die Flamme steht seit dem 14.12.2026 auf jeder Seite im Kopf: mit
