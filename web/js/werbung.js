@@ -361,7 +361,7 @@ async function admobStarten(){
      Einwilligungsfenster - genau das, was dieser Kommentar ausschliessen
      wollte. Gefunden am 26.09.2026. */
   dauerVollLaden();   // frisch aus dem Geraetespeicher, wie eine Zeile tiefer
-  if(vollversionGemerkt() || dauerVoll || geschenkLaeuft()) return;
+  if(vollversionGemerkt() || dauerVoll || kontoAboLaeuft() || geschenkLaeuft()) return;
   /* Erst die Altersgruppe (alter.js): unter ALTER_MIN gar keine Werbung,
      bis 17 weder Googles Einwilligungsfenster noch Apples Tracking-Frage.
      Verlangt Google die Einwilligung (EWR), bleibt canRequestAds dann

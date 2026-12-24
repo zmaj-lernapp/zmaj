@@ -446,7 +446,8 @@ async function cloudKontoLoeschen(passwort){
      28.10.2026). Ebenso unten bei einem falschen Passwort. */
   if(m.art === 'passwort' && !passwort){ note.textContent = t('konto.fehler_alt'); note.className = 'note feedback no'; return; }
   const frageText = t('set.konto_weg_frage') + (m.art === 'google' ? ' ' + t('set.konto_weg_google')
-                                               : m.art === 'apple' ? ' ' + t('set.konto_weg_apple') : '');
+                                               : m.art === 'apple' ? ' ' + t('set.konto_weg_apple') : '')
+                  + (aboWoanders() ? ' ' + t('voll.woanders') : '');
   if(!await frage(t('set.konto_loeschen'), frageText, t('set.konto_loeschen_knopf'), t('btn.dialog_abbrechen'))) return;
   anmeldungLaeuft = true;
   note.className = 'note'; note.textContent = t('konto.laeuft');

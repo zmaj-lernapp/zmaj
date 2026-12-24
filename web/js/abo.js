@@ -41,6 +41,9 @@ function vollMeldung(text){
 function vollZeileZeigen(){
   const box = $('setVollBox'); if(!box) return;
   const an = premium;
+  /* Die Vollversion kommt vom Konto, das Abo laeuft im anderen Store (2.2,
+     abo_konto.js). Hier gibt es dann nichts zu verwalten. */
+  const woanders = an && aboWoanders();
   /* Zeigen, wenn es etwas zu kaufen gibt ODER die Vollversion schon laeuft.
      Das "kaufbar" muss hier noch einmal geprueft werden: diese Funktion
      laeuft auch am PC, wo es das Plugin gar nicht gibt - ohne die Pruefung
@@ -59,7 +62,7 @@ function vollZeileZeigen(){
   /* aria-disabled statt disabled: ein disabled-Knopf nimmt keinen Tipp mehr
      an - der Tipp soll aber zu Googles Abo-Seite führen. */
   s.setAttribute('aria-disabled', an);
-  $('setVollStand').textContent = an ? t('voll.aktiv')
+  $('setVollStand').textContent = an ? t('voll.aktiv') + (woanders ? '. ' + t('voll.woanders') : '')
     : aboGesperrt ? t('voll.gesperrt')
     : (geschenkLaeuft() ? t('voll.geschenk_rest', {n: geschenkRest()})
     : (aboLaeuft ? t('voll.laedt') : (aboStoerung ? t('voll.kein_store') : '')));
@@ -68,7 +71,7 @@ function vollZeileZeigen(){
      Play Store bekommt, fände sonst keinen Kündigungsweg - und einen in der
      App verlangt Google. Ebenso bei einem gesperrten Abo: dort repariert
      man die Zahlung (07.10.2026). */
-  v.style.display = (an || aboStoerung || aboGesperrt) ? '' : 'none';
+  v.style.display = ((!woanders && (an || aboStoerung)) || aboGesperrt) ? '' : 'none';
   $('aboVerwalten').textContent = t('voll.verwalten');
   /* "Kaeufe wiederherstellen" nur auf iOS, und nur ohne laufende
      Vollversion - wer sie hat, braucht nichts wiederherzustellen.
@@ -110,12 +113,15 @@ async function vollAbgleichenJetzt(){
     /* Nicht nur die Leben: mit der Vollversion gehen auch ihre Stuecke
        an oder aus. Ohne das neue Zeichnen funkelte der Drache nach dem
        Auslaufen weiter, bis der Nutzer den Schirm wechselte. */
-    if(!!d.aktiv !== premium){
+    const anders = !!d.aktiv !== vollversionGemerkt();
+    if(!!d.aktiv !== premium || (ABO_DIENST_AN && anders)){
       vollversionMerken(!!d.aktiv); renderLives(); drachenNeu(); renderLaden();
     }
+    if(anders) aboKontoNachsehen(true);   // Kauf melden oder Ende pruefen
   }else{
     aboStoerung = true;   // gemerkten Stand stehen lassen
   }
+  aboKontoNachsehen(false);
   vollZeileZeigen();
 }
 /* Fragt einmal nach, ob es ueberhaupt etwas zu kaufen gibt.
@@ -340,6 +346,7 @@ async function vollWahlZeigen(){
            .filter(id => MASCOT.has(zierratDatei(id))), farbe: 'galaxie'});
   kasten.querySelector('#aboKauf').addEventListener('click', async ()=>{
     if(aboLaeuft || !gewaehlt) return;         // Sperre gegen Doppeltipp
+    if(kontoAboLaeuft()){ zu(); vollZeileZeigen(); return; }   // Antwort kam erst jetzt: nicht doppelt kaufen
     aboLaeuft = true;
     kasten.querySelector('#aboKauf').disabled = true;
     let r = null;
@@ -355,11 +362,13 @@ async function vollWahlZeigen(){
 }
 function aboMeldung(d){
   const aktiv = !!(d && d.aktiv);
-  if(aktiv !== premium){ vollversionMerken(aktiv); renderLives(); }
+  const anders = aktiv !== vollversionGemerkt();
+  if(aktiv !== premium || (ABO_DIENST_AN && anders)){ vollversionMerken(aktiv); renderLives(); }
   aboStoerung = false;
   aboGesperrt = !!(d && d.gesperrt) && !aktiv;   // siehe vollAbgleichenJetzt()
   aboPlanSetzen(d);
   vollZeileZeigen();
+  aboKontoNachsehen(anders || !!(d && d.neu));
   if(aktiv && d && d.neu){ vollMeldung(t('voll.gekauft')); sound('wegmarke'); }
 }
 /* aboGeaendert vor skripteDa (20.11.2026, Aufteilung): Die Huelle liefert
@@ -444,12 +453,13 @@ function widerrufZeigen(){
 $('widerrufKnopf').addEventListener('click', widerrufZeigen);
 
 $('swVoll').addEventListener('click', ()=>{
+  if(premium && aboWoanders()) return;        // das Abo laeuft im anderen Store, steht daneben
   if(premium){ aboSeiteOeffnen(); return; }   // aus geht nur bei Google
   /* Gesperrt: kein zweites Abo anbieten, das alte ist ja noch da. Google
      will solche Nutzer im Abo-Center, wo sie die Zahlung reparieren.
      07.10.2026 */
   if(aboGesperrt){ aboSeiteOeffnen(); return; }
-  vollWahlZeigen();
+  aboKaufStarten();
 });
 /* Alle Kauf-Einstiege ausserhalb der Einstellungen: die Zeile im Laden,
    die Vollversions-Stuecke, "Nie wieder warten" auf den Schirmen ohne
@@ -466,7 +476,7 @@ async function vollKaufOeffnen(){
   if(!aboPlugin() || unlimited() || aboGesperrt) return;
   try{ await aboAbgleich; }catch(e){}
   if(unlimited() || aboGesperrt || aboProdukteFehlen || !sichtbar('settingsView')) return;
-  vollWahlZeigen();
+  aboKaufStarten();
 }
 /* Auch die Standzeile ist antippbar: antwortet der Play Store gerade nicht,
    soll man es noch einmal versuchen können. Google empfiehlt das ausdrücklich. */
@@ -550,7 +560,8 @@ async function aboWiederherstellen(){
   if(r && r.ok){
     if(!!r.aktiv !== premium){ vollversionMerken(!!r.aktiv); renderLives(); drachenNeu(); renderLaden(); }
     aboPlanSetzen(r);
-    vollMeldung(t(r.aktiv ? 'voll.wiederhergestellt' : 'voll.nichts_gefunden'));
+    if(ABO_DIENST_AN) await aboKontoNachsehen(true);   // oder es liegt beim Konto
+    vollMeldung(t(r.aktiv || kontoAboLaeuft() ? 'voll.wiederhergestellt' : 'voll.nichts_gefunden'));
   }else{
     vollMeldung(t('voll.fehler'));
   }

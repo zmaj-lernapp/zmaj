@@ -333,6 +333,47 @@ def test_platzhalter_fehlt_bricht_ab(tmp_path):
         app_bauen.cloud_einsetzen(str(kopie), str(_alle(tmp_path)))
 
 
+# ---- Der Pruefdienst fuers Abo (2.2): freiwillig, nur eine reine https-Adresse ----
+def _abo_kopie(tmp_path):
+    import app_bauen
+    kopie = _kopie(tmp_path)
+    kopie.write_bytes(kopie.read_bytes() + (app_bauen.ABO_DIENST_PLATZHALTER + "\r\n").encode())
+    return kopie
+
+
+def test_abo_dienst_ist_in_der_quelle_aus():
+    import app_bauen
+    import app_quelle
+    ganz = app_quelle.lesen(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web"))
+    assert ganz.count(app_bauen.ABO_DIENST_PLATZHALTER) == 1
+    # App und Bau pruefen dieselbe Form.
+    assert r"/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(ABO_DIENST)" in ganz
+    assert "const ABO_DIENST_AN = CLOUD_AN && " in ganz
+
+
+def test_abo_dienst_nur_mit_adresse(tmp_path):
+    import app_bauen
+    kopie = _abo_kopie(tmp_path)
+    app_bauen.cloud_einsetzen(str(kopie), str(_alle(tmp_path)))
+    assert app_bauen.ABO_DIENST_PLATZHALTER in kopie.read_text(encoding="utf-8")
+    kopie = _abo_kopie(tmp_path)
+    app_bauen.cloud_einsetzen(str(kopie), str(_zugang(tmp_path, projekt=PROJEKT, schluessel=SCHLUESSEL, client=CLIENT,
+                                                      abo_dienst="https://abo.probe.workers.dev")))
+    assert "const ABO_DIENST = 'https://abo.probe.workers.dev';" in kopie.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("adresse", ["", "http://abo.probe.dev", "https://abo.probe.dev/", "https://abo.probe.dev/v1",
+                                     "https://localhost", "https://a.dev';alert(1)//", "https://a.dev\n", 5, []])
+def test_abo_dienst_falsche_adresse_bricht_ab(tmp_path, adresse):
+    import app_bauen
+    kopie = _abo_kopie(tmp_path)
+    vorher = kopie.read_bytes()
+    with pytest.raises(SystemExit):
+        app_bauen.cloud_einsetzen(str(kopie), str(_zugang(tmp_path, projekt=PROJEKT, schluessel=SCHLUESSEL,
+                                                          client=CLIENT, abo_dienst=adresse)))
+    assert kopie.read_bytes() == vorher
+
+
 def test_schalter_fehlt_oder_doppelt_bricht_ab(tmp_path):
     import app_bauen
     for schalter in ("", "const CLOUD_AN = false;\r\nconst CLOUD_AN = false;\r\n"):

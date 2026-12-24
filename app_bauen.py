@@ -334,6 +334,11 @@ CLOUD_MUSTER = {
     "schluessel": r"AIza[0-9A-Za-z_-]{35}",
     "client": r"[0-9]{6,20}-[0-9a-z]{16,40}\.apps\.googleusercontent\.com",
 }
+# Der Pruefdienst fuers Abo auf beiden Geraeten (2.2, Ordner zmaj-abo-dienst).
+# Freiwillig: ohne "abo_dienst" in cloud_zugang.json bleibt der Platzhalter
+# stehen, und die App fragt niemanden. Das Muster gilt auch in abo_konto.js.
+ABO_DIENST_PLATZHALTER = "const ABO_DIENST = '__ABO_DIENST__';"
+ABO_DIENST_MUSTER = r"https://[a-z0-9-]+(?:\.[a-z0-9-]+)+"
 CLOUD_SCHALTER_AN = "const CLOUD_AN = true;"
 CLOUD_SCHALTER_AUS = "const CLOUD_AN = false;"
 CLOUD_DATEI = os.path.join(HUELLE, "cloud_zugang.json")
@@ -382,6 +387,15 @@ def cloud_einsetzen(pfad=None, datei=None, pflicht=False):
                              "erwartete Form." % (datei, name))
         platzhalter = CLOUD_PLATZHALTER[name]
         text = text.replace(platzhalter, platzhalter.replace("__CLOUD_%s__" % name.upper(), wert))
+    abo = werte.get("abo_dienst")
+    if abo is not None:
+        if not isinstance(abo, str) or not re.fullmatch(ABO_DIENST_MUSTER, abo):
+            raise SystemExit("ABBRUCH: 'abo_dienst' in %s ist keine Adresse der Form "
+                             "https://name.beispiel.dev (ohne Pfad, ohne / am Ende)." % datei)
+        if text.count(ABO_DIENST_PLATZHALTER) != 1:
+            raise SystemExit("ABBRUCH: '%s' steht nicht genau einmal in %s."
+                             % (ABO_DIENST_PLATZHALTER, pfad))
+        text = text.replace(ABO_DIENST_PLATZHALTER, ABO_DIENST_PLATZHALTER.replace("__ABO_DIENST__", abo))
     # Der Schalter. Genau einmal aus (die Quelle) oder schon an (eine Kopie,
     # die jemand von Hand eingeschaltet hat) - alles andere ist kaputt.
     if text.count(CLOUD_SCHALTER_AUS) == 1:
@@ -392,6 +406,7 @@ def cloud_einsetzen(pfad=None, datei=None, pflicht=False):
     with io.open(pfad, "w", encoding="utf-8", newline="") as f:
         f.write(text)
     print("  Anmeldung: Projekt, Schluessel und Client-ID eingesetzt, CLOUD_AN an.")
+    print("  Abo-Pruefdienst: %s." % ("eingesetzt" if abo else "keine Adresse, bleibt aus"))
     return True
 
 
