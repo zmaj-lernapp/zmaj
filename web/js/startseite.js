@@ -27,12 +27,32 @@ function showHome(){
   renderHero(); renderLives();
   if(homeMode==='words') showPath(); else if(homeMode==='topf') showTopf(); else showStoryPath();
   serieKarte(); karteModus();   // Design 1.6: Serienkarte, Feste, Liste oder Karte
+  reiterEng();
   einstufungAnbieten();
   kartenNachreichen();
   if(einstufungBereit) agbHinweis();
   if(stelle) window.scrollTo({top: stelle, behavior: 'instant'});
   else if(homeMode === 'words') karteZurStation();
 }
+/* Die drei Namen in der Leiste unten ganz zeigen (24.12.2026). Bei grosser
+   Systemschrift schnitt der Stil sie mit "..." ab, schon bei 130 % etwa
+   "Læringssporet" (Durchsicht, Fund 9). Umbrechen hilft einem einzelnen Wort
+   nicht, also wird die Schrift so weit kleiner, dass das laengste passt -
+   in allen dreien gleich. Bei normaler Schrift aendert sich nichts. */
+function reiterEng(){
+  const namen = [...document.querySelectorAll('#pfad > .mode button [data-t]')];
+  namen.forEach(n => { n.style.fontSize = ''; });
+  if(!sichtbar('pfad')) return;
+  let faktor = 1;
+  namen.forEach(n => {
+    if(!n.clientWidth) return;
+    const g = document.createRange(); g.selectNodeContents(n);
+    faktor = Math.min(faktor, n.clientWidth / Math.max(g.getBoundingClientRect().width, n.scrollWidth, 1));
+  });
+  if(faktor < 1) namen.forEach(n => { n.style.fontSize = Math.floor(11 * faktor * .98 * 10) / 10 + 'px'; });
+}
+window.addEventListener('resize', reiterEng);
+if(document.fonts) document.fonts.ready.then(reiterEng);
 /* Der Laden ist keine Lernsache, deshalb steht er oben bei Profil und
    Einstellungen und nicht in der Reiterleiste. */
 function showLaden(){

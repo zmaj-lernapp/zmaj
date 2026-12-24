@@ -56,7 +56,9 @@
   /* Die Wand im Profil: je Gruppe eine Ueberschrift und ein Raster, das bei
      360 px fuenf Abzeichen nebeneinander fasst und bei grosser Schrift
      umbricht. */
-  .abzkopf{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+  /* Bricht um, statt bei doppelter Schrift 7 px ueber den Rand zu ragen
+     (Englisch, Durchsicht 24.12.2026) */
+  .abzkopf{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 10px}
   .abzstand{font-size:13px; font-weight:800; color:var(--muted); white-space:nowrap}
   .abzgruppe{padding:6px 0 4px}
   .abzgruppe + .abzgruppe{border-top:1px solid var(--line)}

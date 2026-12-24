@@ -267,6 +267,9 @@ function kopfEng(){
   if(passt()) return;
   h.classList.remove('knapp', 'dicht');
   h.classList.add('eng');
+  /* Zweizeilig und immer noch zu breit: dann nur der Pfeil. Bei doppelter
+     Schrift ragte "← Tillbaka" 8 px hinaus (Durchsicht 24.12.2026). */
+  if(zurueck && zurueck.style.display !== 'none' && h.scrollWidth > h.clientWidth) h.classList.add('knapp');
 }
 window.addEventListener('resize', kopfEng);
 if(document.fonts) document.fonts.ready.then(kopfEng);

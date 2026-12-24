@@ -174,7 +174,7 @@
     display:flex; justify-content:space-around; align-items:center; gap:4px;
     background:var(--k-karte); border-top:2px solid var(--k-erhaben)}
   body.karta #pfad > .mode button{flex:1 1 0; min-width:0; max-width:140px; display:flex; flex-direction:column; align-items:center; gap:2px;
-    padding:5px 12px; border-radius:12px; background:none; color:var(--k-text2); font:800 11px var(--font-ui)}
+    padding:5px 4px; border-radius:12px; background:none; color:var(--k-text2); font:800 11px var(--font-ui)}
   body.karta #pfad > .mode button .sym{--sg:2.55em}
   body.karta #pfad > .mode button[aria-selected="true"]{color:var(--k-petrol-dunkel); background:var(--k-petrol-hell)}
   /* Der Zaehler "heute faellig" sitzt oben rechts auf der Kante des Reiters */
