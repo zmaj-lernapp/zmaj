@@ -14,6 +14,8 @@ let einstufung = null;    // null = noch nie gefragt, sonst {tag, wahl, bis}
 let topf = {};            // Schluessel -> {typ, n, z}
 let stern = {};           // Schluessel -> {z, r}, siehe STERN (19.10.2026)
 const STERN_MAX = 300;    // so viele Sterne hoechstens; hier oben, standUebernehmen() braucht ihn
+let entfernt = {stern: {}, topf: {}};   // Schluessel -> wann weggenommen, siehe ENTFERNT (wiederholen.js)
+const ENTFERNT_MAX = 300; // je Liste
 /* Die Lernkartei (zeitgesteuerte Wiederholung, v110) - erklaert weiter
    unten bei LERNKARTEI. Hier oben aus demselben Grund wie STERN_MAX. */
 let kartei = {tag: 0, n: 0, w: {}};
@@ -112,7 +114,27 @@ function geraetId(){
   }
   return id;
 }
-const questSaat = () => MIT_SERVER ? profil : geraetId();
+/* 24.12.2026 (2.2): Mit Konto ziehen alle Geraete dieselben drei. Bis dahin
+   zog jedes Geraet seine eigenen, und auf dem zweiten standen Aufgaben als
+   geschafft da, fuer die es keine Muenzen gab: Der Zaehler kam vom ersten
+   Geraet schon ueber dem Ziel an. Erst ab dem Tag nach der Anmeldung oder dem
+   Update, sonst wechselten die drei mitten am Tag. Gemerkt wird nur auf dem
+   Geraet, eine kurze Zahl aus der Kontokennung und der erste Tag; im
+   Lernstand steht davon nichts, 2.0 und 2.1 ziehen weiter ihre eigenen. */
+const LOKAL_ZIELE = 'zmaj_ziele';
+function questSaat(tag){
+  if(MIT_SERVER) return profil;
+  const m = cloudMerker();
+  if(!m) return geraetId();
+  const k = 'k' + saatAus(m.uid).toString(36);
+  let z = null;
+  try{ z = JSON.parse(localStorage.getItem(LOKAL_ZIELE) || 'null'); }catch(e){}
+  if(!z || z.k !== k || !istDatum(z.ab)){
+    z = {k, ab: tagMinus(today(), -1)};
+    try{ localStorage.setItem(LOKAL_ZIELE, JSON.stringify(z)); }catch(e){}
+  }
+  return tag >= z.ab ? k : geraetId();
+}
 
 function lokalLesen(){
   try{ return JSON.parse(localStorage.getItem(LOKAL_STAND) || '{}') || {}; }

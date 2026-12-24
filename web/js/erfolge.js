@@ -660,8 +660,8 @@ function questTopf(stufe){
 }
 /* Zieht drei Aufgaben für einen Tag. `meide` sind die von gestern – die
    rutschen nach hinten, damit nicht tagelang dasselbe kommt. */
-function zieh(tag, stufe, meide){
-  const liste = mischeFest(questTopf(stufe), wuerfel(saatAus(questSaat()+'|'+tag)))
+function zieh(tag, stufe, meide, saat){
+  const liste = mischeFest(questTopf(stufe), wuerfel(saatAus(saat+'|'+tag)))
     .sort((x,y) => (meide.indexOf(x.id)>=0?1:0) - (meide.indexOf(y.id)>=0?1:0));
   const raus=[], arten=new Set(); let dick=0;
   for(const q of liste){
@@ -679,9 +679,9 @@ function zieh(tag, stufe, meide){
   return raus;
 }
 function questsHeute(){
-  const tag=today(), stufe=questStufe();
-  const gestern = zieh(tagMinus(tag,1), stufe, []).map(q=>q.id);
-  return zieh(tag, stufe, gestern).map(q => ({...q, ziel: q.ziele[stufe-1]}));
+  const tag=today(), stufe=questStufe(), saat=questSaat(tag);   // auch gestern mit der von heute, sonst zoegen zwei Geraete am ersten Tag verschieden
+  const gestern = zieh(tagMinus(tag,1), stufe, [], saat).map(q=>q.id);
+  return zieh(tag, stufe, gestern, saat).map(q => ({...q, ziel: q.ziele[stufe-1]}));
 }
 const questStand = id => (tagwerk[today()] || {})[id] || 0;
 const questFertig = q => questStand(q.id) >= q.ziel;

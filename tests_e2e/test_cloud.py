@@ -108,6 +108,7 @@ def _staende(seite):
         "bewertung": {"gezeigt": ["2026-10-01"], "nein": False, "bewertet": False},
         "getragen": "hut",
         "zahnarzt": {"an": True, "z": 3000},
+        "entfernt": {"stern": {"w:weg-a": 900}, "topf": {"w:weg-a": 800}},
         # Lernkartei (v110): Tage als Zahl seit APP_START, alle vor heute
         "kartei": {"tag": 80, "n": 5, "w": {"gleich:a": [1, 82, 79], "spaet:a": [3, 90, 80],
                                             "frueh:a": [2, 85, 70], "nur:a": [0, 81, 80]}},
@@ -127,6 +128,7 @@ def _staende(seite):
         "bewertung": {"gezeigt": ["2026-10-05"], "nein": True, "bewertet": False},
         "getragen": "lesebrille",
         "zahnarzt": {"an": False, "z": 1000},
+        "entfernt": {"stern": {"w:weg-b": 700}, "topf": {}},
         "kartei": {"tag": 80, "n": 7, "w": {"gleich:a": [2, 81, 79], "spaet:a": [1, 81, 75],
                                             "frueh:a": [4, 99, 78], "nur:b": [5, 120, 60]}},
     }
@@ -155,6 +157,7 @@ def test_zusammenfuehren_jedes_feld_nach_seiner_regel(seite, heute_stand):
         "w:gleich": {"typ": "mc", "n": 0, "z": 2000},      # gleicher Fehler: das kleinere n
         "w:nur-a": {"typ": "type", "n": 0, "z": 3000}, "w:nur-b": {"typ": "gap", "n": 1, "z": 10}}
     assert m["stern"] == {"w:s1": {"z": 300, "r": 500}, "w:nur-a": {"z": 50, "r": 0}, "w:nur-b": {"z": 70, "r": 10}}
+    assert m["entfernt"] == {"stern": {"w:weg-a": 900, "w:weg-b": 700}, "topf": {"w:weg-a": 800}}
     assert m["leben"] == a["leben"]          # neuere Zeit
     assert m["schutz"] == b["schutz"]
     assert m["einstufung"] == b["einstufung"]

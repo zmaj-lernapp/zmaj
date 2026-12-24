@@ -26,13 +26,14 @@ def test_achtzehn_abzeichen_mit_festen_kennungen(index_html):
 
 def test_kein_neues_feld_im_stand(index_html):
     """Gespeichert wird in gefeiert und wann (erfolge.md: keine neuen
-    Felder, die Cloud ist fast voll). STAND_FELDER bleibt, wie es war."""
+    Felder, die Cloud ist fast voll). STAND_FELDER bleibt, wie es war
+    (entfernt kam mit 2.2 fuer Sterne und Fehler, nicht fuer die Erfolge)."""
     m = re.search(r"const STAND_FELDER = new Set\(\[(.*?)\]\);", index_html, flags=re.S)
     felder = re.findall(r"'([a-z_]+)'", m.group(1))
     assert felder == ["gewusst", "bestanden", "gelesen", "tage", "frost", "besitz", "leben",
                       "schutz", "tagwerk", "muenzen_ges", "muenzen_aus", "getragen", "gefeiert",
                       "rekord", "wann", "geschenk_jahr", "einstufung", "topf", "bewertung",
-                      "stern", "kartei", "zahnarzt"]
+                      "stern", "kartei", "zahnarzt", "entfernt"]
     assert "const ERFOLG_VORN = 'e:';" in index_html
 
 

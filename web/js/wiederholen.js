@@ -55,10 +55,11 @@ function topfMerken(task, ok){
   if(ok){
     if(!e || task.retry) return;
     e.n = (e.n || 0) + 1;
-    if(e.n >= TOPF_RAUS) delete topf[k];
+    if(e.n >= TOPF_RAUS){ delete topf[k]; entferntMerken('topf', k, e.z); }
     return;
   }
   topf[k] = {typ: task.typ, n: 0, z: Date.now()};
+  delete entfernt.topf[k];
   /* Deckel, damit der Lernstand nicht ohne Ende waechst. Es fallen die
      aeltesten Fehler weg. */
   const alle = Object.keys(topf);
@@ -435,6 +436,40 @@ function sternPruefen(roh){
   if(liste.length > STERN_MAX) liste.sort((a, b) => b[1].z - a[1].z);
   return Object.fromEntries(liste.slice(0, STERN_MAX));
 }
+/* ---- ENTFERNT (2.2, 24.12.2026) ----
+   Mit zwei Geraeten kam jeder weggenommene Stern und jeder geloeste Fehler
+   zurueck: Das andere Geraet hatte ihn noch, und beim Zusammenfuehren gilt
+   die Vereinigung. Darum merkt sich der Stand, wann etwas wegging:
+     entfernt = {stern: {Schluessel: Zeitpunkt}, topf: {Schluessel: Zeitpunkt}}
+   standZusammenfuehren() laesst weg, was nicht neuer ist. Wer danach wieder
+   markiert oder den Fehler wieder macht, hat den neueren Zeitpunkt, und der
+   gewinnt. Gelerntes haengt nicht daran, nur diese beiden Listen.
+   Gemerkt wird nur, was der Lernende selbst wegnimmt - nicht, was
+   topfAufraeumen() oder die Obergrenzen wegwerfen. Je Liste die neuesten
+   ENTFERNT_MAX; faellt etwas heraus, gilt dort wieder das alte Verhalten. */
+function entferntMerken(art, k, z){
+  entfernt[art][k] = Math.max(Date.now(), z || 0);   // nie vor dem Markieren, auch bei zurueckgestellter Uhr
+  entfernt = entferntPruefen(entfernt);
+}
+function entferntPruefen(roh){
+  const objekt = x => (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
+  const jetzt = Date.now();
+  roh = objekt(roh);
+  const liste = x => Object.fromEntries(Object.entries(objekt(x))
+    .filter(([k, z]) => k.length <= 200 && STERN_ART.test(k) && typeof z === 'number' && isFinite(z) && z > 0)
+    .map(([k, z]) => [k, Math.min(z, jetzt)])
+    .sort((p, q) => (q[1] - p[1]) || (p[0] < q[0] ? -1 : 1)).slice(0, ENTFERNT_MAX));
+  return {stern: liste(roh.stern), topf: liste(roh.topf)};
+}
+/* Beide Seiten, je Schluessel der spaetere Zeitpunkt. */
+function entferntVereint(x, y){
+  const mischen = (p, q) => {
+    const m = {...p};
+    Object.keys(q).forEach(k => { m[k] = Math.max(q[k], Object.prototype.hasOwnProperty.call(m, k) ? m[k] : 0); });
+    return m;
+  };
+  return {stern: mischen(x.stern, y.stern), topf: mischen(x.topf, y.topf)};
+}
 /* Beim Laden und Einlesen, aus altenFortschrittUmschreiben(): umbenannte
    Woerter auf ihre neue Kennung ziehen (UMBENANNT, sonst ueber das
    bosnische Wort, wenn es genau ein Wort damit gibt - bei "sto" fuer
@@ -506,12 +541,15 @@ function sternUmschalten(e){
   const b = e.currentTarget, k = b.dataset.k;
   if(!k || b.hidden) return;
   if(stern[k]){
+    const z = stern[k].z;
     delete stern[k];
+    entferntMerken('stern', k, z);
     sternZeigen(b, false);
     ansagen(esc(t('stern.weg')));
   } else {
     if(Object.keys(stern).length >= STERN_MAX){ kurzMeldung(t('stern.voll', {n: STERN_MAX})); return; }   // alle, siehe sternSichtbar
     stern[k] = {z: Date.now(), r: 0};
+    delete entfernt.stern[k];
     sternZeigen(b, true);
     ansagen(esc(t('stern.titel')));
   }

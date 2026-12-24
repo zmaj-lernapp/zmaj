@@ -285,15 +285,35 @@ function cloudFingerabdruck(stand){
    Leer, aber lesbar zaehlt nur, wenn zuletzt etwas anderes gesichert wurde
    (m.fp) - so sieht es aus, wenn 2.0 den leeren Stand schon gespeichert hat.
    Ein neues Konto ohne Lernen passt zu m.fp und schreibt nicht oefter.
+   Beim ersten Start mit 2.2 einmal mehr (24.12.2026): Ging der Stand noch
+   unter 2.0 verloren und kam danach auch nur ein Wort dazu, ist er weder leer
+   noch kaputt, und die fast leere Fassung kam ueber die Cloud. Hat sich seit
+   dem letzten Sichern etwas geaendert, wird darum einmal gelesen und
+   zusammengefuehrt, bevor geschrieben wird. Das rev '?' passt zu keinem, das
+   Geraet gilt aber nicht als neu - sonst zaehlte sein Serienschutz nicht.
    Mit Absicht leer wird ein Stand nur beim Abmelden und beim Loeschen des
    Kontos (standLeeren), und dort ist der Merker vorher weg.
    Gerufen von loadProgress(), roh ist, was im Geraetespeicher stand. */
 function cloudStandVerloren(roh){
   const m = cloudMerker();
   if(!m) return false;
+  const ersteMal22 = !m.v22;
+  m.v22 = 1;
   const kaputt = !roh || !Array.isArray(roh.gewusst);
   const leer = !known.size && !passed.size && !read.size && !days.size;
-  if(!kaputt && !(leer && m.fp !== cloudFingerabdruck(standAlsObjekt()))) return false;
+  /* Das Feld entfernt gab es vor 2.2 nicht; mit ihm passte m.fp nie. */
+  const stand = standAlsObjekt();
+  const neu = m.fp !== cloudFingerabdruck(stand);
+  if(!kaputt && !(leer && neu)){
+    if(!ersteMal22) return false;
+    delete stand.entfernt;
+    if(m.rev && m.fp !== cloudFingerabdruck(stand)){
+      m.rev = '?';
+      ['offen', 'gelesen'].forEach(k => { delete m[k]; });
+    }
+    cloudMerkerSetzen(m);
+    return false;
+  }
   ['rev', 'fp', 'fremd', 'offen', 'gelesen', 'tag', 'ende', 'zuletzt'].forEach(k => { delete m[k]; });
   cloudMerkerSetzen(m);
   return true;
@@ -917,7 +937,7 @@ async function cloudAnmelden(art, adapter = cloudAdapter(), daten){
   const alt = cloudMerker();
   const neu = {art: art === 'neu' ? 'passwort' : art, token: konto.token || ''};
   if(konto.email) neu.email = konto.email;
-  cloudMerkerSetzen(alt && alt.uid === konto.uid ? Object.assign(alt, neu) : Object.assign({uid: konto.uid}, neu));
+  cloudMerkerSetzen(alt && alt.uid === konto.uid ? Object.assign(alt, neu) : Object.assign({uid: konto.uid, v22: 1}, neu));
   try{ localStorage.removeItem(ABGEMELDET); }catch(e){}
   restoreUid = '';
   /* Die Bestaetigungsmail einmal nach dem Anlegen (Frage 4 im Plan, nach

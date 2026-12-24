@@ -61,6 +61,7 @@ function sicherungPlausibel(s){
   /* Sterne (19.10.2026): nur gueltige Kennungen und Zahlen, hoechstens
      STERN_MAX, und kein Zeitpunkt nach jetzt - siehe sternPruefen(). */
   p.stern = sternPruefen(s.stern);
+  p.entfernt = entferntPruefen(s.entfernt);
   /* Lernkartei (29.10.2026): kein Uebungstag nach heute, kein Termin
      weiter weg als die laengste Stufe - siehe karteiPruefen(). */
   p.kartei = karteiPruefen(s.kartei, true);
@@ -108,7 +109,7 @@ function sicherungPlausibel(s){
    weiteres neues Feld, nicht an die Eintraege dort. */
 const STAND_FELDER = new Set(['gewusst', 'bestanden', 'gelesen', 'tage', 'frost', 'besitz', 'leben',
   'schutz', 'tagwerk', 'muenzen_ges', 'muenzen_aus', 'getragen', 'gefeiert', 'rekord', 'wann',
-  'geschenk_jahr', 'einstufung', 'topf', 'bewertung', 'stern', 'kartei', 'zahnarzt']);
+  'geschenk_jahr', 'einstufung', 'topf', 'bewertung', 'stern', 'kartei', 'zahnarzt', 'entfernt']);
 const STAND_ALT = new Set(['premium']);
 let standFremd = {};
 /* Die fremden Felder eines Stands als tiefe Kopie - sie teilen nichts mit
@@ -226,6 +227,7 @@ function standUebernehmen(d){
   /* Fehlt das Feld (Stand oder Sicherung von vor dem 19.10.2026), ist
      nichts markiert. Kaputte Eintraege fallen hier still heraus. */
   stern = sternPruefen(d.stern);
+  entfernt = entferntPruefen(d.entfernt);   // fehlt in Staenden von vor 2.2: nichts weggenommen
   /* Die Lernkartei (29.10.2026). Fehlt das Feld - ein Stand von vor
      v110 -, ist sie leer; die gewussten Woerter bekommen ihre Termine
      gleich danach in karteiNachtragen() (altenFortschrittUmschreiben). */
@@ -321,6 +323,9 @@ function standAlsObjekt(){
           /* Beim Zahnarzt (06.11.2026): nur der Schalter, der Lernstand steht
              in gewusst und bestanden. */
           zahnarzt: zaSchalter,
+          /* Weggenommene Sterne und geloeste Fehler (2.2, 24.12.2026), siehe
+             ENTFERNT. */
+          entfernt: entfernt,
           kartei: kartei};
   /* Dahinter, unveraendert, was eine neuere Fassung in den Stand gelegt
      hat (28.10.2026, siehe standFremd). Eigene Felder gehen vor -
@@ -390,6 +395,11 @@ function standAlsObjekt(){
      stern                 Vereinigung. Auf beiden Seiten markiert: das
                            neuere z (zuletzt markiert) und das groessere r
                            (zuletzt geuebt). Danach sternPruefen().
+     entfernt              je Schluessel der spaetere Zeitpunkt (24.12.2026).
+                           Ein Stern oder Fehler, der nicht neuer ist als
+                           sein Wegnehmen, kommt nicht wieder - bis 2.1
+                           brachte ihn das andere Geraet zurueck. Siehe
+                           ENTFERNT. 2.0 und 2.1 tragen das Feld nur weiter.
      zahnarzt              der Schalter mit dem neueren Zeitstempel z, siehe
                            zaMischen() (06.11.2026). Der Lernstand des Teils
                            steckt in gewusst und bestanden.
@@ -403,6 +413,9 @@ function standAlsObjekt(){
      leben, schutz         die Seite mit dem neueren Zeitstempel zeit - dort
                            ist zuletzt etwas passiert (Herz verloren, Schutz
                            verbraucht, beides gekauft, siehe zeitNachKauf()).
+                           Davor bekommt eine Seite den Schutz zurueck, den
+                           sie fuer einen Tag ausgegeben hat, an dem auf der
+                           anderen gelernt wurde (24.12.2026, unten).
                            Bei gleicher Zeit die kleinere Anzahl: ein Abgleich
                            verschenkt keine Herzen.
      einstufung            die neuere (tag); fehlt sie auf einer Seite, die
@@ -485,6 +498,9 @@ function standZusammenfuehren(a, b, cloudVorher, erstesMal){
     const x = objekt(ta[tag]) || {}, y = objekt(tb[tag]) || {};
     return [tag, Object.fromEntries(schluessel(x, y).map(id => [id, Math.max(zahl(x[id]), zahl(y[id]))]))];
   }));
+  /* Was hier oder dort weggenommen wurde, siehe ENTFERNT (24.12.2026). */
+  const fort = entferntVereint(entferntPruefen(a.entfernt), entferntPruefen(b.entfernt));
+  const nochDa = (art, k, z) => !(Object.prototype.hasOwnProperty.call(fort[art], k) && fort[art][k] >= z);
   const eintrag = e => { e = objekt(e); return (e && typeof e.typ === 'string') ? {...e, typ: e.typ, n: ganzAbNull(e.n), z: Math.min(zahl(e.z), jetzt)} : null; };
   const pa = objekt(a.topf) || {}, pb = objekt(b.topf) || {};
   const topfListe = schluessel(pa, pb).filter(k => k.length <= 200 && STERN_ART.test(k)).map(k => {
@@ -493,14 +509,18 @@ function standZusammenfuehren(a, b, cloudVorher, erstesMal){
     if(x.z !== y.z) return [k, x.z > y.z ? x : y];
     if(x.n !== y.n) return [k, x.n < y.n ? x : y];
     return [k, x.typ < y.typ ? x : y];
-  }).filter(([, e]) => e);
+  }).filter(([k, e]) => e && nochDa('topf', k, e.z));
   topfListe.sort((p, q) => (q[1].z - p[1].z) || textVergleich(p[0], q[0]));
   m.topf = Object.fromEntries(topfListe.slice(0, TOPF_MAX));
   const sa = objekt(a.stern) || {}, sb = objekt(b.stern) || {};
   m.stern = sternPruefen(Object.fromEntries(schluessel(sa, sb).map(k => {
     const x = objekt(sa[k]), y = objekt(sb[k]);
     return [k, (x && y) ? {z: Math.max(zahl(x.z), zahl(y.z)), r: Math.max(zahl(x.r), zahl(y.r))} : (x || y)];
-  })));
+  }).filter(([k, e]) => e && nochDa('stern', k, zahl(e.z)))));
+  /* Ist etwas danach wieder dazugekommen, hat das Wegnehmen ausgedient. */
+  m.entfernt = entferntPruefen({
+    stern: Object.fromEntries(Object.entries(fort.stern).filter(([k]) => !Object.prototype.hasOwnProperty.call(m.stern, k))),
+    topf: Object.fromEntries(Object.entries(fort.topf).filter(([k]) => !Object.prototype.hasOwnProperty.call(m.topf, k)))});
   m.kartei = karteiMischen(a.kartei, b.kartei);
   m.zahnarzt = zaMischen(a.zahnarzt, b.zahnarzt);
   const zeitWahl = (x, y, max, leer) => {
@@ -522,8 +542,22 @@ function standZusammenfuehren(a, b, cloudVorher, erstesMal){
      alten Geraet, die 10 Tage begannen neu, und wer keinen hatte, bekam einen
      geschenkt. Beim ersten Abgleich zaehlt darum der Schutz des Kontos, wenn dort
      ein brauchbarer steht. Danach gilt wieder die neuere Zeit. */
-  const vomKonto = erstesMal ? zeitWahl(b.schutz, null, SCHUTZ_MAX, null) : null;
-  m.schutz = vomKonto || zeitWahl(a.schutz, b.schutz, SCHUTZ_MAX, {anzahl: 1, zeit: 0});
+  /* Umsonst ausgegeben (Pruefung 2.1, 24.12.2026): Gestern am Handy gelernt,
+     heute zuerst das Tablet offen. Das weiss davon noch nichts, rettet die
+     Serie mit einem Schutz, und mit seiner neueren Zeit war er danach auf
+     beiden weg. Darum bekommt jede Seite vor dem Vergleich so viele zurueck,
+     wie Tage bei ihr nur gerettet und bei der anderen gelernt sind. Doppelt
+     geht das nicht: Danach steht der Tag ueberall auch bei den Lerntagen. */
+  const mitUmsonst = (x, y) => {
+    const s = objekt(x.schutz);
+    if(!s || typeof s.anzahl !== 'number') return x.schutz;
+    const eigene = new Set(texte(x.tage)), andere = new Set(texte(y.tage));
+    const n = [...new Set(texte(x.frost))].filter(t => !eigene.has(t) && andere.has(t)).length;
+    return n ? {...s, anzahl: Math.max(0, s.anzahl) + n} : x.schutz;
+  };
+  const schutzA = mitUmsonst(a, b), schutzB = mitUmsonst(b, a);
+  const vomKonto = erstesMal ? zeitWahl(schutzB, null, SCHUTZ_MAX, null) : null;
+  m.schutz = vomKonto || zeitWahl(schutzA, schutzB, SCHUTZ_MAX, {anzahl: 1, zeit: 0});
   /* Ein Einstieg (bis) schlaegt eine Einstufung ohne, egal wie alt, sonst nahm
      "Nein, ich fange neu an" auf einem neuen Geraet dem Konto den Einstieg, auf
      allen Geraeten und ohne Rueckweg (Pruefbericht 1.3). Wer wirklich von vorn

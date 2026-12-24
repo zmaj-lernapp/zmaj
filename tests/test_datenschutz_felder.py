@@ -37,6 +37,8 @@ FELDER = {
     "stern": "markierte Wörter und Sätze",
     "zahnarzt": "freigeschaltete Zusatzteile",
     "kartei": "Aufgaben zum Wiederholen",
+    # Wann ein Stern oder ein Fehler weggenommen wurde (2.2): nur diese beiden Listen
+    "entfernt": "markierte Wörter und Sätze",
 }
 
 # Dieselben neu genannten Felder in den anderen Sprachen.

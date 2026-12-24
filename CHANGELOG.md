@@ -20,6 +20,16 @@ are in the Play Store listing. Format:
   local server.
 - Source comments are removed from the packaged copy (about 720 KB); line numbers
   stay the same.
+- Two devices, one account: opening the second device no longer uses up a streak
+  protection for a day that was learned on the first; removed stars and solved
+  mistakes stay removed (new field `entfernt` in the saved state); both devices show
+  the same daily goals from the day after signing in or updating.
+- First start with 2.2: if something has not been synced yet, the cloud copy is read
+  and merged once before anything is written.
+- If the age check never answers, the app asks again after returning to it, at most
+  twice.
+- Gender questions in the grammar units also offer the word to listen to; two
+  sentences read *s bratom*, *s mlijekom* in every language, as recorded.
 
 ### For 2.1 (not released yet)
 

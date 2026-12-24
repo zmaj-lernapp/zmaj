@@ -318,8 +318,9 @@ def test_feste_geraete_kennung_fuer_die_tagesaufgaben():
     und alle Bilder dieses Laufs zeigen dieselben."""
     app = _app()
     assert re.search(r"^const LOKAL_ID\s*=\s*'%s';" % re.escape(BP.GERAETE_ID_SCHLUESSEL), app, re.M)
-    assert "const questSaat = () => MIT_SERVER ? profil : geraetId();" in app
-    assert "wuerfel(saatAus(questSaat()+'|'+tag))" in app
+    # Ohne Konto, wie beim Fotografieren, zieht das Geraet (mit Konto seit 2.2 das Konto)
+    assert "  const m = cloudMerker();\n  if(!m) return geraetId();" in app.replace("\r\n", "\n")
+    assert "wuerfel(saatAus(saat+'|'+tag))" in app
     ids = BP.GERAETE_IDS
     assert ids[0] == "zmaj-store-bilder" and len(ids) == len(set(ids)) >= 4
     assert "json.dumps(GERAETE_ID_SCHLUESSEL), json.dumps(kennung)" in inspect.getsource(BP.ein_lauf)
