@@ -269,7 +269,8 @@ def test_index_verschlanken_nie_in_web(wurzel):
 ANDROID_SCHRITTE = ("anmeldung_pruefen", "versionsname_lesen", "pruefen", "kopieren", "emir_drueber",
                     "dauer_einsetzen", "cloud_einsetzen", "version_einsetzen", "ton_verkleinern",
                     "testwerbung_einschalten", "immer_packen_einschalten", "standbilder_als_webp",
-                    "ton_index_verschlanken", "versionsnummer_hochzaehlen", "capacitor", "plugins_flicken",
+                    "ton_index_verschlanken", "kommentare_entfernen", "versionsnummer_hochzaehlen",
+                    "capacitor", "plugins_flicken",
                     "debug_apk", "freigabe_aab", "versionsname_anheben")
 
 
@@ -289,7 +290,7 @@ def test_verschlanken_ist_der_letzte_schritt_an_www(monkeypatch, argv):
               "ton_verkleinern", "testwerbung_einschalten", "immer_packen_einschalten"]
     letzter = max(namen.index(n) for n in an_www if n in namen)
     assert letzter < namen.index("standbilder_als_webp") < namen.index("ton_index_verschlanken") \
-        < namen.index("capacitor")
+        < namen.index("kommentare_entfernen") < namen.index("capacitor")
     # Android: Standard-www und nur key, datei, w
     assert aufrufe[namen.index("ton_index_verschlanken")][1:] == ((), {})
     assert app_bauen.TON_FELDER == ("key", "datei", "w")

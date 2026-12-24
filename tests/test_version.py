@@ -183,7 +183,7 @@ def bau(tmp_path, monkeypatch):
     aufrufe = []
     for name in ("anmeldung_pruefen", "pruefen", "kopieren", "emir_drueber", "dauer_einsetzen",
                  "cloud_einsetzen", "ton_verkleinern", "testwerbung_einschalten", "capacitor",
-                 "plugins_flicken", "debug_apk"):
+                 "kommentare_entfernen", "plugins_flicken", "debug_apk"):
         monkeypatch.setattr(app_bauen, name, lambda *a, n=name, **k: aufrufe.append(n))
 
     def neue_kopie(*a, **k):

@@ -61,7 +61,7 @@ def test_testwerbung_nur_in_der_kopie(tmp_path, wurzel):
 # ohne --testwerbung.
 BAU_SCHRITTE = ("anmeldung_pruefen", "versionsname_lesen", "pruefen", "kopieren", "emir_drueber",
                 "dauer_einsetzen", "cloud_einsetzen", "version_einsetzen", "ton_verkleinern",
-                "immer_packen_einschalten", "standbilder_als_webp", "ton_index_verschlanken",
+                "immer_packen_einschalten", "standbilder_als_webp", "ton_index_verschlanken", "kommentare_entfernen",
                 "versionsnummer_hochzaehlen", "capacitor", "plugins_flicken", "debug_apk",
                 "freigabe_aab", "versionsname_anheben", "pflicht_melden")
 
@@ -221,7 +221,7 @@ def test_main_reicht_pflicht_durch(monkeypatch):
     for name in ("anmeldung_pruefen", "pruefen", "kopieren", "emir_drueber", "dauer_einsetzen", "cloud_einsetzen",
                  "ton_verkleinern", "capacitor",
                  # Aufraeumen (1.5) liefe sonst am echten www/ der Huelle
-                 "standbilder_als_webp", "ton_index_verschlanken",
+                 "standbilder_als_webp", "ton_index_verschlanken", "kommentare_entfernen",
                  "plugins_flicken", "freigabe_aab", "debug_apk",
                  # versionName (30.10.2026) liest sonst die echte build.gradle
                  # der Huelle; eigene Tests in test_version.py

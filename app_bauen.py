@@ -69,6 +69,9 @@ Liegt in der Hülle ein Ordner audio_emir/, kommen dessen Aufnahmen danach
 über die Kopie in www/audio – die Stimme Emir für die Store-App. Sie liegen
 nur dort und nie hier, siehe emir_drueber(). Seit 06.10.2026.
 
+Die Kommentare der Quelle gehen nicht mit ins Paket, siehe
+ohne_kommentare.py. Seit 24.12.2026.
+
 Die Versionsnummer, die man in der App und im Play Store sieht, steht nur
 in versionName in app/build.gradle der Hülle und ist immer die NÄCHSTE
 Store-Version. Jeder Bau setzt sie in die Kopie www/index.html ein (Debug
@@ -88,6 +91,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HIER, "web")
 sys.path.insert(0, HIER)
 import huelle  # noqa: E402
+import ohne_kommentare  # noqa: E402
 
 HUELLE = huelle.ordner()   # ../zmaj-android oder ../zmaj-huelle, siehe huelle.py
 WWW = os.path.join(HUELLE, "www")
@@ -857,6 +861,16 @@ def ton_index_verschlanken(audio=None, felder=TON_FELDER):
 # Prüfung von Ton je Bedeutung fand, dass eine geänderte ton_bedeutung.json
 # hier nicht auffiel. Das Handy hätte die alten Töne gespielt, am PC (frisch
 # gelesen) wäre alles richtig gewesen - derselbe Fall wie am 26.09.2026.
+def kommentare_entfernen(www=None):
+    """Nimmt die Kommentare aus der Kopie, siehe ohne_kommentare.py. Der
+    letzte Schritt an www/: alles davor sucht seine Stellen im vollen Text.
+    24.12.2026"""
+    www = www or WWW
+    if _liegt_in(www, WEB) or _liegt_in(WEB, www):
+        raise SystemExit("ABBRUCH: %s ist web/ - dort bleiben die Kommentare." % www)
+    return ohne_kommentare.ordner_ohne(www)
+
+
 INHALT_QUELLEN = ["sprachen.py", "vokabeln.py", "geschichten.py",
                   "grammatik.py", "uebersetzungen.py", "zahnarzt.py",
                   "inhalt.py", "varianten.py", "ton_bedeutung.py", "ton_bedeutung.json"]
@@ -1666,6 +1680,7 @@ def ios_bauen(schalter):
     # siehe TON_FELDER_IOS.
     standbilder_als_webp(www)
     ton_index_verschlanken(os.path.join(www, "audio"), TON_FELDER_IOS)
+    kommentare_entfernen(www)
     if ci:
         print("\nFertig. cap sync macht der Cloud-Bau nach npm ci.")
     else:
@@ -1729,6 +1744,7 @@ def main(argv=None):
     # lesen emir_drueber() und ton_verkleinern() noch die vollen Eintraege.
     standbilder_als_webp()
     ton_index_verschlanken()
+    kommentare_entfernen()
     # Nur hochzaehlen, wenn auch gebaut wird. --nur-abgleich hat sonst
     # Nummern verbrannt, ohne dass ein Paket entstand.
     nummer = None

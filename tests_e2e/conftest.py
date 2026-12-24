@@ -195,6 +195,10 @@ def wurzelordner(tmp_path_factory):
         html, fehler = import_richten.anwenden(html)
         assert not fehler, fehler
         io.open(pfad, "w", encoding="utf-8", newline="").write(html)
+    # Geprueft wird, was ins Paket geht: ohne Kommentare, wie app_bauen.py es
+    # baut (24.12.2026). Nach import_richten, das seine Stellen im vollen Text sucht.
+    import ohne_kommentare
+    ohne_kommentare.ordner_ohne(app)
     return str(ordner)
 
 
