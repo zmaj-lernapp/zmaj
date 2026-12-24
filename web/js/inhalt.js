@@ -197,16 +197,10 @@ function frage(titel, text, ja, nein){
     kasten.querySelector('#frNein').textContent = nein;
     /* Bei Nein geht der Fokus dorthin zurueck, wo er vorher war - etwa auf
        das X der Lektion. Er landete sonst auf dem Seitenkoerper, und
-       Tastatur und Bildschirmleser fingen oben neu an (13.12.2026). */
-    const vorher = document.activeElement;
+       Tastatur und Bildschirmleser fingen oben neu an (13.12.2026).
+       Seit dem 24.12.2026 macht das fensterWeg() unten fuer jedes Fenster. */
     document.body.appendChild(kasten);
-    const schliesse = w => {
-      kasten.remove(); frageSchliessen = null;
-      if(!w && vorher && vorher !== document.body && vorher.isConnected && vorher.offsetParent !== null){
-        if(typeof leiseFokus === 'function') leiseFokus(vorher); else try{ vorher.focus({preventScroll:true}); }catch(e){}
-      }
-      fertig(w);
-    };
+    const schliesse = w => { kasten.remove(); frageSchliessen = null; fertig(w); };
     frageSchliessen = () => schliesse(false);
     kasten.querySelector('#frJa').addEventListener('click', ()=>schliesse(true));
     kasten.querySelector('#frNein').addEventListener('click', ()=>schliesse(false));
@@ -246,6 +240,98 @@ function frageWort(titel, text){
     setTimeout(()=>feld.focus(), 50);
   });
 }
+
+/* ---- Fenster fuer Bildschirmleser und Tastatur (24.12.2026) ----
+   Durchsicht 24.12.2026, Fund 4: Die Fenster lagen nur zu sehen ueber der
+   Seite. Ein Bildschirmleser erfuhr nichts davon, der Tabulator lief dahinter
+   weiter, und Escape tat nichts. Hier an einer Stelle fuer alle, statt in
+   jedem Fenster einzeln: ein Beobachter sieht, wenn eines dazukommt oder
+   geht. Neue Fenster brauchen deshalb nur eine dieser Klassen.
+   Die Alterskarte (alter.js) haelt ihren Fokus selbst und bleibt aussen vor -
+   zwei Waechter zoegen ihn sonst endlos hin und her. */
+const FENSTER = '.nachfrage, .einwilligung, .werbung, .kblatt-huelle';
+const fensterVorher = new WeakMap();      // Fenster -> wo der Fokus davor war
+let fensterNr = 0;
+function fensterOben(){
+  const alle = document.querySelectorAll(FENSTER);
+  return alle.length ? alle[alle.length - 1] : null;
+}
+const fensterRahmen = f => f.querySelector('.kblatt') || f;
+const altersKarteDa = () => !!document.querySelector('.alterssperre');
+const zuSehen = el => !!(el && el !== document.body && el.isConnected && el.getClientRects().length);
+/* Der Fokus kommt auf das Fenster selbst, nicht auf seinen ersten Knopf: Beim
+   Kaufkasten oder bei "Loeschen?" loeste eine schon laufende Eingabetaste ihn
+   sonst aus. Der Bildschirmleser liest dann Titel und Text vor. */
+function fensterFokus(f){ try{ fensterRahmen(f).focus({preventScroll:true}); }catch(e){} }
+function fensterDa(f, vorher){
+  if(f.matches('.alterssperre')) return;
+  const r = fensterRahmen(f);
+  if(!r.hasAttribute('role')) r.setAttribute('role', 'dialog');
+  r.setAttribute('aria-modal', 'true');
+  r.tabIndex = -1;
+  if(!r.hasAttribute('aria-label') && !r.hasAttribute('aria-labelledby')){
+    const titel = r.querySelector('h3, .wegwort, .kbl-kopf, .werbemarke');
+    if(titel){
+      if(!titel.id) titel.id = 'fensterTitel' + (++fensterNr);
+      r.setAttribute('aria-labelledby', titel.id);
+    }
+  }
+  const text = r.querySelector('h3 + .txt');
+  if(text && !r.hasAttribute('aria-describedby') && text.textContent.length < 400){
+    if(!text.id) text.id = 'fensterText' + (++fensterNr);
+    r.setAttribute('aria-describedby', text.id);
+  }
+  fensterVorher.set(f, vorher);
+  if(f === fensterOben() && !f.contains(document.activeElement) && !altersKarteDa()) fensterFokus(f);
+}
+function fensterWeg(vorher){
+  if(altersKarteDa()) return;
+  const oben = fensterOben(), jetzt = document.activeElement;
+  if(oben){
+    if(oben.contains(jetzt)) return;
+    if(zuSehen(vorher) && oben.contains(vorher)) leiseFokus(vorher); else fensterFokus(oben);
+  } else if(!zuSehen(jetzt) && zuSehen(vorher)) leiseFokus(vorher);
+}
+new MutationObserver(liste => {
+  const da = [], weg = [];
+  liste.forEach(m => {
+    m.addedNodes.forEach(n => { if(n.nodeType === 1 && n.matches(FENSTER) && n.isConnected) da.push(n); });
+    m.removedNodes.forEach(n => { if(n.nodeType === 1 && n.matches(FENSTER) && !n.isConnected) weg.push(n); });
+  });
+  /* Folgt ein Fenster gleich auf das naechste (Einstufung), erbt das neue,
+     wohin der Fokus am Ende zurueck soll. */
+  const erbe = weg.map(f => fensterVorher.get(f)).find(zuSehen) || null;
+  da.forEach(f => { const j = document.activeElement; fensterDa(f, zuSehen(j) && !f.contains(j) ? j : erbe); });
+  if(weg.length) fensterWeg(erbe);
+}).observe(document.body, {childList: true});
+
+const FOKUSSIERBAR = 'button, a[href], input, select, textarea, summary, [tabindex]';
+window.addEventListener('keydown', e => {
+  if((e.key !== 'Escape' && e.key !== 'Tab') || e.isComposing || altersKarteDa()) return;
+  const f = fensterOben(); if(!f) return;
+  if(e.key === 'Escape'){
+    /* Wie die Zurueck-Taste (zurueckTaste): Pflicht-Update, Einwilligung und
+       Anzeige lassen sich nicht wegdruecken. */
+    if(f.matches('.updsperre, .einwilligung, .werbung')) return;
+    e.preventDefault();
+    if(frageSchliessen) frageSchliessen(); else blattZu();
+    return;
+  }
+  const r = fensterRahmen(f), jetzt = document.activeElement;
+  const ziele = [...r.querySelectorAll(FOKUSSIERBAR)].filter(x => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length);
+  if(!ziele.length){ e.preventDefault(); fensterFokus(f); return; }
+  const erstes = ziele[0], letztes = ziele[ziele.length - 1];
+  const drin = r.contains(jetzt) && jetzt !== r;
+  if(e.shiftKey ? (!drin || jetzt === erstes) : (r.contains(jetzt) ? jetzt === letztes : true)){
+    e.preventDefault();
+    (e.shiftKey ? letztes : erstes).focus();
+  }
+}, true);
+document.addEventListener('focusin', e => {
+  if(altersKarteDa()) return;
+  const f = fensterOben();
+  if(f && !f.contains(e.target)) fensterFokus(f);
+}, true);
 
 
 var teileDa = (teileDa || 0) + 1;   // dieser Teil ist ganz gelaufen, siehe teileDa oben
